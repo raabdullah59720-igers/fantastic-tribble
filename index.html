@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=56">
+<link rel="stylesheet" href="advanced-workbench.css?v=57">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
 <link rel="stylesheet" href="architecture-form-studio.css?v=52">
 <link rel="stylesheet" href="hazard-intelligence.css">
@@ -1379,6 +1379,13 @@
       <div class="tvx-design-state" id="tvxDesignAutoStatus" role="status">DEEP MODE · Awaiting verified plot / code inputs.</div>
     </div>
     <div class="tvx-design-selection-monitor" id="tvxDesignSelectionMonitor" aria-live="polite"><div class="tvx-selection-visual"></div><div class="tvx-selection-data"><div><small>ACTIVE DESIGN</small><b>Awaiting selection</b></div></div></div>
+    <div class="tvx-bg-orchestrator" id="tvxBackgroundOrchestrationStatus" aria-live="polite"><div class="tvx-bg-orch-head"><b>NEO-ENGINE 99 BACKGROUND SERVICES · TERRAVEX EXISTING-PANEL ADAPTER</b><span>INITIALISING</span></div><p>Read-only knowledge retrieval and existing-panel capability mapping will appear here. This service does not replace design calculations.</p></div>
+    <div class="tvx-design-registry-inline" id="tvxDesignRegistryInline">
+      <div class="tvx-design-registry-head"><b>EXISTING DESIGN REGISTRY · CURRENT SOURCE PRESETS</b><span id="tvxDesignRegistryCount">Registry loading…</span></div>
+      <div class="tvx-design-registry-filters"><label>Search existing design names / configuration<input id="tvxDesignRegistrySearch" type="search" placeholder="Search mansion, courtyard, tropical, window…" autocomplete="off"></label><label>Existing design category<select id="tvxDesignRegistryCategory"><option value="all">All current categories</option><option>Modern / urban</option><option>Classical / traditional</option><option>Flexible / multi-level</option><option>Climate-responsive</option></select></label><button class="btn" type="button" id="tvxDesignRegistryExport">Export existing registry JSON</button></div>
+      <div id="tvxDesignRegistryResults" aria-live="polite"></div>
+      <div class="tvx-design-catalog-gate" id="tvxDesignCatalogSourceGate"><b>PDF DESIGN CATALOG STATUS: BLOCKED · SOURCE FILE MISSING</b><p>The requested 9-page PDF must be supplied before its exact design names, categories, descriptions and per-design generators can be audited.</p></div>
+    </div>
     <div class="tvx-mansion-monitor" id="tvxMansionMonitor" aria-live="polite"><div><small>PROJECT STATE</small><b id="tvxMansionMonitorState">NOT CALCULATED</b></div><div><small>GEOMETRY</small><b id="tvxMansionMonitorGeometry">Awaiting inputs</b></div><div><small>VERTICAL CIRCULATION</small><b id="tvxMansionMonitorVertical">Not checked</b></div><div><small>ROOF / EXTERIOR</small><b id="tvxMansionMonitorRoof">Not checked</b></div><div><small>FOUNDATION / REBAR</small><b id="tvxMansionMonitorFoundation">Not checked</b></div></div>
     <div class="tvx-mansion-command-output" id="tvxMansionCommandOutput">Command help: enter HELP, then run CALCULATE after verified site dimensions have been provided.</div>
     <div class="tvx-mansion-coordination" id="tvxMansionCoordination">Coordination gates will appear after calculation. This is not full BIM clash detection.</div>
@@ -1660,7 +1667,7 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=56" defer></script>
+<script src="advanced-workbench.js?v=57" defer></script>
 <script src="engineering-depth-system.js?v=48" defer></script>
 <script src="architecture-form-studio.js?v=52" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>

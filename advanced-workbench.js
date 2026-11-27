@@ -523,6 +523,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {id:'page-engineering',label:'Engineering & Architecture Feasibility Studio',state:'VERIFIED_WITHIN_SCOPE'},
   {id:'engProjectBackgroundAnalysis',label:'Project Type & Storey Background Analysis',state:'VERIFIED_WITHIN_SCOPE'},
   {id:'tvxEngDepth',label:'Integrated Civil Engineering Analysis & Quantity System (existing panel container)',state:'VERIFIED_WITHIN_SCOPE'},
+  {id:'tvxMansionStudio',label:'Universal Building & Mansion Design Coordination Studio (existing container)',state:'VERIFIED_WITHIN_SCOPE'},
+  {id:'tvxDesignSelectionMonitor',label:'Unified Design Command & Visual Monitor (existing selector/monitor)',state:'VERIFIED_WITHIN_SCOPE'},
   {id:'tvxMansionFrameRun',label:'2D Structural Frame Analysis control',state:'VERIFIED_WITHIN_SCOPE'}
  ];
  const NEO_FEATURE_MAP=[
@@ -545,6 +547,49 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function relevanceTags(use,floors){const tags=[...(USE_TAGS[use]||['civil','structural','math','physics'])];if(floors>=16)tags.push('wind','dynamic','fire','geotechnical','stability','transport');return tags}
  const USE_DISCIPLINES={residential:['civil-structural','architecture-building','geotechnical-geological','environmental-water','electrical-electronic','mechanical-automotive'],duplex:['civil-structural','architecture-building','geotechnical-geological','environmental-water'],triplex:['civil-structural','architecture-building','geotechnical-geological','environmental-water'],commercial:['civil-structural','architecture-building','mechanical-automotive','electrical-electronic','computer-software-ai','industrial-manufacturing','energy-nuclear'],multinational:['civil-structural','architecture-building','mechanical-automotive','electrical-electronic','computer-software-ai','industrial-manufacturing','energy-nuclear'],education:['civil-structural','architecture-building','electrical-electronic','computer-software-ai','environmental-water'],healthcare:['civil-structural','architecture-building','biomedical','electrical-electronic','mechanical-automotive','environmental-water'],civic:['civil-structural','architecture-building','transportation-infrastructure','environmental-water','geotechnical-geological'],hotel:['civil-structural','architecture-building','mechanical-automotive','electrical-electronic','environmental-water','transportation-infrastructure'],mixeduse:['civil-structural','architecture-building','mechanical-automotive','electrical-electronic','environmental-water','transportation-infrastructure'],ecofriendly:['civil-structural','architecture-building','environmental-water','agricultural','energy-nuclear','materials-metallurgical'],civilprotection:['civil-structural','architecture-building','transportation-infrastructure','environmental-water','geotechnical-geological','energy-nuclear'],industrial:['industrial-manufacturing','mechanical-automotive','electrical-electronic','materials-metallurgical','chemical-process','geotechnical-geological','environmental-water']};
  function autoScore(tags,desired,disciplines=[],desiredDisciplines=[]){let s=0;const joined=(tags||[]).join(' ').toLowerCase();desired.forEach(t=>{if(joined.includes(t))s+=1});(disciplines||[]).forEach(d=>{if((desiredDisciplines||[]).includes(d))s+=3});return s}
+ function sourceAuthority(s){
+  const text=((s.type||'')+' '+(s.publisher||'')+' '+(s.title||'')).toLowerCase();
+  // User-entered records must never inherit authority merely from a publisher string.
+  if(/user-reference/.test(String(s.type||'')))return {tier:'USER_SUPPLIED_METADATA',score:.12};
+  if(/government|regulator|official standard|building code|national institute of standards|department of|bureau of standards/.test(text))return {tier:'OFFICIAL_OR_REGULATORY_METADATA',score:1.0};
+  if(/university|institute of technology|nasa|nist|national laboratory|professional society/.test(text))return {tier:'INSTITUTIONAL_OR_RESEARCH_METADATA',score:.78};
+  if(/peer.review|journal|research paper|research repository/.test(text))return {tier:'RESEARCH_METADATA',score:.68};
+  if(/textbook|book|publisher/.test(text))return {tier:'TEXTBOOK_OR_PUBLISHER_METADATA',score:.56};
+  return {tier:'COLLECTION_OR_UNCLASSIFIED_METADATA',score:.35};
+ }
+ function sourceVerification(s){
+  const v=String(s.verification||'').toUpperCase();
+  if(/VERIFIED_CONTENT|VERIFIED_TECHNICAL/.test(v))return {status:'CONTENT_VERIFICATION_CLAIM_REQUIRES_EVIDENCE',score:.20};
+  if(/VERIFIED_METADATA|VERIFIED_REPOSITORY|VERIFIED_COLLECTION|VERIFIED_PORTAL|VERIFIED_TOC/.test(v))return {status:'METADATA_ONLY_NOT_CONTENT_VERIFIED',score:.35};
+  return {status:'UNVERIFIED_SOURCE_METADATA',score:.05};
+ }
+ function rankForProject(project={}){
+  const use=String(project.use||'residential'),floors=Number(project.floors)||1,jurisdiction=String(project.jurisdiction||'').toUpperCase(),wanted=relevanceTags(use,floors),dd=USE_DISCIPLINES[use]||USE_DISCIPLINES.residential;
+  const query=String(project.query||'').trim();
+  const sources=allSources().map(s=>{
+   const rel=autoScore(s.tags||[],wanted,s.disciplines||[],dd)+(query?scoreText(sourceText(s),query):0);
+   const authority=sourceAuthority(s),verification=sourceVerification(s),sj=String(s.jurisdiction||s.country||'').toUpperCase();
+   const jurisdictionStatus=!jurisdiction?'PROJECT_JURISDICTION_NOT_SUPPLIED':!sj?'SOURCE_JURISDICTION_UNKNOWN':sj===jurisdiction?'JURISDICTION_METADATA_MATCH':'JURISDICTION_METADATA_MISMATCH';
+   const y=String(s.year||'').match(/(?:19|20)\d{2}/),year=y?Number(y[0]):null;
+   const dateStatus=year?(year>new Date().getFullYear()?'FUTURE_OR_INVALID_DATE':'PUBLICATION_YEAR_RECORDED'):'EDITION_DATE_NOT_MACHINE_READABLE';
+   const rights=String(s.rights||s.license||'').toUpperCase().replace(/[^A-Z0-9]+/g,'_');
+   const textIngestionAllowed=/(?:^|_)INGEST_ALLOWED(?:_|$)|(?:^|_)PUBLIC_DOMAIN(?:_|$)|(?:^|_)CC_BY_4_0(?:_|$)/.test(rights)&&!/DO_NOT_INGEST|PRIOR_WRITTEN_PERMISSION|RIGHTS_REVIEW|USER_MUST_VERIFY|CC_BY_NC/.test(rights);
+   const jurisdictionScore=jurisdictionStatus==='JURISDICTION_METADATA_MATCH'?1:jurisdictionStatus==='JURISDICTION_METADATA_MISMATCH'?0:.15;
+   const dateScore=year&&year<=new Date().getFullYear()?Math.max(0,1-(new Date().getFullYear()-year)/80):0;
+   const relevanceScore=Math.min(1,rel/20);
+   const score=100*(.50*relevanceScore+.20*authority.score+.15*verification.score+.10*jurisdictionScore+.05*dateScore);
+   const reasons=[];
+   if(rel>0)reasons.push('topic / discipline relevance');
+   reasons.push(authority.tier,verification.status,jurisdictionStatus,dateStatus);
+   if(!textIngestionAllowed)reasons.push('metadata link only; text ingestion not cleared');
+   return {id:s.id,title:s.title,authors:s.authors||'',publisher:s.publisher||'',edition:s.edition||'',year:s.year||'',url:s.url||'',license:s.license||'',verification:s.verification||'UNVERIFIED',rights:s.rights||'NOT_STATED',disciplines:s.disciplines||[],tags:s.tags||[],relevanceRaw:rel,score:Number(score.toFixed(2)),authorityTier:authority.tier,contentVerification:verification.status,jurisdictionStatus,dateStatus,rightsStatus:textIngestionAllowed?'ITEM_RIGHTS_ALLOWLIST_MATCH':'RIGHTS_NOT_CLEARED_FOR_TEXT_INGESTION',reasons,productionEligible:false,decision:'BACKGROUND_REFERENCE_ONLY'};
+  }).filter(x=>x.relevanceRaw>0).sort((a,b)=>b.score-a.score||b.relevanceRaw-a.relevanceRaw).slice(0,10);
+  const formulas=FORMULAS.map(f=>{
+   const rel=autoScore(f.tags||[],wanted,[f.discipline],dd)+(query?scoreText([f.title,f.expression,f.units,f.assumptions,f.limits,(f.tags||[]).join(' ')].join(' '),query):0);
+   return {...f,relevanceRaw:rel,score:Number(Math.min(100,rel*5).toFixed(2)),implementationStatus:'IMPLEMENTED',verificationStatus:'PRELIMINARY',approvalStatus:'PENDING_PROFESSIONAL_REVIEW',productionEligible:false,decision:'CANDIDATE_REFERENCE_ONLY',sourceEvidence:(f.sources||[]).map(id=>{const ss=allSources().find(x=>x.id===id);return ss?{id:ss.id,title:ss.title,verification:ss.verification||'UNVERIFIED'}:{id,title:'SOURCE RECORD NOT FOUND',verification:'UNVERIFIED'}})};
+  }).filter(x=>x.relevanceRaw>0).sort((a,b)=>b.score-a.score).slice(0,8);
+  return {project:{use,floors,jurisdiction:jurisdiction||'NOT_SUPPLIED',codeProfile:String(project.codeProfile||'NOT_SUPPLIED'),selectedPreset:String(project.preset||'NOT_SUPPLIED')},rankingMethod:'Transparent metadata ranking: relevance 50%, source-type/publisher class 20%, metadata verification 15%, explicit jurisdiction metadata 10%, recorded year recency 5%. These weights are screening heuristics, not validated engineering authority scores.',sources,formulas,conflictGuards:CONFLICTS.map(c=>({...c,decision:'REVIEW_GUARD_ONLY_NOT_AUTOMATICALLY_RESOLVED'})),safetyGate:{productionEligible:false,status:'BLOCKED_FROM_SAFETY_CRITICAL_USE',reason:'No retrieved record in this metadata-first library is independently content-verified, jurisdiction-matched, code-adopted and professionally approved as a production design basis.'},scope:'Read-only source/formula discovery. No formula is injected into any deterministic design or structural calculation.'};
+ }
  function runSelfTests(){const out=TESTS.map(t=>{let actual=null,error=null;try{actual=t[2]()}catch(e){error=String(e)}const diff=Number.isFinite(actual)?Math.abs(actual-t[3]):Infinity;const passed=!error&&Number.isFinite(actual)&&diff<=Math.max(1e-9,Math.abs(t[3])*1e-9);return{id:t[0],test:t[1],actual,expected:t[3],unit:t[4],passed,error}});return{total:out.length,passed:out.filter(x=>x.passed).length,failed:out.filter(x=>!x.passed).length,items:out,scope:'Arithmetic regression checks only; not independent engineering validation, code compliance or solver certification.'}}
  function renderShell(){const opts=DISCIPLINES.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');return '<section class="eng-kb-panel" id="engKnowledgeLibraryRoot" aria-label="Global engineering knowledge library">'+
   '<div class="eng-kb-head"><div><span class="eng-bg-eyebrow">NEO-ENGINE KNOWLEDGE SERVICES / EMBEDDED LIBRARY</span><h3>Global Multidisciplinary Engineering Knowledge Library</h3><p>Source-attributed reference discovery, formula screening, discipline mapping and version-aware local additions. This is an embedded extension of the existing Engineering Studio, not a new design panel.</p></div><div class="eng-kb-badges"><span>METADATA-FIRST</span><span>NO COPYRIGHTED TEXT INGESTED</span></div></div>'+
@@ -582,7 +627,130 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function mount(){const host=$('engProjectBackgroundAnalysis');if(!host||$('engKnowledgeLibraryRoot'))return;host.insertAdjacentHTML('beforeend',renderShell());const root=$('engKnowledgeLibraryRoot');const use=$('engUse')?.value||'residential',floors=Number($('engFloors')?.value||1);bindRoot(root,use,floors);renderResults(root,use,floors,'','all')}
  function init(){const host=$('engProjectBackgroundAnalysis');if(!host)return;const obs=new MutationObserver(()=>{if(!$('engKnowledgeLibraryRoot'))mount()});obs.observe(host,{childList:true});mount();['engFloors','engUse','engGeometry','engLayoutStyle'].forEach(id=>$(id)?.addEventListener('change',()=>setTimeout(()=>{if(!$('engKnowledgeLibraryRoot'))mount();else renderResults($('engKnowledgeLibraryRoot'),$('engUse')?.value||'residential',Number($('engFloors')?.value||1),$('engKbSearch')?.value||'',$('engKbDiscipline')?.value||'all')},360)))}
  function recommend(use='residential',floors=1){const wanted=relevanceTags(use,Number(floors)||1),dd=USE_DISCIPLINES[use]||USE_DISCIPLINES.residential;return{sources:allSources().map(s=>({id:s.id,title:s.title,score:autoScore(s.tags||[],wanted,s.disciplines||[],dd)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,8),formulas:FORMULAS.map(f=>({id:f.id,title:f.title,score:autoScore(f.tags,wanted,[f.discipline],dd)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,6),mode:'TAG_AND_DISCIPLINE_METADATA_ONLY'}}
- const api={release:'v56',schemaVersion:1,disciplines:DISCIPLINES.map(([id,label])=>({id,label})),sources:SOURCES,formulas:FORMULAS,conflictGuards:CONFLICTS,runSelfTests,recommend,search:(q,discipline='all')=>{const words=tokens(q);return {sources:allSources().filter(s=>(discipline==='all'||(s.disciplines||[]).includes(discipline))&&scoreText(sourceText(s),q)>0).map(s=>s.id),formulas:FORMULAS.filter(f=>(discipline==='all'||f.discipline===discipline)&&scoreText([f.title,f.expression,f.units,f.assumptions,f.limits,f.tags.join(' '),D[f.discipline]].join(' '),q)>0).map(f=>f.id),mode:'KEYWORD_METADATA_ONLY'}},panelMap:PANEL_MAP,neoFeatureMap:NEO_FEATURE_MAP,unavailableNeoEngineIds:NEO_UNAVAILABLE};
+ const api={release:'v57',schemaVersion:2,statusVocabulary:{implementation:['NOT_IMPLEMENTED','PARTIALLY_IMPLEMENTED','IMPLEMENTED','DEPRECATED','INCOMPATIBLE','BLOCKED'],verification:['UNVERIFIED','PRELIMINARY','PARTIALLY_VERIFIED','VERIFIED_WITHIN_DEFINED_SCOPE','FAILED_VALIDATION','REQUIRES_EXTERNAL_DATA','REQUIRES_LICENSE'],approval:['NOT_REVIEWED','PENDING_PROFESSIONAL_REVIEW','APPROVED_BY_AUTHORIZED_REVIEWER','REJECTED','RELEASE_BLOCKED']},rankForProject,disciplines:DISCIPLINES.map(([id,label])=>({id,label})),sources:SOURCES,formulas:FORMULAS,conflictGuards:CONFLICTS,runSelfTests,recommend,search:(q,discipline='all')=>{const words=tokens(q);return {sources:allSources().filter(s=>(discipline==='all'||(s.disciplines||[]).includes(discipline))&&scoreText(sourceText(s),q)>0).map(s=>s.id),formulas:FORMULAS.filter(f=>(discipline==='all'||f.discipline===discipline)&&scoreText([f.title,f.expression,f.units,f.assumptions,f.limits,f.tags.join(' '),D[f.discipline]].join(' '),q)>0).map(f=>f.id),mode:'KEYWORD_METADATA_ONLY'}},panelMap:PANEL_MAP,neoFeatureMap:NEO_FEATURE_MAP,unavailableNeoEngineIds:NEO_UNAVAILABLE};
  window.TERRAVEX_ENGINEERING_KNOWLEDGE=api;
  if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()}
 })();
+
+/* TERRAVEX v57 · Internal background intelligence + design registry adapter.
+ * Runs inside existing Engineering Studio / Mansion Design panel containers.
+ * It does not alter deterministic calculations, create panels or certify designs.
+ */
+(()=>{'use strict';
+ const $=id=>typeof document!=='undefined'?document.getElementById(id):null;
+ const IMPLEMENTATION=['NOT_IMPLEMENTED','PARTIALLY_IMPLEMENTED','IMPLEMENTED','DEPRECATED','INCOMPATIBLE','BLOCKED'];
+ const VERIFICATION=['UNVERIFIED','PRELIMINARY','PARTIALLY_VERIFIED','VERIFIED_WITHIN_DEFINED_SCOPE','FAILED_VALIDATION','REQUIRES_EXTERNAL_DATA','REQUIRES_LICENSE'];
+ const APPROVAL=['NOT_REVIEWED','PENDING_PROFESSIONAL_REVIEW','APPROVED_BY_AUTHORIZED_REVIEWER','REJECTED','RELEASE_BLOCKED'];
+ const JOB_STORE='terravex.background-orchestrator.v1';
+ const CATALOG_MISSING='The specified 9-page Design Catalog PDF was not present in the supplied 125-file source ZIP or located in the searched Library. No PDF-derived catalogue entries have been invented.';
+ const CATEGORY_BY_ID={modern_mansion:'Modern / urban',penthouse:'Modern / urban',urban_apartment:'Modern / urban',classic_estate:'Classical / traditional',courtyard_house:'Classical / traditional',duplex_villa:'Flexible / multi-level',japanese_flexible:'Flexible / multi-level',tropical_villa:'Climate-responsive',biophilic_home:'Climate-responsive',resort_residence:'Climate-responsive'};
+ let jobs=[],latest=null,lastFingerprint='',timer=null,sequence=0;
+ const safe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const val=id=>{const e=$(id);return e?(e.type==='checkbox'?String(e.checked):String(e.value??'')):''};
+ function fingerprint(o){const s=JSON.stringify(o);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')}
+ function readPanelInputs(){
+  const out={};
+  try{
+   const nodes=Array.from(document.querySelectorAll('#page-engineering input[id], #page-engineering select[id], #page-engineering textarea[id], #tvxMansionStudio input[id], #tvxMansionStudio select[id], #tvxMansionStudio textarea[id]'));
+   nodes.sort((a,b)=>String(a.id).localeCompare(String(b.id))).forEach(el=>{
+    if(!el.id||/^engKb|^tvxDesignRegistry/.test(el.id))return;
+    out[el.id]=el.type==='checkbox'?!!el.checked:String(el.value??'');
+   });
+  }catch(_){/* Snapshot remains available with the core fields if DOM enumeration is unavailable. */}
+  return out;
+ }
+ function isTrackedInput(el){
+  if(!el||!el.id||!['INPUT','SELECT','TEXTAREA'].includes(String(el.tagName||'').toUpperCase()))return false;
+  if(/^engKb|^tvxDesignRegistry/.test(el.id))return false;
+  return !!el.closest?.('#page-engineering, #tvxMansionStudio');
+ }
+ function projectSnapshot(){
+  const studio=window.TERRAVEX_MANSION_STUDIO||{},selection=studio.getSelection?.()||{},inputRegister=studio.getInputRegister?.()||{},latestProject=studio.getLatest?.()||{};
+  const p={use:val('engUse')||latestProject.buildingUse||'residential',floors:Number(val('engFloors')||latestProject.levels||1),geometry:val('engGeometry'),layout:val('engLayoutStyle'),preset:val('tvxDesignPreset')||selection.presetId||'modern_mansion',analysisMode:val('tvxAnalysisMode')||'deep',jurisdiction:val('tvxMansionJurisdiction'),codeProfile:val('tvxMansionCodeProfile'),codeEdition:val('tvxMansionCodeEdition'),buildingUse:val('tvxMansionBuildingUse'),mansionLevels:Number(val('tvxMansionLevels')||0),shape:val('tvxMansionShape'),facade:val('tvxMansionFacadeStyle'),stair:val('tvxMansionStairType'),lift:val('tvxMansionLiftType'),configurationFingerprint:selection.configurationFingerprint||null,inputFingerprint:inputRegister.fingerprint||null,engineeringAndDesignInputs:readPanelInputs()};
+  p.fingerprint=fingerprint(p);return p;
+ }
+ function getMapping(p){
+  const kb=window.TERRAVEX_ENGINEERING_KNOWLEDGE||{},mansion=window.TERRAVEX_MANSION_STUDIO||{},preset=(mansion.designPresets||{})[p.preset];
+  const entries=[
+   {panelId:'page-engineering',name:'Engineering & Architecture Feasibility Studio',engine:'TERRAVEX_ENGINEERING_STUDIO',supported:!!window.TERRAVEX_ENGINEERING_STUDIO,inputs:['engFloors','engUse','engGeometry','engLayoutStyle'],concepts:['building typology','site envelope','massing','space programme'],methods:['calculate','makeAutoAssumptions'],outputs:['concept model','2D / 3D concept visual','HTML / DXF / JSON outputs'],implementationStatus:window.TERRAVEX_ENGINEERING_STUDIO?'IMPLEMENTED':'BLOCKED',verificationStatus:'PRELIMINARY',approvalStatus:'PENDING_PROFESSIONAL_REVIEW'},
+   {panelId:'engProjectBackgroundAnalysis',name:'Project Type & Storey Background Analysis',engine:'TERRAVEX_PROJECT_BACKGROUND_ANALYSIS + TERRAVEX_ENGINEERING_KNOWLEDGE',supported:!!kb,inputs:['engUse','engFloors','engGeometry'],concepts:['typology screening','background references','formula metadata'],methods:['rankForProject','recommend','search'],outputs:['read-only references','source provenance','screening status'],implementationStatus:kb?'IMPLEMENTED':'BLOCKED',verificationStatus:'PRELIMINARY',approvalStatus:'NOT_REVIEWED'},
+   {panelId:'tvxEngDepth',name:'Integrated Civil Engineering Analysis & Quantity System',engine:'TERRAVEX_CIVIL_ENGINEERING',supported:!!window.TERRAVEX_CIVIL_ENGINEERING,inputs:['tvxLoadFloors','tvxLoadArea','tvxDeadLoad','tvxLiveLoad','tvxGridX','tvxGridY','tvxFoundationType','tvxQa','tvxPileCapacity'],concepts:['preliminary gravity-load screening','representative frame analysis','foundation input checks','concrete / reinforcement / masonry quantities'],methods:['analyze','calculate','runSiteIntelligence','buildSheetDxf','reportObject'],outputs:['existing load / quantity monitor','A3 R12 DXF summary','HTML / JSON / CSV reports'],implementationStatus:window.TERRAVEX_CIVIL_ENGINEERING?'IMPLEMENTED':'BLOCKED',verificationStatus:'PRELIMINARY',approvalStatus:'PENDING_PROFESSIONAL_REVIEW'},
+   {panelId:'tvxMansionStudio',name:'Universal Building & Mansion Design Coordination Studio',engine:'TERRAVEX_MANSION_STUDIO',supported:!!mansion.runDesignPipeline,inputs:['tvxDesignPreset','tvxMansionLevels','tvxMansionShape','tvxMansionBuildingUse','code / stair / lift / facade inputs'],concepts:['selected design family','floor programme','vertical circulation','roof / facade','representative 2D frame','foundation / BBS screens'],methods:['applyDesignPreset','runDesignPipeline','getReport','exportDXF'],outputs:['existing visual monitor','schematic plans/elevations','JSON / CSV / HTML / DXF review outputs'],implementationStatus:mansion.runDesignPipeline?'IMPLEMENTED':'BLOCKED',verificationStatus:'PRELIMINARY',approvalStatus:'PENDING_PROFESSIONAL_REVIEW',selectedPreset:p.preset,selectedPresetAvailable:!!preset}
+  ];
+  return entries;
+ }
+ function classify(p){
+  const useMap={'residential':'architecture-building','duplex':'architecture-building','triplex':'architecture-building','commercial':'architecture-building','multinational':'architecture-building','education':'architecture-building','healthcare':'architecture-building','civic':'civil-structural','hotel':'architecture-building','mixeduse':'architecture-building','ecofriendly':'environmental-water','civilprotection':'civil-structural','industrial':'industrial-manufacturing'};
+  const supportedDisciplines=['civil-structural','architecture-building'];
+  return {problemType:p.use,storeyBand:p.floors<=5?'LOW_RISE':p.floors<=15?'MID_RISE':p.floors<=30?'HIGH_RISE':p.floors<=60?'VERY_TALL':'SPECIALIST_HEIGHT',primaryDiscipline:useMap[p.use]||'civil-structural',supportedExecutionDisciplines:supportedDisciplines,supportedPanelIds:['page-engineering','tvxEngDepth','tvxMansionStudio'],otherLibraryDisciplines:'KNOWLEDGE_ONLY / UNSUPPORTED_FOR_EXECUTION unless a real existing panel mapping is present'};
+ }
+ function conflictGate(p,retrieval){
+  const mismatch=(retrieval?.sources||[]).filter(s=>s.jurisdictionStatus==='JURISDICTION_METADATA_MISMATCH');
+  const unknown=(retrieval?.sources||[]).filter(s=>s.jurisdictionStatus==='SOURCE_JURISDICTION_UNKNOWN').length;
+  const hasCode=!!(p.codeProfile&&p.codeProfile!=='CUSTOM'&&p.jurisdiction);
+  return {status:mismatch.length?'CONFLICT_UNRESOLVED':!hasCode?'REQUIRES_EXTERNAL_DATA':'PRELIMINARY_NOT_CODE_VALIDATED',mismatchedSourceIds:mismatch.map(x=>x.id),sourceJurisdictionUnknownCount:unknown,selectedJurisdiction:p.jurisdiction||'NOT_SUPPLIED',selectedCodeProfile:p.codeProfile||'NOT_SUPPLIED',note:'No automatic code interpretation or formula conflict resolution is performed. Existing conflict guards remain review prompts; no formula is injected into a design calculation.',blocksBackgroundRecommendation:false,blocksSafetyCriticalKnowledgeUse:true};
+ }
+ function createJob(){
+  const p=projectSnapshot();if(lastFingerprint===p.fingerprint&&latest)return latest;
+  if(latest&&latest.fingerprint!==p.fingerprint){latest.jobStatus='STALE';latest.staleReason='One or more project / design / code inputs changed; downstream knowledge summary invalidated.'}
+  const t0=performance.now(),id='TVX-BG-'+new Date().toISOString().replace(/[-:.TZ]/g,'').slice(0,14)+'-'+(++sequence),stages=[];
+  const stage=(name,fn,dependsOn=[])=>{const start=performance.now();try{const result=fn();stages.push({name,dependsOn,status:'COMPLETED',durationMs:Number((performance.now()-start).toFixed(2))});return result}catch(e){stages.push({name,dependsOn,status:'FAILED',durationMs:Number((performance.now()-start).toFixed(2)),error:String(e.message||e)});throw e}};
+  let job;
+  try{
+   const snapshot=stage('INPUT_SNAPSHOT',()=>p);
+   const problem=stage('ENGINEERING_PROBLEM_CLASSIFICATION',()=>classify(snapshot),['INPUT_SNAPSHOT']);
+   const mapping=stage('EXISTING_PANEL_CAPABILITY_MAPPING',()=>getMapping(snapshot),['INPUT_SNAPSHOT','ENGINEERING_PROBLEM_CLASSIFICATION']);
+   const kb=window.TERRAVEX_ENGINEERING_KNOWLEDGE;
+   const retrieval=stage('KNOWLEDGE_RETRIEVAL_AND_METADATA_RANKING',()=>kb?.rankForProject?kb.rankForProject(snapshot):{sources:[],formulas:[],safetyGate:{status:'BLOCKED',reason:'Knowledge ranking API unavailable'}},['ENGINEERING_PROBLEM_CLASSIFICATION']);
+   const conflicts=stage('FORMULA_CODE_AND_SOURCE_CONFLICT_GATE',()=>conflictGate(snapshot,retrieval),['KNOWLEDGE_RETRIEVAL_AND_METADATA_RANKING']);
+   const design=stage('EXISTING_DESIGN_GENERATOR_CAPABILITY_CHECK',()=>{const m=window.TERRAVEX_MANSION_STUDIO||{},preset=(m.designPresets||{})[snapshot.preset],available=!!preset&&typeof m.applyDesignPreset==='function'&&typeof m.runDesignPipeline==='function';return{selectedPreset:snapshot.preset,label:preset?.label||'Unknown preset',generatorAvailable:available,generator:'Existing applyDesignPreset + runDesignPipeline only',status:available?'EXISTING_PRESET_GENERATOR_AVAILABLE':'UNSUPPORTED_FOR_EXECUTION'};},['EXISTING_PANEL_CAPABILITY_MAPPING']);
+   const duration=Number((performance.now()-t0).toFixed(2));
+   job={schemaVersion:1,engineVersion:'v57',jobId:id,fingerprint:p.fingerprint,createdAt:new Date().toISOString(),jobStatus:'COMPLETED_READ_ONLY',stages,durationMs:duration,project:snapshot,classification:problem,panelMappings:mapping,retrieval,conflictGate:conflicts,designCapability:design,status:{implementationStatus:'PARTIALLY_IMPLEMENTED',verificationStatus:'PRELIMINARY',approvalStatus:'NOT_REVIEWED'},limits:['Browser-local synchronous metadata workflow only; no server/cloud queue or autonomous worker.','No external source fetch, semantic embedding, PDF parsing, formula execution or structural calculation is performed by this orchestrator.','Knowledge records are read-only recommendations and cannot alter deterministic engineering calculations.','Professional approval remains outside this software.']};
+  }catch(e){job={jobId:id,fingerprint:p.fingerprint,createdAt:new Date().toISOString(),jobStatus:'FAILED',stages,error:String(e.message||e),status:{implementationStatus:'PARTIALLY_IMPLEMENTED',verificationStatus:'FAILED_VALIDATION',approvalStatus:'RELEASE_BLOCKED'}}}
+  jobs.unshift(job);jobs=jobs.slice(0,30);latest=job;lastFingerprint=p.fingerprint;persist();renderStatus();return job;
+ }
+ function restoreStoredJobs(){
+  try{
+   const saved=JSON.parse(localStorage.getItem(JOB_STORE)||'null');
+   if(!saved||saved.schemaVersion!==1||!Array.isArray(saved.jobs))return;
+   jobs=saved.jobs.slice(0,20).filter(j=>j&&typeof j.jobId==='string'&&typeof j.fingerprint==='string'&&j.status&&typeof j.status==='object').map(j=>({schemaVersion:1,engineVersion:String(j.engineVersion||'unknown').slice(0,20),jobId:j.jobId.slice(0,100),fingerprint:j.fingerprint.slice(0,40),createdAt:String(j.createdAt||'').slice(0,40),jobStatus:String(j.jobStatus||'RESTORED_SUMMARY').slice(0,40),durationMs:Number.isFinite(Number(j.durationMs))?Number(j.durationMs):null,status:{implementationStatus:IMPLEMENTATION.includes(j.status.implementationStatus)?j.status.implementationStatus:'PARTIALLY_IMPLEMENTED',verificationStatus:VERIFICATION.includes(j.status.verificationStatus)?j.status.verificationStatus:'UNVERIFIED',approvalStatus:APPROVAL.includes(j.status.approvalStatus)?j.status.approvalStatus:'NOT_REVIEWED'},stages:Array.isArray(j.stageNames)?j.stageNames.slice(0,20).map(x=>({name:String(x?.name||'').slice(0,100),status:String(x?.status||'').slice(0,40),dependsOn:Array.isArray(x?.dependsOn)?x.dependsOn.slice(0,10).map(y=>String(y).slice(0,100)):[]})):[],restoredSummary:true}));
+   sequence=jobs.length;
+  }catch(_){jobs=[];sequence=0;}
+ }
+ function persist(){try{localStorage.setItem(JOB_STORE,JSON.stringify({schemaVersion:1,updatedAt:new Date().toISOString(),jobs:jobs.slice(0,20).map(j=>({engineVersion:j.engineVersion||'v57',jobId:j.jobId,fingerprint:j.fingerprint,createdAt:j.createdAt,jobStatus:j.jobStatus,durationMs:j.durationMs,status:j.status,stageNames:(j.stages||[]).map(s=>({name:s.name,status:s.status,dependsOn:s.dependsOn||[]}))}))}));}catch(_){/* Browser storage may be blocked/full; in-memory workflow remains available. */}}
+ restoreStoredJobs();
+ function renderStatus(){
+  const host=$('tvxBackgroundOrchestrationStatus');if(!host||!latest)return;
+  const p=latest.project||{},r=latest.retrieval||{},c=latest.conflictGate||{},d=latest.designCapability||{},s=latest.status||{};
+  host.innerHTML='<div class="tvx-bg-orch-head"><b>NEO-ENGINE 99 BACKGROUND SERVICES · TERRAVEX EXISTING-PANEL ADAPTER</b><span>'+safe(latest.jobStatus)+'</span></div>'+
+   '<div class="tvx-bg-orch-grid"><div><small>IMPLEMENTATION</small><b>'+safe(s.implementationStatus||'—')+'</b></div><div><small>VERIFICATION</small><b>'+safe(s.verificationStatus||'—')+'</b></div><div><small>APPROVAL</small><b>'+safe(s.approvalStatus||'—')+'</b></div><div><small>JOB / LATENCY</small><b>'+safe(latest.jobId)+' · '+safe(String(latest.durationMs??'—'))+' ms</b></div></div>'+
+   '<p><b>Context:</b> '+safe(p.use||'—')+' · '+safe(String(p.floors||'—'))+' storeys · '+safe(p.preset||'—')+' · '+safe(p.jurisdiction||'jurisdiction not supplied')+' / '+safe(p.codeProfile||'code not selected')+'</p>'+
+   '<p><b>Knowledge retrieval:</b> '+safe(String((r.sources||[]).length))+' ranked source metadata records · '+safe(String((r.formulas||[]).length))+' formula candidates · '+safe(r.rankingMethod||'ranking unavailable')+'</p>'+
+   '<p><b>Design generator:</b> '+safe(d.status||'not assessed')+' · '+safe(d.label||'')+' · <b>Conflict gate:</b> '+safe(c.status||'not assessed')+'</p>'+
+   '<p class="tvx-bg-orch-limit">Read-only recommendation workflow. It does not execute engineering formulas, overwrite panel calculations, certify code compliance or approve construction. Changed inputs mark the previous knowledge job STALE.</p>';
+ }
+ function registry(){const m=window.TERRAVEX_MANSION_STUDIO||{},presets=m.designPresets||{};return Object.entries(presets).map(([id,p])=>{const generatorAvailable=typeof m.applyDesignPreset==='function'&&typeof m.runDesignPipeline==='function';return {id,name:p.label||id,category:CATEGORY_BY_ID[id]||'Existing / unclassified',generatorKey:id,generatorAvailable,configuration:{shape:p.shape||null,room:p.room||null,facade:p.facade||null,stair:p.stair||null,window:p.window||null,roof:p.roof||null,glazing:p.glazing??null,shade:p.shade??null},provenance:'architecture-form-studio.js · existing DESIGN_PRESETS configuration',implementationStatus:generatorAvailable?'IMPLEMENTED':'BLOCKED',verificationStatus:'PRELIMINARY',approvalStatus:'PENDING_PROFESSIONAL_REVIEW'};});}
+ function renderRegistry(){
+  const host=$('tvxDesignRegistryResults');if(!host)return;
+  const all=registry(),q=String(val('tvxDesignRegistrySearch')).toLowerCase().trim(),cat=val('tvxDesignRegistryCategory')||'all';
+  const rows=all.filter(x=>(cat==='all'||x.category===cat)&&(!q||[x.id,x.name,x.category,Object.values(x.configuration).join(' ')].join(' ').toLowerCase().includes(q)));
+  host.innerHTML=rows.length?'<div class="tvx-design-registry-grid">'+rows.map(x=>'<article class="tvx-design-registry-item"><div><b>'+safe(x.name)+'</b><small>'+safe(x.category)+' · '+safe(x.id)+'</small></div><p>Shape: '+safe(x.configuration.shape||'—')+' · Room: '+safe(x.configuration.room||'—')+' · Facade: '+safe(x.configuration.facade||'—')+'<br>Stair: '+safe(x.configuration.stair||'—')+' · Window: '+safe(x.configuration.window||'—')+' · Roof: '+safe(x.configuration.roof||'—')+'</p><button type="button" data-tvxd-select="'+safe(x.id)+'" '+(!x.generatorAvailable?'disabled':'')+'>Use existing generator</button><small>'+safe(x.implementationStatus)+' / '+safe(x.verificationStatus)+' / '+safe(x.approvalStatus)+'</small></article>').join('')+'</div>':'<p class="tvx-design-registry-empty">No existing source-defined preset matches this search.</p>';
+  const count=$('tvxDesignRegistryCount');if(count)count.textContent=String(all.length)+' existing code-defined presets';
+  const gate=$('tvxDesignCatalogSourceGate');if(gate)gate.innerHTML='<b>PDF DESIGN CATALOG STATUS: BLOCKED · SOURCE FILE MISSING</b><p>'+safe(CATALOG_MISSING)+'</p><p>The source code currently exposes '+all.length+' existing generated design presets. The PDF-requested staircase/window/future-structure catalog entries are not counted as present, selectable or generated.</p><div>Catalog implementation: BLOCKED · Verification: UNVERIFIED · Approval: RELEASE_BLOCKED</div>';
+ }
+ function exportRegistry(){const m=window.TERRAVEX_MANSION_STUDIO||{},data={schemaVersion:1,exportedAt:new Date().toISOString(),registrySource:'Existing project source only',entries:registry(),missingSource:{required:'9-page Design Catalog PDF',status:'BLOCKED_MISSING_SOURCE_PDF',expectedContentFromRequest:['all regular building concepts','20 staircase designs','20 window designs','120 future-oriented structural concepts in 8 categories'],entriesCreatedFromMissingPDF:0},warning:'This export contains only the ten existing source-defined presets found in architecture-form-studio.js. It is not the requested complete 9-page PDF catalogue; no missing design names or generators have been fabricated.'};try{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TERRAVEX-existing-design-registry-v57.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){const host=$('tvxDesignCatalogSourceGate');if(host)host.textContent='Registry export failed: '+String(e.message||e)}}
+ function schedule(){if(timer)clearTimeout(timer);if(latest){latest.jobStatus='STALE';renderStatus()}timer=setTimeout(()=>{timer=null;createJob()},180)}
+ function init(){
+  renderRegistry();createJob();
+  $('tvxDesignRegistrySearch')?.addEventListener('input',renderRegistry);$('tvxDesignRegistryCategory')?.addEventListener('change',renderRegistry);
+  $('tvxDesignRegistryResults')?.addEventListener('click',e=>{const b=e.target.closest('[data-tvxd-select]');if(!b)return;const id=b.dataset.tvxdSelect,select=$('tvxDesignPreset');if(!select||!Object.prototype.hasOwnProperty.call(window.TERRAVEX_MANSION_STUDIO?.designPresets||{},id))return;select.value=id;select.dispatchEvent(new Event('change',{bubbles:true}));schedule();});
+  $('tvxDesignRegistryExport')?.addEventListener('click',exportRegistry);
+  document.addEventListener('input',e=>{if(isTrackedInput(e.target))schedule()},true);document.addEventListener('change',e=>{if(isTrackedInput(e.target))schedule()},true);
+  // The same existing design selector is the generator entry point; no new panel route is created.
+  if(window.MutationObserver&&$('tvxDesignSelectionMonitor')){const mo=new MutationObserver(()=>{const h=$('tvxDesignSelectionMonitor');if(h&&!h.dataset.bgObs){h.dataset.bgObs='1';schedule()}});mo.observe($('tvxDesignSelectionMonitor'),{childList:true,subtree:true});}
+ }
+ const api={release:'v57',statusVocabulary:{implementation:IMPLEMENTATION,verification:VERIFICATION,approval:APPROVAL},getLatest:()=>latest,getJobs:()=>jobs.slice(),snapshot:projectSnapshot,run:createJob,schedule,registry,exportRegistry,refreshRegistry:renderRegistry,catalogStatus:{implementationStatus:'BLOCKED',verificationStatus:'UNVERIFIED',approvalStatus:'RELEASE_BLOCKED',reason:CATALOG_MISSING},panelMap:['page-engineering','engProjectBackgroundAnalysis','tvxMansionStudio','tvxDesignSelectionMonitor','tvxEngDepth','tvxMansionFrameRun']};
+ window.TERRAVEX_BACKGROUND_ORCHESTRATOR=api;
+ if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()}
+})();
+
