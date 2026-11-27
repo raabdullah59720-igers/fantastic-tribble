@@ -66,3 +66,45 @@
 #engPlanStatus{color:#7bd8c8;font:9px ui-monospace,monospace;letter-spacing:.04em}
 @media(max-width:1100px){.eng-quick-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.eng-quick-input-grid{grid-template-columns:1fr}.eng-plan-card canvas{min-height:210px}}
+
+
+/* TERRAVEX v55 · Project type / storey background analysis — scoped to Engineering panel. */
+.eng-bg-analysis{margin-top:16px;padding:16px;border:1px solid rgba(73,160,193,.25);border-radius:16px;background:linear-gradient(145deg,rgba(11,34,52,.82),rgba(7,21,34,.94));color:var(--text,#e8f4f8);box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.eng-bg-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.eng-bg-eyebrow{display:block;color:#69c9d9;font-size:.68rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:5px}
+.eng-bg-heading h3{font-size:1.05rem;line-height:1.3;margin:0 0 5px;color:#f1f8fb}
+.eng-bg-heading p{font-size:.78rem;line-height:1.5;color:#a9c2ce;margin:0;max-width:760px}
+.eng-bg-status{display:inline-flex;align-items:center;justify-content:center;max-width:290px;padding:6px 9px;border-radius:999px;border:1px solid rgba(73,191,159,.34);background:rgba(34,132,112,.12);color:#8ce3cd;font-size:.62rem;font-weight:800;letter-spacing:.055em;text-align:center}
+.eng-bg-status.blocked{color:#ffd29a;border-color:rgba(237,169,84,.4);background:rgba(154,91,25,.15)}
+.eng-bg-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.eng-bg-meta>div{min-width:0;padding:11px;border:1px solid rgba(109,164,187,.18);border-radius:11px;background:rgba(6,19,31,.48)}
+.eng-bg-meta small,.eng-bg-meta span{display:block;color:#98b3c0;font-size:.64rem;line-height:1.4}
+.eng-bg-meta small{font-weight:800;letter-spacing:.07em;margin-bottom:5px}
+.eng-bg-meta b{display:block;color:#e9f7fb;font-size:.88rem;line-height:1.35;overflow-wrap:anywhere;margin-bottom:3px}
+.eng-bg-scope{border:1px solid rgba(70,180,197,.22);border-left:3px solid #39b4c8;border-radius:10px;padding:12px 13px;margin:12px 0 15px;background:rgba(10,44,60,.32)}
+.eng-bg-scope>b{display:block;color:#8ddde4;font-size:.68rem;letter-spacing:.09em;margin-bottom:5px}
+.eng-bg-scope>span{display:block;color:#e3f0f4;font-size:.81rem;line-height:1.5}
+.eng-bg-scope p{color:#a5bec9;font-size:.72rem;line-height:1.55;margin:8px 0 0}
+.eng-bg-status-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.eng-bg-status-row span{font-size:.59rem;font-weight:800;letter-spacing:.04em;color:#afcbd5;border:1px solid rgba(120,165,184,.24);background:rgba(7,20,32,.42);padding:5px 7px;border-radius:7px}
+.eng-bg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.eng-bg-section{min-width:0;padding:12px 13px;border:1px solid rgba(104,154,178,.18);border-radius:11px;background:rgba(5,18,30,.45)}
+.eng-bg-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.eng-bg-section h4{margin:0;color:#dff3f8;font-size:.77rem;line-height:1.4}
+.eng-bg-section-head span{flex-shrink:0;color:#8eb5c3;font-size:.56rem;font-weight:800;letter-spacing:.04em}
+.eng-bg-section ul,.eng-bg-boundaries ul{margin:0;padding-left:17px}
+.eng-bg-section li,.eng-bg-boundaries li{color:#b9cbd3;font-size:.7rem;line-height:1.55;margin:0 0 6px}
+.eng-bg-section li:last-child,.eng-bg-boundaries li:last-child{margin-bottom:0}
+.eng-bg-band{display:grid;grid-template-columns:minmax(180px,.75fr) minmax(0,2fr);gap:14px;align-items:start;margin-top:11px;padding:13px;border-radius:11px;border:1px solid rgba(224,170,82,.28);background:rgba(112,72,20,.12)}
+.eng-bg-band small{display:block;color:#e8bd79;font-size:.61rem;font-weight:800;letter-spacing:.08em;margin-bottom:5px}
+.eng-bg-band h4{margin:0;color:#ffe4b7;font-size:.82rem}
+.eng-bg-band p{margin:0;color:#d2c3a8;font-size:.72rem;line-height:1.6}
+.eng-bg-evidence{margin-top:10px}
+.eng-bg-evidence .eng-bg-section{border-color:rgba(216,164,92,.22)}
+.eng-bg-evidence .eng-bg-section-head span{color:#e8bd79}
+.eng-bg-boundaries{margin-top:10px;padding:12px 13px;border:1px solid rgba(210,129,96,.25);border-radius:11px;background:rgba(87,38,31,.15)}
+.eng-bg-boundaries>b{display:block;color:#f0bb9f;font-size:.67rem;letter-spacing:.08em;margin-bottom:8px}
+.eng-bg-boundaries small{display:block;margin-top:9px;color:#d5a995;font-size:.65rem;line-height:1.5}
+.eng-bg-blocker{padding:12px;border:1px solid rgba(224,170,82,.3);border-radius:10px;color:#e5c89c;background:rgba(112,72,20,.15);font-size:.76rem;line-height:1.5}
+@media(max-width:760px){.eng-bg-heading{flex-direction:column}.eng-bg-status{max-width:100%}.eng-bg-grid{grid-template-columns:1fr}.eng-bg-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.eng-bg-band{grid-template-columns:1fr;gap:7px}}
+@media(max-width:420px){.eng-bg-analysis{padding:11px}.eng-bg-meta{grid-template-columns:1fr 1fr;gap:6px}.eng-bg-meta>div{padding:9px}.eng-bg-meta b{font-size:.78rem}.eng-bg-section{padding:10px}.eng-bg-section li,.eng-bg-boundaries li{font-size:.67rem}}
