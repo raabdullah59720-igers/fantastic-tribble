@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=63">
+<link rel="stylesheet" href="advanced-workbench.css?v=65">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
 <link rel="stylesheet" href="architecture-form-studio.css?v=61">
 <link rel="stylesheet" href="hazard-intelligence.css">
@@ -1136,6 +1136,16 @@
         </div>
         <div class="eng-safe-typology-note"><b>SAFE INFRASTRUCTURE SCOPE</b><span>Military-base, weapons, force-protection and combat-operational designs are not supported. Choose <strong>Civil protection & emergency logistics campus</strong> for public emergency coordination, community shelter, first-aid, training and relief logistics.</span></div>
         <div class="eng-auto-assumptions" id="engAutoSummary" role="status" aria-live="polite"><b>AUTO-DESIGN ASSUMPTIONS</b><span>Choose storeys and a civilian building type. Terravex will estimate a conceptual plot, footprint, floor plate, height and planning area.</span></div>
+        <div class="eng-manual-dimension-card" id="tvxManualDimensionCard">
+          <label class="eng-manual-dimension-toggle"><input type="checkbox" id="tvxManualDimensionsEnabled"> <span><b>Use user-entered project dimensions</b><small>Enable for dimensions taken from your own survey / architectural drawings. The app will use these values, but will not independently certify them.</small></span></label>
+          <div class="eng-manual-dimension-fields" id="tvxManualDimensionFields" hidden>
+            <div class="field"><label id="tvxManualDimALabel" for="tvxManualDimA">Plot length X (m)</label><input id="tvxManualDimA" type="number" min="0.1" max="100000" step="0.01" inputmode="decimal" value="40"></div>
+            <div class="field" id="tvxManualDimBField"><label id="tvxManualDimBLabel" for="tvxManualDimB">Plot width Y (m)</label><input id="tvxManualDimB" type="number" min="0.1" max="100000" step="0.01" inputmode="decimal" value="32"></div>
+            <div class="field"><label for="tvxManualFloorHeight">Floor-to-floor height (m)</label><input id="tvxManualFloorHeight" type="number" min="2" max="8" step="0.01" inputmode="decimal" value="3.3"></div>
+            <div class="field"><label for="tvxManualCoverage">Site coverage (%)</label><input id="tvxManualCoverage" type="number" min="1" max="100" step="0.1" inputmode="decimal" value="40"></div>
+          </div>
+          <p class="eng-manual-dimension-note">When disabled, Terravex typology assumptions are used. When enabled, entered dimensions drive the calculated plan, elevation, model and DXF dimensions. User-entered values remain <b>UNVERIFIED INPUTS</b> until checked against a site survey and approved project drawings.</p>
+        </div>
         <div class="eng-bg-analysis" id="engProjectBackgroundAnalysis" aria-live="polite" aria-label="Dynamic project type and storey background analysis"><div class="eng-bg-blocker">Loading the selected project-type background profile…</div></div>
         <div class="eng-satellite-context" id="engSatelliteContext">
           <div><b>OPTIONAL SATELLITE SITE CONTEXT</b><span>Only the current 3D Earth camera centre is used after you explicitly select it. Satellite imagery can indicate broad land cover and terrain context; it cannot identify legal plot boundaries or subsurface conditions.</span><small id="engSatelliteStatus">SITE NOT SELECTED · NO SITE-SPECIFIC SATELLITE DATA REQUESTED</small><div id="engSatellitePreview" class="eng-satellite-preview" hidden></div></div>
@@ -1240,7 +1250,7 @@
           <aside class="tvx-pdf-cat-dock" id="tvxDesignOutputDock" aria-label="Persistent selected-design visual and report monitor">
             <div class="tvx-output-dock-head">
               <div><b>LIVE OUTPUT MONITOR</b><span id="tvxDockSelectedDesign">Awaiting design selection</span></div>
-              <div class="tvx-output-dock-head-actions"><span id="tvxDockProjectContext">Project / storeys not yet applied</span><button class="btn small-button" type="button" id="tvxDockCollapse" aria-expanded="true">Minimise</button></div>
+              <div class="tvx-output-dock-head-actions"><span id="tvxDockProjectContext">Project / storeys not yet applied</span><button class="btn small-button" type="button" id="tvxDockExpand" aria-pressed="false">Expand monitor</button><button class="btn small-button" type="button" id="tvxDockCollapse" aria-expanded="true">Minimise</button></div>
             </div>
             <div class="tvx-output-dock-actions">
               <button class="btn primary" type="button" id="tvxDockExportMassingDxf" disabled>↓ 3D AutoCAD DXF</button>
@@ -1717,7 +1727,7 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=63" defer></script>
+<script src="advanced-workbench.js?v=65" defer></script>
 <script src="engineering-depth-system.js?v=48" defer></script>
 <script src="architecture-form-studio.js?v=63" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>

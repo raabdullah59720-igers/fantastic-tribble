@@ -236,3 +236,23 @@
 .tvx-pdf-cat-dock.tvx-dock-collapsed>:not(.tvx-output-dock-head){display:none!important}
 .tvx-pdf-cat-dock .tvx-output-dock-head{position:sticky;top:0;z-index:2;background:linear-gradient(150deg,rgba(5,23,37,.99),rgba(4,15,27,.99))}
 @media(max-width:760px){.tvx-pdf-cat-dock.tvx-dock-collapsed{max-height:58px!important}}
+
+/* v65: dimensional schedules in every catalog output + full-screen dock expansion. */
+.tvx-cat-measurement-register{margin:14px 0;padding:13px;border:1px solid rgba(95,174,194,.38);border-radius:10px;background:linear-gradient(145deg,rgba(7,31,46,.96),rgba(5,19,31,.98));color:#dcecf1}
+.tvx-cat-measurement-register h5,.tvx-cat-measurement-register h6{margin:7px 0 9px;color:#9fe0e8;letter-spacing:.055em}
+.tvx-cat-measurement-register h6{font-size:.7rem}
+.tvx-cat-measurement-provenance{font-size:.67rem;line-height:1.55;color:#bed0d8}
+.tvx-cat-measurement-register table{width:100%;border-collapse:collapse;font-size:.62rem;min-width:670px}
+.tvx-cat-measurement-register th,.tvx-cat-measurement-register td{padding:7px 8px;border-bottom:1px solid rgba(118,164,180,.18);text-align:left;vertical-align:top}
+.tvx-cat-measurement-register th{color:#9cd7e0;background:rgba(23,62,79,.7);position:sticky;top:0}
+.tvx-cat-measurement-register td:nth-child(2){font-family:ui-monospace,monospace;color:#eef8fb;white-space:nowrap}
+.tvx-cat-measurement-warning{margin-top:10px;padding:9px;border-left:3px solid #d2a15c;background:rgba(111,74,28,.15);font-size:.64rem;line-height:1.55;color:#f1d7b0}
+.tvx-cat-level-register{margin-top:10px;border:1px solid rgba(114,173,191,.25);border-radius:7px;padding:8px}
+.tvx-cat-level-register summary{cursor:pointer;color:#b8e6ea;font-size:.68rem;font-weight:700}
+.tvx-cat-measurement-error{border-color:rgba(203,121,86,.55)}
+.tvx-pdf-cat-dock.tvx-dock-expanded{position:fixed!important;inset:12px!important;z-index:2200!important;width:auto!important;max-width:none!important;height:calc(100vh - 24px)!important;max-height:calc(100vh - 24px)!important;overflow:auto!important;overscroll-behavior:contain!important;padding:14px!important;border:1px solid rgba(107,204,221,.65)!important;box-shadow:0 20px 70px rgba(0,0,0,.72)!important;background:linear-gradient(150deg,rgba(5,23,37,.995),rgba(4,15,27,.995))!important}
+.tvx-pdf-cat-dock.tvx-dock-expanded .tvx-output-dock-head{position:sticky;top:0;z-index:5}
+.tvx-pdf-cat-dock.tvx-dock-expanded .tvx-design-viewer-dock-slot,.tvx-pdf-cat-dock.tvx-dock-expanded .eng-design-catalog-monitor{display:block!important}
+.tvx-pdf-cat-dock.tvx-dock-expanded .eng-three-model-stage{height:min(58vh,680px)!important;min-height:360px!important}
+.tvx-pdf-cat-dock.tvx-dock-expanded .tvx-cat-view-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.tvx-pdf-cat-dock.tvx-dock-expanded{inset:6px!important;left:6px!important;right:6px!important;top:6px!important;bottom:6px!important;height:calc(100dvh - 12px)!important;max-height:calc(100dvh - 12px)!important;width:auto!important}.tvx-pdf-cat-dock.tvx-dock-expanded .eng-three-model-stage{height:42vh!important;min-height:260px!important}.tvx-pdf-cat-dock.tvx-dock-expanded .tvx-cat-view-grid{grid-template-columns:1fr}}
