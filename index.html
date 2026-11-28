@@ -12,9 +12,9 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css">
+<link rel="stylesheet" href="advanced-workbench.css?v=67">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
-<link rel="stylesheet" href="architecture-form-studio.css?v=55">
+<link rel="stylesheet" href="architecture-form-studio.css?v=61">
 <link rel="stylesheet" href="hazard-intelligence.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1129,13 +1129,24 @@
   <div class="eng-layout">
     <div class="eng-input-column">
       <div class="card eng-card">
-        <div class="card-head"><div><h3>01 / PROJECT TYPE & STOREY INPUT</h3><p class="tiny">Choose storeys, civilian building typology and preferred plot geometry. Site dimensions are automatically assumed and shown transparently below.</p></div><span class="badge">INPUTS</span></div>
+        <div class="card-head"><div><h3>01 / PROJECT TYPE & STOREY INPUT</h3><p class="tiny">Choose storeys, civilian building type and plot geometry, then select any PDF design by category. The selected concept and available project outputs appear in this existing monitor; assumed inputs remain labelled.</p></div><span class="badge">INPUTS</span></div>
         <div class="eng-quick-input-grid">
           <div class="field eng-primary-input"><label for="engFloors">01 · Number of storeys (1–100)</label><input id="engFloors" type="number" min="1" max="100" step="1" value="8" inputmode="numeric" aria-describedby="engInputHint"></div>
           <div class="field eng-primary-input"><label for="engUse">02 · Civilian infrastructure / building type</label><select id="engUse"><option value="residential">Residential building</option><option value="duplex">Duplex residential typology (minimum 2 storeys)</option><option value="triplex">Triplex residential typology (minimum 3 storeys)</option><option value="commercial">Commercial / office building</option><option value="multinational">Multinational corporate campus (civilian)</option><option value="education">Education building</option><option value="healthcare">Healthcare building</option><option value="civic">Civic / community building</option><option value="hotel">Hotel / hospitality building</option><option value="mixeduse">Mixed-use building</option><option value="ecofriendly">Eco-friendly sustainable building</option><option value="civilprotection">Civil protection & emergency logistics campus</option><option value="industrial">Non-hazardous industrial building</option></select></div><div class="field eng-primary-input"><label for="engGeometry">03 · Plot / footprint geometry</label><select id="engGeometry"><option value="rectangle">Rectangle</option><option value="square">Square</option><option value="circle">Circular</option><option value="triangle">Triangular · regular</option><option value="pentagon">Pentagonal · regular</option><option value="octagon">Octagonal · regular</option></select></div><div class="field eng-primary-input"><label for="engLayoutStyle">04 · 2D floor-plan arrangement</label><select id="engLayoutStyle"><option value="auto">Auto by infrastructure type</option><option value="central-core">Central service core</option><option value="linear">Linear / wing arrangement</option></select></div>
         </div>
         <div class="eng-safe-typology-note"><b>SAFE INFRASTRUCTURE SCOPE</b><span>Military-base, weapons, force-protection and combat-operational designs are not supported. Choose <strong>Civil protection & emergency logistics campus</strong> for public emergency coordination, community shelter, first-aid, training and relief logistics.</span></div>
         <div class="eng-auto-assumptions" id="engAutoSummary" role="status" aria-live="polite"><b>AUTO-DESIGN ASSUMPTIONS</b><span>Choose storeys and a civilian building type. Terravex will estimate a conceptual plot, footprint, floor plate, height and planning area.</span></div>
+        <div class="eng-manual-dimension-card" id="tvxManualDimensionCard">
+          <label class="eng-manual-dimension-toggle"><input type="checkbox" id="tvxManualDimensionsEnabled"> <span><b>Use user-entered project dimensions</b><small>Enable for dimensions taken from your own survey / architectural drawings. The app will use these values, but will not independently certify them.</small></span></label>
+          <div class="eng-manual-dimension-fields" id="tvxManualDimensionFields" hidden>
+            <div class="field"><label id="tvxManualDimALabel" for="tvxManualDimA">Plot length X (m)</label><input id="tvxManualDimA" type="number" min="0.1" max="100000" step="0.01" inputmode="decimal" value="40"></div>
+            <div class="field" id="tvxManualDimBField"><label id="tvxManualDimBLabel" for="tvxManualDimB">Plot width Y (m)</label><input id="tvxManualDimB" type="number" min="0.1" max="100000" step="0.01" inputmode="decimal" value="32"></div>
+            <div class="field"><label for="tvxManualFloorHeight">Floor-to-floor height (m)</label><input id="tvxManualFloorHeight" type="number" min="2" max="8" step="0.01" inputmode="decimal" value="3.3"></div>
+            <div class="field"><label for="tvxManualCoverage">Site coverage (%)</label><input id="tvxManualCoverage" type="number" min="1" max="100" step="0.1" inputmode="decimal" value="40"></div>
+          </div>
+          <p class="eng-manual-dimension-note">When disabled, Terravex typology assumptions are used. When enabled, entered dimensions drive the calculated plan, elevation, model and DXF dimensions. User-entered values remain <b>UNVERIFIED INPUTS</b> until checked against a site survey and approved project drawings.</p>
+        </div>
+        <div class="eng-bg-analysis" id="engProjectBackgroundAnalysis" aria-live="polite" aria-label="Dynamic project type and storey background analysis"><div class="eng-bg-blocker">Loading the selected project-type background profile…</div></div>
         <div class="eng-satellite-context" id="engSatelliteContext">
           <div><b>OPTIONAL SATELLITE SITE CONTEXT</b><span>Only the current 3D Earth camera centre is used after you explicitly select it. Satellite imagery can indicate broad land cover and terrain context; it cannot identify legal plot boundaries or subsurface conditions.</span><small id="engSatelliteStatus">SITE NOT SELECTED · NO SITE-SPECIFIC SATELLITE DATA REQUESTED</small><div id="engSatellitePreview" class="eng-satellite-preview" hidden></div></div>
           <button class="btn" id="engUseEarthContext" type="button">Use current 3D Earth view centre</button>
@@ -1177,10 +1188,10 @@
     </div>
     <div class="eng-visual-column">
       <div class="card eng-visual-card">
-        <div class="card-head"><div><h3>03 / LIVE 3D CONCEPT MASSING</h3><p class="tiny">Animated massing preview plus optional true 3D extrusion on the shared Cesium Earth · not a structural model</p></div><span class="badge sim">CONCEPT DIGITAL TWIN</span></div>
+        <div class="card-head"><div><h3>03 / LIVE 3D CONCEPT MASSING</h3><p class="tiny">Interactive Three.js building model from current Project Type + Storeys + selected catalog design · drag to orbit / scroll to zoom · concept only</p></div><span class="badge sim">INTERACTIVE CONCEPT MODEL · NOT A DIGITAL TWIN</span></div>
         <div class="eng-visual-toolbar"><label for="engRenderMode">Visual style</label><select id="engRenderMode"><option value="glass">Glass / premium</option><option value="solid">Architectural solid</option><option value="wire">Wireframe</option></select><label class="eng-toggle"><input id="engAutoRotate" type="checkbox" checked> Auto rotate</label><button class="btn small-button" id="engViewReset">Reset view</button></div>
-        <canvas id="engMassCanvas" width="1100" height="660" aria-label="Rotating three-dimensional conceptual building massing with site outline and floor divisions"></canvas>
-        <div class="eng-canvas-footer"><span id="engVisualShape">RECTANGULAR MASSING</span><span id="engVisualFloors">8 STOREYS</span><span id="engVisualHeight">26.40 M</span><span>NO STRUCTURAL MEMBERS</span></div>
+        <div id="engThreeModelStatus" class="eng-three-model-status" aria-live="polite">Select a catalog design to load it onto the current Section 01 building model. Interactive WebGL model loads from the shared Three.js library; if WebGL or the CDN is unavailable, the existing 2.5D fallback is shown.</div><div id="engThreeModelStage" class="eng-three-model-stage" hidden aria-label="Interactive Three.js building concept model; drag to orbit, mouse wheel to zoom"></div><canvas id="engMassCanvas" width="1100" height="660" aria-label="Existing two-and-a-half-dimensional fallback conceptual building massing with site outline and floor divisions"></canvas>
+        <div class="eng-canvas-footer"><span id="engVisualShape">RECTANGULAR MASSING</span><span id="engVisualFloors">8 STOREYS</span><span id="engVisualHeight">26.40 M</span><span>CONCEPT ONLY · NO VERIFIED MEMBER DESIGN</span></div>
       </div>
       <div class="card eng-visual-card eng-plan-card">
         <div class="card-head"><div><h3>03B / 2D AUTO-CAD FLOOR PLAN PREVIEW</h3><p class="tiny">Live editable-by-input concept plan. Geometry, building use and arrangement selection redraw the footprint and functional zones.</p></div><span class="badge sim">SCHEMATIC PLAN</span></div>
@@ -1206,6 +1217,61 @@
         <div class="eng-action-row"><button class="btn primary" id="engExportCsv">Export finish schedule CSV</button><button class="btn" id="engExportJson">Export scenario JSON</button></div>
       </div>
     </div>
+  </div>
+  <div class="eng-catalog-fullwidth-card">
+        <div class="eng-design-catalog-embed" id="engDesignCatalogEmbed">
+          <div class="eng-design-catalog-title"><b>01B / CATEGORY-BASED DESIGN SELECTOR</b><span>225 PDF-DERIVED OPTIONS · SELECT TO GENERATE IN THE SIDE-BY-SIDE MONITOR</span></div>
+      <div class="tvx-design-catalog-gate" id="tvxDesignCatalogSourceGate"><b>PDF DESIGN CATALOG STATUS: SOURCE INSPECTED · 225 RECORDS AVAILABLE</b><p>All entries from the supplied 9-page PDF are indexed below. Concept previews are schematic and are not approved engineering designs.</p></div>
+      <div class="tvx-pdf-design-catalog" id="tvxPdfDesignCatalog">
+        <div class="tvx-pdf-cat-layout">
+          <div class="tvx-pdf-cat-selector">
+            <div class="tvx-pdf-cat-heading" id="tvxPdfCatalogHeading">
+              <div>
+                <small>PDF-DERIVED DESIGN REGISTRY · SOURCE: COMBINED BUILDING DESIGN CATALOG</small>
+                <b>SELECT ANY DESIGN → GENERATE OUTPUT PACK</b>
+                <p id="tvxPdfCatalogIntro">Loading 225 PDF catalogue entries…</p>
+              </div>
+              <span>225 SOURCE ENTRIES</span>
+              <div class="tvx-pdf-cat-generate-row">
+                <span id="tvxPdfCatalogSelectionState" aria-live="polite">No design selected · choose a design below</span>
+                <button class="btn primary" type="button" id="tvxPdfCatalogGeneratePack" disabled>Generate Output Pack</button>
+              </div>
+            </div>
+            <div class="tvx-pdf-cat-filters">
+              <label>Search all design names / descriptions<input id="tvxPdfCatalogSearch" type="search" placeholder="Search design, system, staircase, window, foundation…" autocomplete="off"></label>
+              <label>Design group<select id="tvxPdfCatalogGroup"><option value="all">All 225 designs</option><option value="building">Building concepts (32)</option><option value="architecture">Architectural categories (33)</option><option value="staircase">Staircase types (20)</option><option value="window">Window types (20)</option><option value="future-structural">Future structural concepts (120)</option></select></label>
+              <label>Sub-category<select id="tvxPdfCatalogCategory"><option value="all">All categories</option></select></label>
+            </div>
+            <div class="tvx-pdf-cat-meta" id="tvxPdfCatalogMeta" aria-live="polite">225 PDF records · search or select a group.</div>
+            <section class="tvx-composition-panel" aria-label="Multi-category design composition">
+              <div class="tvx-composition-panel-title"><b>COMPOSITION BASKET · BUILD ONE COORDINATED DESIGN</b><span>ONE SELECTION PER CATEGORY SLOT</span></div>
+              <div id="tvxPdfCompositionBasket" class="tvx-composition-basket" aria-live="polite"><div class="tvx-composition-empty">Add one or more category designs. Staircase + door + window + roof + structural choices will be applied to the same building.</div></div>
+            </section>
+            <div id="tvxPdfCatalogResults" class="tvx-pdf-cat-results" aria-live="polite"></div>
+            <button class="btn" type="button" id="tvxPdfCatalogMore" hidden>Show more designs</button>
+            <div class="tvx-pdf-cat-apply-note" id="tvxPdfCatalogApplyNote" aria-live="polite">Select a design to apply it to the current Project Type / Storey model. The monitor stays beside this selector; the page will not jump.</div>
+          </div>
+          <aside class="tvx-pdf-cat-dock" id="tvxDesignOutputDock" aria-label="Persistent selected-design visual and report monitor">
+            <div class="tvx-output-dock-head">
+              <div><b>LIVE OUTPUT MONITOR</b><span id="tvxDockSelectedDesign">Awaiting design selection</span></div>
+              <div class="tvx-output-dock-head-actions"><span id="tvxDockProjectContext">Project / storeys not yet applied</span><button class="btn small-button" type="button" id="tvxDockExpand" aria-pressed="false">Expand monitor</button><button class="btn small-button" type="button" id="tvxDockCollapse" aria-expanded="true">Minimise</button></div>
+            </div>
+            <div class="tvx-output-dock-actions">
+              <button class="btn primary" type="button" id="tvxDockExportMassingDxf" disabled>↓ 3D AutoCAD DXF</button>
+              <button class="btn" type="button" id="tvxDockExportPlanDxf" disabled>↓ 2D AutoCAD DXF</button>
+              <button class="btn" type="button" id="tvxDockExportFullReport" disabled>↓ Complete reports</button>
+            </div>
+            <div id="tvxDesignViewerDockSlot" class="tvx-design-viewer-dock-slot" aria-label="Existing live 3D and 2D design views"></div>
+            <div id="tvxProjectKpiDockSlot" class="tvx-project-kpi-dock-slot"></div>
+            <section class="eng-design-catalog-monitor" id="engDesignCatalogMonitor" aria-label="Selected design output in existing Engineering Studio monitor">
+              <div class="eng-design-catalog-monitor-head"><b>SELECTED DESIGN · PERSISTENT OUTPUT MONITOR</b><span>INTERACTIVE 3D / AUTOCAD DXF / PROJECT DATA / ALL 15 PACKAGE 02 REPORTS</span></div>
+              <div id="tvxPdfCatalogOutputs" class="tvx-pdf-cat-outputs" hidden aria-live="polite"></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+
+        </div>
   </div>
   <div class="card eng-card eng-export-card">
     <div class="card-head"><div><h3>06 / AUTOCAD-COMPATIBLE CONCEPT EXPORT</h3><p class="tiny">2D plot boundary, conceptual footprint, simplified 3D massing shell and level outlines in model space.</p></div><span class="badge sim">NOT CONSTRUCTION DRAWINGS</span></div>
@@ -1378,6 +1444,12 @@
       <div class="tvx-design-state" id="tvxDesignAutoStatus" role="status">DEEP MODE · Awaiting verified plot / code inputs.</div>
     </div>
     <div class="tvx-design-selection-monitor" id="tvxDesignSelectionMonitor" aria-live="polite"><div class="tvx-selection-visual"></div><div class="tvx-selection-data"><div><small>ACTIVE DESIGN</small><b>Awaiting selection</b></div></div></div>
+    <div class="tvx-bg-orchestrator" id="tvxBackgroundOrchestrationStatus" aria-live="polite"><div class="tvx-bg-orch-head"><b>NEO-ENGINE 99 BACKGROUND SERVICES · TERRAVEX EXISTING-PANEL ADAPTER</b><span>INITIALISING</span></div><p>Read-only knowledge retrieval and existing-panel capability mapping will appear here. This service does not replace design calculations.</p></div>
+    <div class="tvx-design-registry-inline" id="tvxDesignRegistryInline">
+      <div class="tvx-design-registry-head"><b>EXISTING BASE DESIGN PRESETS · 10 SOURCE-DEFINED GENERATORS</b><span id="tvxDesignRegistryCount">Registry loading…</span></div>
+      <div class="tvx-design-registry-filters"><label>Search base preset names / configuration<input id="tvxDesignRegistrySearch" type="search" placeholder="Search base preset, courtyard, tropical…" autocomplete="off"></label><label>Existing design category<select id="tvxDesignRegistryCategory"><option value="all">All current categories</option><option>Modern / urban</option><option>Classical / traditional</option><option>Flexible / multi-level</option><option>Climate-responsive</option></select></label><button class="btn" type="button" id="tvxDesignRegistryExport">Export existing registry JSON</button></div>
+      <div id="tvxDesignRegistryResults" aria-live="polite"></div>
+    </div>
     <div class="tvx-mansion-monitor" id="tvxMansionMonitor" aria-live="polite"><div><small>PROJECT STATE</small><b id="tvxMansionMonitorState">NOT CALCULATED</b></div><div><small>GEOMETRY</small><b id="tvxMansionMonitorGeometry">Awaiting inputs</b></div><div><small>VERTICAL CIRCULATION</small><b id="tvxMansionMonitorVertical">Not checked</b></div><div><small>ROOF / EXTERIOR</small><b id="tvxMansionMonitorRoof">Not checked</b></div><div><small>FOUNDATION / REBAR</small><b id="tvxMansionMonitorFoundation">Not checked</b></div></div>
     <div class="tvx-mansion-command-output" id="tvxMansionCommandOutput">Command help: enter HELP, then run CALCULATE after verified site dimensions have been provided.</div>
     <div class="tvx-mansion-coordination" id="tvxMansionCoordination">Coordination gates will appear after calculation. This is not full BIM clash detection.</div>
@@ -1659,9 +1731,9 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=55" defer></script>
+<script src="advanced-workbench.js?v=67" defer></script>
 <script src="engineering-depth-system.js?v=48" defer></script>
-<script src="architecture-form-studio.js?v=55" defer></script>
+<script src="architecture-form-studio.js?v=63" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
 
 <script src="space-environment.js?v=53" defer></script>
