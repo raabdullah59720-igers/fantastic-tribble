@@ -78,26 +78,21 @@
 @media(max-width:760px){.tvx-design-selection-monitor{grid-template-columns:1fr}.tvx-selection-data{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.tvx-selection-data{grid-template-columns:1fr}}
 
-
-/* NEO-ENGINE 99 Package 02 / TERRAVEX v59: result navigation is nested inside the existing Main Monitor. */
-#tvxMansionMonitor>.tvx-p02-result-nav,#tvxMansionMonitor>.tvx-p02-result-view{grid-column:1/-1;min-width:0}
-.tvx-p02-result-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:9px;border:1px solid rgba(93,169,191,.2);border-radius:8px;background:rgba(3,16,28,.86)}
-.tvx-p02-result-nav button{min-width:0;min-height:34px;padding:6px 8px;border:1px solid rgba(99,169,190,.22);border-radius:6px;background:rgba(15,42,59,.72);color:#a9c9d3;font-size:9px;line-height:1.25;text-align:left;cursor:pointer;overflow-wrap:anywhere}
-.tvx-p02-result-nav button.active,.tvx-p02-result-nav button[aria-pressed="true"]{border-color:#66c7d5;background:rgba(33,99,116,.42);color:#e0fbff;box-shadow:inset 0 0 0 1px rgba(102,199,213,.14)}
-.tvx-p02-result-view{padding:12px;border:1px solid rgba(100,184,202,.24);border-radius:9px;background:linear-gradient(145deg,rgba(5,24,38,.96),rgba(4,16,29,.96));color:#b4ced8;overflow:hidden}
-.tvx-p02-view-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:8px;border-bottom:1px solid rgba(112,179,195,.18)}
-.tvx-p02-view-head b{display:block;color:#e0f5f8;font:700 12px ui-monospace,Consolas,monospace}
-.tvx-p02-view-head small,.tvx-p02-view-head span{display:block;margin-top:5px;color:#86adbb;font:8px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
-.tvx-p02-description{margin:10px 0;color:#b2cbd4;font-size:10px;line-height:1.55}
-.tvx-p02-pre{max-height:420px;overflow:auto;margin:8px 0 0;padding:10px;border:1px solid rgba(103,166,185,.18);border-radius:6px;background:#04131f;color:#a9c9d2;font:9px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.tvx-p02-visual{max-height:280px;overflow:auto;margin-top:10px;padding:8px;border:1px solid rgba(101,173,194,.2);border-radius:7px;background:#061724}
-.tvx-p02-visual svg{display:block;width:100%;max-height:250px}
-.tvx-p02-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.tvx-p02-actions .btn{font-size:9px;min-height:30px}
-.tvx-p02-stale,.tvx-p02-error{padding:8px 10px;border:1px solid rgba(213,158,75,.4);border-radius:6px;background:rgba(86,55,16,.24);color:#f0ca8e;font:9px/1.45 ui-monospace,Consolas,monospace}
-@media(max-width:900px){.tvx-p02-result-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:520px){.tvx-p02-result-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.tvx-p02-view-head{display:block}.tvx-p02-result-view{padding:8px}.tvx-p02-pre{font-size:8px}}
-.tvx-p02-stage-list{margin:10px 0;padding:10px;border:1px solid rgba(100,184,202,.18);border-radius:7px;background:rgba(4,19,31,.65);font-size:9px}.tvx-p02-stage-list>b{display:block;color:#c4e8ee;font:700 9px ui-monospace,Consolas,monospace}.tvx-p02-stage-list ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:8px 0;padding-left:18px}.tvx-p02-stage-list li{padding:5px;color:#b3cbd4;border-bottom:1px solid rgba(101,167,185,.13);overflow-wrap:anywhere}.tvx-p02-stage-list li strong{color:#d7f2f5;font:700 8px ui-monospace,Consolas,monospace}.tvx-p02-stage-list li small,.tvx-p02-stage-list>small{display:block;margin-top:4px;color:#7fa4b3;font:8px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}@media(max-width:520px){.tvx-p02-stage-list ol{grid-template-columns:1fr}}
-
-/* TERRAVEX v60 · PDF design catalog drawings rendered inside the existing Package 02 Main Monitor result view. */
-.tvx-p02-catalog-drawings{margin:12px 0;padding:11px;border:1px solid rgba(88,181,196,.28);border-radius:10px;background:rgba(7,27,41,.72)}.tvx-p02-catalog-drawings>div:first-child{display:grid;gap:4px;margin-bottom:9px}.tvx-p02-catalog-drawings>div:first-child b{color:#a9e3e6;font-size:.68rem;letter-spacing:.045em}.tvx-p02-catalog-drawings>div:first-child small{color:#8daebc;font-size:.59rem;line-height:1.45}.tvx-p02-catalog-view-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tvx-p02-catalog-view-grid article{min-width:0;padding:7px;border:1px solid rgba(103,164,181,.2);border-radius:7px;background:rgba(3,18,30,.76)}.tvx-p02-catalog-view-grid article>b{display:block;margin-bottom:6px;color:#c3e9ed;font-size:.61rem}.tvx-p02-catalog-view-grid article>div{overflow:auto;border:1px solid rgba(98,157,175,.2);border-radius:5px;background:#061724}.tvx-p02-catalog-view-grid svg{display:block;width:100%;min-width:340px;height:auto;max-height:280px}@media(max-width:560px){.tvx-p02-catalog-view-grid{grid-template-columns:1fr}.tvx-p02-catalog-view-grid svg{min-width:280px}}
+/* v55: one-click automatic engineering workflow in the existing selection monitor. */
+.tvx-selection-action-buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tvx-auto-workflow-button{min-height:38px!important;padding:9px 13px!important;border:1px solid rgba(97,219,194,.7)!important;background:linear-gradient(110deg,#155b61,#176b78)!important;color:#f1ffff!important;box-shadow:0 0 0 1px rgba(97,219,194,.15),0 5px 18px rgba(10,91,103,.24)!important;font-size:10px!important;letter-spacing:.025em}
+.tvx-auto-workflow-button strong{font-weight:900;letter-spacing:.045em}
+.tvx-auto-workflow-button:disabled{opacity:.75;cursor:progress}
+.tvx-auto-workflow-progress{grid-column:1/-1;min-width:0;margin-top:9px;padding:10px;border:1px solid rgba(101,186,203,.2);border-radius:8px;background:rgba(3,15,26,.78)}
+.tvx-auto-workflow-empty{color:#91afbb;font-size:9px;line-height:1.55}
+.tvx-auto-workflow-head{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#d8f3f6;font:700 9px ui-monospace,Consolas,monospace}
+.tvx-auto-workflow-head>div{display:grid;gap:4px}.tvx-auto-workflow-head span{color:#85c7d3;font-size:8px}
+.tvx-auto-workflow-bar{height:6px;margin:8px 0 10px;border-radius:99px;overflow:hidden;background:rgba(112,151,166,.18)}
+.tvx-auto-workflow-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3c9a9a,#75d7c4);transition:width .2s ease}
+.tvx-auto-workflow-tasks{display:grid;gap:5px;max-height:290px;overflow:auto}
+.tvx-auto-workflow-task{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 8px;border-bottom:1px solid rgba(105,170,190,.12)}
+.tvx-auto-workflow-task>div{display:grid;gap:3px;min-width:0}.tvx-auto-workflow-task b{color:#cfe9ee;font-size:9px}.tvx-auto-workflow-task small{color:#809eaa;font-size:8px;line-height:1.45;overflow-wrap:anywhere}
+.tvx-auto-workflow-tag{flex:0 0 auto;padding:4px 6px;border:1px solid rgba(115,184,195,.2);border-radius:5px;color:#9bc9d1;font:700 7px ui-monospace,monospace;white-space:nowrap}
+.tvx-auto-completed,.tvx-auto-completed-with-open-items{color:#a4e4c8;border-color:rgba(80,190,140,.35)}.tvx-auto-running{color:#b8e6ef;border-color:rgba(90,185,215,.4)}.tvx-auto-blocked,.tvx-auto-failed,.tvx-auto-not-implemented,.tvx-auto-stale,.tvx-auto-not-run{color:#f0c58d;border-color:rgba(213,155,83,.35)}
+.tvx-auto-workflow-footer{display:grid;gap:4px;margin-top:9px;padding:8px;border-left:3px solid #c28d4d;background:rgba(103,66,23,.16)}.tvx-auto-workflow-footer b{color:#f0c88f;font:800 8px ui-monospace,monospace}.tvx-auto-workflow-footer span{color:#bca989;font-size:8px;line-height:1.45}
+@media(max-width:760px){.tvx-selection-action-buttons{width:100%}.tvx-selection-action-buttons .btn{flex:1 1 100%}.tvx-auto-workflow-progress{padding:8px}}

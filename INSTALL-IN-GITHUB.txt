@@ -1,114 +1,45 @@
-TERRAVEX APEX - FULL APP INSTALL GUIDE
+TERRAVEX APEX v55 — GITHUB READY PACKAGE / INSTALLATION
 
-1. Back up your GitHub repository first.
-2. Download TERRAVEX-APEX-STORM-SEISMIC-OCEAN-ALERT-UPGRADE.zip and extract it.
-3. Select every file and the assets folder inside the extracted folder.
-4. Upload all of those contents to the ROOT of the terravex-apex repository.
-5. Confirm index.html is directly in repository root and not inside a nested project folder.
-6. GitHub: Settings > Pages > Deploy from a branch > main > /(root) > Save.
-7. Open the published Pages URL and click Bangladesh Observatory and Lightning Nowcast Lab.
-8. The core interface runs on static hosting; NASA imagery, map tiles, tectonic boundary data, USGS events and model weather require internet access.
+PACKAGE CONTENTS
+- Complete static GitHub Pages/PWA application at repository root.
+- 125 existing project files, including the v55 Automatic Engineering Workflow overlay.
+- No nested fantastic-tribble-main/ project folder inside the ZIP.
+- Current service-worker cache: terravex-apex-shell-v55.
+- Existing .nojekyll, LICENSE, manifest, icons, test suites, documentation and launchers are retained.
 
-Keep the source timestamp and status labels visible. NASA imagery is date-based, Earthquake events are historical/observed reports, plate arrows are literature references, and simulated graphics are not measurements. This is not an official warning service.
+RECOMMENDED INSTALL METHOD — GITHUB DESKTOP
+1. Download TERRAVEX-APEX-v55-GITHUB-READY.zip and extract it to a temporary folder.
+2. Back up your existing repository or create a branch before replacing files.
+3. Clone/open your existing GitHub repository using GitHub Desktop. Do not create a new unrelated repository unless that is intended.
+4. Copy ALL extracted package contents, including the hidden .nojekyll file, into the local repository root (the same folder where index.html belongs). Overwrite matching files; preserve repository-specific unrelated files only after reviewing conflicts.
+5. In GitHub Desktop, review the changed-file list. The v55 workflow modifies these existing runtime files: advanced-workbench.js, architecture-form-studio.css, architecture-form-studio.js, index.html, sw.js. Release documentation is also updated.
+6. Commit with a message such as: "Deploy TERRAVEX APEX v55 automatic engineering workflow".
+7. Push to the branch configured for GitHub Pages.
 
-Live Location panel: after upload, open “Live Location” in the Command navigation. Use HTTPS (GitHub Pages) and press “Locate once” or “Start live tracking”; accept the browser prompt. Stop tracking when finished.
+GITHUB PAGES SETTINGS
+- Open repository Settings → Pages.
+- If using branch deployment: Deploy from a branch → select your existing publishing branch (commonly main) → /(root) → Save.
+- If the repository already uses a custom Pages workflow/domain, preserve that configuration and verify it still points to the repository root.
+- GitHub Pages requires index.html at the published root. Do not upload the ZIP file itself and do not leave all source files inside a nested project subfolder.
 
+AFTER DEPLOYMENT
+1. Open the HTTPS GitHub Pages URL.
+2. Hard-refresh with Ctrl+Shift+R.
+3. In an installed PWA, open Source Health & Offline → Refresh cached app shell if the old app remains visible, then reload.
+4. Verify the active app-shell cache is terravex-apex-shell-v55.
+5. Open Section 00 / Unified Design Command & Visual Monitor.
+6. Click **RUN AUTOMATIC ENGINEERING WORKFLOW**.
+7. Review progress, per-task implementation/verification/approval status, BLOCKED tasks and stale-input warnings. Use the existing HTML/JSON report exports to save the run snapshot.
 
-ADVANCED WORKBENCH UPGRADE
-- Upload all extracted root files and the assets/ folder together. The ZIP has no nested project folder.
-- New panels: Air Quality Intelligence, NASA Natural Events, GNSS Geodesy Workbench, Hybrid Energy Planner, and Source Health & Offline System.
-- Press Ctrl+K (or Command+K on macOS) to open the command palette.
-- For install/offline app-shell support, use GitHub Pages HTTPS. Open once while online and allow the service worker to install; then optionally use the browser's Install/Add to Home Screen command.
-- The source health panel only probes endpoints on demand. It does not provide scientific validation or guarantee uptime.
+IMPORTANT ENGINEERING LIMITS
+- The automatic workflow reuses existing calculation and screening functions. It does not add a full 3D FEM solver, full RCC/steel member design, complete geotechnical design, MEP solver, complete BIM clash engine, or construction approval.
+- Missing inputs and unsupported capabilities must remain BLOCKED / NOT RUN / REQUIRES_EXTERNAL_DATA. Overall construction release remains blocked pending independent engineering verification and authorized professional approval.
+- This source tree contains 125 files. It preserves the inspected application; it does not comply with the separate NEO-ENGINE Package 02 maximum of 99 files. Do not delete files to force the limit without the authoritative file allocation/manifest and regression checks.
 
+OPTIONAL NODE RELAY
+GitHub Pages is static hosting and does not execute Node.js server.js. The optional voice-signalling relay is separately deployable using render.yaml / package.json on a Node-compatible host. Configure exact ALLOWED_ORIGINS for your HTTPS app origin. Do not publish secrets, VPN keys, .env files, pairing tokens, or vpn-bridge-config.json.
 
-NEW HAZARD PANELS
-After deploying, select “Storm & Lightning Watch” for the opt-in forecast model watcher + dated NASA satellite imagery context; “Earthquake Rapid Alerts” then Start alert watcher and enable browser notification permission if needed; or “Bay of Bengal Ocean & Tsunami” for modeled sea level/waves, GEBCO bathymetry and conservative event screening. Open-Meteo and public imagery feeds need internet. Browser notifications require HTTPS permission. The model screeners are not official warnings; follow Bangladesh DDM/BMD or relevant regional warning authorities.
-
-
-STORM / EARTHQUAKE / OCEAN PANELS (Hazard Intelligence update)
-- Storm & Lightning Watch: set a Bangladesh location, press Refresh weather model, then optionally enable browser alerts and check the threshold watcher. It uses Open-Meteo model fields; it is not a measured electric-field sensor or live lightning detection system.
-- Earthquake Rapid Alerts: press Fetch current feed, choose the magnitude / region, press Enable notifications, then Start alert watcher. Only newly appearing public USGS catalog records are notified after the initial baseline. The feed may be delayed and is not an earthquake early-warning service.
-- Bay of Bengal Ocean & Tsunami Observatory: choose a coastal or offshore point, refresh the marine model, and toggle GEBCO bathymetry. The animated sea surface is model-driven; GEBCO is static gridded seabed context. “Tsunami source screening” is not a tsunami forecast or official warning.
-- To receive browser notifications, serve the app over HTTPS (GitHub Pages qualifies), grant permission, keep the web app open, and leave the relevant watcher enabled. This package does not provide a server-side push notification service and cannot guarantee alerts if the tab is closed or the browser is suspended.
-- For real tsunami warnings use official bulletins (INCOIS / Bangladesh DDM). Model wave height and sea-level values must not be used for maritime navigation or evacuation decisions. Follow official emergency instructions.
-
-
-SATELLITE PASS & RUSSIAN ORBITAL WATCH
-- Upload every file and the assets/ folder to the repository root. This package adds satellite-pass-tracker.js and satellite-pass-tracker.css; the service worker cache was bumped to v4.
-- Open “Satellite Pass & Russian Orbital Watch”. Click “Use device location” to request a device fix (optional) and “Load / update public orbit data” to load CelesTrak groups.
-- The satellite.js 6.0.2 library loads from jsDelivr. If the CDN is unreachable, orbit propagation will say unavailable rather than display fabricated positions.
-- Satellite data are public orbital elements, not satellite communications/imagery access. Group data are cached for two hours.
-
-
-SECURE SATELLITE & VPN PANEL
-----------------------------
-The new navigation item is “Secure Satellite & VPN”. All static files in this folder must be uploaded together. The panel cannot activate an actual satellite terminal or OS VPN. It can test the public Open-Meteo route and a user-authorized HTTPS health endpoint.
-
-Never enter private keys, passwords or API tokens in the panel or repository. A GitHub Pages site is public; a client-side PIN is not access control. Read SECURITY-DEPLOYMENT.md before using the app for confidential/emergency operations.
-
-DESKTOP INSTALL + LOCAL VPN CONTROL (NEW)
-- Desktop PWA: publish via HTTPS, then use Chrome/Edge menu > Install app or open Source Health & PWA > Install app. Manifest includes icon-192.png and icon-512.png; service-worker shell version is v6.
-- VPN ON/OFF is controlled by a separate Windows desktop helper, not by static web JavaScript alone.
-- Read DESKTOP-INSTALL-AND-VPN-GUIDE.md. Run Start-VPN-Bridge-Windows.bat; review vpn-bridge-config.example.json (launcher creates local vpn-bridge-config.json); configure your exact app origin and already-installed Tailscale or WireGuard client.
-- Paste the per-run token shown in the helper console into VPN Control & Desktop Install. Chrome/Edge may also ask for Local Network Access / loopback permission; allow only if you trust the app. Use ON/OFF only after reading the confirmation. Keep the helper console open while operating the panel.
-- Never upload vpn-bridge-config.json, VPN private keys, passwords or tokens to GitHub. The bridge listens only on 127.0.0.1 and has no arbitrary command endpoint. Native status does not guarantee satellite route or emergency-service availability.
-
-New panel: Operations → RF Spectrum & Interference. The virtual spectrum display is SIMULATED only. To inspect a real authorized receiver capture, import a CSV with frequency_mhz,power_dbm columns. This module is receive-only and has no transmitter/jammer controls.
-
-For RF panel scope, formulas, and a CSV example, see RF-INTERFERENCE-INTELLIGENCE.md. It is a receive-only monitor/simulator and does not transmit or jam signals.
-
-CHROME ADDRESS-BAR INSTALL (FIXED)
-- pwa-install.js intentionally does not call preventDefault() for beforeinstallprompt, so Chrome/Edge native address-bar Install UI remains eligible to appear.
-- Open the deployed HTTPS GitHub Pages URL, not the ZIP preview or file:// URL. If the icon is absent, click the app top-bar Install App button for guidance and use the browser menu fallback. A website cannot force Chrome UI to show the icon.
-- Service worker cache version: terravex-apex-shell-v38.
-
-Address-bar install fix (historical v16 bug; fixed in current build)
-- Previous bug: pwa-install.js cancelled beforeinstallprompt with event.preventDefault(), suppressing the browser-native install affordance. This has been removed from that listener.
-- Upload every extracted file and assets/ folder to the repository root, then visit the real HTTPS Pages URL. The browser decides whether/when to show its Install icon.
-- If the icon is absent, inspect DevTools > Application > Manifest and Service Workers, check browser policy/already-installed state, refresh the v27 app shell, and try the browser menu fallback.
-
-Space Communications & Encrypted Voice Mail uses the included dependency-free Node.js relay. The relay is not publicly available until you deploy `relay-server/` to a public Node host. Local mode is same-computer only. The asynchronous mailbox stores AES-GCM ciphertext in process memory for up to 24 hours and is not guaranteed or emergency-grade. It does not send audio to a Russian satellite or an astronaut. See `SPACE-COMMS-REAL-VOICE-MAIL.md`.
-
-App-shell cache uses terravex-apex-shell-v38.
-
-
-EARTH TRAFFIC 3D MONITOR (NEW)
-- After deployment, open Space & Atmosphere > Earth Traffic 3D Monitor. Press “Load / update orbital data” for CelesTrak GP/OMM elements; Satellite.js propagates the records into modelled current positions.
-- Select an aircraft region and press “Refresh aircraft feed” to request actual OpenSky state vectors. Use a bounded region. Anonymous/global queries use provider credits and may be rate-limited; global automatic polling is disabled.
-- “Use device location” asks permission only after you press it and creates a bounded aircraft query region.
-- The 3D scene needs external Three.js/texture resources. If WebGL/CDN fails, the page uses a schematic 2D fallback and labels the renderer status.
-- Satellite location is propagated from an orbital-element epoch; aircraft location is a provider snapshot. These are not direct satellite telemetry or an air-traffic-control certified display. Read EARTH-TRAFFIC-3D-MONITOR.md.
-
-Mobile Network Monitor: open Operations > Bangladesh Mobile Network Monitor. Its switch only controls read-only app monitoring, not radio towers.
-
-
-ATMOSPHERIC ENTRY / EXIT WATCH + OZONE OBSERVATORY (NEW)
-- Open Space & Atmosphere > Atmospheric Entry / Exit Watch. This is a separate panel; the existing Ozone & Atmosphere Observatory remains unchanged.
-- Press Refresh catalogue to retrieve the public CelesTrak recently-decayed catalogue. The catalogue is updated periodically and covers listed decays from the recent 60-day window; it is not a live radar sensor. New catalogue rows after the first baseline can trigger browser notifications while the app is open, the panel is active, and the optional hourly monitor is enabled.
-- Browser notifications require HTTPS and explicit permission. A closed/suspended browser tab cannot be relied on for alerts.
-- NASA/JPL fireball observations are provided as an external reference because that dataset is not real-time. The Ozone Watch card opens NASA's official total-column ozone monitoring source; the panel does not invent a current Dobson Unit reading.
-- Atmospheric EXIT / ascent events are explicitly marked NOT LIVE because no validated open global feed is integrated for that event class. The Earth/atmosphere graphic is a schematic, not measured tracking. No event is presented as radar-confirmed.
-- Data source notes and limitations are documented in DATA_SOURCES.md. This panel is a research/monitoring aid, not an official warning or flight-safety service.
-- After replacing the GitHub Pages files, visit the HTTPS site and reload. For an already-installed PWA, open Source Health & PWA > Refresh cached app shell (or close and reopen the app) to apply shell v27.
-
-
-LIVE 3D EARTH & COMMAND - VISIBILITY FIX (v29)
-------------------------------------------------
-1. Open TERRAVEX APEX. The top bar now has a permanent "3D Earth" button. The Command Overview page also has a large "Open 3D Earth Command" launch card.
-2. The sidebar entry is highlighted as "Live 3D Earth & Command" under COMMAND. On mobile, tap the hamburger menu first or use the always-visible top-bar 3D Earth button.
-3. Direct route: add ?page=earthcommand after your GitHub Pages URL.
-4. IMPORTANT: GitHub Pages must serve this package's index.html from the published root. Extract the ZIP and upload the files INSIDE fantastic-tribble-main/ to the repository root. Do not upload the ZIP itself and do not create a nested fantastic-tribble-main/fantastic-tribble-main/ directory.
-5. After commit/deploy, open the HTTPS Pages URL and press Ctrl+Shift+R once. Service-worker cache is v29 and checks for an update when the app opens. For an old installed PWA, first open the HTTPS Pages URL in Chrome, let it reload, then reopen the installed app.
-
-
-V32 CIVILIAN SAFETY PANEL
-- Open the Bangladesh Radiological Safety & Emergency Centre from the Operations sidebar or Overview launch card.
-- Direct route: ?page=radiologicalsafety
-- It contains a Cesium 3D Bangladesh globe, a public DGHS district GIS layer, and a Leaflet map for user-selected report points.
-- User reports remain in the current browser page session and export to JSON only when the user asks. They are not official measurements or alerts.
-- No live radiation sensor, national radiation monitoring, IAEA IRMIS or satellite operator connection is included.
-- Current service-worker shell cache: terravex-apex-shell-v38.
-
-
-v38 service worker cache: terravex-apex-shell-v38. The Bay of Bengal marine safety layer loads broad public marine model conditions, not ship traffic.
+ROLLBACK
+- The separate TERRAVEX-v55-ROLLBACK-TO-v54.zip is a five-file root-level overlay containing byte-identical copies of the five modified v54 runtime files.
+- To roll back, overwrite those same five paths with the rollback ZIP contents, commit/push, hard-refresh, and confirm the service worker returns to v54.
+- Back up your repository before any rollback; do not delete other files.

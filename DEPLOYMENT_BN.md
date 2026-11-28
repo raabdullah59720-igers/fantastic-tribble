@@ -1,17 +1,27 @@
-# GitHub-এ TERRAVEX APEX v50 আপলোড নির্দেশনা
+# GitHub-এ TERRAVEX APEX v55 আপলোড ও চালু করার নির্দেশনা
 
-এই release-এ **ঠিক ৯৯টি root-level file** আছে। v50 DXF-এ plan/elevation-এর পৃথক fit scale, schematic room-cell footprint clipping এবং input না থাকলে stair/lift dimension warning আছে। পুরোনো feature, Engineering Studio, v47 Civil Engineering module, v48 Architecture Form Studio এবং v50 Universal Building & Mansion Studio একই root deployment-এ থাকবে। ১৭টি আলাদা guide/release-note-এর লেখা `TERRAVEX-COMPANION-DOCUMENTATION.md`-এ একত্র করা হয়েছে; app source, image, launcher, script বা test file বাদ দেওয়া হয়নি।
+**Current release:** TERRAVEX APEX v55 Automatic Engineering Workflow  
+**Current service-worker cache:** `terravex-apex-shell-v55`  
+**Complete source package:** ১২৫টি existing root-level file; `index.html` সরাসরি root-এ থাকবে।
 
-1. আগে GitHub repository-র backup/branch তৈরি করুন।
-2. ZIP download করে Windows-এ Extract করুন।
-3. Extract করা package-এর **সব ৯৯টি file** আপনার existing GitHub repository-র root-এ upload করুন এবং একই নামের পুরোনো file overwrite করুন। `index.html` অবশ্যই repository root-এ থাকবে।
-4. ZIP-টিকে একক file হিসেবে upload করবেন না; `fantastic-tribble-main/`, `earth-command-center/` বা অন্য কোনো extra nested folder তৈরি করবেন না।
-5. **Settings → Pages → Deploy from a branch → main → /(root)** নির্বাচন করুন (আপনার repository-তে অন্য branch/Docs configuration থাকলে সেটিই বজায় রাখুন)।
-6. Commit/push হওয়ার পর GitHub Pages deploy সম্পন্ন হলে HTTPS site-এ `Ctrl+Shift+R` দিন। Installed PWA পুরোনো দেখালে **Source Health & Offline → Refresh cached app shell** চালিয়ে app reload করুন।
+## GitHub upload
+১. `TERRAVEX-APEX-v55-GITHUB-READY.zip` download করে Extract করুন। ZIP-এর ভিতরে কোনো `fantastic-tribble-main/` nested folder নেই।
+২. আগে existing GitHub repository backup/branch তৈরি করুন।
+৩. GitHub Desktop দিয়ে existing repository clone/open করুন। Extract করা সব contents local repository root-এ copy করুন—যেখানে `index.html` থাকবে। একই নামের file overwrite করুন এবং hidden `.nojekyll` রাখুন।
+৪. Changed files যাচাই করে commit/push করুন। ZIP-টিকে একক file হিসেবে GitHub-এ upload করবেন না।
+৫. Repository → Settings → Pages → Deploy from a branch → আপনার publishing branch (সাধারণত `main`) → `/(root)` নির্বাচন করুন। আগে থেকেই custom deployment থাকলে সেটি অকারণে পরিবর্তন করবেন না।
+৬. HTTPS Pages URL-এ `Ctrl+Shift+R` দিন। Installed PWA পুরোনো থাকলে **Source Health & Offline → Refresh cached app shell** চালান। Cache `terravex-apex-shell-v55` নিশ্চিত করুন।
+৭. Section 00 / Unified Design Command & Visual Monitor-এ গিয়ে **RUN AUTOMATIC ENGINEERING WORKFLOW** click করুন এবং প্রতিটি task-এর result/status যাচাই করুন।
 
-**Current service-worker cache:** `terravex-apex-shell-v50`।
+## Backend hosting আলাদা
+GitHub Pages static frontend host করে; `server.js` চালায় না। Optional voice-signalling relay প্রয়োজন হলে `render.yaml`/`package.json` অনুযায়ী Node-compatible host-এ আলাদা deploy করুন। API secret, `.env`, VPN private key, pairing token বা `vpn-bridge-config.json` public repository-তে দেবেন না।
 
-**Upload file layout:** flat root overlay; no nested project directory. Existing user data/local browser storage is not uploaded or deleted by this ZIP. Keep local credentials and `vpn-bridge-config.json` out of GitHub.
+## গুরুত্বপূর্ণ সীমাবদ্ধতা
+এই workflow বিদ্যমান calculation/screening function orchestrate করে। Full 3D FEM, complete RCC/steel member design, full geotechnical design, MEP solver, complete BIM clash detection বা construction approval যোগ করে না। Missing data/solver `BLOCKED` বা `REQUIRES_EXTERNAL_DATA` থাকবে। Authorized professional approval ছাড়া construction release হবে না।
+
+এই full source package-এ ১২৫টি file সংরক্ষিত। এটি আলাদা NEO-ENGINE Package 02-এর ৯৯-file maximum পূরণ করে না; authoritative allocation/manifest ছাড়া কোনো file বাদ দেওয়া হয়নি।
+
+নিচের v34–v50 release note-গুলো historical implementation notes; বর্তমান deployment ও cache তথ্যের জন্য এই v55 section অনুসরণ করুন।
 
 ## কী কী কাজ করবে
 - Interactive 3D Earth globe; Earth texture ও event markers;

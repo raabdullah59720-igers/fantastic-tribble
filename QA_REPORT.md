@@ -1,3 +1,7 @@
+# CURRENT RELEASE NOTE — TERRAVEX APEX v55 AUTOMATIC ENGINEERING WORKFLOW
+
+Current service-worker shell: `terravex-apex-shell-v55`. The current full GitHub-ready package has 125 root files and preserves the v54 base project. The five runtime files modified for v55 are `advanced-workbench.js`, `architecture-form-studio.css`, `architecture-form-studio.js`, `index.html`, and `sw.js`.
+
 # TERRAVEX APEX — Earth Traffic 3D Monitor Upgrade QA
 
 Build: **Earth Traffic 3D Monitor + previous space communications, hazard, RF, VPN and PWA modules**  
@@ -508,3 +512,145 @@ Live public API reachability and browser CORS were not certified; API calls are 
 - Static QA: 1,502 HTML IDs, no duplicate IDs; zero missing local references; JavaScript syntax 27 files, zero errors; CSS parser 22 stylesheets, zero parse errors; Python syntax 4 files; service-worker shell 56/56 local resources present.
 - Not verified here: live GitHub Pages deployment, browser end-to-end rendering in the user's device, Windows AutoCAD 2007 open/plot, authority submissions, vendor lift GA validation or construction sign-off.
 - **Status remains DESIGN DEVELOPMENT / NOT FOR CONSTRUCTION.** Complete site survey, geotechnical investigation, adopted-code review, full 3D structural analysis, detailed member/rebar/foundation design, fire/MEP/accessibility coordination, supplier data, independent checks and statutory approval are required.
+
+
+---
+
+# TERRAVEX v55 — Automatic Engineering Workflow Upgrade QA Report
+
+## 1. Release decision
+**Conditional staging release.** The v55 overlay adds a one-click, cooperative asynchronous orchestration path to the existing Design Selection Monitor. It reuses existing calculations; it does not claim to implement missing solvers or grant construction approval.
+
+## 2. Baseline / preservation audit
+- Source archive: `fantastic-tribble-main (7).zip` / TerraVex APEX app.
+- Service-worker baseline: `terravex-apex-shell-v54`.
+- Baseline files: 125 regular files.
+- After upgrade: 125 regular files.
+- Modified existing files only: advanced-workbench.js, architecture-form-studio.css, architecture-form-studio.js, index.html, sw.js.
+- New files in application root: 0. Removed files: 0.
+- Existing `tvxMansionStudio`, `tvxDesignSelectionMonitor`, `tvxMansionRunAll` and 1,565 existing HTML element IDs are preserved. No new Design Panel and no second Main Monitor.
+- Existing `Run review sequence` and `Rebuild selected configuration` controls remain available.
+
+## 3. New one-click control
+The bold action **RUN AUTOMATIC ENGINEERING WORKFLOW** is injected into the existing `tvxDesignSelectionMonitor` inside the existing Section 00 / Unified Design Command & Visual Monitor. It is event-delegated from the existing monitor container. It does not add a separate panel.
+
+## 4. Workflow architecture
+The sequence tracks job ID, timestamps, duration, input/configuration fingerprints, task dependencies, task timings, execution status, implementation status, verification status, approval status, diagnostic messages and error logs. It prevents a second overlapping job, yields to the browser event loop between tasks, stops downstream work when trusted user input changes, records stale jobs and retains up to 20 local-browser history summaries. It does not automatically retry engineering calculations.
+
+**Execution model:** cooperative asynchronous sequence on the existing UI thread. No Web Worker, remote queue or server-side background worker was introduced. Heavy synchronous solver code can still occupy the browser while executing.
+
+## 5. Task inventory (12 tasks)
+1. Project / envelope validation — existing `calculate()`.
+2. Floor programme / geometry synchronization — existing `syncAutomaticPopulation()`, `recalculateFloors()`, `renderElevation()`.
+3. Stair / lift screening — existing `verticalAnalysis()`.
+4. Roof / service-zone screening — existing `roofAnalysis()`.
+5. Facade / window / balcony screening — existing `facadeAnalysis()`.
+6. Civil load / quantity snapshot — attaches a previously calculated `TERRAVEX_CIVIL_ENGINEERING` result only; does not invoke a separate civil calculation because that module uses independent assumptions and defaults.
+7. Representative 2D frame — existing `frameAnalysis()` only in Deep mode and only for 1–8 storeys; no full 3D solver.
+8. Foundation bearing / pile screen — existing `foundationAnalysis()` only from entered reaction and geotechnical resistance; incomplete foundation design.
+9. Reinforcement BBS take-off — existing `rebarAnalysis()` from engineer-entered bar schedule; not member reinforcement design.
+10. Code basis capture — records jurisdiction/profile/edition; does not certify clauses or code compliance.
+11. Coordination gates — refreshes the existing summary; not complete BIM clash detection.
+12. Consolidated review snapshot — assembles available outputs, blocked tasks, assumptions, capability ledger and limitations into the existing JSON / HTML report data. The button does not auto-download a file; use existing report export controls.
+
+## 6. Accuracy and safety rules
+- Status dimensions are kept separate: `implementationStatus`, `verificationStatus`, `approvalStatus`.
+- Missing project/site/load/material/soil data remains BLOCKED / NOT RUN / REQUIRES_EXTERNAL_DATA.
+- Input edits during a job stop downstream execution and mark the job STALE; an old result is not silently treated as current.
+- No automatic retries for engineering calculations.
+- Overall release remains `RELEASE_BLOCKED`; report is design-development only.
+- No full 3D structural FEM, modal/nonlinear analysis, RCC/steel member capacity design, complete foundation design, MEP calculation, full BIM clash detection, IFC export, automated code-clause verification or professional approval is implemented by this patch.
+
+## 7. Runtime test harness evidence
+Production `architecture-form-studio.js` was executed in a deterministic Node VM / DOM stub harness across three separate scenarios:
+
+- Normal supported-input scenario: **12 tasks**, `COMPLETED_WITH_OPEN_ITEMS`; project/floor/vertical/roof/facade/code/coordination/report tasks ran; civil snapshot, frame, foundation and BBS correctly BLOCKED because current required result/data was absent.
+- Invalid base project scenario: **BLOCKED**; all downstream tasks blocked; no fictional output generated.
+- User input changed during active run: **STALE**; downstream tasks stopped; final report snapshot was not marked current.
+- Duplicate invocation during one active job returns the same promise / job; no second job is spawned.
+- Post-run input edit marks previous run STALE and upserts its existing history record.
+
+Runtime test results: all 3 scenarios PASS. See `TERRAVEX-v55-AUTO-WORKFLOW-RUNTIME-TEST.cjs` for repeatable harness.
+
+## 8. Existing regression suites
+| Suite | Result |
+|---|---:|
+| Architecture / Mansion regression | PASS |
+| Engineering Companion | 32 assertions PASS |
+| Styled DXF | 20 assertions PASS |
+| Space environment | 11 assertions PASS |
+| Space communications relay | 21 assertions PASS |
+| RF interference | 5/5 PASS |
+| Voice-mail / mailbox E2E | 14 check groups PASS |
+| Relay server | PASS |
+| Standalone JS syntax | 28/28 PASS |
+
+## 9. Static QA / legacy failures
+The repository `run-static-qa.py` reported **15 errors on baseline v54** and **14 errors on v55**. The PWA runtime diagnostic/service-worker cache mismatch was removed by synchronizing the diagnostic to v55. Remaining failures are legacy hard-coded expectations: older PWA versions (v45/v46/v47/v50), a Bangladesh Satellite 3D navigation assertion, and Earth Traffic test assumptions.
+
+- `test-pwa-omnibox.cjs` fails on both baseline and v55 because it expects the old `terravex-apex-shell-v50`.
+- `test-earth-traffic-monitor.cjs` fails on both baseline and v55 because it expects a literal Three.js `0.160.0` occurrence in `index.html`; this is not introduced by this patch.
+- These tests are not reported as passing. Their expectations require a separate test-suite maintenance pass.
+
+## 10. Static source and PWA checks
+- HTML IDs: 1565; duplicates: 0.
+- Local HTML assets checked: 49; missing: 0.
+- CSS files parsed: 23; CSS parser errors: 0.
+- Service worker and PWA diagnostics agree on `terravex-apex-shell-v55`.
+- Script/cache query versions: `architecture-form-studio.css?v=55`, `architecture-form-studio.js?v=55`, `advanced-workbench.js?v=55`.
+- ZIP overlay: 5 entries; archive CRC verified. Rollback ZIP: 5 entries; each file byte-identical to baseline v54.
+
+## 11. Outstanding constraints / not verified
+- The full source tree contains 125 files, while Package 02 says maximum 99. This update preserves all 125 files and adds none; full project-level 99-file compliance remains unresolved. The 5-file patch ZIP itself is below 99.
+- The uploaded source is TerraVex APEX. The separate original NEO-ENGINE 99 Master PDF and Package 01 manifest/allocation were not included in the inspected upload; no compliance claim is made against those missing files.
+- Actual browser interaction, WebGL/GPU performance, GitHub Pages deployment and mobile-device testing were not available in this runtime harness.
+- This workflow is not a true off-thread background worker; it cooperatively yields between operations on the UI thread.
+- Local history is browser-local only; it is not cloud-backed or cross-device.
+- Construction release is always held for professional review and missing engineering disciplines.
+
+## 12. Release recommendation
+Deploy to a staging branch first. Verify the bold action in the existing Section 00 monitor, confirm progress and blocked-task reporting, export the existing HTML/JSON report, test input edits during a running job, and check the PWA shell update. Do not use outputs as approved construction documentation.
+
+
+---
+
+# TERRAVEX v55 Compatibility / Architecture Change Report
+
+## Baseline
+- TerraVex APEX, static-host / browser JavaScript architecture.
+- Existing Architecture / Mansion Studio and Engineering Studio APIs reused.
+- PWA Service Worker cache v54 before this patch.
+- No backend or third-party dependency was added.
+
+## Files modified
+- `architecture-form-studio.js`: automatic workflow job orchestrator, task ledger, capability ledger, stale-input guard, local revision history, report inclusion and existing-monitor click integration.
+- `architecture-form-studio.css`: bold workflow button, task progress list and status styling.
+- `index.html`: cache-busting query versions for the updated architecture module and advanced-workbench runtime. No panel elements or IDs were removed or renamed.
+- `sw.js`: app-shell cache revision v55.
+- `advanced-workbench.js`: PWA shell diagnostics / refresh expect v55 so it matches the service worker.
+
+## Existing integrations retained
+- Existing `tvxDesignSelectionMonitor` and its `renderSelectionMonitor()` path.
+- Existing `tvxMansionStudio` panel.
+- Existing `tvxMansionRunAll` / RUN ALL path.
+- Existing `runDesignPipeline()`, individual analysis controls, drawing/export functions, JSON and HTML report controls.
+- Existing Engineering Studio and Civil Engineering APIs are consumed through their current global interfaces.
+- No new Design Panel, no second Main Monitor, no renamed panel ID and no reordering.
+
+## Workflow events / outputs
+- New button is generated inside the existing monitor and is bold via its `<strong>` child and CSS weight.
+- Click is delegated from the existing selection monitor.
+- Progress, task statuses and errors are displayed inside the existing monitor.
+- A completed snapshot is appended to existing `currentReport()` output and the existing JSON / HTML export paths.
+- PWA shell version is synchronized at v55.
+
+## Persistence / privacy
+- Stores up to 20 summarized workflow records in this browser's localStorage.
+- Does not send task history to a server or synchronize across devices.
+- Does not persist raw personal data or source documents beyond the existing report/input register.
+
+## Compatibility limitations
+- The workflow is a cooperative async sequence on the same UI thread, not a Web Worker, remote queue or separate background process.
+- Existing frame analysis remains a representative 2D line-frame capability limited to 1–8 storeys.
+- Full 3D FEM / member design, full geotechnical design, MEP and IFC/BIM clash are not available.
+- Existing full source has 125 files and is above Package 02's stated 99-file cap. This overlay adds zero application files but does not reduce the baseline.

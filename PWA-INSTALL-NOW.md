@@ -1,3 +1,11 @@
+# Current v55 PWA deployment note
+
+**Current application release:** TERRAVEX APEX v55 Automatic Engineering Workflow.  
+**Current service-worker app-shell cache:** `terravex-apex-shell-v55`.  
+Deploy the complete 125-file flat-root GitHub package, keep `index.html` and `.nojekyll` at repository root, then hard-refresh the HTTPS site. If an installed PWA still displays an older shell, use **Source Health & Offline → Refresh cached app shell** and reload. Older v36–v50 cache references in the historical notes below describe earlier releases and are not the current cache value.
+
+---
+
 # TERRAVEX APEX: install on Windows desktop
 
 ## Recommended: actual Chrome/Edge PWA

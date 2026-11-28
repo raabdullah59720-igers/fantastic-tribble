@@ -1,24 +1,37 @@
-TERRAVEX v52 DESIGN SECTION ONLY - GITHUB OVERLAY
+TERRAVEX APEX v55 — GITHUB READY PACKAGE / বাংলা নির্দেশনা
 
-This is NOT the full application ZIP. It contains only the 7 runtime files needed to add/update the Design Selection + Deep Engineering Analysis workbench and its required calculation/PWA integration.
+এই ZIP-এ সম্পূর্ণ TERRAVEX APEX application root-level layout-এ আছে। মোট ১২৫টি existing project file রাখা হয়েছে। ZIP extract করলে আলাদা fantastic-tribble-main/ folder-এর ভিতরে index.html থাকবে না; index.html সরাসরি extracted root-এ থাকবে।
 
-FILES TO UPLOAD AT THE EXISTING REPOSITORY ROOT (same folder as the current index.html):
-1. index.html
-2. architecture-form-studio.js
-3. architecture-form-studio.css
-4. engineering-depth-system.js
-5. engineering-depth-system.css
-6. advanced-workbench.js
-7. sw.js
+GitHub Desktop দিয়ে আপলোড করার নিয়ম:
+১. TERRAVEX-APEX-v55-GITHUB-READY.zip download করে Extract করুন।
+২. আপনার বর্তমান GitHub repository-এর backup/branch তৈরি করুন।
+৩. GitHub Desktop দিয়ে সেই existing repository clone/open করুন।
+৪. Extract করা সব file ও folder local repository root-এ copy করুন—যেখানে index.html আছে। একই নামের file overwrite করুন। Hidden .nojekyll file-টিও রাখতে হবে।
+৫. GitHub Desktop-এ changed files যাচাই করুন।
+৬. Commit message দিন: Deploy TERRAVEX APEX v55 automatic engineering workflow। তারপর Push করুন।
 
-Upload all 7 files to the repository root and overwrite files with the same names. Do not upload the ZIP itself. Do not create a nested folder.
+GitHub Pages:
+- Repository → Settings → Pages খুলুন।
+- Deploy from a branch নির্বাচন করলে publishing branch (সাধারণত main) এবং folder /(root) নির্বাচন করুন।
+- Repository-তে আগে থেকেই custom Pages configuration থাকলে সেটি অকারণে পরিবর্তন করবেন না।
+- index.html অবশ্যই published root-এ থাকতে হবে। ZIP-টিকে একমাত্র file হিসেবে repository-তে upload করবেন না এবং project-কে nested folder-এ রাখবেন না।
 
-IMPORTANT:
-- index.html is the updated full HTML entry page because GitHub Pages needs the Design section markup and script/style references integrated into the page.
-- The engineering-depth-system files are required companion calculation modules. Do not omit them.
-- The previous app assets (styles.css, app.js, manifest.webmanifest, icons, and the rest of the app's assets) must remain in the repository root.
-- This patch is designed to overlay the TERRAVEX source project used for the v50/v51 work. If the repository has unrelated edits to index.html or these module files, make a backup first and reconcile before overwriting.
-- After commit, open the HTTPS GitHub Pages site, hard-refresh (Ctrl+Shift+R), then use Source Health & Offline > Refresh cached app shell if the old PWA is still shown.
-- New cache name: terravex-apex-shell-v52.
+Deploy হওয়ার পরে:
+১. HTTPS GitHub Pages URL খুলুন।
+২. Ctrl+Shift+R চাপুন।
+৩. Installed PWA পুরোনো version দেখালে Source Health & Offline → Refresh cached app shell চালান।
+৪. Cache version terravex-apex-shell-v55 যাচাই করুন।
+৫. Section 00 / Unified Design Command & Visual Monitor খুলুন।
+৬. **RUN AUTOMATIC ENGINEERING WORKFLOW**-এ click করুন।
+৭. প্রতিটি task-এর status, BLOCKED reason, input warning এবং report যাচাই করুন।
 
-The section is for design development and engineering review. It does not issue construction approval, certification, or a professional seal. Actual site survey, geotechnical and material tests, local adopted codes, complete 3D structural analysis and competent engineer review are still required before construction.
+Engineering সীমাবদ্ধতা:
+- এই workflow existing solver/screening functions orchestrate করে; Full 3D FEM, complete RCC/steel design, full geotechnical design, MEP solver, full BIM clash detection বা construction approval যোগ করে না।
+- প্রয়োজনীয় data/solver না থাকলে status BLOCKED / NOT RUN / REQUIRES_EXTERNAL_DATA থাকবে। Authorized professional approval ছাড়া construction release হবে না।
+- Full source project-এ ১২৫টি file আছে। এটি NEO-ENGINE Package 02-এর ৯৯-file limit পূরণ করে না। Authoritative allocation/manifest ছাড়া কোনো existing file delete করবেন না।
+
+Optional backend:
+GitHub Pages static frontend host করে; server.js চালায় না। Voice-signalling relay প্রয়োজন হলে render.yaml/package.json অনুযায়ী আলাদা Node-compatible hosting-এ deploy করতে হবে। API secret, VPN private key, .env, pairing token বা vpn-bridge-config.json public GitHub-এ দেবেন না।
+
+Rollback:
+TERRAVEX-v55-ROLLBACK-TO-v54.zip-এর পাঁচটি file আগের v54 runtime file-এর exact copy। একই root path-এ overwrite করে commit/push করলে runtime files v54-এ ফিরে যাবে। আগে repository backup রাখুন।
