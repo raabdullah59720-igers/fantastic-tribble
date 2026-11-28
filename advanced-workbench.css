@@ -144,7 +144,7 @@
 @media(max-width:560px){.tvx-pdf-design-catalog{padding:9px}.tvx-cat-results-grid{grid-template-columns:1fr}.tvx-pdf-cat-filters{grid-template-columns:1fr}.tvx-pdf-cat-filters label:first-child{grid-column:auto}.tvx-cat-view-grid,.tvx-cat-output-columns{grid-template-columns:1fr}.tvx-cat-output-columns article:last-child{grid-column:auto}.tvx-cat-export-actions{display:grid;grid-template-columns:1fr}.tvx-cat-export-actions button{width:100%}.tvx-cat-output-head{display:grid}.tvx-cat-output-head button{justify-self:start}}
 
 
-/* TERRAVEX v60: PDF catalog lives in existing 01 / PROJECT TYPE & STOREY INPUT; output is rendered in the existing Engineering Studio monitor column. */
+/* TERRAVEX v61: PDF catalog applied to the existing 01 / PROJECT TYPE & STOREY INPUT; output is rendered in the existing Engineering Studio monitor column. */
 .eng-design-catalog-embed{margin-top:12px;padding:11px;border:1px solid rgba(95,174,194,.23);border-radius:10px;background:linear-gradient(145deg,rgba(5,23,37,.76),rgba(5,17,30,.88));min-width:0}
 .eng-design-catalog-title{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#d7eef2;font:700 .65rem/1.4 ui-monospace,Consolas,monospace}
 .eng-design-catalog-title span,.eng-design-catalog-monitor-head span{color:#82adbb;font-size:.52rem;font-weight:600}
@@ -153,3 +153,13 @@
 .eng-design-catalog-monitor .tvx-pdf-cat-outputs{margin-top:0}
 .eng-design-catalog-embed .tvx-pdf-design-catalog{margin-top:8px}
 @media(max-width:560px){.eng-design-catalog-embed{padding:8px}.eng-design-catalog-title{display:grid}.eng-design-catalog-monitor{padding:7px}.eng-design-catalog-monitor-head{display:grid}}
+
+/* v61 — Section 01 applied-design interactive 3D concept viewer */
+.eng-three-model-status{margin:9px 0;padding:9px 12px;border:1px solid rgba(77,190,220,.24);border-radius:8px;background:rgba(6,29,45,.82);color:#a9d6e6;font:11px/1.45 ui-monospace,monospace;letter-spacing:.025em}
+.eng-three-model-stage{position:relative;width:100%;height:clamp(340px,48vw,560px);min-height:340px;overflow:hidden;border:1px solid rgba(82,175,205,.25);border-radius:10px;background:#061624;touch-action:pan-y;box-shadow:inset 0 0 40px rgba(16,94,125,.12)}
+.eng-three-model-stage[hidden]{display:none!important}
+.eng-three-model-stage canvas.tvx-section01-three-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:none}
+.eng-three-model-stage canvas.tvx-section01-three-canvas:active{cursor:grabbing}
+#engMassCanvas[hidden]{display:none!important}
+.tvx-cat-export-actions button{white-space:normal}
+@media(max-width:640px){.eng-three-model-stage{height:390px;min-height:330px}.eng-three-model-status{font-size:10px}}

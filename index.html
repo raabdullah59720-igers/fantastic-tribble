@@ -12,9 +12,9 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=60">
+<link rel="stylesheet" href="advanced-workbench.css?v=61">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
-<link rel="stylesheet" href="architecture-form-studio.css?v=60">
+<link rel="stylesheet" href="architecture-form-studio.css?v=61">
 <link rel="stylesheet" href="hazard-intelligence.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1196,10 +1196,10 @@
     </div>
     <div class="eng-visual-column">
       <div class="card eng-visual-card">
-        <div class="card-head"><div><h3>03 / LIVE 3D CONCEPT MASSING</h3><p class="tiny">Animated massing preview plus optional true 3D extrusion on the shared Cesium Earth · not a structural model</p></div><span class="badge sim">CONCEPT DIGITAL TWIN</span></div>
+        <div class="card-head"><div><h3>03 / LIVE 3D CONCEPT MASSING</h3><p class="tiny">Interactive Three.js building model from current Project Type + Storeys + selected catalog design · drag to orbit / scroll to zoom · concept only</p></div><span class="badge sim">INTERACTIVE CONCEPT MODEL · NOT A DIGITAL TWIN</span></div>
         <div class="eng-visual-toolbar"><label for="engRenderMode">Visual style</label><select id="engRenderMode"><option value="glass">Glass / premium</option><option value="solid">Architectural solid</option><option value="wire">Wireframe</option></select><label class="eng-toggle"><input id="engAutoRotate" type="checkbox" checked> Auto rotate</label><button class="btn small-button" id="engViewReset">Reset view</button></div>
-        <canvas id="engMassCanvas" width="1100" height="660" aria-label="Rotating three-dimensional conceptual building massing with site outline and floor divisions"></canvas>
-        <div class="eng-canvas-footer"><span id="engVisualShape">RECTANGULAR MASSING</span><span id="engVisualFloors">8 STOREYS</span><span id="engVisualHeight">26.40 M</span><span>NO STRUCTURAL MEMBERS</span></div>
+        <div id="engThreeModelStatus" class="eng-three-model-status" aria-live="polite">Select a catalog design to load it onto the current Section 01 building model. Interactive WebGL model loads from the shared Three.js library; if WebGL or the CDN is unavailable, the existing 2.5D fallback is shown.</div><div id="engThreeModelStage" class="eng-three-model-stage" hidden aria-label="Interactive Three.js building concept model; drag to orbit, mouse wheel to zoom"></div><canvas id="engMassCanvas" width="1100" height="660" aria-label="Existing two-and-a-half-dimensional fallback conceptual building massing with site outline and floor divisions"></canvas>
+        <div class="eng-canvas-footer"><span id="engVisualShape">RECTANGULAR MASSING</span><span id="engVisualFloors">8 STOREYS</span><span id="engVisualHeight">26.40 M</span><span>CONCEPT ONLY · NO VERIFIED MEMBER DESIGN</span></div>
       </div>
       <div class="card eng-visual-card eng-plan-card">
         <div class="card-head"><div><h3>03B / 2D AUTO-CAD FLOOR PLAN PREVIEW</h3><p class="tiny">Live editable-by-input concept plan. Geometry, building use and arrangement selection redraw the footprint and functional zones.</p></div><span class="badge sim">SCHEMATIC PLAN</span></div>
@@ -1688,9 +1688,9 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=60" defer></script>
+<script src="advanced-workbench.js?v=61" defer></script>
 <script src="engineering-depth-system.js?v=48" defer></script>
-<script src="architecture-form-studio.js?v=60" defer></script>
+<script src="architecture-form-studio.js?v=61" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
 
 <script src="space-environment.js?v=53" defer></script>
