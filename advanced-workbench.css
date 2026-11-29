@@ -266,3 +266,28 @@
 
 /* v68: compact help text for Section 01 floor-plan arrangement strategies. */
 .eng-layout-hint{display:block;margin-top:7px;color:#8fb6c5;font-size:9px;line-height:1.5;font-weight:450}.eng-quick-input-grid .field select optgroup{background:#102b3e;color:#9bd6e2;font-weight:700}.eng-quick-input-grid .field select option{background:#0a1d2c;color:#e2f4f9}
+
+
+/* v69.1 hotfix: keep the three engineering monitors visible without a catalog selection. */
+@media (max-width:760px){
+  .tvx-pdf-cat-layout{grid-template-columns:minmax(0,1fr)!important;}
+  #tvxDesignOutputDock.tvx-pdf-cat-dock{
+    display:block!important;
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+    z-index:auto!important;
+    width:auto!important;max-width:none!important;
+    height:auto!important;max-height:none!important;
+    overflow:visible!important;
+    order:2;
+    margin-top:12px;
+  }
+  #tvxDesignViewerDockSlot{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;}
+  #tvxDesignViewerDockSlot>.eng-visual-card,
+  #tvxDesignViewerDockSlot>.eng-plan-card,
+  #tvxDesignViewerDockSlot>#tvxRebarMonitor{display:grid!important;}
+  #tvxDesignViewerDockSlot .eng-plan-card{display:block!important;}
+  #tvxDesignViewerDockSlot #engPlanCanvas{display:block!important;max-height:none!important;}
+  #tvxDesignViewerDockSlot #tvxRebarMonitor{display:grid!important;visibility:visible!important;}
+}

@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=68">
+<link rel="stylesheet" href="advanced-workbench.css?v=69">
+<link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.1">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
 <link rel="stylesheet" href="architecture-form-studio.css?v=61">
 <link rel="stylesheet" href="hazard-intelligence.css">
@@ -1113,7 +1114,7 @@
     <div><div class="eyebrow">TERRAVEX / ENGINEERING SECTOR / 01</div><h2 id="engTitle">Engineering & Architecture Feasibility Studio</h2><p>Concept-stage site planning, plot geometry, 1–100 storey massing, unit conversion, preliminary non-structural finishes and CAD-compatible export.</p></div>
     <div class="eng-head-actions"><span class="badge sim">CONCEPT ONLY · NOT FOR CONSTRUCTION</span><button class="btn primary" id="engCalculate">↻ Calculate & Render</button></div>
   </div>
-  <div class="eng-safety-banner"><b>PROFESSIONAL SCOPE & SAFETY BOUNDARY</b><span>This tool produces civilian planning scenarios and non-load-bearing architectural massing only. It does not determine structural safety or code approval. It will not generate reinforcement schedules, beam/column/foundation designs, load paths, structural concrete/steel quantities, weapon-related works, military installations or naval combat facilities. Final engineering requires site-specific investigations, current local approvals and independently checked, licensed-professional design.</span></div>
+  <div class="eng-safety-banner"><b>PROFESSIONAL SCOPE & SAFETY BOUNDARY</b><span>This tool produces civilian planning scenarios, non-load-bearing architectural massing and (in v69) engineer-specified reinforcement detailing / BBS documentation only. The reinforcement monitor does not design reinforcement demand or verify structural capacity, anchorage, development, seismic detailing or code compliance. This tool does not determine structural safety or code approval, and it does not provide automatic beam/column/foundation design or verified load paths. Final engineering requires site-specific investigations, current local approvals and independently checked, licensed-professional design.</span></div>
   <div class="eng-status-strip"><span><i class="eng-status-dot"></i> LOCAL CALCULATION ENGINE</span><span id="engLiveState">AWAITING INPUT</span><span id="engTimestamp">Not calculated</span><span>NO LIVE SENSOR DATA REQUIRED</span></div>
   <section class="eng-report-monitor" id="engReportMonitor" aria-live="polite" aria-labelledby="engReportTitle">
     <div class="eng-report-header"><div><div class="eyebrow">ENGINEERING SECTOR / LIVE CALCULATION OUTPUT</div><h3 id="engReportTitle">Engineering Design & Safety Report</h3><p>Automatically refreshed from the current project inputs. A scenario report is not a construction approval or structural certificate.</p></div><div class="eng-report-status"><span id="engReportBadge" class="badge sim">GENERATING REPORT</span><small id="engReportTime">Waiting for calculation</small><button class="btn small-button" id="engGenerateReport" type="button">↻ Refresh report</button></div></div>
@@ -1198,6 +1199,55 @@
         <canvas id="engPlanCanvas" width="1100" height="700" aria-label="Two dimensional conceptual floor plan with functional zones and core"></canvas>
         <div class="eng-canvas-footer"><span id="engPlanUse">BUILDING PROGRAM</span><span id="engPlanDimensions">AUTO-ASSUMED DIMENSIONS</span><span id="engPlanStatus">2D PLAN READY</span><span>NOT A PERMIT / CONSTRUCTION DRAWING</span></div>
       </div>
+      <section class="card tvx-rebar-card eng-visual-card" id="tvxRebarMonitor" aria-labelledby="tvxRebarHeading">
+        <div class="card-head"><div><h3 id="tvxRebarHeading">03C / LIVE REINFORCEMENT DETAIL &amp; BBS MONITOR</h3><p class="tiny">Engineer-specified reinforcement geometry · live 2D / 3D centre-line views · AutoCAD DXF · BBS · report · attachable to the selected main design.</p></div><span class="badge sim">DETAILING / QUANTITY CHECK</span></div>
+        <div id="tvxRebarStatus" class="tvx-rebar-status">WAITING FOR ENGINEER-SPECIFIED MEMBER &amp; REINFORCEMENT INPUTS · No reinforcement is inferred from the architectural massing.</div>
+        <div id="tvxRebarMainDesignContext" class="tvx-rebar-context">No main catalog design is selected. Standalone reinforcement detailing remains available.</div>
+        <div class="tvx-rebar-form" aria-label="Reinforcement detail input parameters">
+          <div class="tvx-rebar-group-title">01 · MEMBER GEOMETRY &amp; DESIGN BASIS</div>
+          <label class="tvx-rebar-field">Member type<select id="tvxRebarType"><option value="beam">Beam</option><option value="column">Column</option><option value="slab">Slab panel</option><option value="footing">Isolated footing</option></select></label>
+          <label class="tvx-rebar-field">Element ID / Mark<input id="tvxRebarMark" type="text" value="B-01" maxlength="32" placeholder="e.g. B1 / C1 / S1"></label>
+          <label class="tvx-rebar-field"><span id="tvxRebarLengthLabel">Member span / length (mm)</span><input id="tvxRebarLength" type="number" min="1" step="1" placeholder="Required"></label>
+          <label class="tvx-rebar-field"><span id="tvxRebarWidthLabel">Section width (mm)</span><input id="tvxRebarWidth" type="number" min="1" step="1" placeholder="Required"></label>
+          <label class="tvx-rebar-field"><span id="tvxRebarDepthLabel">Section depth (mm)</span><input id="tvxRebarDepth" type="number" min="1" step="1" placeholder="Required"></label>
+          <label class="tvx-rebar-field">Clear cover (mm)<input id="tvxRebarCover" type="number" min="0" step="1" placeholder="Required"></label>
+          <label class="tvx-rebar-field">Concrete strength fck (MPa) · optional<input id="tvxRebarFc" type="number" min="0.1" step="0.1" placeholder="Record only"></label>
+          <label class="tvx-rebar-field">Reinforcement yield fy (MPa) · optional<input id="tvxRebarFy" type="number" min="0.1" step="0.1" placeholder="Record only"></label>
+          <label class="tvx-rebar-field">Code / design basis<select id="tvxRebarCode"><option>Engineer-specified / external design basis</option><option>BNBC 2020 · recorded only, no clause check</option><option>ACI 318-19 · recorded only, no clause check</option><option>Eurocode 2 · recorded only, no clause check</option><option>Other project specification</option></select></label>
+          <div class="tvx-rebar-group-title">02 · MAIN REINFORCEMENT</div>
+          <label class="tvx-rebar-field"><span id="tvxRebarMainGroupLabel">Main longitudinal bars · diameter (mm)</span><input id="tvxRebarMainDia" type="number" min="1" step="0.5" placeholder="Required"></label>
+          <label class="tvx-rebar-field">Main bar count · beam / column only<input id="tvxRebarMainCount" type="number" min="1" step="1" placeholder="Required for beam / column"></label>
+          <label class="tvx-rebar-field"><span id="tvxRebarMainSpacingLabel">Main bar spacing (calculated from count)</span><input id="tvxRebarMainSpacing" type="number" min="1" step="1" placeholder="Required for slab / footing"></label>
+          <label class="tvx-rebar-field">Main bar approved cutting length (mm)<input id="tvxRebarMainCut" type="number" min="1" step="1" placeholder="Engineer-approved BBS length"></label>
+          <div class="tvx-rebar-group-title" id="tvxRebarSecGroup">03 · SECONDARY / TOP / ORTHOGONAL REINFORCEMENT</div>
+          <label class="tvx-rebar-field" id="tvxRebarSecDiaField"><span id="tvxRebarSecGroupLabel">Top / secondary bars · diameter (mm)</span><input id="tvxRebarSecDia" type="number" min="1" step="0.5" placeholder="Required when count > 0"></label>
+          <label class="tvx-rebar-field" id="tvxRebarSecCountField">Secondary bar count · beam only<input id="tvxRebarSecCount" type="number" min="0" step="1" value="0" placeholder="0 if not provided"></label>
+          <label class="tvx-rebar-field" id="tvxRebarSecSpacingField"><span id="tvxRebarSecSpacingLabel">Secondary spacing (not used for this member)</span><input id="tvxRebarSecSpacing" type="number" min="1" step="1" placeholder="Required for slab / footing"></label>
+          <label class="tvx-rebar-field" id="tvxRebarSecCutField">Secondary bar approved cutting length (mm)<input id="tvxRebarSecCut" type="number" min="1" step="1" placeholder="Required when count > 0"></label>
+          <div class="tvx-rebar-group-title" id="tvxRebarTieGroup">04 · LINKS / STIRRUPS / TIES</div>
+          <label class="tvx-rebar-field" id="tvxRebarTieDiaField">Link / tie diameter (mm)<input id="tvxRebarTieDia" type="number" min="1" step="0.5" placeholder="Required for beam / column"></label>
+          <label class="tvx-rebar-field" id="tvxRebarTieSpacingField">Uniform link / tie spacing (mm)<input id="tvxRebarTieSpacing" type="number" min="1" step="1" placeholder="Required for beam / column"></label>
+          <label class="tvx-rebar-field" id="tvxRebarTieCutField">Link / tie approved cutting length (mm)<input id="tvxRebarTieCut" type="number" min="1" step="1" placeholder="Required for BBS"></label>
+          <label class="tvx-rebar-field" id="tvxRebarTieLegsField">Link / tie legs · 2-leg perimeter representation only<input id="tvxRebarTieLegs" type="number" min="2" step="1" value="2"></label>
+          <div class="tvx-rebar-group-title" id="tvxRebarMatPositionGroup">05 · SLAB / FOOTING MAT POSITION</div>
+          <label class="tvx-rebar-field" id="tvxRebarMatPositionField">Single mat location<select id="tvxRebarMatPosition"><option value="bottom">Bottom mat</option><option value="top">Top mat</option></select><small>Separate member records are required for additional mats or layers.</small></label>
+          <div class="tvx-rebar-group-title">06 · EXTERNALLY SUPPLIED DESIGN ACTIONS · OPTIONAL</div>
+          <label class="tvx-rebar-field">Mu (kN·m) · source externally verified<input id="tvxRebarMu" type="number" step="0.01" placeholder="Not analysed by TERRAVEX"></label>
+          <label class="tvx-rebar-field">Vu (kN) · source externally verified<input id="tvxRebarVu" type="number" step="0.01" placeholder="Not analysed by TERRAVEX"></label>
+          <label class="tvx-rebar-field">Pu (kN) · source externally verified<input id="tvxRebarPu" type="number" step="0.01" placeholder="Not analysed by TERRAVEX"></label>
+          <label class="tvx-rebar-field" style="grid-column:1/-1">Engineer notes / calculation reference<textarea id="tvxRebarNotes" placeholder="Analysis model ID, drawing reference, load combination, checker note, source file etc."></textarea></label>
+        </div>
+        <p id="tvxRebarSecondaryHint" class="eng-small-note">Optional top/secondary longitudinal bars; use zero when not provided.</p>
+        <div class="tvx-rebar-actions"><button class="btn primary" id="tvxRebarBuild" type="button">VALIDATE &amp; BUILD REINFORCEMENT DETAIL</button><button class="btn" id="tvxRebarLinkMain" type="button" disabled>LINK TO SELECTED MAIN DESIGN</button><button class="btn" id="tvxRebarReset" type="button">Clear inputs</button></div>
+        <div class="tvx-rebar-preview-grid">
+          <div class="tvx-rebar-preview"><b>LIVE 3D REINFORCEMENT · CENTRE-LINE MODEL</b><canvas id="tvxRebar3dCanvas" width="1100" height="500" aria-label="Three dimensional wireframe reinforcement centre line preview"></canvas></div>
+          <div class="tvx-rebar-preview"><b>2D REINFORCEMENT SECTION / PLAN PREVIEW</b><canvas id="tvxRebar2dCanvas" width="1100" height="500" aria-label="Two dimensional reinforcement section and plan preview"></canvas></div>
+        </div>
+        <div class="tvx-rebar-bbs"><table><thead><tr><th>Bar Mark</th><th>Description</th><th>Dia</th><th>Qty</th><th>Cut length mm</th><th>Total m</th><th>Mass kg</th></tr></thead><tbody id="tvxRebarBbsRows"><tr><td colspan="7">Build a valid member detail to populate the BBS.</td></tr></tbody></table><div id="tvxRebarTotals" class="tvx-rebar-totals">No reinforcement quantities calculated.</div></div>
+        <ul id="tvxRebarWarnings" class="tvx-rebar-warnings"><li>Structural reinforcement design is not performed in this monitor.</li><li>Enter approved cut lengths; TERRAVEX does not infer hooks, laps, anchorage or bend deductions.</li></ul>
+        <div class="tvx-rebar-actions"><button class="btn" id="tvxRebarExport2d" type="button" disabled>↓ 2D AutoCAD DXF</button><button class="btn" id="tvxRebarExport3d" type="button" disabled>↓ 3D AutoCAD DXF</button><button class="btn" id="tvxRebarExportBbs" type="button" disabled>↓ BBS CSV</button><button class="btn" id="tvxRebarExportReport" type="button" disabled>↓ Detailed Report / Print PDF</button><button class="btn" id="tvxRebarExportJson" type="button" disabled>↓ JSON Data Pack</button></div>
+        <div class="tvx-rebar-disclaimer">ENGINEERING SAFETY BOUNDARY: This monitor checks user-specified bar geometry, count / spacing and quantity arithmetic. It does not calculate required steel area, flexural or shear capacity, development length, anchorage, laps, hooks, bend allowances, seismic confinement, crack width, deflection or code compliance. The R12 3D DXF contains centre-line wireframe geometry, not solid bars or fabrication bends. Independent structural-engineer checking and approval are required before construction use.</div>
+      </section>
       <div class="eng-kpi-grid">
         <div class="eng-kpi"><small>PLOT AREA</small><b id="engOutPlot">—</b><span id="engOutPlotSI">—</span></div>
         <div class="eng-kpi"><small>BUILDING FOOTPRINT</small><b id="engOutFootprint">—</b><span>Concept coverage</span></div>
@@ -1731,8 +1781,9 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=68" defer></script>
+<script src="advanced-workbench.js?v=69" defer></script>
 <script src="engineering-depth-system.js?v=48" defer></script>
+<script src="reinforcement-detail-studio.js?v=69.1" defer></script>
 <script src="architecture-form-studio.js?v=63" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
 

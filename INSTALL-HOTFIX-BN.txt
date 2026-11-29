@@ -1,0 +1,17 @@
+TERRAVEX v69.1 — Reinforcement Monitor Visibility Hotfix
+
+সমস্যা: mobile/narrow viewport-এ 03A/03B/03C monitor-গুলো catalog output dock-এ move হওয়ার পর dock-টি design selection না হওয়া পর্যন্ত hidden থাকত। 2D preview-ও mobile-এ লুকানো ছিল।
+
+এই hotfix শুধু ৩টি existing file overwrite করে:
+1. advanced-workbench.css — dock সব viewport-এ দৃশ্যমান, mobile layout-এ 03A/03B/03C vertical stack।
+2. index.html — cache-busting query version এবং ভুল/পুরোনো safety banner text সংশোধন।
+3. sw.js — service-worker shell cache v69.1।
+
+Install:
+1. বর্তমান repository-এর backup নিন।
+2. ZIP extract করে তিনটি ফাইল GitHub repository root-এ একই নামে overwrite করুন।
+3. Commit/push করে deployment complete হওয়া পর্যন্ত অপেক্ষা করুন।
+4. Browser-এ hard refresh (Ctrl+Shift+R) দিন। PWA installed app হলে app বন্ধ করে আবার খুলুন; service worker v69.1 update হওয়া নিশ্চিত করুন।
+5. Engineering Panel-এ যান → 03 / LIVE 3D CONCEPT MASSING। 03A, 03B এবং 03C stacked অবস্থায় দেখতে হবে; catalog design select করা বাধ্যতামূলক নয়।
+
+এই hotfix reinforcement calculation logic বা engineering design scope পরিবর্তন করে না।
