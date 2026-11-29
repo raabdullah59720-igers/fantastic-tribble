@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v69-5';
+const CACHE_NAME = 'terravex-apex-shell-v70';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -26,6 +26,8 @@ const REQUIRED_SHELL = [
   "./advanced-workbench.js",
   "./reinforcement-detail-studio.css",
   "./reinforcement-detail-studio.js",
+  "./engineering-project-workspace.css",
+  "./engineering-project-workspace.js",
   "./engineering-depth-system.css",
   "./architecture-form-studio.css",
   "./engineering-depth-system.js",
