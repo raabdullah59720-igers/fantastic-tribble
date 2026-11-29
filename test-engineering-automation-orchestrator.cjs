@@ -56,7 +56,7 @@ const htmlSource=fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),swSou
 test('Engineering Studio auto-review mount exists',()=>assert(htmlSource.includes('id=\"tvxStudioAutoReview\"')));
 test('Project Workspace automation mount exists',()=>assert(htmlSource.includes('id=\"tvxWorkspaceAutoReview\"')));
 test('v74 JS and CSS are loaded by index',()=>assert(htmlSource.includes('engineering-automation-orchestrator.js?v=74')&&htmlSource.includes('engineering-automation-orchestrator.css?v=74')));
-test('v74 worker assets are precached',()=>assert(swSource.includes('terravex-apex-shell-v74')&&swSource.includes('./engineering-automation-orchestrator.js')&&swSource.includes('./engineering-automation-orchestrator.css')));
-test('PWA refresh checker expects v74 cache and assets',()=>assert(advSource.includes('terravex-apex-shell-v74')&&advSource.includes('engineering-automation-orchestrator.js')));
+test('v74 worker assets are precached',()=>assert(swSource.includes('terravex-apex-shell-v75')&&swSource.includes('./engineering-automation-orchestrator.js')&&swSource.includes('./engineering-automation-orchestrator.css')));
+test('PWA refresh checker expects v74 cache and assets',()=>assert(advSource.includes('terravex-apex-shell-v75')&&advSource.includes('engineering-automation-orchestrator.js')));
 test('design selection event triggers Studio automation',()=>assert(fs.readFileSync(path.join(__dirname,'engineering-automation-orchestrator.js'),'utf8').includes('terravex:design-catalog-selected')));
 console.log(`\n${passes} assertions passed`);

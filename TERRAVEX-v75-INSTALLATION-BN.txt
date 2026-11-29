@@ -1,0 +1,43 @@
+TERRAVEX v75 — SIDE-BY-SIDE DESIGN MONITOR LAYOUT
+বাংলা Installation Guide
+
+এই patch v74 cumulative app baseline-এর জন্য তৈরি। এটি সম্পূর্ণ app ZIP নয়; শুধু layout/runtime update।
+
+কী পরিবর্তন হবে
+1) SELECT ANY DESIGN → GENERATE OUTPUT PACK section-এর ডান পাশে LIVE OUTPUT MONITOR থাকবে।
+2) 03A LIVE 3D CONCEPT MASSING এবং 03B 2D AUTO-CAD FLOOR PLAN PREVIEW monitor-এর ভিতরে থাকবে।
+3) Monitor-এর desktop width 350–420 px (medium), internal scroll থাকবে এবং 3D/2D viewport compact করা হয়েছে।
+4) 03C LIVE REINFORCEMENT DETAIL & BBS MONITOR মূল Section 03 জায়গায় থাকবে; এর form/controls সরানো হচ্ছে না।
+5) ছোট container/mobile-এ selector আগে এবং monitor নিচে থাকবে; fixed bottom overlay বা hidden monitor হবে না।
+6) Design selection / Generate Output Pack-এর existing logic, catalogue, composition basket ও export actions অপরিবর্তিত।
+
+ইনস্টল করার আগে
+- GitHub repository-এর বর্তমান সম্পূর্ণ ZIP backup রাখুন।
+- নিশ্চিত করুন আপনার app v74 cumulative baseline-এ আছে।
+- যদি advanced-workbench.js বা advanced-workbench.css-এ নিজের আলাদা edit থাকে, সেগুলো আগে backup করুন।
+
+ইনস্টলেশন
+1) এই ZIP extract করুন।
+2) ZIP root থেকে নিচের ৪টি runtime file GitHub repository root-এ একই নামের ফাইলের ওপর overwrite করুন:
+   - index.html
+   - advanced-workbench.css
+   - advanced-workbench.js
+   - sw.js
+3) QA/test scripts শুধু development verification-এর জন্য; app চালাতে upload করা বাধ্যতামূলক নয়। চাইলে project-এর test files-এর ওপর একই নামের updated versions overwrite করুন।
+4) GitHub commit/push করুন এবং Pages deployment সফল হওয়া পর্যন্ত অপেক্ষা করুন।
+5) Desktop Chrome/Edge-এ app খুলে Ctrl + Shift + R দিন। Installed PWA হলে app পুরোপুরি close করে আবার open করুন।
+6) Engineering → 01 / PROJECT TYPE & STOREY INPUT → 01B / CATEGORY-BASED DESIGN SELECTOR খুলুন।
+7) Design select/Generate Output Pack করলে ডান পাশে LIVE OUTPUT MONITOR-এ 3D এবং 2D preview দেখুন।
+
+Layout আচরণ
+- Wider desktop: selector বামে, medium preview monitor ডানে।
+- Narrow container: selector আগে, preview monitor নিচে।
+- Dock নিজস্ব scroll ব্যবহার করবে; page-এর উপরে fixed floating panel হবে না।
+- 3D preview এবং 2D plan existing Engineering Studio canvas/model ব্যবহার করে; duplicated canvas বা duplicate HTML ID তৈরি হয় না।
+- Reinforcement monitor 03C আলাদা থাকে।
+
+Rollback
+সমস্যা হলে TERRAVEX-v75-ROLLBACK-TO-v74.zip-এর চারটি runtime file GitHub root-এ overwrite করে আগের v74 layout ফিরিয়ে আনুন।
+
+পরীক্ষার সীমা
+Source-level syntax, HTML ID, CSS parsing, DOM placement, PWA cache/version এবং existing regression tests চালানো হয়েছে। এই পরিবেশে real Chrome/Edge GUI screenshot এবং user-এর live GitHub deployment সরাসরি পরীক্ষা করা হয়নি। AutoCAD/BricsCAD file compatibility এই layout patch-এর scope নয়।

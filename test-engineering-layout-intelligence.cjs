@@ -16,8 +16,22 @@ const studio = sandbox.window.TERRAVEX_ENGINEERING_STUDIO;
 assert.ok(studio && typeof studio.getPlanLayout === 'function', 'engineering studio API initializes');
 assert.equal(typeof studio.getFloorPlanArrangementSummary, 'function');
 assert.match(html, /id="engLayoutDescription"[^>]*aria-live="polite"/);
-assert.match(html, /advanced-workbench\.js\?v=72/);
-assert.match(sw, /terravex-apex-shell-v74/);
+assert.match(html, /advanced-workbench\.js\?v=75/);
+assert.match(sw, /terravex-apex-shell-v75/);
+
+
+// v75: live 3D + 2D canvases are placed beside the catalogue in a medium-width dock;
+// the independent reinforcement monitor remains in the original Section 03 column.
+const dockFn = adv.match(/function dockExistingEngineeringViews\(\)\{([\s\S]*?)\n \}\n function updateOutputDock/);
+assert.ok(dockFn, 'side-preview docking function exists');
+assert.match(dockFn[1], /slot\.appendChild\(visualCard\)/, '3D monitor is moved into side dock');
+assert.match(dockFn[1], /slot\.appendChild\(planCard\)/, '2D monitor is moved into side dock');
+assert.match(dockFn[1], /rebarCard.*originalColumn|originalColumn.*rebarCard/, 'reinforcement monitor remains independent');
+assert.match(html, /id="tvxDesignViewerDockSlot"[^>]*class="tvx-design-viewer-dock-slot"/, 'side preview slot remains in output dock');
+const layoutCss = require('node:fs').readFileSync('advanced-workbench.css', 'utf8');
+assert.match(layoutCss, /grid-template-columns:minmax\(0,1fr\) minmax\(350px,420px\)!important/, 'medium right monitor column is configured');
+assert.match(layoutCss, /position:relative!important;inset:auto!important;top:auto!important/, 'monitor is not fixed above the selector');
+assert.match(layoutCss, /@container tvx-design-catalog \(max-width:820px\)/, 'narrow workspace stacks naturally');
 
 const styles = [
   'auto', 'central-core', 'linear', 'double-loaded', 'single-loaded', 'split-wing',

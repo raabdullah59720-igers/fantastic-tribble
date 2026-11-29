@@ -1,0 +1,130 @@
+{
+  "release": "TERRAVEX v75 Side-by-Side Design Monitor Layout Upgrade",
+  "baseline": "v74 cumulative app baseline from v74_rebuild/fantastic-tribble-main",
+  "created_utc": "2026-11-29T15:33:35.187992+00:00",
+  "project_source_file_count": 165,
+  "existing_runtime_files_modified": [
+    "index.html",
+    "advanced-workbench.css",
+    "advanced-workbench.js",
+    "sw.js"
+  ],
+  "new_runtime_files_added": [],
+  "existing_runtime_files_deleted": [],
+  "supporting_test_files_updated_or_added": [
+    "test-engineering-layout-intelligence.cjs",
+    "test-engineering-automation-orchestrator.cjs",
+    "test-earth-traffic-monitor.cjs",
+    "test-pwa-omnibox.cjs",
+    "test-side-by-side-monitor-v75.cjs"
+  ],
+  "runtime_change_summary": {
+    "index.html": "Cache-bust advanced-workbench CSS/JS to v75 and label side preview monitor.",
+    "advanced-workbench.css": "Medium side panel, responsive grid, compact 3D/2D cards, normal-flow monitor.",
+    "advanced-workbench.js": "Move existing 3D and 2D preview cards into the dock viewer slot; retain 03C reinforcement monitor in Section 03; repaint on mount/navigation.",
+    "sw.js": "Bump PWA shell cache to v75; retain existing required assets."
+  },
+  "qa": {
+    "new_layout_contract_assertions": "22/22 PASS",
+    "existing_regression_scripts": "14/14 PASS",
+    "javascript_cjs_files_syntax_checked": 48,
+    "javascript_syntax_errors": 0,
+    "html_ids": 1756,
+    "duplicate_html_ids": 0,
+    "css_top_level_rules_parsed": 640,
+    "css_parse_errors": 0,
+    "missing_local_script_stylesheet_references": 0,
+    "pwa_cache_version": "v75"
+  },
+  "manual_validation": {
+    "real_browser_gui_screenshot": false,
+    "live_github_deployment": false,
+    "autocad_interoperability": null
+  },
+  "limitations": [
+    "This is a visual layout change only; it does not add structural or other engineering solvers.",
+    "The 3D massing and 2D plan remain the existing conceptual model and schematic plan.",
+    "The 03C reinforcement monitor remains in the existing Section 03 visual column.",
+    "Narrow containers stack the monitor below the catalogue selector."
+  ],
+  "package_files": [
+    {
+      "path": "index.html",
+      "bytes": 467420,
+      "sha256": "8b500307e8ca408275f7c4a092c70b3566c2f5310563337c55e1d4131989aea0",
+      "type": "runtime"
+    },
+    {
+      "path": "advanced-workbench.css",
+      "bytes": 74303,
+      "sha256": "405cea40cfe72074515a5523c929d81dd34371fa89222ce1573276aafce742a3",
+      "type": "runtime"
+    },
+    {
+      "path": "advanced-workbench.js",
+      "bytes": 561686,
+      "sha256": "630b871e9fdca0f91353a01a71a6c12afe4491fec71d583e8f4363b697cf8a1a",
+      "type": "runtime"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 6058,
+      "sha256": "b755fd5ef1807527060c2f92a7b071dc966b9290a9e368def4a341b92384c762",
+      "type": "runtime"
+    },
+    {
+      "path": "test-engineering-layout-intelligence.cjs",
+      "bytes": 9279,
+      "sha256": "69accffc79269be88cb82de99d224fdf241ae8d399f85312aa9e0d3fe15caff2",
+      "type": "qa_or_documentation"
+    },
+    {
+      "path": "test-engineering-automation-orchestrator.cjs",
+      "bytes": 7006,
+      "sha256": "5c7e84e74507575266aa48f16fc18fa7b47e01afaf20cdf4dc211d5d4891250a",
+      "type": "qa_or_documentation"
+    },
+    {
+      "path": "test-earth-traffic-monitor.cjs",
+      "bytes": 5445,
+      "sha256": "6af8ad5893fec9d4fa364bb63955f5f3c75ab506fb418848a22b407ffac0284d",
+      "type": "qa_or_documentation"
+    },
+    {
+      "path": "test-pwa-omnibox.cjs",
+      "bytes": 19536,
+      "sha256": "8ef1d479283898e4a954c6eeb4b7ef05678e65503537ffec1fd2108628737848",
+      "type": "qa_or_documentation"
+    },
+    {
+      "path": "test-side-by-side-monitor-v75.cjs",
+      "bytes": 3452,
+      "sha256": "55a2132d7d67e13218650c4fa727d37f547f2558d1c114078e67c1d274ed3134",
+      "type": "qa_or_documentation"
+    },
+    {
+      "path": "TERRAVEX-v75-INSTALLATION-BN.txt",
+      "bytes": 3964,
+      "sha256": "cf800041ca6160f6acfd3e4068982adbfcc1d2743fd3a058d869307f019f3102",
+      "type": "qa_or_documentation"
+    },
+    {
+      "path": "TERRAVEX-v75-IMPLEMENTATION-SCOPE.md",
+      "bytes": 1814,
+      "sha256": "3d0add1d695bbcf6d8ffb21c06e506789dc3ebb429f34d9cb391f68626abdc4b",
+      "type": "qa_or_documentation"
+    },
+    {
+      "path": "TERRAVEX-v75-RUNTIME-SHA256.txt",
+      "bytes": 355,
+      "sha256": "5a2f40b8d987012cce56970dce44d2d4c684065ee8e1fdcfb8c567d850b748b0",
+      "type": "qa_or_documentation"
+    },
+    {
+      "path": "TERRAVEX-v75-QA-REPORT.md",
+      "bytes": 2632,
+      "sha256": "58de3998bb2b9e3b13007076028a51b4f18878ed0e9dd474e1ef2f6f97c15630",
+      "type": "qa_or_documentation"
+    }
+  ]
+}
