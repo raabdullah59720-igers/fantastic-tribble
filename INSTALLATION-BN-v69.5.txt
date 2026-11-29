@@ -1,0 +1,46 @@
+TERRAVEX APEX v69.5 — AUTO REINFORCEMENT / VERIFIED MEMBER DATA BRIDGE
+শুধু 03C Reinforcement Monitor-এর additive upgrade patch
+
+INSTALLATION
+1. বর্তমান GitHub repository সম্পূর্ণ ZIP/backup হিসেবে সংরক্ষণ করুন।
+2. এই patch ZIP extract করুন।
+3. ZIP root-এর এই ৪টি runtime file একই নামের existing file-এর ওপর overwrite করুন:
+   - index.html
+   - reinforcement-detail-studio.js
+   - reinforcement-detail-studio.css
+   - sw.js
+4. docs/ এবং QA/ শুধু reference ও testing-এর জন্য; runtime install-এর জন্য upload করা বাধ্যতামূলক নয়।
+5. GitHub commit/publish সম্পন্ন হলে desktop browser-এ Ctrl+Shift+R দিন। PWA ব্যবহার করলে app বন্ধ করে পুনরায় খুলুন।
+6. Section 01 building model/Civil Engineering Companion calculation refresh করুন। 03C monitor-এ Member Type ও exact Member Mark নির্বাচন করে:
+   AUTO-GENERATE ALL AVAILABLE MEMBER VALUES
+   ক্লিক করুন।
+
+AUTO BUTTON কী করবে
+- Current building model থেকে available member geometry/proxy value import করবে।
+- যদি connected structural analysis/design provider exact project, exact member mark এবং current model signature-এর জন্য VERIFIED member record প্রকাশ করে, তাহলে সেই record থেকে member-specific geometry, material, actions, rebar schedule ও approved cutting length existing form-এ populate করবে।
+- এরপর existing geometric fit/BBS checks এবং available 2D DXF, 3D centre-line DXF, BBS CSV ও report generation চালাবে।
+- source না থাকলে বা source stale/unverified/অসম্পূর্ণ হলে readiness audit দেখাবে; অন্য member-এর bar বা project-wide aggregate quantity কপি করবে না।
+- MANUAL / MODERATE mode এবং বিদ্যমান manual input fields অক্ষত থাকবে।
+
+গুরুত্বপূর্ণ engineering limitation
+বর্তমান uploaded app-এর Section 01 / Civil Companion concept geometry, user-entered dimensions, preliminary gravity-load screening ও project-level aggregate quantity দেয়। এটি member-wise 3D structural analysis, Mu/Vu/Pu, required As, bar diameter/count/spacing, anchorage/lap এবং approved cutting length নিজে calculate করে না।
+তাই এই patch verified solver output-এর integration bridge যোগ করে; নতুন FEM/structural reinforcement design solver যোগ করে না। External verified member source যুক্ত না থাকলে button সব reinforcement values বানিয়ে পূরণ করবে না। Missing value invent না করাই accuracy/safety control।
+
+EXTERNAL SOURCE CONTRACT
+- Schema: terravex.verified-member-designs.v1
+- Window binding: window.TERRAVEX_VERIFIED_MEMBER_DESIGNS
+- Alias: window.TERRAVEX_STRUCTURAL_DESIGN_OUTPUT
+- Required: exact projectId + current getModelSignature() + member type/mark + VERIFIED status + source/checker/timestamp + all verification flags + geometry/material/actions/member-specific rebar schedule/approved cut lengths.
+- Full schema and example: docs/TERRAVEX-v69.5-VERIFIED-MEMBER-DESIGN-SCHEMA.json
+- Integration notes: docs/TERRAVEX-v69.5-AUTO-MEMBER-DATA-CONTRACT.md
+
+SUPPORTED CURRENT DRAWING TEMPLATE LIMITS
+- One uniform tie/link pitch per member; no multi-zone confinement.
+- One 2-leg perimeter tie; no crossties/multi-leg reinforcement.
+- One slab/footing mat record; no multi-layer reinforcement stack.
+- Approved cutting lengths are imported, not inferred. Hooks, laps, bends, anchorage and coupler allowances are not generated.
+- 3D DXF is centre-line wireframe, not solid/fabrication-grade bent rebar.
+- Imported VERIFIED flags are source assertions; TERRAVEX does not independently certify the external solver or approve construction issue.
+
+ROLLBACK
+আগের version-এ ফেরত যেতে patch apply করার আগের backup থেকে উপরোক্ত ৪টি runtime file restore করুন।

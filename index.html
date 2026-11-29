@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
 <link rel="stylesheet" href="advanced-workbench.css?v=69.4">
-<link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.4">
+<link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
 <link rel="stylesheet" href="architecture-form-studio.css?v=61">
 <link rel="stylesheet" href="hazard-intelligence.css">
@@ -1223,10 +1223,11 @@
           <p class="tvx-rebar-picker-note">Selection basis: current TERRAVEX model does not contain individually selectable structural beam/column objects in the 3D concept massing. Select the member by type and mark here. No reinforcement from another member is copied into this member.</p>
         </div>
         <div class="tvx-rebar-mode-actions" role="group" aria-label="Reinforcement generation mode">
-          <button class="btn primary tvx-rebar-auto-btn" id="tvxRebarAutoGenerate" type="button"><strong>⚡ AUTO-GENERATE FROM CURRENT BUILDING DESIGN</strong></button>
+          <button class="btn primary tvx-rebar-auto-btn" id="tvxRebarAutoGenerate" type="button"><strong>⚡ AUTO-GENERATE ALL AVAILABLE MEMBER VALUES</strong></button>
           <button class="btn tvx-rebar-manual-btn" id="tvxRebarManualMode" type="button" aria-pressed="false">MANUAL / MODERATE INPUT</button>
         </div>
-        <div id="tvxRebarAutoResult" class="tvx-rebar-auto-result" role="status" aria-live="polite">MANUAL / MODERATE INPUT is active initially. AUTO-GENERATE imports available project geometry, then checks whether member-specific reinforcement values are actually available. It never invents bar sizes, spacing, cover, anchorage or member forces.</div>
+        <div id="tvxRebarAutoResult" class="tvx-rebar-auto-result" role="status" aria-live="polite">AUTO mode imports verified member-specific analysis, materials, reinforcement schedule and approved BBS values when an exact current-model source is connected. Without that source, it imports only supported building geometry and lists the missing design data; it never fabricates reinforcement values.</div>
+        <div id="tvxRebarAutoReadiness" class="tvx-rebar-readiness" aria-live="polite">Auto-generation readiness will be checked when you click AUTO-GENERATE.</div>
         <div class="tvx-rebar-form" id="tvxRebarInputForm" aria-label="Reinforcement detail input parameters">
           <div class="tvx-rebar-group-title">01 · MEMBER GEOMETRY &amp; DESIGN BASIS</div>
           <label class="tvx-rebar-field">Member type<select id="tvxRebarType"><option value="beam">Beam</option><option value="column">Column</option><option value="slab">Slab panel</option><option value="footing">Isolated footing</option></select></label>
@@ -1807,7 +1808,7 @@
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
 <script src="advanced-workbench.js?v=69.4" defer></script>
 <script src="engineering-depth-system.js?v=48" defer></script>
-<script src="reinforcement-detail-studio.js?v=69.4" defer></script>
+<script src="reinforcement-detail-studio.js?v=69.5" defer></script>
 <script src="architecture-form-studio.js?v=63" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
 

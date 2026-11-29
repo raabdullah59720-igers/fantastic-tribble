@@ -29,3 +29,16 @@
 .tvx-rebar-picker-note{margin:0;color:#7897a9;font-size:9px;line-height:1.45}
 @media(max-width:900px){.tvx-rebar-element-picker-fields{grid-template-columns:1fr 1fr}.tvx-rebar-show-element{grid-column:1/-1}}
 @media(max-width:520px){.tvx-rebar-element-picker-fields{grid-template-columns:1fr}.tvx-rebar-show-element{grid-column:auto;width:100%}.tvx-rebar-element-picker-head{display:grid}}
+
+/* v69.5 · source-traceable automatic member data readiness */
+.tvx-rebar-readiness{margin:10px 0 14px;padding:12px;border:1px solid rgba(102,159,190,.28);border-radius:10px;background:rgba(5,19,31,.78);color:#c7d9e5}
+.tvx-rebar-readiness-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;font-size:10px;letter-spacing:.08em;color:#d4e9f4}
+.tvx-rebar-readiness-head span{font-size:9px;color:#93b7c9;text-align:right}
+.tvx-rebar-readiness-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tvx-rebar-readiness-item{min-width:0;padding:9px;border:1px solid rgba(103,146,169,.2);border-radius:7px;background:rgba(14,39,56,.65);display:grid;gap:4px}
+.tvx-rebar-readiness-item>b{font-size:10px;color:#e1edf4}
+.tvx-rebar-readiness-item>span{font-size:9px;font-weight:900;letter-spacing:.04em}
+.tvx-rebar-readiness-item>span.ok{color:#68dfad}
+.tvx-rebar-readiness-item>span.missing{color:#f2c477}
+.tvx-rebar-readiness-item>small{font-size:9px;line-height:1.45;color:#9bb4c3;overflow-wrap:anywhere}
+@media(max-width:640px){.tvx-rebar-readiness-grid{grid-template-columns:1fr}.tvx-rebar-readiness-head{align-items:flex-start;flex-direction:column}}
