@@ -1,0 +1,110 @@
+TERRAVEX APEX v68 — FUTURE-READY FLOOR-PLAN & CAD INTELLIGENCE UPGRADE
+=======================================================================
+
+কোন package ব্যবহার করবে
+-------------------------
+1) TERRAVEX-v68-FUTURE-READY-FLOORPLAN-UPGRADE-FULL.zip
+   সম্পূর্ণ updated project. পুরোনো app folder backup নিয়ে এই ZIP extract করে
+   GitHub repository-তে বিদ্যমান root folder-এর content replace/upload করো।
+   ZIP-এর ভিতরে fantastic-tribble-main/ folder থাকবে। এই folder-এর ভিতরের সব
+   content repository root-এ দিতে হবে; nested folder হিসেবে upload করবে না।
+
+2) TERRAVEX-v68-FUTURE-READY-FLOORPLAN-UPGRADE-PATCH.zip
+   শুধু changed files + install notes। Existing repository root-এ extract করে
+   overwrite করতে হবে। আগে backup নাও।
+
+নতুন UI কোথায়
+-------------
+Engineering Panel → 01 / PROJECT TYPE & STOREY INPUT →
+04 · 2D floor-plan arrangement
+
+এখন মোট 16টি arrangement strategy আছে (Auto সহ):
+- Auto by building use
+- Central service core
+- Linear / wing
+- Double-loaded corridor
+- Single-loaded corridor
+- Split-wing / dual-side core
+- Courtyard perimeter
+- Central atrium
+- U-shaped courtyard
+- L-shaped courtyard / wing
+- Biophilic daylight spine
+- Radial / hub-and-spoke
+- Cluster / neighbourhood
+- Modular grid / flexible bays
+- Podium-and-tower / mixed-use
+- Campus / pavilion clusters
+
+Auto mode selected building typology অনুযায়ী deterministic pattern বেছে নেয়।
+ব্যবহারকারী dropdown থেকে override করতে পারবে। Select করলে help text এবং
+পরবর্তী 2D preview/report/export একই selected pattern অনুসরণ করে।
+
+নতুন/উন্নত output
+-----------------
+- Live 2D canvas preview: functional zone polygons, circulation, core, court /
+  atrium void, green/daylight spine ও modular grid overlays.
+- 2D DXF (R12 / AC1009): dedicated layers, labels, schematic gross zone area,
+  dimensions, strategy notes এবং limitation notes.
+- 2D SVG: একই arrangement model থেকে generated drawing.
+- 3D DXF massing: প্রতিটি storey-তে matching floor-zone wireframe overlays,
+  core/void/green/corridor/grid layers এবং matching numeric/theoretical notes.
+- HTML/PDF-print report: arrangement name, data basis, zone schedule, gross
+  polygon areas, corridor/void/core metrics, warnings ও review requirements.
+- JSON report: floorPlanArrangement object এবং machine-readable zone metrics.
+
+Install করার ধাপ
+----------------
+A. নিরাপদ পদ্ধতি (Full ZIP):
+   1. GitHub repository-এর বর্তমান contents/local copy backup করো।
+   2. Full ZIP extract করো।
+   3. fantastic-tribble-main folder-এর ভিতরের সব file repository root-এ upload করো।
+   4. Existing file overwrite করতে GitHub confirmation এলে confirm করো।
+   5. Commit message: TERRAVEX v68 — future-ready floor-plan & CAD intelligence.
+   6. GitHub Pages deploy হলে browser-এ hard refresh (Ctrl+F5) করো।
+
+B. Patch ZIP:
+   1. ZIP extract করো।
+   2. ZIP-এর root-এর files repository root-এ copy/overwrite করো।
+   3. Nested folder তৈরি করবে না।
+   4. Commit ও deploy করো।
+
+Rollback
+--------
+TERRAVEX-v68-ROLLBACK-TO-UPLOADED-BASELINE.zip-এর exact original files
+repository root-এ overwrite করলে আগের runtime behaviour ফিরে আসবে। নতুন test
+file test-engineering-layout-intelligence.cjs delete করতে হবে।
+
+সতর্কতা / Devil's Advocate
+--------------------------
+- নতুন pattern-গুলো schematic functional zoning; room-by-room architectural plan নয়।
+- Zone area হলো gross schematic polygon area; overlap, core ও court area থেকে
+  verified net usable area deduction করা হয়নি।
+- কোনো room dimensions, door/window placement, stair/lift sizing, accessible
+  route, occupant load, travel distance, fire egress বা authority compliance
+  calculation করা হয় না।
+- 3D DXF-এর LAYOUT_*_3D layer-গুলো wireframe zoning overlays; এগুলো wall,
+  slab, beam, column, reinforcement বা BIM solid নয়। একই representative floor plan
+  সব storey-তে repeat হয়; podium/basement/roof-এর আলাদা plan নেই এবং courtyard/atrium
+  solid 3D massing থেকে কেটে ফেলা হয় না।
+- Structural/FEM, geotechnical, foundation, MEP, fire engineering বা full BIM
+  solver এই upgrade-এ যোগ হয়নি। Missing input auto-invent করা হয় না।
+- DXF output AC1009 / R12 text-based DXF; native DWG export নয়। Dimension
+  annotation-গুলো line/text entity, native associative dimension object নয়।
+- সব dimensions user-entered বা archetype-based assumption হতে পারে; licensed
+  survey দিয়ে যাচাই না করা পর্যন্ত surveyed geometry হিসেবে ধরবে না।
+- Output NOT FOR CONSTRUCTION. Tender/IFC/permit issue করার আগে responsible
+  licensed professionals-এর calculation, checking ও approval বাধ্যতামূলক।
+
+Quality assurance
+-----------------
+সব 11টি top-level test-*.cjs suite pass করেছে। নতুন layout suite 416
+arrangement/export/report assertions, auto-selection এবং non-rectangular
+geometry cases pass করেছে। 28টি JS syntax check, 23টি CSS parse check, 1,613টি
+HTML ID duplicate check এবং Python VPN bridge-এর 11টি unit test pass করেছে।
+ZIP integrity যাচাই করা হয়েছে।
+
+এটি source-level/static and deterministic runtime test; actual GitHub deployment,
+Windows/Chrome device matrix, AutoCAD/BricsCAD open-and-save test, licensed code
+check বা engineer's independent design validation করা হয়নি। Absolute zero-bug
+warranty দেওয়া সম্ভব নয়।
