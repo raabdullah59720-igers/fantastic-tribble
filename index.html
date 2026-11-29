@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-project-workspace.css?v=71">
 <link rel="stylesheet" href="engineering-discipline-monitors.css?v=73.1">
+<link rel="stylesheet" href="engineering-automation-orchestrator.css?v=74">
 <link rel="stylesheet" href="legal-center.css?v=72">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
 <link rel="stylesheet" href="architecture-form-studio.css?v=61">
@@ -1123,6 +1124,9 @@
     <div><b>UNIVERSAL ENGINEERING SOLVER CORE</b><small id="tvxSolverMiniStatus">Starting shared background solver…</small></div>
     <div class="tvx-solver-mini-actions"><span class="tvx-solver-mini-pill">SHARED WITH PROJECT WORKSPACE</span><button class="btn small-button" type="button" data-goto="engworkspace">Open Solver Core ↗</button></div>
   </div>
+  <section id="tvxStudioAutoReview" class="tvx-auto-review-panel" aria-live="polite" aria-labelledby="tvxStudioAutoReviewTitle">
+    <div class="tvx-auto-empty"><b id="tvxStudioAutoReviewTitle">AUTOMATIC ENGINEERING REVIEW</b><br>Calculate Section 01 or generate a design pack. Geometry, arithmetic, assumptions, evidence gaps and supported analysis readiness update here. Unsupported design calculations remain blocked.</div>
+  </section>
   <section class="eng-report-monitor" id="engReportMonitor" aria-live="polite" aria-labelledby="engReportTitle">
     <div class="eng-report-header"><div><div class="eyebrow">ENGINEERING SECTOR / LIVE CALCULATION OUTPUT</div><h3 id="engReportTitle">Engineering Design & Safety Report</h3><p>Automatically refreshed from the current project inputs. A scenario report is not a construction approval or structural certificate.</p></div><div class="eng-report-status"><span id="engReportBadge" class="badge sim">GENERATING REPORT</span><small id="engReportTime">Waiting for calculation</small><button class="btn small-button" id="engGenerateReport" type="button">↻ Refresh report</button></div></div>
     <div class="eng-report-kpis" id="engReportKpis"><div class="eng-report-placeholder">Calculating the example scenario…</div></div>
@@ -1854,6 +1858,9 @@
     <div id="tvxEpwAuditSummary" class="tvx-epw-sub">Upload the project package and run the review.</div>
     <div id="tvxEpwWorkpacks" class="tvx-epw-workpacks"><div class="tvx-epw-empty">No work-package review yet.</div></div>
     <div id="tvxEpwDisciplineMonitors" style="margin-top:18px"></div>
+    <section id="tvxWorkspaceAutoReview" class="tvx-auto-review-panel" aria-live="polite" aria-labelledby="tvxWorkspaceAutoReviewTitle">
+      <div class="tvx-auto-empty"><b id="tvxWorkspaceAutoReviewTitle">PROJECT COMPLETION & DISCIPLINE AUTOMATION</b><br>Upload project drawings and reports to map evidence, missing inputs and outstanding discipline work.</div>
+    </section>
     <h3 style="margin-top:15px">05 / SOURCE & ANALYSIS GAPS</h3><div class="tvx-epw-sub">Potential omissions, parse limitations and information needed before remaining calculations can be run.</div>
     <div id="tvxEpwIssues" class="tvx-epw-issues"><div class="tvx-epw-empty">No review has been run.</div></div>
   </div>
@@ -1914,6 +1921,7 @@
 <script src="engineering-solver-core.js?v=71" defer></script>
 <script src="legal-center.js?v=72" defer></script>
 <script src="architecture-form-studio.js?v=63" defer></script>
+<script src="engineering-automation-orchestrator.js?v=74" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
 
 <script src="space-environment.js?v=53" defer></script>

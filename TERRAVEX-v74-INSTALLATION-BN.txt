@@ -1,0 +1,59 @@
+TERRAVEX v74.0 — ENGINEERING AUTOMATION ORCHESTRATOR
+বাংলা Installation Guide
+==============================================
+
+TARGET BASELINE
+---------------
+এই patchটি v73.1 cumulative app baseline-এর জন্য। v69.4/v69.5 reinforcement monitor, v70 Workspace, v71 Solver Core, v72 Legal Center, v73 discipline monitors এবং v73.1 render/download hotfix পূর্বে ইনস্টল থাকা আবশ্যক।
+
+INSTALLATION
+------------
+1) GitHub repository-এর সম্পূর্ণ backup ZIP তৈরি করো।
+2) এই ZIP extract করো। সব runtime/test files repository root-এ একই path-এ overwrite করবে।
+3) নিচের পাঁচটি runtime file install হবে:
+   - index.html                         (updated)
+   - advanced-workbench.js              (updated: PWA v74 cache check)
+   - sw.js                              (updated: cache v74 + assets)
+   - engineering-automation-orchestrator.js (new)
+   - engineering-automation-orchestrator.css (new)
+4) তিনটি existing QA test script-এ v74 service-worker cache expectation update করা হয়েছে:
+   - test-engineering-layout-intelligence.cjs
+   - test-earth-traffic-monitor.cjs
+   - test-pwa-omnibox.cjs
+   এগুলো QA/test ব্যবহারের জন্য। তোমার repository-তে test files না থাকলে এই তিনটি test file বাদ দিতে পারো।
+5) নতুন QA test file: test-engineering-automation-orchestrator.cjs
+6) GitHub Pages deployment শেষ হলে Ctrl+Shift+R দাও। PWA installed থাকলে app পুরো বন্ধ করে পুনরায় চালু করো।
+7) PWA Refresh control ব্যবহার করলে নতুন v74 shell এবং দুইটি orchestrator asset cache হয়েছে কি না যাচাই করো।
+
+কীভাবে কাজ করবে
+----------------
+ENGINEERING STUDIO:
+- Section 01-এর Calculate & Render-এর পর automated review তৈরি হবে।
+- Design Catalog থেকে composition generate/select হলে `terravex:design-catalog-selected` event-এর মাধ্যমে audit update হবে।
+- Geometry polygon, area, coverage, FAR, GFA, storey/height arithmetic, assumptions, site survey, code basis এবং discipline gaps পরীক্ষা হবে।
+- Auto-run toggle ডিফল্টভাবে enabled। Design selection বা successful Calculate-এর পর existing bounded Solver Core workflow একবার চালাবে।
+- একই model fingerprint-এ duplicate auto-run ঠেকানো হয়। Model revision বদলালে পুনরায় চালানো হয়।
+- Review panel-এ annotated 2D plan ও conceptual 3D massing, issue list, status এবং downloadable outputs থাকবে।
+- Export: annotated 2D DXF, annotated 3D massing DXF, 2D SVG, 3D SVG, HTML review report, JSON audit এবং available solver job JSON।
+
+ENGINEERING PROJECT WORKSPACE:
+- Upload event-এর পর সাতটি discipline work package refresh হবে।
+- Filename/category match কেবল evidence presence; এটি technical validation নয়।
+- Discipline অনুযায়ী required inputs এবং outstanding work list দেখাবে।
+- Existing Workspace Audit ও Solver Core workflow manually run করা যাবে।
+- Integrated delivery-gap HTML report এবং readiness JSON export করা যাবে।
+
+IMPORTANT ENGINEERING LIMITS
+----------------------------
+- এই release geometry/arithmetic/readiness audit এবং available solver orchestration করে; এটি full 3D FEM, complete RCC/steel member design, reinforcement demand, geotechnical capacity/settlement, MEP/fire sizing, complete BOQ, certified survey বা energy simulation solver যোগ করে না।
+- Catalogue components schematic; member/element IDs না থাকলে issue marker member-localized বলে দেখানো হয় না।
+- 3D SVG এবং 3D DXF existing conceptual massing geometry-কে review annotation-সহ export করে; এটি structural BIM solid model নয়।
+- DXF source export আলাদা review-copy; original project/source drawing overwrite হয় না।
+- Auto-assumed geometry ও user-entered geometry survey-certified নয়। Units internal calculation-এ metre; actual project datum/CRS যাচাই করতে হবে।
+- Construction/Fabrication/Permit use-এর আগে discipline-specific validated solvers, verified project inputs, independent check, qualified professional signature এবং authority approvals প্রয়োজন।
+
+ROLLBACK
+--------
+আলাদা TERRAVEX-v74-ROLLBACK-TO-v73.1.zip-এ v73.1-এর মূল index.html, advanced-workbench.js, sw.js এবং তিনটি test script রয়েছে। Rollback করতে এগুলো overwrite করো এবং নতুন engineering-automation-orchestrator.js, engineering-automation-orchestrator.css ও test-engineering-automation-orchestrator.cjs delete করো।
+
+এই patch GitHub-এ নিজে থেকে deploy/push করে না।

@@ -1,0 +1,68 @@
+{
+  "release": "TERRAVEX v74.0 Engineering Automation Orchestrator",
+  "target_baseline": "v73.1 cumulative project (including v69.4 and v69.5 reinforcement upgrades)",
+  "source_project_file_count_before": 205,
+  "source_project_file_count_after": 208,
+  "source_files_added": [
+    "engineering-automation-orchestrator.js",
+    "engineering-automation-orchestrator.css",
+    "test-engineering-automation-orchestrator.cjs"
+  ],
+  "source_files_modified": [
+    "advanced-workbench.js",
+    "index.html",
+    "sw.js",
+    "test-engineering-layout-intelligence.cjs",
+    "test-earth-traffic-monitor.cjs",
+    "test-pwa-omnibox.cjs"
+  ],
+  "source_files_deleted": [],
+  "runtime_files_modified": [
+    "index.html",
+    "advanced-workbench.js",
+    "sw.js"
+  ],
+  "runtime_files_added": [
+    "engineering-automation-orchestrator.js",
+    "engineering-automation-orchestrator.css"
+  ],
+  "regression_test_files_updated": [
+    "test-engineering-layout-intelligence.cjs",
+    "test-earth-traffic-monitor.cjs",
+    "test-pwa-omnibox.cjs"
+  ],
+  "qa_test_added": "test-engineering-automation-orchestrator.cjs",
+  "qa": {
+    "new_orchestrator_assertions": "33/33 PASS",
+    "legacy_regression_programs": "13 PASS",
+    "engineering_companion": "32 assertions PASS",
+    "layout_intelligence": "416 assertions PASS",
+    "styled_dxf": "20 assertions PASS",
+    "earth_traffic": "25 assertions PASS",
+    "pwa_core": "9/9 PASS",
+    "pwa_satellite_integration_bootstrap": "9/9 PASS",
+    "relay_server": "14 groups PASS",
+    "rf": "5/5 PASS",
+    "space_comms": "21 assertions PASS",
+    "space_environment": "11 assertions PASS",
+    "connectivity": "6 assertions PASS",
+    "vpn_bridge": "11/11 PASS",
+    "javascript_cjs_syntax_files": 47,
+    "css_parse_files": 28,
+    "html_id_count": 1756,
+    "duplicate_html_ids": 0,
+    "missing_local_references": 0,
+    "service_worker_required_assets": 77,
+    "missing_service_worker_assets": 0,
+    "pwa_shell": "terravex-apex-shell-v74",
+    "zip_crc": "PASS after archive creation"
+  },
+  "engineering_boundaries": [
+    "This release performs geometry/arithmetic consistency, assumptions and evidence-gap readiness review; it does not provide complete construction-ready engineering design.",
+    "It invokes only the existing bounded Solver Core workflow when design selection or calculation completes.",
+    "No full 3D FEM, full RCC/steel capacity design, reinforcement demand solver, geotechnical settlement/capacity solver, MEP/fire solver, complete model-derived BOQ, certified survey or energy simulation is introduced.",
+    "2D and 3D drawings are separate annotated concept/review derivatives; the 3D massing is not a structural BIM solid.",
+    "Project-level issues are not positioned on individual members unless verified semantic member coordinates are available.",
+    "Live GitHub deployment and native AutoCAD/BricsCAD manual testing were not performed."
+  ]
+}
