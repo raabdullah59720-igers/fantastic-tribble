@@ -1,0 +1,52 @@
+TERRAVEX APEX v71 — SHARED ENGINEERING SOLVER CORE
+বাংলা Installation Guide
+
+এটি একটি UPGRADE PATCH; সম্পূর্ণ app নয়। এটি v70 Engineering Project Workspace baseline-এর ওপর তৈরি।
+
+ইনস্টল করার আগে:
+1. বর্তমান GitHub repository সম্পূর্ণ ZIP হিসেবে backup রাখো।
+2. নিশ্চিত হও যে Engineering Project Workspace v70 patch এবং তার আগের প্রয়োজনীয় v69.5 changes আগে থেকেই installed আছে।
+3. ZIP extract করো। ZIP-এর project/runtime files সরাসরি repository root-এর একই নামের ফাইলের ওপর overwrite করবে। QA ও docs folder কেবল reference/testing-এর জন্য।
+
+Runtime files (৭টি):
+1. index.html — existing page-এ Solver Core access ও panel integration
+2. advanced-workbench.js — v71 PWA cache diagnostics ও required asset list
+3. engineering-project-workspace.js — shared solver snapshot API
+4. engineering-project-workspace.css — shared Solver Core UI styles
+5. sw.js — v71 cache + নতুন solver files cache list
+6. engineering-solver-core.js — orchestration, job history, input-change monitor, optional remote JSON connector
+7. engineering-solver-worker.js — bounded local analytical kernels
+
+Regression test expectations update (৩টি existing test file):
+- test-engineering-layout-intelligence.cjs
+- test-pwa-omnibox.cjs
+- test-earth-traffic-monitor.cjs
+
+নতুন QA tests:
+- QA/test-engineering-solver-worker.cjs
+- QA/test-engineering-solver-core.cjs
+
+GitHub upload:
+1. উপরের ৭টি runtime file repository root-এ upload/overwrite করো।
+2. ৩টি regression test file root-এ overwrite করলে repository test suite-এর cache-version expectation v71-এর সঙ্গে মিলে যাবে।
+3. QA ও docs folder upload করা optional, কিন্তু রাখলে পরবর্তী maintenance সহজ হবে।
+4. GitHub Pages deploy শেষ হলে browser-এ Ctrl + Shift + R দাও। PWA installed থাকলে app পুরোপুরি close করে আবার খোলো; Health & PWA panel-এ v71 shell update হয়েছে কি না যাচাই করো।
+5. Engineering Studio-তে inputs পূরণ করে Calculate করো। এরপর Solver Core থেকে RUN ELIGIBLE PROJECT ANALYSES চালাও। Local kernel test-এর জন্য bounded input JSON ব্যবহার করো।
+
+এই patch যা করে:
+- Dedicated Web Worker-এ সীমিত calculation kernel চালায়।
+- Engineering Studio ও Workspace-এর relevant input পরিবর্তন হলে পুরোনো results STALE করে।
+- Browser reload/session restart-এর পর আগের completed results HISTORICAL_REQUIRES_REVALIDATION দেখায়।
+- Local job history browser localStorage-এ সর্বোচ্চ ৩০টি record রাখে।
+- Optional external solver service endpoint health/solve contract দিয়ে test করা যায়; project data পাঠাতে explicit consent এবং button click লাগে।
+
+যা করে না:
+- Browser tab বন্ধ থাকলে background computation চালাতে পারে না। Service Worker 24/7 engineering solver নয়।
+- Full 3D FEM, nonlinear/dynamic structural, complete RCC/steel design, geotechnical, MEP, fire, BIM clash, CFD বা construction approval এই patch-এ নেই।
+- OpenSees, PyNite, CalculiX, OpenFOAM-এর binary/package বা runtime install/connected নয়; এগুলো future external integration candidate।
+- Uploaded source files external service-এ পাঠায় না। Connector বর্তমানে কেবল selected JSON input ও project name পাঠায়।
+- Solver result নিজে থেকে IFC/Construction Approved করে না। সব result engineer review-এর জন্য release-blocked থাকে।
+
+24/7/background computation চাইলে আলাদা hosted backend, persistent job queue, worker processes, authenticated API, file storage, monitoring, backups ও security review deploy করতে হবে। v71-এর external connector synchronous; দীর্ঘ analysis-এর জন্য future async job API দরকার।
+
+গুরুত্বপূর্ণ: Automated QA pass মানে বাস্তব browser, GitHub deployment, CAD interoperability বা engineering design certification সম্পন্ন হয়েছে—এমন নয়। Construction use-এর আগে independent benchmark, project-specific validation এবং দায়িত্বপ্রাপ্ত qualified engineer-এর review আবশ্যক।

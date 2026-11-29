@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="earth-systems-upgrade.css">
 <link rel="stylesheet" href="advanced-workbench.css?v=69.4">
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
-<link rel="stylesheet" href="engineering-project-workspace.css?v=70">
+<link rel="stylesheet" href="engineering-project-workspace.css?v=71">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
 <link rel="stylesheet" href="architecture-form-studio.css?v=61">
 <link rel="stylesheet" href="hazard-intelligence.css">
@@ -1117,6 +1117,10 @@
   </div>
   <div class="eng-safety-banner"><b>PROFESSIONAL SCOPE & SAFETY BOUNDARY</b><span>This tool produces civilian planning scenarios, non-load-bearing architectural massing and (in v69) engineer-specified reinforcement detailing / BBS documentation only. The reinforcement monitor does not design reinforcement demand or verify structural capacity, anchorage, development, seismic detailing or code compliance. This tool does not determine structural safety or code approval, and it does not provide automatic beam/column/foundation design or verified load paths. Final engineering requires site-specific investigations, current local approvals and independently checked, licensed-professional design.</span></div>
   <div class="eng-status-strip"><span><i class="eng-status-dot"></i> LOCAL CALCULATION ENGINE</span><span id="engLiveState">AWAITING INPUT</span><span id="engTimestamp">Not calculated</span><span>NO LIVE SENSOR DATA REQUIRED</span></div>
+  <div class="tvx-solver-mini" id="tvxSolverMini">
+    <div><b>UNIVERSAL ENGINEERING SOLVER CORE</b><small id="tvxSolverMiniStatus">Starting shared background solver…</small></div>
+    <div class="tvx-solver-mini-actions"><span class="tvx-solver-mini-pill">SHARED WITH PROJECT WORKSPACE</span><button class="btn small-button" type="button" data-goto="engworkspace">Open Solver Core ↗</button></div>
+  </div>
   <section class="eng-report-monitor" id="engReportMonitor" aria-live="polite" aria-labelledby="engReportTitle">
     <div class="eng-report-header"><div><div class="eyebrow">ENGINEERING SECTOR / LIVE CALCULATION OUTPUT</div><h3 id="engReportTitle">Engineering Design & Safety Report</h3><p>Automatically refreshed from the current project inputs. A scenario report is not a construction approval or structural certificate.</p></div><div class="eng-report-status"><span id="engReportBadge" class="badge sim">GENERATING REPORT</span><small id="engReportTime">Waiting for calculation</small><button class="btn small-button" id="engGenerateReport" type="button">↻ Refresh report</button></div></div>
     <div class="eng-report-kpis" id="engReportKpis"><div class="eng-report-placeholder">Calculating the example scenario…</div></div>
@@ -1854,6 +1858,19 @@
     <h3>06 / WORKSPACE OUTPUT CENTER</h3><p class="tvx-epw-sub">Generate a source inventory, engineering gap review and derived geometry-review exports. These outputs document the uploaded model; they do not create missing structural/MEP/geotechnical calculations.</p>
     <div class="tvx-epw-output-actions"><button class="btn primary" id="tvxEpwExportReport" type="button">↓ Project Review Report (HTML)</button><button class="btn" id="tvxEpwExportManifest" type="button">↓ Project Data Manifest (JSON)</button></div>
   </div>
+  <section class="tvx-solver-panel" id="tvxSolverCorePanel" aria-labelledby="tvxSolverTitle">
+    <div class="tvx-solver-head"><div><div class="eyebrow">TERRAVEX / SHARED BACKGROUND COMPUTATION</div><h3 id="tvxSolverTitle">07 / UNIVERSAL ENGINEERING SOLVER CORE</h3><p class="tvx-epw-sub">One shared orchestration layer for Engineering Studio and Project Workspace. Local calculation kernels run in a dedicated Worker while this app page is open; external high-end solvers require a separately hosted service.</p></div><span id="tvxSolverCoreStatus" class="tvx-solver-status partial">STARTING LOCAL WORKER</span></div>
+    <div class="tvx-solver-safety"><b>DEVIL'S ADVOCATE / RELEASE RULE</b> No generic DXF, PDF, image or IFC inventory is treated as a complete analysis model. Missing geometry, supports, loads, material properties, boundary conditions, code edition or solver capability blocks that task. Local kernels below are bounded analytical calculations, not complete building design or certification.</div>
+    <div class="tvx-solver-stats" id="tvxSolverCoreStats"><div><b>STARTING</b><small>LOCAL WORKER</small></div><div><b>0</b><small>ACTIVE JOBS</small></div><div><b>0</b><small>LOCAL HISTORY</small></div><div><b>NOT CONNECTED</b><small>EXTERNAL SERVICE</small></div></div>
+    <div class="tvx-solver-toolbar"><label class="tvx-solver-toggle"><input type="checkbox" id="tvxSolverAutoMonitor" checked> Monitor Engineering / Workspace edits and mark old results STALE</label><button class="btn primary" id="tvxSolverRunEligible" type="button">RUN ELIGIBLE PROJECT ANALYSES</button><button class="btn" id="tvxSolverExport" type="button">↓ Export Solver History JSON</button></div>
+    <div class="tvx-solver-columns">
+      <div class="tvx-solver-subcard"><h4>ENGINE REGISTRY & CAPABILITY STATUS</h4><div id="tvxSolverEngineList" class="tvx-solver-engine-list"></div><p class="tvx-epw-sub">BUILT-IN means only the bounded mathematical scope shown. EXTERNAL ADAPTER means the engine is not installed or connected by this patch.</p></div>
+      <div class="tvx-solver-subcard"><h4>LOCAL CALCULATION KERNEL</h4><p class="tvx-epw-sub">Select a bounded analytical task and provide project-specific, unit-consistent input JSON. Presets are examples only—not project values.</p><label>Calculation type<select id="tvxSolverKernelSelect"><option value="section-properties">Section properties</option><option value="beam-uniform-load">Prismatic beam · uniform load response</option><option value="hydraulic-pipe">Single pipe · hydraulic head loss</option><option value="thermal-wall">Layered wall · steady heat transfer</option><option value="rebar-takeoff">Approved BBS · quantity / mass</option></select></label><label>Input JSON<textarea id="tvxSolverKernelInput" rows="11" spellcheck="false"></textarea></label><button class="btn primary" id="tvxSolverRunKernel" type="button">RUN SELECTED LOCAL KERNEL</button></div>
+    </div>
+    <div class="tvx-solver-subcard" style="margin-top:12px"><div class="tvx-solver-rowhead"><h4>EXTERNAL SOLVER SERVICE CONNECTOR</h4><span class="tvx-solver-chip offline">OPTIONAL · NOT INSTALLED</span></div><p class="tvx-epw-sub">Connect a separately hosted, compatible solver backend for 3D FEM, nonlinear/dynamic structural, geotechnical, CFD and other large analyses. The endpoint must implement the included v1 health/solve contract. This is not provided by GitHub Pages.</p><label>Solver service base URL<input id="tvxSolverEndpoint" type="url" placeholder="https://your-authorized-solver.example/api/engineering"></label><div class="tvx-solver-toolbar"><button class="btn" id="tvxSolverConnect" type="button">TEST SOLVER SERVICE</button><label class="tvx-solver-toggle"><input type="checkbox" id="tvxSolverRemoteConsent"> I approve sending the current JSON input + project name to this external endpoint</label><button class="btn" id="tvxSolverSendRemote" type="button">SEND SELECTED JSON JOB</button></div><p class="tvx-epw-sub">Uploaded source-file bytes are not transmitted by this connector. Only the JSON input and project name are sent after explicit consent and button click. Confirm backend ownership, privacy, authentication and data residency before use.</p></div>
+    <div class="tvx-solver-columns" style="margin-top:12px"><div class="tvx-solver-subcard"><h4>RECENT JOB HISTORY</h4><div id="tvxSolverJobs" class="tvx-solver-jobs"></div></div><div class="tvx-solver-subcard"><h4>SELECTED RESULT / DIAGNOSTICS</h4><div id="tvxSolverLatest" class="tvx-epw-sub">No analysis output yet.</div><pre id="tvxSolverOutput" class="tvx-solver-output">No solver result yet. Run an eligible analysis or a local calculation kernel.</pre></div></div>
+    <p class="tvx-solver-footnote">BACKGROUND RUNTIME LIMIT: browser Worker computation stops when the page/process is closed or the browser terminates it. Job summaries are saved locally for later review. Guaranteed 24/7 execution requires a separately hosted backend/queue, which must be deployed and monitored independently.</p>
+  </section>
 </section>
 
 <div class="footer"><span>© TERRAVEX APEX · Apache-2.0 intended project license</span><span>Earth Intelligence • Disaster Operations • IGERS Energy Systems</span><span id="footerStatus">Ready for local interaction</span></div>
@@ -1864,10 +1881,11 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=69.4" defer></script>
+<script src="advanced-workbench.js?v=71" defer></script>
 <script src="engineering-depth-system.js?v=48" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
-<script src="engineering-project-workspace.js?v=70" defer></script>
+<script src="engineering-project-workspace.js?v=71" defer></script>
+<script src="engineering-solver-core.js?v=71" defer></script>
 <script src="architecture-form-studio.js?v=63" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
 

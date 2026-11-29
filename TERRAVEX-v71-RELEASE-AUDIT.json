@@ -1,0 +1,45 @@
+{
+  "release": "TERRAVEX APEX v71.0.0",
+  "created_utc": "2026-11-29",
+  "baseline": "v70 Engineering Project Workspace cumulative source",
+  "package_kind": "patch only; not full app",
+  "files": {
+    "runtime_modified": 5,
+    "runtime_added": 2,
+    "root_regression_tests_updated": 3,
+    "new_qa_tests": 2,
+    "docs_and_manifests": 6
+  },
+  "qa": {
+    "solver_worker_assertions": "36 PASS",
+    "solver_core_integration_assertions": "14 PASS",
+    "existing_regression_suites": "11/11 PASS",
+    "relay_server": "14 check groups PASS",
+    "vpn_bridge": "11/11 PASS",
+    "javascript_and_cjs_syntax": "44 files; 0 errors",
+    "css_parse": "25 stylesheets; 0 errors",
+    "html_ids": "1738; 0 duplicates",
+    "local_html_refs": "58; 0 missing",
+    "service_worker_required_assets": "64; 0 missing",
+    "pwa_cache_runtime_parity": "PASS",
+    "zip_integrity": "PASS after archive creation"
+  },
+  "runtime_sha256": {
+    "index.html": "dbfd86834895cb759e431374167e3d71f6e40351a42652ba2f1c7df5d004f8df",
+    "advanced-workbench.js": "86ca774f62735c6c69938f0ca5539138d2efb4a86eafaa1ef7dd5cc0dd01f74e",
+    "engineering-project-workspace.js": "56a85ee838ad6cb67aa61a743e09c5c1438281a9d4bae0338c94bd9cdd27c06b",
+    "engineering-project-workspace.css": "180f4edf9bb8bb4d50d31313647d3357ca8ceffcd7f97486b2c2f34237d02383",
+    "sw.js": "14a96ca20f8758bf8cd7a1fb8a66265fddb5cf8304f3f1676334887fc08242fb",
+    "engineering-solver-core.js": "0a21e1e5f18bdba1af31779da663c3515e5575381d5664cda23f4b40f05775ce",
+    "engineering-solver-worker.js": "33a6caeefdf2d36876ba8e9448a2f7682b28e58cad26b5962360b11a2b07b8da"
+  },
+  "not_performed": [
+    "live GitHub deployment",
+    "full real-browser visual acceptance test",
+    "native AutoCAD/BricsCAD interoperability test",
+    "external solver service connection",
+    "independent production FEM benchmark",
+    "project-specific code compliance or construction release"
+  ],
+  "legacy_audit_note": "The repository run-static-qa.py contains older hard-coded v45/v46/v50 cache/module expectations; v70 baseline reports 19 historical expectation errors and v71 reports 18. Its v71 PWA cache/runtime parity check passes. Current targeted regression suites listed in the QA report pass."
+}

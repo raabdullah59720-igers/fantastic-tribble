@@ -1,0 +1,40 @@
+{
+  "release": "TERRAVEX APEX v71.0.0 Shared Engineering Solver Core",
+  "baseline": "v70 Engineering Project Workspace cumulative project",
+  "patch_type": "additive upgrade patch",
+  "runtime_files_modified": [
+    "index.html",
+    "advanced-workbench.js",
+    "engineering-project-workspace.js",
+    "engineering-project-workspace.css",
+    "sw.js"
+  ],
+  "runtime_files_added": [
+    "engineering-solver-core.js",
+    "engineering-solver-worker.js"
+  ],
+  "existing_regression_tests_updated": [
+    "test-engineering-layout-intelligence.cjs",
+    "test-pwa-omnibox.cjs",
+    "test-earth-traffic-monitor.cjs"
+  ],
+  "new_qa_tests": [
+    "QA/v71/test-engineering-solver-worker.cjs",
+    "QA/v71/test-engineering-solver-core.cjs"
+  ],
+  "documentation": [
+    "docs/v71/TERRAVEX-v71-ENGINEERING-SOLVER-SCOPE.md",
+    "docs/v71/TERRAVEX-v71-EXTERNAL-SOLVER-SERVICE-CONTRACT.md",
+    "TERRAVEX-v71-INSTALLATION-BN.txt",
+    "TERRAVEX-v71-QA-REPORT.md",
+    "TERRAVEX-v71-RUNTIME-SHA256.txt"
+  ],
+  "no_existing_project_files_deleted": true,
+  "limitations": [
+    "Local Worker runs only while the page is open and browser process is allowed to run.",
+    "The optional external solver connector is synchronous JSON v1 and is not a 24/7 backend or job queue.",
+    "Full 3D FEM, complete RCC/steel design, geotechnical, MEP/fire, BIM clash and CFD engines are not installed or included.",
+    "Uploaded project file bytes are not sent to the remote connector; only user-selected JSON input and project name are sent after explicit consent.",
+    "All results remain blocked from construction release pending independent qualified engineer review."
+  ]
+}
