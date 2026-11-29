@@ -19,8 +19,8 @@ assert.ok(dockFn.indexOf("appendChild(visualCard)")<dockFn.indexOf("appendChild(
 const fix=css.indexOf('v69.1 hotfix: keep the three engineering monitors visible');assert.ok(fix>0);const oldHide=css.lastIndexOf('.tvx-pdf-cat-dock{display:none');assert.ok(oldHide<fix,'hotfix must override prior hide rule');
 for(const s of ['#tvxDesignOutputDock.tvx-pdf-cat-dock','display:block!important','#tvxDesignViewerDockSlot .eng-plan-card{display:block!important;}','#tvxDesignViewerDockSlot #tvxRebarMonitor{display:grid!important;visibility:visible!important;}'])has(css.slice(fix),s);
 assert.ok(css.indexOf('#tvxDesignViewerDockSlot .eng-plan-card{display:block!important;}')>fix);checks.push('03B mobile visibility restored');
-has(html,'reinforcement-detail-studio.css?v=69.1');has(html,'reinforcement-detail-studio.js?v=69.1');
-has(sw,"terravex-apex-shell-v69-1");has(sw,'./reinforcement-detail-studio.js');has(sw,'./reinforcement-detail-studio.css');
+has(html,'reinforcement-detail-studio.css?v=69.2');has(html,'reinforcement-detail-studio.js?v=69.2');
+has(sw,"terravex-apex-shell-v69-2");has(sw,'./reinforcement-detail-studio.js');has(sw,'./reinforcement-detail-studio.css');
 has(rebar,"$('tvxRebarMonitor')");
 has(html,'engineer-specified reinforcement detailing / BBS documentation only');
 console.log(JSON.stringify({status:'PASS',checks:checks.length,checks},null,2));

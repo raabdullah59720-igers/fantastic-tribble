@@ -1,0 +1,32 @@
+TERRAVEX APEX v69.2 — AUTO / MANUAL REINFORCEMENT WORKFLOW
+
+PATCH ONLY — NOT A COMPLETE APP
+Target: Existing TERRAVEX project with v69 Reinforcement Monitor and v69.1 Visibility Hotfix already installed.
+
+INSTALL
+1. Download and keep a backup of the current GitHub repository before changing files.
+2. Extract this ZIP.
+3. Copy the five runtime files to the existing GitHub repository root, preserving the same filenames:
+   - advanced-workbench.js
+   - index.html
+   - reinforcement-detail-studio.css
+   - reinforcement-detail-studio.js
+   - sw.js
+4. Allow overwrite of those five files only. Do not delete any other file.
+5. The two test scripts are optional QA files; they may be committed alongside the project.
+6. Wait for GitHub Pages deployment to complete, then hard-refresh the site (Ctrl+Shift+R). For an installed PWA, close and reopen the app or use its app-shell refresh control.
+
+HOW IT WORKS
+- AUTO-GENERATE FROM CURRENT BUILDING DESIGN imports supported geometry values from the currently selected Section 01 design and the latest Civil Engineering Companion inputs.
+- Beam geometry uses the entered grid-X spacing and beam section dimensions as preliminary proxies.
+- Column geometry uses storey height and column section dimensions as preliminary proxies.
+- Slab geometry uses grid-X/grid-Y and slab thickness as preliminary panel geometry.
+- Footing geometry uses the entered footing length, width and thickness.
+- Existing engineer-entered reinforcement values are preserved. The Auto action does not invent bar diameters, bar counts, spacing, cover, hooks, laps, anchorage, cut lengths, material grades or member forces.
+- If member-level reinforcement data is missing, the monitor shows the missing values and blocks drawing/BBS exports until the engineer completes them.
+- MANUAL / MODERATE INPUT switches to the existing editable fields without clearing entered values.
+- Editing a value after Auto switches the mode to Manual so the resulting package is not mislabelled as Auto-generated.
+- A new main design selection or Section 01 model refresh invalidates stale reinforcement output; run Auto Generate again for the revised design.
+
+ENGINEERING LIMIT
+The current building-level numerical data is conceptual gravity-load / quantity screening, not a validated 3D structural analysis or member-force solver. Project-wide reinforcement totals are not allocated to a single member. This upgrade creates source-traceable preliminary geometry and BBS/detailing from engineer-specified member reinforcement; it does not calculate required reinforcement capacity, code compliance, development length, lap, hook or seismic detailing. Outputs are NOT FOR CONSTRUCTION and require independent review/approval by the responsible structural engineer.
