@@ -1,0 +1,49 @@
+TERRAVEX v73.1 — Seven Discipline Monitor Render & Download Hotfix
+
+BASELINE
+এই patch v73 Seven Discipline Engineering Monitors release-এর ওপর তৈরি। v74 বা অন্য version-এর ওপর সরাসরি apply করবেন না।
+
+INSTALL
+1. GitHub repository-এর সম্পূর্ণ ZIP/backup নিন।
+2. এই ZIP extract করুন।
+3. ZIP-এর root-এ থাকা ছয়টি runtime file একই নামের existing file-এর ওপর overwrite করুন:
+   - index.html
+   - app.js
+   - sw.js
+   - engineering-project-workspace.js
+   - engineering-discipline-monitors.js
+   - engineering-discipline-monitors.css
+4. অন্য existing file delete করবেন না। QA folder optional; regression tests রাখতে চাইলে সেটিও upload করুন।
+5. GitHub Pages deployment শেষ হলে Chrome-এ Ctrl+Shift+R দিন। PWA install করা থাকলে app পুরো বন্ধ করে পুনরায় খুলুন; এখনও পুরোনো cache দেখালে browser site data/service-worker cache clear করে reload করুন।
+6. Engineering Project Workspace খুলে drawing upload করুন। প্রতিটি discipline monitor-এর source dropdown থেকে নির্দিষ্ট file নির্বাচন করুন।
+7. DXF হলে 2D ও 3D-coordinate SVG preview এবং DXF/SVG download enabled হবে। PDF/PNG/JPG/WebP/SVG-এর জন্য 2D source preview হবে। PDF preview browser-এর built-in PDF viewer-এর ওপর নির্ভর করে।
+
+WHAT IS RENDERED
+- DXF: supported line/polyline/point geometry থেকে 2D XY SVG ও 3D axonometric coordinate SVG.
+- Non-zero Z থাকা DXF: source Z coordinate projection করা হয়।
+- 2D DXF: 3D view-টি planar Z=0 coordinate projection; solid model নয়।
+- PNG/JPG/JPEG/WebP/SVG: 2D source evidence preview; CAD geometry measurement স্বয়ংক্রিয়ভাবে inferred হয় না।
+- PDF: embedded/openable 2D source preview; PDF vector geometry extract করা হয় না।
+- DWG/IFC/RVT: এই release-এ native geometry renderer/converter নেই; evidence/source status দেখাবে এবং adapter প্রয়োজন জানাবে।
+
+DOWNLOADS PER MONITOR
+- 2D REVIEW DXF
+- 3D COORDINATE DXF
+- 2D SVG DRAWING
+- 3D SVG VIEW
+- MEASUREMENTS CSV
+- HTML REPORT
+- PRINT / SAVE PDF (popup blocked হলে HTML print report download হবে; সেটি খুলে Ctrl+P > Save as PDF)
+- JSON RECORD
+
+ACCURACY BOUNDARY
+Measurements are source-geometry measurements only: bounds/extents, supported path lengths, closed polyline projected areas, entities/layers and source units. এগুলো member dimension certification, concrete/steel volume, BOQ, reinforcement design, structural analysis, foundation design, MEP sizing বা energy simulation নয়। Engineering outputs-এর জন্য relevant source data এবং validated discipline-specific solvers লাগবে।
+
+NO DELETIONS
+Patch-এ existing runtime file delete করা হয়নি। ছয়টি runtime file update হয়েছে; নতুন runtime dependency যোগ হয়নি।
+
+ROLLBACK
+আলাদা TERRAVEX-v73.1-ROLLBACK-TO-v73.zip-এ এই ছয়টি file-এর v73 baseline copy আছে। Rollback প্রয়োজন হলে backup নিয়ে ওই ছয়টি file overwrite করুন।
+
+TESTING
+Automated Node/VM DOM harness, parser, rendering markup, download click/Blob triggers, syntax, CSS parse, duplicate ID, local asset references ও ZIP integrity পরীক্ষা হয়েছে। Live GitHub deployment, real Chrome/PWA visual rendering এবং AutoCAD/BricsCAD interoperability হাতে পরীক্ষা করা হয়নি।

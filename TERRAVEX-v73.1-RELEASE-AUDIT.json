@@ -1,0 +1,40 @@
+{
+  "release": "TERRAVEX v73.1",
+  "type": "additive hotfix patch",
+  "baseline": "TERRAVEX v73 Seven Discipline Engineering Monitors",
+  "runtime_files_updated": [
+    "index.html",
+    "app.js",
+    "sw.js",
+    "engineering-project-workspace.js",
+    "engineering-discipline-monitors.js",
+    "engineering-discipline-monitors.css"
+  ],
+  "runtime_files_added": [],
+  "runtime_files_deleted": [],
+  "qa": {
+    "discipline_monitor_assertions": 20,
+    "monitor_dom_render_assertions": 50,
+    "workspace_integration_assertions": 16,
+    "reinforcement_current_model_assertions": 7,
+    "css_rules_parsed": 58,
+    "html_ids": 1752,
+    "duplicate_html_ids": 0,
+    "local_asset_references": 70,
+    "missing_local_asset_references": 0,
+    "zip_integrity": "PASS"
+  },
+  "capability_boundaries": {
+    "dxf_supported_line_geometry": "2D XY and axonometric coordinate SVG/DXF review exports",
+    "image_svg_upload": "2D source evidence preview only",
+    "pdf_upload": "embedded/openable 2D source evidence preview; no vector extraction",
+    "dwg_ifc_revit": "evidence indexing only; converter/geometry adapter required",
+    "planar_source_3d_view": "planar Z=0 projection, not a solid",
+    "engineering_design": "blocked where validated discipline solver/source data are not connected"
+  },
+  "manual_tests": {
+    "real_browser": "NOT RUN: browser launch blocked by administrator policy",
+    "live_github_pages": "NOT RUN",
+    "autocad_bricscad_interoperability": "NOT RUN"
+  }
+}
