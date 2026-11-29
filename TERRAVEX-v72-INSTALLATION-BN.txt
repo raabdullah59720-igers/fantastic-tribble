@@ -1,0 +1,33 @@
+TERRAVEX APEX v72 — LEGAL & PRIVACY CENTER
+বাংলা Installation Guide
+
+এটি পূর্ণ app নয়; v71 cumulative app-এর ওপর additive upgrade patch।
+
+যা যোগ হবে:
+- Sidebar-এ Legal & Privacy Center navigation
+- Footer-এ Terms / Privacy / Copyright / Policies links
+- In-app policy summary, document downloads ও print button
+- সাতটি editable legal policy document
+- Browser-local acknowledgement marker (server signature নয়)
+- Service Worker v72 cache update এবং legal assets offline cache
+
+INSTALLATION STEPS
+1. বর্তমান GitHub repository-এর সম্পূর্ণ backup ZIP রাখো।
+2. Upgrade ZIP extract করো।
+3. ZIP-এর root-level index.html, app.js, advanced-workbench.js, sw.js, legal-center.css ও legal-center.js ফাইলগুলো repository root-এ একই নামের ফাইলের ওপর overwrite করো।
+4. সম্পূর্ণ LEGAL folder-টি repository root-এ upload করো। Folder-এর নাম ও capital letters ঠিক রাখবে: LEGAL
+5. Root-এর test-earth-traffic-monitor.cjs, test-engineering-layout-intelligence.cjs ও test-pwa-omnibox.cjs ফাইলগুলো test suite রাখলে overwrite করবে; এগুলো production runtime-এর জন্য বাধ্যতামূলক নয়। README-LEGAL-V72.md এবং QA/ ফোল্ডারও documentation/testing-এর জন্য।
+6. GitHub Pages deployment শেষ হলে HTTPS app URL খুলে Ctrl + Shift + R দাও। Installed PWA হলে app বন্ধ করে পুনরায় খুলবে; service worker v72 activate হতে দাও।
+7. Sidebar থেকে Legal & Privacy Center খুলে page, download links ও print function যাচাই করো।
+
+খুব গুরুত্বপূর্ণ:
+- Existing LICENSE ফাইল delete বা replace করবে না। এটি Apache License 2.0; Legal Center source-code licence পরিবর্তন করে না।
+- LEGAL folder upload না করলে service worker-এর required legal assets cache হবে না এবং PWA update install fail করতে পারে। তাই ৬টি runtime file-এর পাশাপাশি পুরো LEGAL folder অবশ্যই upload করবে।
+- Legal docs-এ [INSERT ...] placeholder আছে। Registered legal entity, address, monitored legal/privacy email, governing law ও courts/venue পূরণ না করে এগুলোকে final published legal advice/compliance documents হিসেবে ব্যবহার করবে না। Local lawyer দিয়ে review করাবে।
+- Local acknowledgement শুধু ওই browser-এর localStorage-এ থাকে; server-এ যায় না, user identity যাচাই করে না এবং legally verified e-signature নয়।
+- Privacy policy-তে current app-এর local file handling, localStorage, app lock, geolocation ও opt-in external solver flow বর্ণনা করা হয়েছে। Future backend, analytics, account, cloud upload বা solver integration যোগ করলে policy আবার update করতে হবে।
+
+ROLLBACK
+TERRAVEX-v72-ROLLBACK-TO-v71.zip এবং তার instructions ব্যবহার করা যাবে। Rollback করলে নতুন Legal Center assets ও LEGAL folder-ও repository থেকে মুছতে হবে।
+
+Deployment এবং live browser visual test এই package creation-এর অংশ নয়। আগে backup রাখবে।

@@ -1,0 +1,11 @@
+TERRAVEX v72 → v71 ROLLBACK
+
+1. Rollback করার আগে বর্তমান repository backup রাখবে।
+2. Rollback ZIP থেকে index.html, app.js, advanced-workbench.js এবং sw.js বর্তমান repository root-এ overwrite করবে। এগুলো v71 baseline runtime version ফিরিয়ে দেবে।
+3. Rollback ZIP-এ থাকা test-earth-traffic-monitor.cjs, test-engineering-layout-intelligence.cjs এবং test-pwa-omnibox.cjs-ও overwrite করবে, যাতে v71-এর test expectations ফিরে আসে।
+4. Repository থেকে নতুন legal-center.css এবং legal-center.js মুছে ফেলবে।
+5. নতুন LEGAL/ folder মুছে ফেলবে (তবে সেখানে নিজের আলাদা legal documents থাকলে আগে সেগুলো backup করবে)।
+6. README-LEGAL-V72.md, TERRAVEX-v72-INSTALLATION-BN.txt, TERRAVEX-v72-QA-REPORT.md, TERRAVEX-v72-RELEASE-AUDIT.json এবং QA/v72/ test/manifest files remove করা ঐচ্ছিক; এগুলো runtime নয়।
+7. GitHub Pages deploy হওয়ার পর Ctrl + Shift + R দেবে; PWA হলে app বন্ধ করে আবার খুলবে যাতে v71 service-worker cache সক্রিয় হয়।
+
+Rollback করার আগে নিজের policy text পরিবর্তন করে থাকলে সেগুলো আলাদা backup রাখবে।

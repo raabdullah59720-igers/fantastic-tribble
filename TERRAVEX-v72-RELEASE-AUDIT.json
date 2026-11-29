@@ -1,0 +1,149 @@
+{
+  "release": "TERRAVEX APEX v72 Legal & Privacy Center",
+  "baseline": "v71 cumulative Engineering Solver Core release",
+  "date": "2026-11-29",
+  "changed_existing_runtime_files": [
+    "index.html",
+    "app.js",
+    "advanced-workbench.js",
+    "sw.js"
+  ],
+  "updated_existing_regression_tests": [
+    "test-earth-traffic-monitor.cjs",
+    "test-engineering-layout-intelligence.cjs",
+    "test-pwa-omnibox.cjs"
+  ],
+  "added_runtime_files": [
+    "legal-center.css",
+    "legal-center.js"
+  ],
+  "added_legal_documents": [
+    "ACCEPTABLE-USE-POLICY.md",
+    "COPYRIGHT-AND-IP-NOTICE.md",
+    "ENGINEERING-AND-DATA-DISCLAIMER.md",
+    "PRE-PUBLICATION-LEGAL-CHECKLIST.md",
+    "PRIVACY-POLICY.md",
+    "TERMS-OF-USE.md",
+    "THIRD-PARTY-SERVICES-AND-ATTRIBUTIONS.md"
+  ],
+  "added_support_files": [
+    "README-LEGAL-V72.md",
+    "TERRAVEX-v72-INSTALLATION-BN.txt",
+    "TERRAVEX-v72-QA-REPORT.md",
+    "TERRAVEX-v72-RELEASE-AUDIT.json",
+    "TERRAVEX-v72-ROLLBACK-INSTRUCTIONS-BN.txt",
+    "QA/v72/test-legal-center.cjs",
+    "QA/v72/SHA256-MANIFEST.txt"
+  ],
+  "existing_files_deleted": [],
+  "license_file_changed": false,
+  "runtime_and_policy_sha256": [
+    {
+      "file": "index.html",
+      "bytes": 466217,
+      "sha256": "59d8f6b88620565356d85bfcfb1f6fcac0a2f3cb6de10759a2c24eef1a2434c0"
+    },
+    {
+      "file": "app.js",
+      "bytes": 111726,
+      "sha256": "77e418c5ea876fba60de0761e07a4e1bec79b7fa1497d36a53ed771a76707b20"
+    },
+    {
+      "file": "advanced-workbench.js",
+      "bytes": 560392,
+      "sha256": "d262d28b70b4a73e75d6d62acec7e70ea89eed9808359560944227562565f774"
+    },
+    {
+      "file": "sw.js",
+      "bytes": 5880,
+      "sha256": "105ea4efeb825e476da60f857015a8ebec6b02eeeb403066826b0cc5f810da15"
+    },
+    {
+      "file": "legal-center.css",
+      "bytes": 3754,
+      "sha256": "98a45561b8f8ded7720cdc577da478e58bb8d3fe268701067ac3a0b20e7f0022"
+    },
+    {
+      "file": "legal-center.js",
+      "bytes": 1836,
+      "sha256": "8dbbce6da016fb7ffede7ef811606c6139a4aa83dae1d9deab415d0eead15af8"
+    },
+    {
+      "file": "LEGAL/ACCEPTABLE-USE-POLICY.md",
+      "bytes": 2249,
+      "sha256": "f6d3bf9d4031cfd1dac30600e31b3ab91a4fcc821cddc60c98ac5b850bee4fa2"
+    },
+    {
+      "file": "LEGAL/COPYRIGHT-AND-IP-NOTICE.md",
+      "bytes": 3171,
+      "sha256": "e6c6db095b2e4d7a58640e9b3e0fb6839beee68432cf7d3d9f66528e940d0abf"
+    },
+    {
+      "file": "LEGAL/ENGINEERING-AND-DATA-DISCLAIMER.md",
+      "bytes": 3824,
+      "sha256": "4a84303893867525ee93637e6ba1f0c21098b2dca6df239d44c7fb6c5e2ca9de"
+    },
+    {
+      "file": "LEGAL/PRE-PUBLICATION-LEGAL-CHECKLIST.md",
+      "bytes": 1769,
+      "sha256": "c7818e158530f68496ecabbf1981ce4596d8f7cf77063b3df6eac6568a7c170e"
+    },
+    {
+      "file": "LEGAL/PRIVACY-POLICY.md",
+      "bytes": 11172,
+      "sha256": "f498d76aa8388fbee3c50d6c0f63c28f76389501664cb52b882daadc06990eae"
+    },
+    {
+      "file": "LEGAL/TERMS-OF-USE.md",
+      "bytes": 9146,
+      "sha256": "9f46c9862a0eaa43681b3c2336c4af3c9dceca62a4a399768b1545f490df49e2"
+    },
+    {
+      "file": "LEGAL/THIRD-PARTY-SERVICES-AND-ATTRIBUTIONS.md",
+      "bytes": 3373,
+      "sha256": "12d6a0e6498cc36790e1a44c74598fe2474d60a038c40d757778830770d82379"
+    }
+  ],
+  "qa": {
+    "javascript_and_cjs_syntax_files": 45,
+    "javascript_and_cjs_syntax_errors": 0,
+    "css_files": 26,
+    "css_parse_errors": 0,
+    "html_ids": 1751,
+    "duplicate_html_ids": 0,
+    "html_local_references_checked": 66,
+    "missing_html_local_references": 0,
+    "service_worker_required_assets": 73,
+    "missing_service_worker_assets": 0,
+    "advanced_workbench_legal_assets_in_setup_and_refresh_lists": 9,
+    "existing_regression_suites_passed": "11/11",
+    "legal_center_interaction_assertions": 4,
+    "legal_documents": 7,
+    "zip_crc": "PASS"
+  },
+  "privacy_facts_reviewed_from_v71_source": [
+    "Workspace file objects and parsed summaries are held in page memory during the browser session; limits are 60 files/session, 120 MB/file, 400 MB/session.",
+    "Workspace accepted formats have differing extraction support; DXF selected ASCII entities and IFC entity inventory only in reviewed implementation.",
+    "Solver Core keeps up to 30 job summaries and configured external solver base URL in browser localStorage.",
+    "Device lock stores salted PBKDF2-SHA-256 verifier and salt in browser storage; it is not server authentication.",
+    "Geolocation requires user feature activation and browser permission; peer sharing requires separate action.",
+    "External solver requires consent checkbox and send action; selected JSON input/project name/job metadata transmitted; Workspace source-file bytes are not attached by that connector.",
+    "Service worker caches first-party app shell; public feeds and CDNs receive normal browser requests."
+  ],
+  "publication_blockers": [
+    "Insert actual registered legal entity / operator and registered address.",
+    "Insert monitored legal, privacy, copyright and security contact details.",
+    "Select governing law, courts/venue and jurisdiction-specific privacy clauses after local legal review.",
+    "Complete the pre-publication checklist and confirm current hosting, CDN, API, data-provider and third-party licence inventory.",
+    "Review terms, warranty/liability and professional disclaimer with qualified local counsel."
+  ],
+  "not_performed": [
+    "Live GitHub Pages deployment.",
+    "Real Chrome/Firefox/Safari manual visual and interaction test.",
+    "Legal opinion or privacy compliance audit.",
+    "Penetration test or hosting-provider logging audit.",
+    "Trademark clearance and comprehensive third-party licence audit."
+  ],
+  "legal_acknowledgement": "Browser-local only; not transmitted; not identity-verified; not an electronic signature.",
+  "release_decision": "Source-level and automated QA passed. Documents remain drafts until operator details are completed and qualified local counsel reviews them."
+}
