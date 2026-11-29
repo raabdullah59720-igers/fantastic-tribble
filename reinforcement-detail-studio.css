@@ -14,3 +14,18 @@
 .tvx-rebar-auto-result.warn{border-left-color:#e5b65f;color:#f1d59f}
 .tvx-rebar-auto-result.bad{border-left-color:#ff7777;color:#ffc0c0}
 @media(max-width:520px){.tvx-rebar-mode-actions{display:grid;grid-template-columns:1fr}.tvx-rebar-mode-actions .tvx-rebar-auto-btn,.tvx-rebar-mode-actions .tvx-rebar-manual-btn{width:100%;min-width:0}}
+
+/* v69.4 · Element-based one-click member selection / detail recall */
+.tvx-rebar-element-picker{display:grid;gap:10px;padding:13px;border:1px solid rgba(230,177,96,.42);border-radius:11px;background:linear-gradient(135deg,rgba(35,48,55,.86),rgba(8,27,42,.92));}
+.tvx-rebar-element-picker-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#f1d4a5;font:11px ui-monospace,monospace;letter-spacing:.045em}
+.tvx-rebar-element-picker-head span{font-size:9px;color:#8fb1c4}
+.tvx-rebar-element-picker-fields{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(180px,1fr) minmax(260px,1.35fr);gap:9px;align-items:end}
+.tvx-rebar-element-picker-fields label{display:grid;gap:5px;color:#a9c4d2;font-size:10px;min-width:0}
+.tvx-rebar-element-picker-fields select,.tvx-rebar-element-picker-fields input{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #31566d;border-radius:7px;background:#0b2031;color:#e4f4fa;font:12px ui-monospace,monospace}
+.tvx-rebar-show-element{min-height:42px;white-space:normal;font-weight:900;border:1px solid rgba(130,205,230,.65)!important;background:linear-gradient(135deg,#14566b,#12394f)!important;color:#f0fbff!important;box-shadow:0 0 0 1px rgba(96,192,222,.12),0 6px 16px rgba(0,0,0,.2)}
+.tvx-rebar-show-element strong{font-weight:950;letter-spacing:.02em}
+.tvx-rebar-selection-result{padding:9px 11px;border:1px solid rgba(113,169,195,.25);border-left:3px solid #69b9d3;border-radius:7px;background:rgba(5,21,34,.76);color:#b8d3e0;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.tvx-rebar-selection-result.good{border-left-color:#48cd9d;color:#a9e8cb}.tvx-rebar-selection-result.warn{border-left-color:#e5b65f;color:#f1d59f}.tvx-rebar-selection-result.bad{border-left-color:#ff7777;color:#ffc0c0}
+.tvx-rebar-picker-note{margin:0;color:#7897a9;font-size:9px;line-height:1.45}
+@media(max-width:900px){.tvx-rebar-element-picker-fields{grid-template-columns:1fr 1fr}.tvx-rebar-show-element{grid-column:1/-1}}
+@media(max-width:520px){.tvx-rebar-element-picker-fields{grid-template-columns:1fr}.tvx-rebar-show-element{grid-column:auto;width:100%}.tvx-rebar-element-picker-head{display:grid}}

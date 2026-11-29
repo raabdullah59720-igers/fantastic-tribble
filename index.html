@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=69">
-<link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.2">
+<link rel="stylesheet" href="advanced-workbench.css?v=69.4">
+<link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.4">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
 <link rel="stylesheet" href="architecture-form-studio.css?v=61">
 <link rel="stylesheet" href="hazard-intelligence.css">
@@ -1199,10 +1199,29 @@
         <canvas id="engPlanCanvas" width="1100" height="700" aria-label="Two dimensional conceptual floor plan with functional zones and core"></canvas>
         <div class="eng-canvas-footer"><span id="engPlanUse">BUILDING PROGRAM</span><span id="engPlanDimensions">AUTO-ASSUMED DIMENSIONS</span><span id="engPlanStatus">2D PLAN READY</span><span>NOT A PERMIT / CONSTRUCTION DRAWING</span></div>
       </div>
-      <section class="card tvx-rebar-card eng-visual-card" id="tvxRebarMonitor" aria-labelledby="tvxRebarHeading">
+      <section class="card tvx-rebar-card eng-visual-card" id="tvxRebarMonitor" data-tvx-monitor="03C" aria-labelledby="tvxRebarHeading">
         <div class="card-head"><div><h3 id="tvxRebarHeading">03C / LIVE REINFORCEMENT DETAIL &amp; BBS MONITOR</h3><p class="tiny">Engineer-specified reinforcement geometry · live 2D / 3D centre-line views · AutoCAD DXF · BBS · report · attachable to the selected main design.</p></div><span class="badge sim">DETAILING / QUANTITY CHECK</span></div>
         <div id="tvxRebarStatus" class="tvx-rebar-status">WAITING FOR ENGINEER-SPECIFIED MEMBER &amp; REINFORCEMENT INPUTS · No reinforcement is inferred from the architectural massing.</div>
         <div id="tvxRebarMainDesignContext" class="tvx-rebar-context">No main catalog design is selected. Standalone reinforcement detailing remains available.</div>
+        <div class="tvx-rebar-element-picker" id="tvxRebarElementPicker" aria-label="Select a structural element for reinforcement detailing">
+          <div class="tvx-rebar-element-picker-head"><b>ELEMENT-BASED REINFORCEMENT DETAIL</b><span>SELECT ONE MEMBER · OPEN ITS OWN DETAIL</span></div>
+          <div class="tvx-rebar-element-picker-fields">
+            <label>Element type
+              <select id="tvxRebarPickType">
+                <option value="beam">Beam</option>
+                <option value="column">Column</option>
+                <option value="slab">Slab panel</option>
+                <option value="footing">Isolated footing</option>
+              </select>
+            </label>
+            <label>Element ID / Mark
+              <input id="tvxRebarPickMark" type="text" value="B-01" maxlength="32" placeholder="e.g. B-01 / C-04 / S-02 / F-01" autocomplete="off">
+            </label>
+            <button class="btn primary tvx-rebar-show-element" id="tvxRebarShowSelectedElement" type="button"><strong>SHOW / GENERATE SELECTED ELEMENT DETAIL</strong></button>
+          </div>
+          <div id="tvxRebarSelectionResult" class="tvx-rebar-selection-result" role="status" aria-live="polite">Choose Beam / Column / Slab / Footing and enter its member mark, then click SHOW / GENERATE. A previously detailed member is reopened from this session; a new member imports available geometry and asks for its own reinforcement inputs where they are missing.</div>
+          <p class="tvx-rebar-picker-note">Selection basis: current TERRAVEX model does not contain individually selectable structural beam/column objects in the 3D concept massing. Select the member by type and mark here. No reinforcement from another member is copied into this member.</p>
+        </div>
         <div class="tvx-rebar-mode-actions" role="group" aria-label="Reinforcement generation mode">
           <button class="btn primary tvx-rebar-auto-btn" id="tvxRebarAutoGenerate" type="button"><strong>⚡ AUTO-GENERATE FROM CURRENT BUILDING DESIGN</strong></button>
           <button class="btn tvx-rebar-manual-btn" id="tvxRebarManualMode" type="button" aria-pressed="false">MANUAL / MODERATE INPUT</button>
@@ -1244,7 +1263,7 @@
         </div>
         <p id="tvxRebarSecondaryHint" class="eng-small-note">Optional top/secondary longitudinal bars; use zero when not provided.</p>
         <div class="tvx-rebar-actions"><button class="btn primary" id="tvxRebarBuild" type="button">VALIDATE &amp; BUILD REINFORCEMENT DETAIL</button><button class="btn" id="tvxRebarLinkMain" type="button" disabled>LINK TO SELECTED MAIN DESIGN</button><button class="btn" id="tvxRebarReset" type="button">Clear inputs</button></div>
-        <div class="tvx-rebar-preview-grid">
+        <div class="tvx-rebar-preview-grid" id="tvxRebarPreviewGrid">
           <div class="tvx-rebar-preview"><b>LIVE 3D REINFORCEMENT · CENTRE-LINE MODEL</b><canvas id="tvxRebar3dCanvas" width="1100" height="500" aria-label="Three dimensional wireframe reinforcement centre line preview"></canvas></div>
           <div class="tvx-rebar-preview"><b>2D REINFORCEMENT SECTION / PLAN PREVIEW</b><canvas id="tvxRebar2dCanvas" width="1100" height="500" aria-label="Two dimensional reinforcement section and plan preview"></canvas></div>
         </div>
@@ -1786,9 +1805,9 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=69" defer></script>
+<script src="advanced-workbench.js?v=69.4" defer></script>
 <script src="engineering-depth-system.js?v=48" defer></script>
-<script src="reinforcement-detail-studio.js?v=69.2" defer></script>
+<script src="reinforcement-detail-studio.js?v=69.4" defer></script>
 <script src="architecture-form-studio.js?v=63" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
 
