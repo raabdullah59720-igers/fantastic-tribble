@@ -1,0 +1,23 @@
+{
+  "release": "TERRAVEX-v73",
+  "baseline": "TERRAVEX-v72",
+  "runtimeFiles": 6,
+  "updatedRuntimeFiles": 4,
+  "newRuntimeFiles": 2,
+  "qaFiles": 5,
+  "newMonitorAssertions": 52,
+  "existingRegressionSuitesPassed": 12,
+  "vpnBridgeTestsPassed": "11/11",
+  "javascriptSyntaxFiles": 45,
+  "cssFilesParsed": 27,
+  "cssParseErrors": 0,
+  "htmlIds": 1752,
+  "duplicateHtmlIds": 0,
+  "localAssetReferencesChecked": 58,
+  "missingLocalAssetReferences": 0,
+  "zipEntryCount": 16,
+  "zipIntegrity": "PASS (CRC verified after packaging)",
+  "manualBrowserTest": "NOT PERFORMED_BROWSER_BLOCKED_BY_ADMIN_POLICY",
+  "autocadInterop": "NOT_PERFORMED",
+  "engineeringStatus": "SOURCE_REVIEW_AND_MEASUREMENT_ONLY_NOT_CONSTRUCTION_DESIGN"
+}

@@ -1,0 +1,38 @@
+{
+  "release": "TERRAVEX-v73",
+  "baseline": "v72",
+  "runtimeFiles": [
+    "index.html",
+    "engineering-project-workspace.js",
+    "advanced-workbench.js",
+    "sw.js",
+    "engineering-discipline-monitors.js",
+    "engineering-discipline-monitors.css"
+  ],
+  "newRuntimeFiles": [
+    "engineering-discipline-monitors.js",
+    "engineering-discipline-monitors.css"
+  ],
+  "updatedRuntimeFiles": [
+    "index.html",
+    "engineering-project-workspace.js",
+    "advanced-workbench.js",
+    "sw.js"
+  ],
+  "qaFiles": [
+    "test-engineering-layout-intelligence.cjs",
+    "test-earth-traffic-monitor.cjs",
+    "test-pwa-omnibox.cjs",
+    "QA/v73/test-discipline-monitors.cjs",
+    "QA/v73/test-monitor-render.cjs"
+  ],
+  "releaseStatus": "SOURCE_REVIEW_AND_MEASUREMENT_MONITORS_NOT_CONSTRUCTION_DESIGN",
+  "limitations": [
+    "No full discipline-specific design solvers in this release",
+    "DXF parser supports existing ASCII subset only",
+    "IFC is entity inventory only",
+    "DWG/PDF/Office are evidence-only except safe HTML/SVG text summaries",
+    "3D preview is coordinate projection, not solid BIM geometry",
+    "Exports are review copies, not construction drawings"
+  ]
+}

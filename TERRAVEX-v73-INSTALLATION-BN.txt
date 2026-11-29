@@ -1,0 +1,42 @@
+TERRAVEX v73 — SEVEN DISCIPLINE OUTPUT MONITORS
+বাংলা Installation Guide
+
+BASELINE
+এই patch TERRAVEX v72 Legal & Privacy cumulative project-এর ওপর তৈরি। v72/v71-এর আগে থাকা project-এ সরাসরি apply করবেন না।
+
+INSTALL
+1. সম্পূর্ণ GitHub repository-এর backup ZIP তৈরি করুন।
+2. এই patch ZIP extract করুন।
+3. নিচের ছয়টি runtime file repository root-এ upload করুন।
+4. একই নামের চারটি existing file overwrite করুন এবং দুটি নতুন file add করুন।
+5. কোনো পুরোনো file বা folder delete করবেন না।
+6. GitHub Pages deploy হওয়ার পরে app খুলে Ctrl+Shift+R দিন। PWA ব্যবহার করলে app বন্ধ করে পুনরায় খুলুন।
+
+RUNTIME FILES (6)
+- index.html (updated)
+- engineering-project-workspace.js (updated)
+- advanced-workbench.js (updated)
+- sw.js (updated; cache v73)
+- engineering-discipline-monitors.js (new)
+- engineering-discipline-monitors.css (new)
+
+QA / DOCUMENTATION FILES
+- তিনটি updated regression test, QA/v73-এর দুটি নতুন test, QA report, release audit, patch manifest এবং SHA-256 manifest verification/documentation-এর জন্য। এগুলো runtime app-এর জন্য প্রয়োজন হয় না।
+
+কীভাবে ব্যবহার করবেন
+1. Engineering Project Workspace খুলুন।
+2. Engineering Studio থেকে export করা 2D/3D DXF, report, JSON, CSV বা supporting documents upload করুন।
+3. Review Project & Find Remaining Work চালান। এটি source inventory/readiness analysis; full structural/discipline solver নয়।
+4. নিচের Seven Discipline Monitors-এ প্রতিটি discipline-এর CAD source dropdown থেকে সঠিক drawing নির্বাচন করুন। প্রযোজ্য হলে source category dropdown দিয়ে evidence assignment ঠিক করুন।
+5. 2D/3D source preview, X/Y/Z extents, layer/entity count, supported path length ও evidence/readiness পরীক্ষা করুন।
+6. প্রতিটি monitor থেকে 2D review DXF, 3D source DXF, discipline HTML review report, JSON record ডাউনলোড করতে পারবেন। HTML report browser থেকে Print / Save as PDF করা যায়।
+
+গুরুত্বপূর্ণ Engineering সীমা
+এই release সাতটি আলাদা source-geometry/evidence monitor যোগ করে। মাপগুলো supported ASCII DXF geometry থেকে পাওয়া source extents, entity/layer count, parsed path length এবং supported closed polyline projected area। DXF $INSUNITS না থাকলে unit conversion করা হয় না। এই মাপ নিজে থেকে BOQ, concrete quantity, reinforcement design, structural forces, member capacity, geotechnical design, MEP/fire design, survey setting-out বা energy performance result নয়।
+
+Full reinforcement, MEP/fire, BOQ takeoff, 3D structural FEM/member design, geotechnical/foundation, survey-setting-out ও energy/environmental solver এই patch-এ যোগ হয়নি। IFC এখানে entity inventory/evidence; full IFC geometry parser নয়। DWG/PDF/Office parser না থাকলে এগুলো supporting evidence হিসেবে থাকে। 3D view parsed source coordinate-এর axonometric projection—2D source-কে কৃত্রিমভাবে 3D solid করা হয় না। Exported DXF review-copy, construction/fabrication drawing নয়।
+
+কোনো result construction issue-এর আগে source units/scale, current drawing revision, full solver input, applicable code edition, independent verification ও qualified engineer approval আবশ্যক। এই patch 100% accuracy বা construction approval guarantee করে না।
+
+ROLLBACK
+TERRAVEX-v73-ROLLBACK-TO-v72.zip ব্যবহার করে v72-এর চারটি updated runtime file ও তিনটি regression test restore করুন। নতুন engineering-discipline-monitors.js এবং engineering-discipline-monitors.css মুছে ফেলুন (অথবা unreferenced রেখে দিন), তারপর cache clear / Ctrl+Shift+R দিন। বিকল্পভাবে সম্পূর্ণ v72 repository backup restore করুন।

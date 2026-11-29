@@ -17,7 +17,7 @@ assert.ok(studio && typeof studio.getPlanLayout === 'function', 'engineering stu
 assert.equal(typeof studio.getFloorPlanArrangementSummary, 'function');
 assert.match(html, /id="engLayoutDescription"[^>]*aria-live="polite"/);
 assert.match(html, /advanced-workbench\.js\?v=72/);
-assert.match(sw, /terravex-apex-shell-v72/);
+assert.match(sw, /terravex-apex-shell-v73/);
 
 const styles = [
   'auto', 'central-core', 'linear', 'double-loaded', 'single-loaded', 'split-wing',
