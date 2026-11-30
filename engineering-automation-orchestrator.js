@@ -1,9 +1,9 @@
-/* TERRAVEX v74 — Engineering Automation Orchestrator
+/* TERRAVEX v76 — Engineering Automation Orchestrator
  * Shared, source-traceable review automation for Engineering Studio and Project Workspace.
  * Does not fabricate structural/MEP/geotechnical design outputs or professional approvals.
  */
 (()=>{'use strict';
-const VERSION='74.0.0';
+const VERSION='76.0.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,n=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString(undefined,{maximumFractionDigits:n}):'—';
@@ -61,39 +61,149 @@ function auditModel(model,selected){const issues=[],checks=[];const add=(i)=>iss
  else add(issue('DESIGN-002','WARNING','Selected catalogue item remains schematic','Catalogue components are PDF-derived design-family choices; their visual overlay does not establish actual room geometry, member sizing or product specifications.'));
  const counts={blocked:issues.filter(x=>x.severity==='BLOCKED').length,critical:issues.filter(x=>x.severity==='CRITICAL').length,warning:issues.filter(x=>x.severity==='WARNING').length,info:issues.filter(x=>x.severity==='INFO').length};
  return{version:VERSION,createdAt:new Date().toISOString(),status:counts.blocked?'BLOCKED_WITH_OPEN_ITEMS':'PRELIMINARY_WITH_OPEN_ITEMS',issues,checks,model:{projectTitle:model.projectTitle,buildingUse:model.buildingUse,shape:model.shape,storeys:floors,floorHeightM:fh,totalConceptHeightM:height,plotAreaM2:plot,footprintM2:foot,grossFloorAreaM2:gfa,coveragePercent:coverage,far:model.far,dimensionSource:model.autoAssumptions?.source||'UNKNOWN'},selected:selected?{id:selected.id||null,name:selected.name||'',category:selected.category||'',components:selected.components?.map(x=>({id:x.id,name:x.name,category:x.category}))||[]}:null,counts,classification:'CONCEPT / PRELIMINARY ENGINEERING READINESS REVIEW · NOT A STRUCTURAL DESIGN OR CONSTRUCTION APPROVAL'};}
-function dxfSafe(s){return String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[\r\n\u0000-\u001f]/g,' ').replace(/[<>]/g,'').replace(/[^\x20-\x7E]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);}
-function appendDxfNotes(base,review,model,mode){
- if(typeof base!=='string'||!base.includes('0\nENDSEC\n0\nEOF'))throw new Error('Existing DXF builder did not return a supported R12 drawing.');
- const pts=model?.sitePoints||[[0,0]],xs=pts.map(p=>Number(p[0])||0),ys=pts.map(p=>Number(p[1])||0);
- const x0=Math.min(...xs),y=Math.max(...ys),span=Math.max(Math.max(...xs)-x0,y-Math.min(...ys),1);
- const lines0=base.split(/\r?\n/);let inEntities=false,maxEntityX=-Infinity;
- for(let i=0;i<lines0.length-1;i++){
-  const code=lines0[i].trim();
-  if(code==='2'&&lines0[i+1].trim()==='ENTITIES'){inEntities=true;continue;}
-  if(inEntities&&code==='0'&&lines0[i+1].trim()==='ENDSEC')break;
-  if(inEntities&&['10','11','12','13'].includes(code)){
-   const value=Number(lines0[i+1]);
-   if(Number.isFinite(value))maxEntityX=Math.max(maxEntityX,value);
+function dxfSafe(s){return String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[\r\n\u0000-\u001f]/g,' ').replace(/[<>]/g,'').replace(/[^\x20-\x7E]/g,' ').replace(/\s+/g,' ').trim();}
+
+function splitDxfEntityChunks(base){
+ const startMark='0\nSECTION\n2\nENTITIES\n',start=base.indexOf(startMark);
+ const end=start>=0?base.indexOf('0\nENDSEC',start+startMark.length):-1;
+ if(start<0||end<0)return null;
+ const body=base.slice(start+startMark.length,end).replace(/\r\n/g,'\n');
+ const rows=body.split('\n');let chunks=[],current=[];
+ for(let i=0;i+1<rows.length;i+=2){
+  const pair=[rows[i],rows[i+1]];
+  if(Number(String(pair[0]).trim())===0&&current.length){chunks.push(current.join('\n')+'\n');current=pair;}
+  else current.push(...pair);
+ }
+ if(current.length)chunks.push(current.join('\n')+'\n');
+ return{start:start+startMark.length,end,chunks};
+}
+function dxfChunkField(chunk,code){
+ const rows=chunk.replace(/\r\n/g,'\n').split('\n');
+ for(let i=2;i+1<rows.length;i+=2)if(Number(String(rows[i]).trim())===code)return rows[i+1];
+ return '';
+}
+function removePriorReviewEntities(base){
+ const parsed=splitDxfEntityChunks(base);if(!parsed)return base;
+ const hasLegacy=parsed.chunks.some(chunk=>/^\s*TERRAVEX\s+V\d+(?:\.\d+)?\s+ENGINEERING REVIEW\b/i.test(dxfChunkField(chunk,1)));
+ const kept=parsed.chunks.filter(chunk=>{
+  const type=String(chunk.split(/\r?\n/)[1]||'').trim().toUpperCase();
+  const layer=String(dxfChunkField(chunk,8)||'').trim().toUpperCase();
+  const value=String(dxfChunkField(chunk,1)||'').trim();
+  if(layer==='TVX_REVIEW_REPORT')return false;
+  if(!hasLegacy||type!=='TEXT'||layer!=='NOTES')return true;
+  const isLegacyHeader=/^TERRAVEX\s+V\d+(?:\.\d+)?\s+ENGINEERING REVIEW\b/i.test(value);
+  const isLegacySummary=/^(?:STATUS\s+.*\|\s*BLOCKED\s+\d+\s*\|\s*WARNINGS\s+\d+|PROJECT\s+.*STOREYS\s*\|\s*CONCEPT HEIGHT|PROJECT-LEVEL FLAGS\b)/i.test(value);
+  const isLegacyIssue=/^[A-Z][A-Z0-9-]{1,24}\s+\[(?:BLOCKED|WARNING|INFO)\]\s+/i.test(value);
+  return !(isLegacyHeader||isLegacySummary||isLegacyIssue);
+ });
+ return base.slice(0,parsed.start)+kept.join('')+base.slice(parsed.end);
+}
+function parseDxfEntityBounds(base){
+ const parsed=splitDxfEntityChunks(base);
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ const add=(x,y)=>{if(Number.isFinite(x)&&Number.isFinite(y)){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}};
+ if(parsed){
+  for(const chunk of parsed.chunks){
+   const rows=chunk.replace(/\r\n/g,'\n').split('\n'),pairs=[];
+   for(let i=2;i+1<rows.length;i+=2)pairs.push([Number(String(rows[i]).trim()),rows[i+1]]);
+   for(let i=0;i<pairs.length;i++){
+    const code=pairs[i][0];
+    if(code>=10&&code<=13){
+     const yPair=pairs.find(p=>p[0]===code+10);
+     if(yPair)add(Number(pairs[i][1]),Number(yPair[1]));
+    }
+   }
+   const type=String(rows[1]||'').trim().toUpperCase();
+   if(type==='TEXT'){
+    const get=code=>pairs.find(p=>p[0]===code)?.[1];
+    const x=Number(get(10)),y=Number(get(20)),h=Math.max(.2,Number(get(40))||.5);
+    const text=String(get(1)||''),rot=(Number(get(50))||0)*Math.PI/180;
+    const width=text.length*h*.82;
+    const projectedWidth=Math.abs(width*Math.cos(rot))+Math.abs(h*Math.sin(rot));
+    const projectedHeight=Math.abs(width*Math.sin(rot))+Math.abs(h*Math.cos(rot));
+    if(Number.isFinite(x)&&Number.isFinite(y)){maxX=Math.max(maxX,x+projectedWidth);minX=Math.min(minX,x);minY=Math.min(minY,y-projectedHeight*.25);maxY=Math.max(maxY,y+projectedHeight*1.1);}
+   }
   }
  }
- if(!Number.isFinite(maxEntityX))maxEntityX=Math.max(...xs);
- // Reserve a dedicated right-side annotation column. Never anchor appended
- // report text over the original plan's notes or dimension strings.
- const x=maxEntityX+Math.max(8,span*.22),startY=y+span*.35+8;
- const ht=Math.max(.35,Math.min(.9,span*.012));
- const lines=[`TERRAVEX V74 ENGINEERING REVIEW | ${mode.toUpperCase()}`,`STATUS ${review.status} | BLOCKED ${review.counts.blocked} | WARNINGS ${review.counts.warning}`,`PROJECT ${model.projectTitle||'UNTITLED'} | ${model.floors} STOREYS | CONCEPT HEIGHT ${fmt(model.height,2)} m`,'PROJECT-LEVEL FLAGS | NOT MEMBER-LOCALIZED | NOT FOR CONSTRUCTION',...review.issues.slice(0,24).map(i=>`${i.id} [${i.severity}] ${i.title}: ${i.detail}`)];
- let ent='';
- lines.forEach((text,i)=>{
-  const yy=startY-i*(ht*1.65);
-  ent+=`0\nTEXT\n8\nREVIEW_REPORT\n10\n${x}\n20\n${yy}\n30\n0\n40\n${ht}\n1\n${dxfSafe(text)}\n`;
- });
- const tail='0\nENDSEC\n0\nEOF',pos=base.lastIndexOf(tail);
- let out=base.slice(0,pos)+ent+base.slice(pos);
- // Expand DXF drawing limits so Zoom Extents includes the new report column.
- const extX=x+Math.max(30,lines.reduce((m,t)=>Math.max(m,dxfSafe(t).length*ht*.62),0))+5;
- out=out.replace(/(\$EXTMAX[\s\S]{0,80}?)(\n10\n)[^\n]+/,`$1$2${extX}`);
- return out;
+ // Use declared extents only as a fallback; stale header extents must not push each new report farther away.
+ if(!Number.isFinite(minX)){
+  const exMin=base.match(/9\n\$EXTMIN\n10\n([^\n]+)\n20\n([^\n]+)/),exMax=base.match(/9\n\$EXTMAX\n10\n([^\n]+)\n20\n([^\n]+)/);
+  if(exMin)add(Number(exMin[1]),Number(exMin[2]));if(exMax)add(Number(exMax[1]),Number(exMax[2]));
+ }
+ if(!Number.isFinite(minX))return{minX:-1,minY:-1,maxX:1,maxY:1};
+ return{minX,minY,maxX,maxY};
 }
+function wrapCadText(value,maxChars){
+ const safe=dxfSafe(value);if(!safe)return[''];const words=safe.split(/\s+/);const lines=[];let line='';
+ for(let word of words){
+  while(word.length>maxChars){if(line){lines.push(line);line='';}lines.push(word.slice(0,maxChars));word=word.slice(maxChars);}
+  if(!word)continue;
+  if(!line)line=word;
+  else if((line+' '+word).length<=maxChars)line+=' '+word;
+  else{lines.push(line);line=word;}
+ }
+ if(line)lines.push(line);return lines;
+}
+function updateDxfHeaderExtents(base,ext){
+ const replace=(marker,x,y)=>{const re=new RegExp(`(9\\n\\$${marker}\\n10\\n)([^\\n]+)(\\n20\\n)([^\\n]+)(\\n30\\n)([^\\n]+)`);return base.replace(re,(_,a,oldX,b,oldY,c,z)=>a+String(Math.min(Number(oldX),x))+b+String(marker==='EXTMIN'?Math.min(Number(oldY),y):Math.max(Number(oldY),y))+c+z);};
+ base=replace('EXTMIN',ext.minX,ext.minY);
+ base=base.replace(/(9\n\$EXTMAX\n10\n)([^\n]+)(\n20\n)([^\n]+)(\n30\n)([^\n]+)/,(_,a,oldX,b,oldY,c,z)=>a+String(Math.max(Number(oldX),ext.maxX))+b+String(Math.max(Number(oldY),ext.maxY))+c+z);
+ return base;
+}
+function ensureDxfLayer(base,layerName){
+ const tableStart=base.indexOf('0\nTABLE\n2\nLAYER\n');
+ if(tableStart<0)return base;
+ const tableEnd=base.indexOf('0\nENDTAB',tableStart);
+ if(tableEnd<0)return base;
+ const table=base.slice(tableStart,tableEnd);
+ if(new RegExp(`\\n2\\n${layerName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\n`).test(table))return base;
+ const header=table.match(/^0\nTABLE\n2\nLAYER\n70\n(\d+)\n/);
+ let updated=base;
+ if(header){
+  const count=Number(header[1])+1;
+  updated=updated.slice(0,tableStart)+table.replace(/^0\nTABLE\n2\nLAYER\n70\n\d+\n/,`0\nTABLE\n2\nLAYER\n70\n${count}\n`)+updated.slice(tableEnd);
+ }
+ const newEnd=updated.indexOf('0\nENDTAB',tableStart);
+ const record=`0\nLAYER\n2\n${layerName}\n70\n0\n62\n7\n6\nCONTINUOUS\n`;
+ return updated.slice(0,newEnd)+record+updated.slice(newEnd);
+}
+function appendDxfNotes(base,review,model,mode){
+ if(typeof base!=='string'||!base.includes('0\nENDSEC\n0\nEOF'))throw new Error('Existing DXF builder did not return a supported R12 drawing.');
+ // Remove any stale generated review register before measuring the design bounds.
+ let clean=removePriorReviewEntities(base);
+ const bounds=parseDxfEntityBounds(clean),span=Math.max(bounds.maxX-bounds.minX,bounds.maxY-bounds.minY,1);
+ const ht=Math.max(.42,Math.min(.58,span*.007)),lineStep=ht*1.45,maxChars=72,pad=Math.max(1.2,ht*2.3);
+ const sourceLines=[
+  `TERRAVEX V76 ENGINEERING REVIEW | ${String(mode||'3D').toUpperCase()}`,
+  `STATUS ${review?.status||'REVIEW UNAVAILABLE'} | BLOCKED ${review?.counts?.blocked??0} | WARNINGS ${review?.counts?.warning??0}`,
+  `PROJECT ${model?.projectTitle||'UNTITLED'} | ${model?.floors??'—'} STOREYS | CONCEPT HEIGHT ${fmt(model?.height,2)} m`,
+  'PROJECT-LEVEL FLAGS | NOT MEMBER-LOCALIZED | NOT FOR CONSTRUCTION',
+  ...(review?.issues||[]).slice(0,24).map(i=>`${i.id} [${i.severity}] ${i.title}: ${i.detail}`)
+ ];
+ const lines=sourceLines.flatMap(line=>wrapCadText(line,maxChars));
+ const widest=Math.max(1,...lines.map(line=>line.length)),panelWidth=widest*ht*.82+pad*2;
+ // Dedicated report register: its left edge starts beyond the complete drawing/text bounds.
+ const gap=Math.max(8,Math.min(18,span*.10)),panelX=bounds.maxX+gap,panelTop=bounds.maxY+Math.max(1.5,ht*2);
+ const textX=panelX+pad,textTop=panelTop-pad;
+ const panelBottom=textTop-(lines.length-1)*lineStep-pad;
+ const layer='TVX_REVIEW_REPORT';
+ let ent='';
+ const line=(a,b)=>`0\nLINE\n8\n${layer}\n10\n${a[0].toFixed(4)}\n20\n${a[1].toFixed(4)}\n30\n0\n11\n${b[0].toFixed(4)}\n21\n${b[1].toFixed(4)}\n31\n0\n`;
+ // Four-sided frame: report remains visually separate from every model annotation.
+ ent+=line([panelX,panelTop],[panelX+panelWidth,panelTop]);
+ ent+=line([panelX+panelWidth,panelTop],[panelX+panelWidth,panelBottom]);
+ ent+=line([panelX+panelWidth,panelBottom],[panelX,panelBottom]);
+ ent+=line([panelX,panelBottom],[panelX,panelTop]);
+ lines.forEach((text,i)=>{const yy=textTop-i*lineStep;ent+=`0\nTEXT\n8\n${layer}\n10\n${textX.toFixed(4)}\n20\n${yy.toFixed(4)}\n30\n0\n40\n${ht.toFixed(4)}\n7\nStandard\n1\n${dxfSafe(text)}\n`;});
+ const tail='0\nENDSEC\n0\nEOF',pos=clean.lastIndexOf(tail);if(pos<0)throw new Error('Could not locate the R12 ENTITIES terminator.');
+ clean=ensureDxfLayer(clean,layer);
+ const insertAt=clean.lastIndexOf(tail);
+ let output=clean.slice(0,insertAt)+ent+clean.slice(insertAt);
+ const bottomY=Math.min(bounds.minY,panelBottom),maxX=panelX+panelWidth,maxY=Math.max(bounds.maxY,panelTop);
+ output=updateDxfHeaderExtents(output,{minX:bounds.minX,minY:bottomY,maxX,maxY});
+ return output;
+}
+
 function polygonPoints(points){return points.map(p=>p.map(Number).join(',')).join(' ');}
 function build2dSvg(model,review){const api=window.TERRAVEX_ENGINEERING_STUDIO,L=api?.getPlanLayout?.(model),pts=L?.sitePoints||model.sitePoints,fp=L?.footprintPoints||model.sitePoints.map(p=>[p[0]*Math.sqrt(model.coverage/100),p[1]*Math.sqrt(model.coverage/100)]);const all=[...pts,...fp],minX=Math.min(...all.map(p=>p[0])),maxX=Math.max(...all.map(p=>p[0])),minY=Math.min(...all.map(p=>p[1])),maxY=Math.max(...all.map(p=>p[1])),w=Math.max(maxX-minX,1),h=Math.max(maxY-minY,1),sx=480/w,sy=360/h,s=Math.min(sx,sy),ox=36+(480-w*s)/2,oy=400-(360-h*s)/2;const projectXY=p=>[Number((ox+(p[0]-minX)*s).toFixed(2)),Number((oy-(p[1]-minY)*s).toFixed(2))],project=p=>projectXY(p).join(',');const zones=(L?.zones||[]).map(z=>{const c=projectXY(z.centroid||z.points?.[0]||[0,0]);return `<polygon points="${polygonPoints(z.points.map(projectXY))}" fill="#1c7186" fill-opacity=".16" stroke="#3dc4d6" stroke-width="1.4"/><text x="${c[0]}" y="${c[1]}" fill="#d8f6fc" font-size="9">${esc(z.label)}</text>`;}).join('');const issues=review.issues.slice(0,18).map((i,n)=>`<text x="550" y="${75+n*19}" fill="${i.severity==='BLOCKED'?'#ff8c82':i.severity==='WARNING'?'#f5c36a':'#82d9b1'}" font-size="10">${esc(i.id)} · ${esc(i.title.slice(0,44))}</text>`).join('');const site=pts.map(project).join(' '),foot=fp.map(project).join(' ');return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-label="TERRAVEX annotated 2D project review plan"><rect width="1000" height="520" fill="#071521"/><text x="28" y="30" fill="#e9f5f8" font-size="17" font-weight="bold">${esc(model.projectTitle||'Engineering project')} · 2D REVIEW PLAN</text><text x="28" y="50" fill="#9fc4d2" font-size="10">CONCEPT GEOMETRY / PROJECT-LEVEL REVIEW FLAGS · UNITS m · NOT FOR CONSTRUCTION</text><polygon points="${site}" fill="none" stroke="#82b5c9" stroke-width="2"/><polygon points="${foot}" fill="#18566b" fill-opacity=".38" stroke="#43deef" stroke-width="2"/>${zones}<line x1="520" y1="65" x2="520" y2="480" stroke="#294a5c"/><text x="550" y="48" fill="#e9f5f8" font-size="13" font-weight="bold">AUTOMATIC REVIEW FLAGS</text>${issues}<text x="28" y="492" fill="#9fc4d2" font-size="10">Plot ${fmt(model.plotArea)} m² · Footprint ${fmt(model.footprint)} m² · GFA ${fmt(model.gfa)} m² · ${model.floors} storeys · Height ${fmt(model.height)} m</text><text x="550" y="492" fill="#ffbd75" font-size="10">Project-level flags are not localized to structural members.</text></svg>`;}
 function build3dSvg(model,review){const poly=model.sitePoints||[],scale=Math.sqrt(Number(model.coverage||0)/100),foot=poly.map(p=>[p[0]*scale,p[1]*scale]),z=Math.max(Number(model.height)||0,1),floors=Math.max(1,Number(model.floors)||1),minX=Math.min(...foot.map(p=>p[0])),maxX=Math.max(...foot.map(p=>p[0])),minY=Math.min(...foot.map(p=>p[1])),maxY=Math.max(...foot.map(p=>p[1])),span=Math.max(maxX-minX,maxY-minY,1),proj=p=>[360+(p[0]-p[1])*.8,270+(p[0]+p[1])*.32-p[2]*Math.min(220/z,.18)],line=(a,b,c)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="1.7"/>`;let geometry='',base=foot.map(p=>proj([p[0],p[1],0])),top=foot.map(p=>proj([p[0],p[1],z]));for(let i=0;i<foot.length;i++){const j=(i+1)%foot.length;geometry+=line(base[i],base[j],'#3f93ad')+line(top[i],top[j],'#45ddec')+line(base[i],top[i],'#70b4c6');}for(let f=1;f<floors;f++){const level=foot.map(p=>proj([p[0],p[1],z*f/floors]));for(let i=0;i<level.length;i++)geometry+=line(level[i],level[(i+1)%level.length],'#e0b36d');}const issues=review.issues.slice(0,18).map((i,n)=>`<text x="650" y="${65+n*19}" fill="${i.severity==='BLOCKED'?'#ff8c82':i.severity==='WARNING'?'#f5c36a':'#82d9b1'}" font-size="10">${esc(i.id)} · ${esc(i.title.slice(0,42))}</text>`).join('');return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-label="TERRAVEX annotated conceptual 3D massing review"><rect width="1100" height="520" fill="#071521"/><text x="28" y="30" fill="#e9f5f8" font-size="17" font-weight="bold">${esc(model.projectTitle||'Engineering project')} · 3D REVIEW MASSING</text><text x="28" y="50" fill="#9fc4d2" font-size="10">COORDINATE-BASED CONCEPT EXTRUSION · NOT A STRUCTURAL FEM / BIM SOLID</text>${geometry}<line x1="620" y1="55" x2="620" y2="480" stroke="#294a5c"/><text x="650" y="42" fill="#e9f5f8" font-size="13" font-weight="bold">ENGINEERING REVIEW FLAGS</text>${issues}<text x="28" y="492" fill="#9fc4d2" font-size="10">X span ${fmt(maxX-minX)} · Y span ${fmt(maxY-minY)} · Z ${fmt(z)} m (source model basis) · ${floors} levels</text><text x="650" y="492" fill="#ffbd75" font-size="10">Schematic massing only · issue flags are not member-specific.</text></svg>`;}

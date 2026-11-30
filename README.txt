@@ -1,58 +1,97 @@
-TERRAVEX — ANNOTATION OVERLAP BUG FIX R1
-========================================
+TERRAVEX — ANNOTATION OVERLAP BUG FIX R2
+=========================================
 
-ROOT CAUSE FOUND
-----------------
-The DXF review-note appender calculated its annotation start position from the
-site polygon only. It did not inspect the dimensions, catalogue notes, layout
-notes, and other TEXT entities already emitted by the main drawing exporter.
-As a result, the V74 engineering-review report could be appended over existing
-drawing analysis text. This is the regression addressed here.
+SOURCE BASELINE
+---------------
+Built against the uploaded TERRAVEX main source archive:
+fantastic-tribble-main (12).zip
 
-FILES
------
+Also corrected the uploaded drawing:
+TERRAVEX-ANNOTATED-3D-MASSING-REVIEW-R12 (2).dxf
+
+WHAT WAS CAUSING THE OVERLAP
+----------------------------
+The uploaded DXF contained 22 Engineering Review TEXT records in the same
+model-space X/Y region as the existing design-dimension annotations. Several
+were long single-line notes, so they were drawn across the existing dimension
+and analysis labels.
+
+WHAT R2 CHANGES
+---------------
 1. engineering-automation-orchestrator.js
-   Patched source file. Replace the same file in the TERRAVEX app source.
-   The appendDxfNotes() routine now scans existing DXF entity X-coordinates and
-   reserves a dedicated REVIEW_REPORT column to the right of the drawing.
-   This keeps the generated review report away from existing notes and
-   dimensions. It also adds the REVIEW_REPORT layer and extends the drawing
-   extents so Zoom Extents can include the report.
+   - Places the Engineering Review in a dedicated framed TVX_REVIEW_REPORT
+     layer to the right of the drawing.
+   - Wraps long notes into separate readable lines.
+   - Removes old generated review records before writing a new report, so
+     repeated exports do not keep stacking report text.
+   - Does not truncate long review strings at 140 characters in future exports.
+   - Splits unusually long unbroken tokens so the output width remains bounded.
 
-2. TERRAVEX-ANNOTATED-3D-MASSING-REVIEW-R12-FIXED.dxf
-   Fixed copy of the supplied drawing. The 22 appended V74 review annotations
-   have been moved into a separate right-hand REVIEW_REPORT column. The text
-   content is preserved; the original uploaded file is not modified.
+2. advanced-workbench.js
+   - Moves the concept-title text away from the dimension-annotation line.
+   - Gives TOTAL HEIGHT and FLOOR-TO-FLOOR separate callout positions.
+   - Places each ground/level label on its own Y row, so labels remain separate
+     even when the drawing is viewed in top/plan view.
+   - Moves catalog detail/component labels away from the footprint-X callout.
 
-3. TERRAVEX_ANNOTATION_OVERLAP_FIX.patch
-   Unified diff for reviewing the source-code change.
+3. index.html
+   - Updates script cache-busting references:
+       advanced-workbench.js?v=78
+       engineering-automation-orchestrator.js?v=76
 
-INSTALL / USE
+4. sw.js
+   - Bumps the application shell cache to v79 to trigger a fresh cached shell
+     and retire the previous version after the new service worker activates.
+
+FIXED DRAWING
 -------------
-A. For the supplied drawing:
-   Open the FIXED.dxf in AutoCAD or a compatible DXF viewer. Use Zoom Extents.
-   Keep the original R12 DXF as an untouched backup.
+TERRAVEX-ANNOTATED-3D-MASSING-REVIEW-R12-FIXED-R2.dxf
 
-B. For the TERRAVEX application:
-   1. Back up the existing app source ZIP / repository.
-   2. Replace:
+The 22 legacy review text records have been moved into a separate panel and
+wrapped into 47 lines. Original model geometry is retained; four additional
+LINE entities form the report frame. Some existing annotation positions were
+deliberately adjusted as listed above.
+
+IMPORTANT SOURCE-LIMITATION
+---------------------------
+Some review strings in the uploaded DXF were already truncated at 140
+characters before this correction. The missing continuation was not present
+in the supplied DXF, so it cannot be reconstructed reliably. The updated app
+exporter no longer applies that 140-character truncation to future reports.
+
+INSTALLATION
+------------
+1. Back up the current GitHub repository.
+2. Replace these four files in the repository root with the versions in this
+   package:
+      advanced-workbench.js
       engineering-automation-orchestrator.js
-      with the patched file from this package.
-   3. Run the app's existing test/build process and export a fresh DXF.
-   4. Verify that the engineering review notes appear in the separate
-      REVIEW_REPORT column and do not cover the existing drawing analysis.
+      index.html
+      sw.js
+3. Commit and push the changes to GitHub Pages.
+4. Open the app after deployment and perform a hard refresh (Ctrl+Shift+R).
+   If the previous app remains cached, unregister the site's old service
+   worker from the browser's site/application storage and reload.
+5. Generate a fresh DXF from the app and inspect the new report panel.
+6. For the uploaded drawing already affected, open the supplied FIXED-R2.dxf.
 
-VALIDATION
-----------
-- The patched JavaScript passed Node.js syntax validation.
-- The supplied DXF was parsed and rewritten as an R12-compatible DXF.
-- All 22 appended review text strings were preserved and relocated.
-- The report text insertion X-coordinate is 50.5, beyond the original
-  drawing's maximum X extent of approximately 43.74.
-- A full browser/app regression test and AutoCAD visual acceptance test have
-  not been performed in this environment.
+VALIDATION PERFORMED
+--------------------
+- JavaScript syntax check passed for both updated app modules.
+- Service-worker JavaScript syntax check passed.
+- Fixed DXF reopened successfully as AutoCAD R12 / AC1009.
+- 47 report text lines exist on TVX_REVIEW_REPORT.
+- No legacy Engineering Review text remains on the old NOTES layer.
+- Estimated same-X/Y text bounding-box collision check: zero remaining hits.
+- All 1,218 original geometric entities were retained; four report-frame LINE
+  entities were added.
+- A reference preview was rendered and inspected.
 
-IMPORTANT
----------
-This patch addresses the annotation placement regression. It does not certify
-the engineering model, dimensions, structural design, or construction safety.
+TESTING LIMITATION
+------------------
+The drawing was parsed and rendered programmatically, but it was not opened
+in AutoCAD 2007 in this environment. Review the supplied DXF in your AutoCAD
+installation before relying on it for any project purpose.
+
+This is a concept massing/review drawing, not a construction-ready engineering
+design or professional approval.
