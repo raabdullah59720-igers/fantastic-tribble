@@ -1,0 +1,40 @@
+TERRAVEX v76 — SIDE-BY-SIDE DESIGN MONITOR FIX
+বাংলা ইনস্টলেশন নির্দেশিকা
+
+এই patch v75 cumulative app-এর জন্য। এটি সম্পূর্ণ app ZIP নয়।
+
+যে চারটি runtime file overwrite করতে হবে:
+1. index.html
+2. advanced-workbench.css
+3. advanced-workbench.js
+4. sw.js
+
+INSTALLATION
+1. GitHub repository-এর বর্তমান v75 branch/repository ZIP backup রাখুন।
+2. এই ZIP extract করুন।
+3. ZIP-এর root-এ থাকা চারটি file সরাসরি GitHub repository root-এ upload করুন।
+4. একই নামের existing file overwrite করুন। কোনো অন্য file delete করবেন না।
+5. GitHub Pages deployment শেষ হওয়া পর্যন্ত অপেক্ষা করুন; deployment সম্পন্ন না হলে browser refresh করে নতুন file পাবেন না।
+6. Desktop Chrome-এ app খুলে Ctrl+Shift+R দিন।
+7. PWA installed app ব্যবহার করলে app সম্পূর্ণ বন্ধ করে আবার খুলুন। পুরোনো cache থাকলে app-এর PWA “Refresh App Shell” control ব্যবহার করুন।
+
+EXPECTED RESULT
+- “SELECT ANY DESIGN → GENERATE OUTPUT PACK” selector বাম পাশে থাকবে।
+- 03A Live 3D Concept Massing এবং 03B 2D Floor Plan card ওই selector-এর ডান পাশে একটি medium monitor column-এ থাকবে।
+- Desktop-এ monitor column আনুমানিক 320–390 px wide হবে।
+- Dock-এর ভিতরে 3D ও 2D preview vertical stack থাকবে এবং নিজস্ব scroll থাকবে।
+- Narrow/mobile layout-এ monitor selector-এর নিচে stack হবে; hidden/fixed overlay হবে না।
+- 03C Reinforcement Detail & BBS Monitor তার existing Section 03 জায়গাতেই থাকবে।
+
+TROUBLESHOOTING
+- চারটি runtime file একসঙ্গে overwrite হয়েছে কি না যাচাই করুন।
+- GitHub Pages সর্বশেষ commit deploy করেছে কি না নিশ্চিত করুন।
+- app-এর PWA status থেকে shell refresh করুন; প্রয়োজনে site data/cache clear করে পুনরায় খুলুন।
+- v76 index.html-এ advanced-workbench.css?v=76 এবং advanced-workbench.js?v=76 থাকতে হবে।
+- v76 service-worker cache name: terravex-apex-shell-v76।
+
+ROLLBACK
+আলাদা TERRAVEX-v76-ROLLBACK-TO-v75.zip থেকে একই চারটি file restore করে আগের অবস্থায় ফিরতে পারবেন।
+
+LIMITATIONS
+Source-level DOM, CSS, JavaScript ও regression tests pass করেছে। এই release-এর live GitHub deployment বা user-এর real Chrome/PWA window-তে manual visual verification করা হয়নি। তাই browser cache/deployment সঠিক হওয়া প্রয়োজন; zero-bug guarantee দেওয়া হচ্ছে না।

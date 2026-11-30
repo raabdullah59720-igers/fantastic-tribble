@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=75">
+<link rel="stylesheet" href="advanced-workbench.css?v=76">
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-project-workspace.css?v=71">
 <link rel="stylesheet" href="engineering-discipline-monitors.css?v=73.1">
@@ -1913,7 +1913,7 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=75" defer></script>
+<script src="advanced-workbench.js?v=76" defer></script>
 <script src="engineering-depth-system.js?v=48" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
 <script src="engineering-project-workspace.js?v=73.1" defer></script>
@@ -1934,4 +1934,36 @@
 <script src="earth-traffic-monitor.js?v=54" defer></script>
 <script src="btcl-signal-hub.js" defer></script>
 <script src="mobile-network-monitor.js" defer></script>
-<script src="atmospheric-watch.js" defer></script></body></html>
+<script src="atmospheric-watch.js" defer></script>
+<script id="tvx-v76-static-monitor-mount">
+/* v76: mount 03A/03B into the catalogue side dock during HTML parsing.
+   This does not depend on the later catalog script or on a Generate click. */
+(function(){
+  try {
+    var slot = document.getElementById('tvxDesignViewerDockSlot');
+    var stage = document.getElementById('engThreeModelStage');
+    var massCard = stage && stage.closest('.eng-visual-card');
+    var planCanvas = document.getElementById('engPlanCanvas');
+    var planCard = planCanvas && planCanvas.closest('.eng-plan-card');
+    var dock = document.getElementById('tvxDesignOutputDock');
+    var layout = document.querySelector('#tvxPdfDesignCatalog .tvx-pdf-cat-layout');
+    if (slot && massCard && planCard && dock && layout) {
+      slot.hidden = false;
+      slot.removeAttribute('hidden');
+      slot.setAttribute('aria-hidden', 'false');
+      slot.classList.add('tvx-side-preview-stack');
+      if (massCard.parentElement !== slot) slot.appendChild(massCard);
+      if (planCard.parentElement !== slot) slot.appendChild(planCard);
+      slot.dataset.layout = 'v76-static-side-dock';
+      layout.classList.add('tvx-v76-side-layout');
+      dock.classList.add('tvx-dock-visible');
+      dock.dataset.previewReady = 'true';
+      dock.dataset.mountSource = 'static-html-bootstrap';
+    }
+  } catch (error) {
+    var note = document.getElementById('tvxPdfCatalogApplyNote');
+    if (note) note.textContent = 'Monitor placement fallback: ' + String(error && error.message || error);
+  }
+})();
+</script>
+</body></html>
