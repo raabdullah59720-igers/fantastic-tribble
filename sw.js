@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v79';
+const CACHE_NAME = 'terravex-apex-shell-v82-site-assessment';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -23,7 +23,6 @@ const REQUIRED_SHELL = [
   "./device-cutaway.webp",
   "./thunderstorm-hero.webp",
   "./advanced-workbench.css",
-  "./terravex-live3d-runtime.js",
   "./advanced-workbench.js",
   "./reinforcement-detail-studio.css",
   "./reinforcement-detail-studio.js",
@@ -37,16 +36,11 @@ const REQUIRED_SHELL = [
   "./engineering-automation-orchestrator.js",
   "./legal-center.css",
   "./legal-center.js",
-  "./LEGAL/TERMS-OF-USE.md",
-  "./LEGAL/PRIVACY-POLICY.md",
-  "./LEGAL/COPYRIGHT-AND-IP-NOTICE.md",
-  "./LEGAL/ACCEPTABLE-USE-POLICY.md",
-  "./LEGAL/ENGINEERING-AND-DATA-DISCLAIMER.md",
-  "./LEGAL/THIRD-PARTY-SERVICES-AND-ATTRIBUTIONS.md",
-  "./LEGAL/PRE-PUBLICATION-LEGAL-CHECKLIST.md",
   "./engineering-depth-system.css",
   "./architecture-form-studio.css",
   "./engineering-depth-system.js",
+  "./site-assessment-report.css",
+  "./site-assessment-report.js",
   "./architecture-form-studio.js",
   "./hazard-intelligence.css",
   "./hazard-intelligence.js",
@@ -82,7 +76,14 @@ const REQUIRED_SHELL = [
   "./icon-512.png"
 ];
 const OPTIONAL_ASSETS = [
-  "./sw.js"
+  "./sw.js",
+  "./LEGAL/TERMS-OF-USE.md",
+  "./LEGAL/PRIVACY-POLICY.md",
+  "./LEGAL/COPYRIGHT-AND-IP-NOTICE.md",
+  "./LEGAL/ACCEPTABLE-USE-POLICY.md",
+  "./LEGAL/ENGINEERING-AND-DATA-DISCLAIMER.md",
+  "./LEGAL/THIRD-PARTY-SERVICES-AND-ATTRIBUTIONS.md",
+  "./LEGAL/PRE-PUBLICATION-LEGAL-CHECKLIST.md"
 ];
 
 async function cacheRequiredAsset(cache, relativePath) {

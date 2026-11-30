@@ -1,0 +1,16 @@
+TERRAVEX OPTIONAL SITE ASSESSMENT UPGRADE V82
+
+REPLACE_IN_PROJECT_ROOT (replace existing):
+- index.html
+- advanced-workbench.js
+- engineering-depth-system.js
+- sw.js
+
+REPLACE_IN_PROJECT_ROOT (add new):
+- site-assessment-report.js
+- site-assessment-report.css
+
+ROLLBACK_ORIGINAL contains the four original files extracted from the uploaded Main Source ZIP.
+To rollback, restore those four files and delete the two new site-assessment-report files.
+
+No other project files are required to be deleted or replaced. Read README-BN.md before installation.

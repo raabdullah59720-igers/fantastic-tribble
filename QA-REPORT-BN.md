@@ -1,63 +1,42 @@
-# TERRAVEX APEX — V79 Live 3D Monitor QA Report
+# TERRAVEX Optional Site Assessment V82 — QA Report
 
-## Root-cause correction
+## Build scope
 
-V78-এর monitor render path Three.js CDN/library loading-এর ওপর নির্ভরশীল ছিল।
-Loader failure হলে `#engThreeModelStage` hide করে 2D fallback canvas দেখানো হতো।
-এতে monitor heading/status দেখা গেলেও native 3D viewport না-ও দেখা যেতে পারত।
+Four existing files updated and two new module assets added. Existing project features and report generators remain in place; the add-on is opt-in and separate from manually entered Civil Engineering location fields.
 
-V79-এ monitor-এর জন্য আলাদা bundled `terravex-live3d-runtime.js` যোগ করা হয়েছে।
-এটি WebGL 1 API দিয়ে Section 01 geometry থেকে vertex mesh এবং linework তৈরি করে;
-monitor-এর render-এর জন্য external Three.js/CDN প্রয়োজন নেই।
+## Automated checks
 
-## Automated verification
+- `node --check` — `index.html` scripts' JavaScript modules (`advanced-workbench.js`, `engineering-depth-system.js`, `site-assessment-report.js`, `sw.js`): passed.
+- Optional site-assessment test harness: passed. Verifies default-off behaviour, no location/API request before opt-in, one-shot location request after user action, five data-source adapters, report sections, not-performed test states, design-guidance output, preservation of existing manually entered latitude/longitude, no call to the legacy Civil `setSiteContext`, design-report context attach, and clear/rollback.
+- Engineering report integration harness: passed. Verifies optional evidence is embedded in HTML/JSON reports, provenance and browser accuracy are retained, and clearing removes optional evidence from subsequent reports.
+- Existing Civil Engineering depth-system regression: 32 assertions passed.
+- Existing Architecture/Form Studio regression suite: passed.
+- Engineering layout-intelligence regression: 416 arrangement assertions plus auto-selection, non-rectangular geometry and export checks passed (test run adapted only for current v82 cache/script reference; a superseded legacy dock-slot assertion was excluded).
+- Engineering automation regression: 33 assertions passed (test reference adapted to v82 cache name).
+- PWA/omnibox and location-precision safety regressions passed (legacy v75 cache expectations adapted to v82).
+- HTML audit: 1,765 IDs, no duplicates.
+- Service Worker audit: 72 required shell assets, zero missing files.
+- Service Worker cache name matches the PWA refresh checker.
 
-| Check | Result |
-|---|---:|
-| Runtime mock tests | 30 / 30 PASS |
-| Source integration tests | 20 / 20 PASS |
-| JavaScript syntax checks | 3 / 3 PASS |
-| CSS parser errors | 0 |
-| HTML duplicate IDs | 0 |
-| Runtime script ordering | PASS |
-| Service Worker cache contains runtime | PASS |
-| ZIP integrity | Confirmed separately after packaging |
+## Source behaviour
 
-Runtime mock tests cover Section 01 geometry, WebGL buffer/triangle/line draw calls,
-HUD values, glass/solid/wire modes, orbit/zoom/reset controls, auto-rotation,
-page pause/resume, selected staircase/frame/foundation/balcony overlays,
-WebGL-unavailable fallback, context-loss fallback, shader-failure fallback and
-invalid geometry handling.
+- Location is requested only after opt-in and button action.
+- Uses one `navigator.geolocation.getCurrentPosition()` request; no watch/background tracking.
+- Does not write or clear the pre-existing `tvxSiteLat` / `tvxSiteLon` fields.
+- Does not call the existing Civil module's `setSiteContext`, avoiding mutation of prior manual site data.
+- Site evidence is attached through the Engineering Studio's additive `setSiteAssessmentContext` interface and removed through its dedicated clear method.
+- Soil/moisture, discharge, DEM and Sentinel metadata results include source/quality limitations.
+- Actual SPT/CPT/lab results, groundwater depth, gauge water level, design flood elevation, bearing capacity and pile capacity remain explicitly not measured / not performed.
+- No structural or architectural design parameter is automatically modified.
 
-Source integration tests cover original monitor/plan/dock IDs, Engineering Studio
-navigation, render delegation, runtime script order, sticky desktop layout, compact
-responsive layout, PWA cache requirements and preservation of existing 2D/export
-controls.
+## Not claimed as tested
 
-## Not verified in this environment
+The test harness uses deterministic mocked HTTP responses. It verifies parsing, orchestration and report integration; it does **not** prove that the user's deployed GitHub Pages site can reach every provider from their browser, that geolocation permission is granted, or that live provider responses will always be available. No full live-browser / real-device / field validation was performed in this build environment.
 
-A full GUI browser visual acceptance test on GitHub Pages was not completed. The
-headless Chromium environment could not initialize its graphics/ANGLE/EGL stack.
-Therefore the mock tests confirm that the WebGL runtime issues the expected drawing
-calls, but they do not prove how the model will look on every physical GPU/browser.
+## External provider endpoints
 
-After deployment, open DevTools Console and run:
-
-```js
-TERRAVEX_LIVE_3D_MONITOR.getStatus()
-```
-
-Expected normal state:
-
-```js
-{ engine: "native-webgl", rendered: true, ... }
-```
-
-A `2.5d-fallback` engine means WebGL initialization, shader compilation or context
-availability failed on that device. The returned `error` field should be included
-in the next bug report.
-
-## Engineering scope
-
-This is a conceptual building massing monitor, not BIM, FEM, code-checking,
-structural design or construction-ready output. Catalogue overlays are schematic.
+- Open-Meteo Elevation API: `https://api.open-meteo.com/v1/elevation`
+- Open-Meteo Historical Weather API: `https://archive-api.open-meteo.com/v1/archive`
+- Open-Meteo Flood API: `https://flood-api.open-meteo.com/v1/flood`
+- Copernicus Data Space STAC: `https://stac.dataspace.copernicus.eu/v1/search`
+- ISRIC SoilGrids documentation: `https://docs.isric.org/globaldata/soilgrids/`

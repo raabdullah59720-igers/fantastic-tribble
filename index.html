@@ -12,13 +12,14 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=79">
+<link rel="stylesheet" href="advanced-workbench.css?v=77">
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-project-workspace.css?v=71">
 <link rel="stylesheet" href="engineering-discipline-monitors.css?v=73.1">
 <link rel="stylesheet" href="engineering-automation-orchestrator.css?v=74">
 <link rel="stylesheet" href="legal-center.css?v=72">
 <link rel="stylesheet" href="engineering-depth-system.css?v=47">
+<link rel="stylesheet" href="site-assessment-report.css?v=82">
 <link rel="stylesheet" href="architecture-form-studio.css?v=61">
 <link rel="stylesheet" href="hazard-intelligence.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1300,7 +1301,7 @@
           <div class="eng-design-catalog-title"><b>01B / CATEGORY-BASED DESIGN SELECTOR</b><span>225 PDF-DERIVED OPTIONS · SELECT TO GENERATE IN THE SIDE-BY-SIDE MONITOR</span></div>
       <div class="tvx-design-catalog-gate" id="tvxDesignCatalogSourceGate"><b>PDF DESIGN CATALOG STATUS: SOURCE INSPECTED · 225 RECORDS AVAILABLE</b><p>All entries from the supplied 9-page PDF are indexed below. Concept previews are schematic and are not approved engineering designs.</p></div>
       <div class="tvx-pdf-design-catalog" id="tvxPdfDesignCatalog">
-        <div class="tvx-pdf-cat-layout">
+        <div class="tvx-pdf-cat-layout tvx-v77-static-side">
           <div class="tvx-pdf-cat-selector">
             <div class="tvx-pdf-cat-heading" id="tvxPdfCatalogHeading">
               <div>
@@ -1328,29 +1329,22 @@
             <button class="btn" type="button" id="tvxPdfCatalogMore" hidden>Show more designs</button>
             <div class="tvx-pdf-cat-apply-note" id="tvxPdfCatalogApplyNote" aria-live="polite">Select a design to apply it to the current Project Type / Storey model. The monitor stays beside this selector; the page will not jump.</div>
           </div>
-          <aside class="tvx-pdf-cat-dock tvx-v78-live3d-ready tvx-dock-visible" id="tvxDesignOutputDock" aria-label="Persistent live 3D design monitor and output dock">
+          <aside class="tvx-pdf-cat-dock tvx-v77-monitor-ready tvx-dock-visible" id="tvxDesignOutputDock" aria-label="Persistent selected-design visual and report monitor">
             <div class="tvx-output-dock-head">
-              <div><b>LIVE OUTPUT MONITOR · SIDE PREVIEW</b><span id="tvxDockSelectedDesign">BASE PROJECT MODEL · SELECT A DESIGN TO APPLY</span></div>
+              <div><b>LIVE OUTPUT MONITOR · SIDE PREVIEW</b><span id="tvxDockSelectedDesign">Awaiting design selection</span></div>
               <div class="tvx-output-dock-head-actions"><span id="tvxDockProjectContext">Project / storeys not yet applied</span><button class="btn small-button" type="button" id="tvxDockExpand" aria-pressed="false">Expand monitor</button><button class="btn small-button" type="button" id="tvxDockCollapse" aria-expanded="true">Minimise</button></div>
             </div>
-            <div class="tvx-v79-mount-status" id="tvxV79MountStatus" role="status" aria-live="polite">NATIVE WEBGL VIEWPORT · SECTION 01 BASE MODEL · DRAG TO ORBIT · WHEEL TO ZOOM</div>
+            <div class="tvx-v77-mount-status" id="tvxV77MountStatus" role="status" aria-live="polite">LIVE VIEWERS MOUNTED · 03A ORIGINAL THREE.JS MASSING + 03B ORIGINAL 2D FLOOR PLAN · SAME SOURCE CANVASES · 03C REINFORCEMENT REMAINS IN SECTION 03</div>
             <div class="tvx-output-dock-actions">
               <button class="btn primary" type="button" id="tvxDockExportMassingDxf" disabled>↓ 3D AutoCAD DXF</button>
               <button class="btn" type="button" id="tvxDockExportPlanDxf" disabled>↓ 2D AutoCAD DXF</button>
               <button class="btn" type="button" id="tvxDockExportFullReport" disabled>↓ Complete reports</button>
             </div>
-            <div id="tvxDesignViewerDockSlot" class="tvx-design-viewer-dock-slot tvx-v78-live3d-viewers" aria-label="Original live 3D and 2D design views">
+            <div id="tvxDesignViewerDockSlot" class="tvx-design-viewer-dock-slot tvx-v77-original-viewers" aria-label="Original live 3D and 2D design views">
 <div class="card eng-visual-card">
-        <div class="card-head"><div><h3>03 / LIVE 3D CONCEPT MASSING</h3><p class="tiny">Native WebGL building massing from Section 01 geometry; selected design labels update the monitor · drag to orbit / wheel to zoom</p></div><span class="badge sim">NATIVE WEBGL · CONCEPTUAL MASSING</span></div>
+        <div class="card-head"><div><h3>03 / LIVE 3D CONCEPT MASSING</h3><p class="tiny">Interactive Three.js building model from current Project Type + Storeys + selected catalog design · drag to orbit / scroll to zoom · concept only</p></div><span class="badge sim">INTERACTIVE CONCEPT MODEL · NOT A DIGITAL TWIN</span></div>
         <div class="eng-visual-toolbar"><label for="engRenderMode">Visual style</label><select id="engRenderMode"><option value="glass">Glass / premium</option><option value="solid">Architectural solid</option><option value="wire">Wireframe</option></select><label class="eng-toggle"><input id="engAutoRotate" type="checkbox" checked> Auto rotate</label><button class="btn small-button" id="engViewReset">Reset view</button></div>
-        <div id="engThreeModelStatus" class="eng-three-model-status tvx-live3d-status" aria-live="polite">INITIALISING LIVE 3D PROJECT MODEL · BASE SECTION 01 GEOMETRY</div>
-        <div class="tvx-live3d-viewport" id="tvxLive3dViewport" aria-label="Persistent live 3D building concept viewport">
-          <div id="engThreeModelStage" class="eng-three-model-stage tvx-live3d-stage" aria-label="Interactive native WebGL 3D building concept model; drag to orbit, mouse wheel to zoom"></div>
-          <canvas id="engMassCanvas" width="1100" height="660" hidden aria-label="Live 2.5D fallback conceptual building massing with site outline and floor divisions"></canvas>
-          <div class="tvx-live3d-top-hud"><span class="tvx-live3d-live-indicator"><i></i><b id="tvxLive3dEngineBadge">NATIVE WEBGL · STARTING</b></span><span id="tvxLive3dModeBadge">GLASS / PREMIUM</span></div>
-          <div class="tvx-live3d-bottom-hud"><span><b id="tvxLive3dFloors">—</b><small>STOREYS</small></span><span><b id="tvxLive3dHeight">—</b><small>HEIGHT · m</small></span><span><b id="tvxLive3dGfa">—</b><small>GFA · m²</small></span><span class="tvx-live3d-model-name" id="tvxLive3dModelName">BASE PROJECT MASSING</span></div>
-          <div class="tvx-live3d-grid-mark" aria-hidden="true">TVX / 3D</div>
-        </div>
+        <div id="engThreeModelStatus" class="eng-three-model-status" aria-live="polite">Select a catalog design to load it onto the current Section 01 building model. Interactive WebGL model loads from the shared Three.js library; if WebGL or the CDN is unavailable, the existing 2.5D fallback is shown.</div><div id="engThreeModelStage" class="eng-three-model-stage" hidden aria-label="Interactive Three.js building concept model; drag to orbit, mouse wheel to zoom"></div><canvas id="engMassCanvas" width="1100" height="660" aria-label="Existing two-and-a-half-dimensional fallback conceptual building massing with site outline and floor divisions"></canvas>
         <div class="eng-canvas-footer"><span id="engVisualShape">RECTANGULAR MASSING</span><span id="engVisualFloors">8 STOREYS</span><span id="engVisualHeight">26.40 M</span><span>CONCEPT ONLY · NO VERIFIED MEMBER DESIGN</span></div>
       </div>
 <div class="card eng-visual-card eng-plan-card">
@@ -1417,6 +1411,18 @@
         <div class="tvx-eng-source" id="tvxSiteElevation"><small>REGIONAL ELEVATION MODEL</small><b>Not queried</b><span>Open-Meteo Elevation API based on Copernicus GLO-90, around 90 m resolution.</span></div>
         <div class="tvx-eng-source" id="tvxSiteSoil"><small>REGIONAL SOIL-GRID CONTEXT</small><b>REST API paused</b><span>ISRIC SoilGrids maps are available through the official visual map/WMS/WCS services; the beta point REST API is currently paused. No bearing value is inferred. <a href="https://soilgrids.org/" target="_blank" rel="noopener">Open SoilGrids explorer</a></span></div>
       </div>
+      <section class="tvx-sa-panel" id="tvxSiteAssessmentPanel" aria-labelledby="tvxSaTitle">
+        <div class="tvx-sa-panel-head">
+          <div><h4 id="tvxSaTitle">OPTIONAL / LOCATION-BASED SITE ASSESSMENT</h4><p>One-time device location → public satellite catalogue, regional DEM, rainfall/soil-moisture reanalysis and GloFAS river model → attach available evidence and missing-test reports to the existing Final HTML Report.</p></div>
+          <span class="badge sim">USER-CONTROLLED · OPTIONAL</span>
+        </div>
+        <label class="tvx-sa-optional" for="tvxSaEnable"><input type="checkbox" id="tvxSaEnable"><span><b>ENABLE OPTIONAL SITE ASSESSMENT</b><br>Only run when I choose it and approve device location access.</span></label>
+        <div class="tvx-sa-consent"><b>Location & privacy:</b> browser permission is requested only after you enable this option and click the button. A single location fix is used; no continuous tracking or persistent browser storage is used. The coordinates are sent in public API requests to Open-Meteo and Copernicus Data Space to retrieve the selected site context. Do not proceed unless you agree.</div>
+        <div class="tvx-sa-actions"><button class="btn primary" type="button" id="tvxSaRun" disabled>⌖ GET LOCATION & GENERATE SITE REPORTS</button><button class="btn" type="button" id="tvxSaClear" disabled>CLEAR OPTIONAL SITE REPORT</button></div>
+        <div class="tvx-sa-status info" id="tvxSaStatus" role="status" aria-live="polite">OPTION DISABLED · No location request or remote data query will run.</div>
+        <div class="tvx-sa-results" id="tvxSaResults" aria-live="polite"><div class="tvx-sa-empty">Optional reports will appear here after you enable this feature and approve one-time location access.</div></div>
+        <p class="tvx-eng-muted">Engineering boundary: regional satellite/reanalysis data cannot produce actual SPT/CPT, laboratory soil test, groundwater depth, measured water level, design flood elevation, bearing capacity or pile capacity. These sections will be explicitly marked NOT MEASURED / NOT AVAILABLE when the required field evidence is absent. No building geometry or structural parameter is silently changed.</p>
+      </section>
     </article>
 
     <article class="tvx-eng-card">
@@ -1924,9 +1930,9 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="terravex-live3d-runtime.js?v=79" defer></script>
-<script src="advanced-workbench.js?v=79" defer></script>
-<script src="engineering-depth-system.js?v=48" defer></script>
+<script src="advanced-workbench.js?v=82" defer></script>
+<script src="engineering-depth-system.js?v=49" defer></script>
+<script src="site-assessment-report.js?v=82" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
 <script src="engineering-project-workspace.js?v=73.1" defer></script>
 <script src="engineering-discipline-monitors.js?v=73.1" defer></script>
@@ -1947,8 +1953,9 @@
 <script src="btcl-signal-hub.js" defer></script>
 <script src="mobile-network-monitor.js" defer></script>
 <script src="atmospheric-watch.js" defer></script>
-<script id="tvx-v79-live3d-monitor-mount">
-/* v79: statically preserve and mount the original visual cards; no Generate click is required. */
+<script id="tvx-v77-original-monitor-mount">
+/* v77: verify original 03A/03B source cards are already statically mounted in the side dock during HTML parsing.
+   This does not depend on the later catalog script or on a Generate click. */
 (function(){
   try {
     var slot = document.getElementById('tvxDesignViewerDockSlot');
@@ -1965,12 +1972,11 @@
       slot.classList.add('tvx-side-preview-stack');
       if (massCard.parentElement !== slot) slot.appendChild(massCard);
       if (planCard.parentElement !== slot) slot.appendChild(planCard);
-      slot.dataset.layout = 'v79-original-static-side-dock';
-      layout.classList.add('tvx-v78-live3d-side','tvx-v79-live3d-side');
-      dock.classList.add('tvx-dock-visible','tvx-v79-live3d-ready');
+      slot.dataset.layout = 'v77-original-static-side-dock';
+      layout.classList.add('tvx-v77-static-side');
+      dock.classList.add('tvx-dock-visible');
       dock.dataset.previewReady = 'true';
       dock.dataset.mountSource = 'static-html-bootstrap';
-      dock.dataset.liveRenderer = 'native-webgl-v79';
     }
   } catch (error) {
     var note = document.getElementById('tvxPdfCatalogApplyNote');

@@ -1,0 +1,46 @@
+/* TERRAVEX v82 optional site assessment UI */
+.tvx-sa-panel{margin-top:16px;padding:16px;border:1px solid rgba(82,172,214,.36);border-radius:15px;background:linear-gradient(145deg,rgba(7,24,40,.94),rgba(11,36,53,.9));color:#eaf5ff;box-shadow:0 10px 28px rgba(0,0,0,.16)}
+.tvx-sa-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
+.tvx-sa-panel-head h4{margin:0;color:#f2f8ff;font-size:14px;letter-spacing:.06em}
+.tvx-sa-panel-head p{margin:6px 0 0;color:#9eb6c9;font-size:12px;line-height:1.5}
+.tvx-sa-optional{display:inline-flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(87,195,230,.52);border-radius:11px;background:rgba(19,65,88,.55);font-size:13px;line-height:1.35;font-weight:800;color:#fff;cursor:pointer}
+.tvx-sa-optional input{width:18px;height:18px;accent-color:#43d6d2;flex:0 0 auto}
+.tvx-sa-consent{margin:10px 0 12px;padding:10px 12px;border-left:3px solid #39b8ca;background:rgba(11,49,68,.5);color:#b8ccda;font-size:11px;line-height:1.55}
+.tvx-sa-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.tvx-sa-actions button:disabled{opacity:.46;cursor:not-allowed}
+.tvx-sa-status{padding:10px 12px;border-radius:9px;background:rgba(120,150,170,.13);color:#c7d9e6;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.tvx-sa-status.good{border:1px solid rgba(74,210,156,.4);color:#9cf0ce}
+.tvx-sa-status.warn{border:1px solid rgba(244,190,88,.36);color:#ffdc9a}
+.tvx-sa-status.bad{border:1px solid rgba(255,115,115,.45);color:#ffb7b7}
+.tvx-sa-status.info{border:1px solid rgba(91,185,230,.32)}
+.tvx-sa-results{margin-top:14px}
+.tvx-sa-empty{padding:18px;border:1px dashed rgba(129,170,196,.35);border-radius:10px;color:#95adbd;text-align:center;font-size:12px}
+.tvx-sa-results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.tvx-sa-results-head b{display:block;color:#eff8ff;font-size:12px;letter-spacing:.06em}
+.tvx-sa-results-head small{display:block;margin-top:5px;color:#9eb6c9;font-size:11px}
+.tvx-sa-disclaimer{padding:5px 8px;border:1px solid rgba(243,190,94,.35);border-radius:999px;color:#ffdb9b;font-size:9px;font-weight:800;white-space:nowrap}
+.tvx-sa-results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tvx-sa-result-card{min-width:0;padding:12px;border:1px solid rgba(112,157,184,.22);border-radius:11px;background:rgba(4,18,31,.52)}
+.tvx-sa-card-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tvx-sa-card-head b{color:#e9f5ff;font-size:11px;letter-spacing:.045em}
+.tvx-sa-card-head span{color:#8edbd3;font-size:9px;font-weight:800;white-space:nowrap}
+.tvx-sa-card-body{margin-top:8px;color:#c1d1de;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.tvx-sa-card-body p{margin:5px 0}
+.tvx-sa-card-body a{color:#70d7ef;text-decoration:underline}
+.tvx-sa-card-body .tvx-sa-metric{font-size:25px;font-weight:800;line-height:1.25;color:#fff}
+.tvx-sa-result-card>small{display:block;margin-top:9px;padding-top:8px;border-top:1px solid rgba(112,157,184,.15);color:#829bad;font-size:10px;line-height:1.45}
+.tvx-sa-guidance{margin-top:12px;padding:13px;border:1px solid rgba(88,190,190,.24);border-radius:11px;background:rgba(12,52,58,.36)}
+.tvx-sa-guidance h5{margin:0 0 7px;color:#b8f0e9;font-size:11px;letter-spacing:.07em}
+.tvx-sa-guidance p,.tvx-sa-guidance li{color:#b9cbd5;font-size:11px;line-height:1.5}
+.tvx-sa-guidance ul{margin:8px 0 0;padding-left:20px}
+.tvx-sa-guidance li{margin:6px 0}
+.tvx-sa-results-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tvx-sa-report-print{margin:24px 0;padding-top:14px;border-top:3px solid #237d94;break-inside:auto}
+.tvx-sa-report-print h2,.tvx-sa-report-print h3{color:#0d5068}
+.tvx-sa-report-print table{width:100%;border-collapse:collapse;font-size:12px}
+.tvx-sa-report-print th,.tvx-sa-report-print td{padding:8px;border:1px solid #cbd9e0;text-align:left;vertical-align:top}
+.tvx-sa-report-print th{background:#eaf2f5}
+.tvx-sa-report-print p,.tvx-sa-report-print li{line-height:1.5}
+.tvx-sa-report-print a{color:#176b8b}
+@media(max-width:720px){.tvx-sa-panel{padding:12px}.tvx-sa-panel-head{display:block}.tvx-sa-panel-head>span{display:inline-block;margin-top:8px}.tvx-sa-results-grid{grid-template-columns:1fr}.tvx-sa-results-head{align-items:flex-start;flex-direction:column}.tvx-sa-disclaimer{white-space:normal}.tvx-sa-optional{width:100%;box-sizing:border-box}}
+@media print{.tvx-sa-report-print{break-inside:auto}.tvx-sa-report-print table tr{break-inside:avoid}}
