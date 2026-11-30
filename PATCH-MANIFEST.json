@@ -1,28 +1,46 @@
 {
-  "release": "TERRAVEX APEX v55 Automatic Engineering Workflow",
-  "base": "TERRAVEX APEX source archive fantastic-tribble-main (7).zip / service worker v54",
-  "type": "Complete GitHub Pages root package with v55 runtime overlay",
-  "package_root": "Flat repository root; index.html at root; .nojekyll retained",
-  "total_project_files": 125,
-  "new_runtime_files": 0,
-  "modified_runtime_files": [
-    "advanced-workbench.js",
-    "architecture-form-studio.css",
-    "architecture-form-studio.js",
-    "index.html",
-    "sw.js"
-  ],
-  "service_worker_cache": "terravex-apex-shell-v55",
-  "automatic_workflow": {
-    "button": "RUN AUTOMATIC ENGINEERING WORKFLOW",
-    "location": "Existing Section 00 / Unified Design Command & Visual Monitor",
-    "tasks": 12,
-    "runtime_scenarios": "3 PASS",
-    "construction_release": "BLOCKED pending missing engineering solvers, project/site data and authorized professional approval"
-  },
-  "hosting": {
-    "frontend": "GitHub Pages static root",
-    "optional_node_relay": "Separate Node-compatible hosting using render.yaml; not executed by GitHub Pages"
-  },
-  "known_constraint": "125 source files; separate NEO-ENGINE Package 02 maximum 99-file limit remains unresolved"
+  "upgrade": "TERRAVEX MEASUREMENT-ONLY DXF UPGRADE R5",
+  "replace_files": 4,
+  "files": [
+    {
+      "path": "PREVIEW_TOP_VIEW.png",
+      "size": 46279,
+      "sha256": "5c28c0867462f43a1150e24da167081737bc844c97c5befd9a984601643ea21f"
+    },
+    {
+      "path": "QA-SUMMARY.txt",
+      "size": 1244,
+      "sha256": "72f59e1e70d1684c7009e3114ce5a9f46178f971c3bd273ba6e4625a8604ee98"
+    },
+    {
+      "path": "README-BN.txt",
+      "size": 3185,
+      "sha256": "eee3b54669df032a4c4fdab99df1155c8afbf35d614b4aa2f4d1f34dd5a91e0a"
+    },
+    {
+      "path": "REPLACE_IN_PROJECT_ROOT/advanced-workbench.js",
+      "size": 558082,
+      "sha256": "8f85ca8d12553f10c5bc354e26df6085b5206491e24bb42f3aa1529d5b8d7e74"
+    },
+    {
+      "path": "REPLACE_IN_PROJECT_ROOT/engineering-automation-orchestrator.js",
+      "size": 35887,
+      "sha256": "893dc2250d8969c1db28aefcebcb87ef0b70917ad5082d43b3acfbb0c6a58e20"
+    },
+    {
+      "path": "REPLACE_IN_PROJECT_ROOT/index.html",
+      "size": 469343,
+      "sha256": "08d9f9df82d9f17f070d479c6438f751a8f6563c7ef4743c6609ac25fa42f581"
+    },
+    {
+      "path": "REPLACE_IN_PROJECT_ROOT/sw.js",
+      "size": 6058,
+      "sha256": "369f9fd241ab185f83fcbd911d00b9bb4f44ef922fa88c0033e975c2674d4c97"
+    },
+    {
+      "path": "TERRAVEX-ANNOTATED-3D-MASSING-REVIEW-R12-MEASUREMENTS-ONLY-R5.dxf",
+      "size": 128811,
+      "sha256": "b4805187a3342feb2453d92e1f7f1d8d18038632704a236b6209b5112a7ec3fe"
+    }
+  ]
 }

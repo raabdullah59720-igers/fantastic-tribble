@@ -1,0 +1,27 @@
+TERRAVEX R5 QA SUMMARY
+=====================
+SOURCE PATCH
+- JavaScript syntax: advanced-workbench.js PASS (node --check)
+- JavaScript syntax: engineering-automation-orchestrator.js PASS (node --check)
+- DXF report append hook: validates R12 output and returns original DXF unchanged;
+  audit text is not appended to CAD drawing.
+- 2D and 3D DXF text emitters use TVX_MEASUREMENT_BOLD.
+- 3D level measurements are emitted as distinct 2D rows to avoid same-X/Y overlap
+  in top/plan projection.
+- Full HTML/JSON engineering review exports remain separate from DXF output.
+- Cache/script references updated: advanced-workbench.js?v=78,
+  engineering-automation-orchestrator.js?v=75, service-worker cache v78.
+
+SUPPLIED DXF
+- Format: AC1009 / DXF R12
+- Non-text drawing entities preserved: 1,218
+- Final text entities: 20
+- Final text entities using TVX_MEASUREMENT_BOLD: 20
+- Removed non-measurement / descriptive text entities: 69
+- Exactly one footer: MADE BY ABDULLAH AL RAFI
+- All report rows use distinct Y positions.
+- DXF read -> save -> reread validation: PASS
+
+NOT TESTED
+- AutoCAD 2007 interactive GUI rendering/plot dialog was not available in this run.
+  Open the included DXF in a working copy and inspect Model Space / Plot Preview.
