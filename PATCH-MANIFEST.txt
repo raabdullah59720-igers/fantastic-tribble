@@ -1,17 +1,10 @@
-TERRAVEX LIVE 3D MONITOR FIX V83
-BASELINE: Uploaded TERRAVEX Main Source ZIP + Optional Site Assessment Upgrade V82
+TERRAVEX ENGINEERING ACCURACY & VERIFICATION UPGRADE V84.1 — NO LAYOUT SHIFT
 
-UPDATED:
-- index.html
-- advanced-workbench.js
-- advanced-workbench.css
-- sw.js
+REPLACE_IN_PROJECT_ROOT/
+  index.html                            REPLACE (adds V84.1 script at end of body)
+  advanced-workbench.js                 REPLACE (PWA diagnostic cache namespace/list only)
+  sw.js                                 REPLACE (V84.1 cache namespace + new verification asset)
+  engineering-accuracy-verification.js  ADD NEW (read-only verification module in fixed modal portal)
 
-V82 COMPATIBILITY MODULES INCLUDED UNCHANGED:
-- engineering-depth-system.js
-- site-assessment-report.js
-- site-assessment-report.css
-
-ROLLBACK_TO_V82 contains the prior V82 state for the four updated core files.
-No other existing repository files should be deleted.
-No fifth Live 3D runtime asset is required.
+Layout preservation: the new launcher and report modal are position:fixed elements appended to document.body. No new block/section is inserted into #page-engineering or after #engReportMonitor; existing document-flow elements keep their original DOM order and positions. A small floating launcher is visible only while Engineering Section is active.
+No existing CSS, image, catalogue, solver kernel, data source, panel, or report generator is deleted.

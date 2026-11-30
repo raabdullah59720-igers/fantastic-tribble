@@ -1,0 +1,11 @@
+V84.1 LAYOUT PRESERVATION CHECK
+
+PASS: no new section is inserted after #engReportMonitor.
+PASS: no new block is inserted into #page-engineering.
+PASS: launcher and modal are position:fixed and portal-mounted under document.body.
+PASS: launcher is visible only while #page-engineering has the active class.
+PASS: existing V83 live 3D bootstrap is still present in index.html.
+PASS: V82 site-assessment module is still loaded.
+PASS: existing panel DOM IDs in source index.html: no duplicate IDs introduced.
+
+Note: the only new visible UI is a small fixed launcher at the lower-right while Engineering is active. It does not consume document-flow space or move the existing panels. The opened modal overlays the page and closes with its button, backdrop click, or Escape.
