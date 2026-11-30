@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=process.argv[2]||path.join(__dirname,'..','REPLACE_IN_PROJECT_ROOT');
+const html=fs.readFileSync(root+'/index.html','utf8'),js=fs.readFileSync(root+'/advanced-workbench.js','utf8'),css=fs.readFileSync(root+'/advanced-workbench.css','utf8'),sw=fs.readFileSync(root+'/sw.js','utf8');
+let n=0;function check(name,fn){fn();n++;console.log('PASS '+n+': '+name);}
+check('native renderer is embedded before Engineering Studio IIFE',()=>assert.ok(js.indexOf('window.TERRAVEX_LIVE_3D_MONITOR={version:\'v83-integrated\'')<js.indexOf('TERRAVEX V83 Engineering / PWA integration follows')));
+check('renderer uses existing Section 01 site polygon',()=>assert.match(js,/function makeGeometry\(r, rec\)[\s\S]*?Array\.isArray\(r\.sitePoints\)/));
+check('base project massing does not require catalog selection',()=>assert.match(js,/function activeVisualDesign\(\)\{return activeCatalogDesign\(\)\|\|BASE_LIVE_3D_DESIGN;\}/));
+check('every valid calculation renders the live monitor',()=>assert.match(js,/renderReport\(result\);renderInteractiveCatalog3D\(result\);drawFloorPlan\(result\);/));
+check('native renderer status API is exposed for diagnostics',()=>assert.match(js,/getLive3DStatus:\(\)=>window\.TERRAVEX_LIVE_3D_MONITOR\?\.getStatus/));
+check('Engineering navigation resume lifecycle is present',()=>assert.match(js,/function enter\(\)\{entered=true;[\s\S]*?TERRAVEX_LIVE_3D_MONITOR\?\.resume/));
+check('Engineering navigation pause lifecycle is properly closed',()=>assert.match(js,/function leave\(\)\{entered=false;window\.TERRAVEX_LIVE_3D_MONITOR\?\.pause\?\.\(\);if\(raf\)\{cancelAnimationFrame\(raf\);raf=0;\}stopCatalogThreeAutoRotate\(\);\}/));
+check('WebGL renderer is self-contained (no Three.js CDN import in runtime)',()=>{const runtime=js.split('/* TERRAVEX V83 Engineering / PWA integration follows. */')[0];assert.doesNotMatch(runtime,/https?:\/\/|from\s+['"]three|THREE\.WebGLRenderer/);});
+check('3D stage and 2.5D fallback canvas each exist once',()=>{assert.equal((html.match(/id="engThreeModelStage"/g)||[]).length,1);assert.equal((html.match(/id="engMassCanvas"/g)||[]).length,1);});
+check('monitor viewport contains live stage and HUD metrics',()=>{const i=html.indexOf('id="tvxLive3dViewport"');const j=html.indexOf('</div>',i);assert.ok(i>=0&&html.indexOf('id="engThreeModelStage"',i)>i&&html.indexOf('id="tvxLive3dFloors"',i)>i&&html.indexOf('id="tvxLive3dHeight"',i)>i&&html.indexOf('id="tvxLive3dGfa"',i)>i);});
+check('monitor card is mounted into persistent side preview dock',()=>assert.ok(html.includes('id="tvxDesignViewerDockSlot"')&&html.includes('slot.appendChild(massCard)')&&html.includes('slot.appendChild(planCard)')));
+check('native canvas gets explicit V83 CSS visibility and sizing',()=>assert.match(css,/canvas\.tvx-v83-live3d-canvas\{display:block!important;width:100%!important;height:100%!important/));
+check('cache-busting versions align to V83 for renderer assets',()=>assert.ok(html.includes('advanced-workbench.css?v=83')&&html.includes('advanced-workbench.js?v=83')));
+check('V82 optional site-assessment files remain connected',()=>assert.ok(html.includes('site-assessment-report.css?v=82')&&html.includes('site-assessment-report.js?v=82')&&js.includes('setSiteAssessmentContext:')));
+check('Service Worker uses a new V83 cache namespace',()=>assert.ok(sw.includes("terravex-apex-shell-v83-live3d-site")&&js.includes("terravex-apex-shell-v83-live3d-site")));
+check('Service Worker includes both optional site-assessment dependencies',()=>assert.ok(sw.includes('./site-assessment-report.js')&&sw.includes('./site-assessment-report.css')));
+console.log(`V83 STATIC INTEGRATION CONTRACT: ${n}/${n} PASS`);

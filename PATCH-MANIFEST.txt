@@ -1,11 +1,17 @@
-TERRAVEX LIVE 3D MONITOR UPGRADE V80
-Target source baseline: fantastic-tribble-main (12).zip
-Release: V80
-Replacement files (exactly 4):
+TERRAVEX LIVE 3D MONITOR FIX V83
+BASELINE: Uploaded TERRAVEX Main Source ZIP + Optional Site Assessment Upgrade V82
+
+UPDATED:
 - index.html
 - advanced-workbench.js
 - advanced-workbench.css
 - sw.js
 
-No new fifth runtime file is required.
-No other application files should be deleted or replaced.
+V82 COMPATIBILITY MODULES INCLUDED UNCHANGED:
+- engineering-depth-system.js
+- site-assessment-report.js
+- site-assessment-report.css
+
+ROLLBACK_TO_V82 contains the prior V82 state for the four updated core files.
+No other existing repository files should be deleted.
+No fifth Live 3D runtime asset is required.

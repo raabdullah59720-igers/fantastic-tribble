@@ -1,84 +1,84 @@
-# TERRAVEX APEX — Optional Location-Based Site Assessment V82
+# TERRAVEX LIVE 3D MONITOR FIX — V83
 
-## কী যোগ হয়েছে
+## এই প্যাকেজ কেন তৈরি করা হয়েছে
 
-Engineering Workspace-এর Location & Remote-Sensing Intelligence অংশে একটি **ঐচ্ছিক** Site Assessment workflow যুক্ত হয়েছে। এটি default-এ বন্ধ থাকে। ব্যবহারকারী checkbox Enable করে `GET LOCATION & GENERATE SITE REPORTS` চাপলেই browser একবারের location permission চায়। অনুমতি না দিলে বা location না পেলে remote API request পাঠানো হয় না।
+আগের Live 3D Monitor আপডেটের পর V82 Site Assessment আপডেট বসানোর সময় `advanced-workbench.js` এবং `index.html` আবার V77-ভিত্তিক ফাইলে প্রতিস্থাপিত হয়েছিল। ফলে V80-এর embedded Native WebGL Monitor Integration আর থাকেনি। V82-এর আগের rendering logic-এ Catalogue Design select করা না থাকলে `engThreeModelStage` লুকিয়ে দেওয়া হতো এবং 2.5D canvas দেখানো হতো। তাই Section 01-এর Base Project নিজে থেকে Live 3D Monitor-এ আসত না।
 
-একটি successful location fix-এর পরে public services থেকে নিচের site-context সংগ্রহের চেষ্টা হয়:
+V83 হলো V82 Site Assessment feature ও V80 Live 3D renderer-এর সমন্বিত patch। এটি আগের V78/V79/V80 ZIP আলাদা করে Install করার জন্য নয়।
 
-1. **Terrain / elevation:** Open-Meteo Elevation API, Copernicus DEM GLO-90 ভিত্তিক ৯টি নিকটবর্তী elevation sample। আনুমানিক slope/relief; parcel survey নয়।
-2. **Rainfall / soil-moisture context:** Open-Meteo Historical Weather API-এর ERA5 reanalysis; প্রায় ৩০ দিনের regional model series। Soil moisture হলো model estimate, soil test নয়।
-3. **River hydrology:** Open-Meteo Flood API / GloFAS river discharge series; discharge m³/s, water level নয়।
-4. **Sentinel-1 catalogue:** Copernicus Data Space STAC-এ Sentinel-1 GRD scene metadata search।
-5. **Sentinel-2 catalogue:** Copernicus Data Space STAC-এ Sentinel-2 L2A scene metadata search।
+## V83-তে কী ঠিক করা হয়েছে
 
-প্রতিটি source-এর ফল `AVAILABLE`, `NO_MATCHING_SCENES`, `UNAVAILABLE` বা নির্দিষ্ট limitation-সহ report-এ দেখানো হয়। একটি source ব্যর্থ হলে অন্য source-এর ফল report-এ রাখা হয়।
+1. **Base Section 01 massing:** Catalogue থেকে কিছু select না করলেও Section 01-এর `sitePoints`, storey, height ও coverage থেকে 3D building massing তৈরি হয়।
+2. **Embedded Native WebGL:** Renderer `advanced-workbench.js`-এর মধ্যেই আছে। আলাদা runtime JS বা Three.js CDN Load-এর ওপর নির্ভর করতে হয় না।
+3. **Selected Design Overlay:** Catalogue থেকে frame, foundation, staircase, roof, balcony, core, systems ইত্যাদি select করলে সেগুলো base building-এর ওপর schematic overlay হিসেবে আসে।
+4. **Render lifecycle:** Engineering Studio খুললে renderer resume ও resize হয়; অন্য page-এ গেলে animation pause হয়। Calculate বা input update হলে monitor পুনরায় render হয়।
+5. **Persistent monitor mount:** 3D এবং 2D viewer বিদ্যমান output dock-এ রাখা হয়; নতুন duplicate canvas বা duplicate ID তৈরি করা হয়নি।
+6. **Controls:** Glass / Solid / Wireframe, Auto Rotate, Reset View, mouse drag orbit, wheel zoom এবং double-click reset।
+7. **Visible fallback:** WebGL/Shader unavailable হলে monitor blank বা text-only হয় না; visible 2.5D visual fallback এবং কারণের status দেখায়। এটি Native 3D-এর বিকল্প, Native 3D নয়।
+8. **V82 feature preserved:** Site Assessment report module এবং Engineering Depth module প্যাকেজে V82-এর একই সংস্করণে রাখা হয়েছে। Optional location-based Site Assessment workflow বাদ দেওয়া হয়নি।
+9. **PWA cache:** Cache namespace V83 করা হয়েছে, যাতে পুরোনো app-shell cache থেকে আগের `advanced-workbench.js` ফেরত আসার ঝুঁকি কমে।
 
-## কোন রিপোর্টে যুক্ত হয়
+> এই 3D Monitor হলো Section 01 input-ভিত্তিক conceptual visual massing; এটি BIM/FEM/structural analysis বা construction model নয়।
 
-- Civil Engineering Companion: Final HTML report এবং JSON report-এ `optionalSiteAssessment` evidence ও print section যুক্ত হয়।
-- Engineering Studio: Final HTML report এবং JSON design report-এ optional location, terrain, rainfall/soil-moisture, hydrology, satellite catalogue metadata এবং design-coordination notes যুক্ত হয়।
-- Composed Catalogue Design: Export HTML technical report-এ একই site-assessment section যুক্ত হয়।
+## ইনস্টল করার নিয়ম
 
-**Design integration মানে স্বয়ংক্রিয় structural redesign নয়।** রিপোর্ট terrain/drainage/flood/soil review-এর জন্য design coordination prompt দেয়। এটি plot geometry, orientation, storey count, structural member, reinforcement, foundation size, load, pile length বা bearing capacity নিজে থেকে বদলায় না। দায়িত্বপ্রাপ্ত engineer অনুমোদন করে আলাদা করে design model update করবেন।
+1. GitHub repository-এর বর্তমান ZIP/branch backup রাখো।
+2. এই ZIP Extract করো।
+3. `REPLACE_IN_PROJECT_ROOT` ফোল্ডারের **সাতটি ফাইল** repository-এর Root-এ Copy করে Replace/Upload করো।
+4. অন্য কোনো App file Delete বা Rename করবে না।
+5. GitHub-এ Commit ও Push করো; Pages deployment সম্পন্ন হলে App খুলবে।
+6. App-এর **Source Health & PWA** প্যানেল থেকে **Refresh cached app shell** চালাও। তারপর একবার `Ctrl + Shift + R` চাপো।
+7. Engineering Studio খুলে Section 01-এ valid input রেখে **Calculate** চাপো। Catalogue থেকে কোনো design select না করলেও Base 3D Massing দেখা উচিত।
 
-## Location & privacy আচরণ
+### কোন ফাইলগুলো Replace হবে
 
-- Checkbox default-এ unchecked।
-- Enable করা যথেষ্ট নয়; Run button চাপলে তবেই একবার `getCurrentPosition()` চালু হয়।
-- `watchPosition()` নেই; background tracking নেই।
-- `localStorage`, cookie বা persistent browser location save করা হয় না।
-- Coordinates public data provider-এর request-এ পাঠানো হয়; panel-এ provider ও privacy notice দেখানো আছে।
-- `CLEAR OPTIONAL SITE REPORT` বর্তমান page memory এবং future report-export context থেকে ঐচ্ছিক report সরিয়ে দেয়।
-- Browser location accuracy survey accuracy নয়। এটি GPS, Wi-Fi, mobile network বা browser/provider location estimate হতে পারে।
+| ফাইল | কাজ |
+|---|---|
+| `index.html` | Live monitor mount, নতুন asset version ও V82 Site Assessment link বজায় রাখা |
+| `advanced-workbench.js` | Embedded WebGL renderer, Base Massing path, render/resume lifecycle ও diagnostics |
+| `advanced-workbench.css` | Monitor viewport/canvas visibility, sizing ও dock layout |
+| `sw.js` | V83 cache namespace ও app-shell refresh |
+| `engineering-depth-system.js` | V82-compatible copy; depth/engineering companion feature বজায় রাখা |
+| `site-assessment-report.js` | V82-compatible copy; optional location-based site report বজায় রাখা |
+| `site-assessment-report.css` | V82-compatible copy; Site Assessment UI styling বজায় রাখা |
 
-## গুরুত্বপূর্ণ Engineering Limitations
+প্রথম চারটি ফাইলের Live Monitor/PWA integration V83-তে আপডেট হয়েছে। শেষ তিনটি ফাইল V82-এর একই সংস্করণ, compatibility বজায় রাখতে প্যাকেজে রাখা হয়েছে।
 
-এই workflow-কে preliminary remote-context assessment হিসেবে ধরতে হবে। এটি নিচের কোনো field/lab test তৈরি করে না:
+## Install-এর পর 3D সত্যিই চলছে কি না পরীক্ষা
 
-- Borehole log / soil stratigraphy
-- SPT N-value / CPT / CPTu
-- Grain-size distribution / Atterberg limits
-- Natural moisture / density / consolidation / shear / permeability
-- Groundwater depth বা seasonal high water table
-- Surveyed water-level stage / river gauge datum
-- Flood depth / design flood level / return-period design flood
-- Allowable bearing pressure / settlement / pile capacity
-- Site-specific geological or geotechnical certification
+Chrome-এ App খুলে Engineering Studio-তে যাও। তারপর `F12` → Console-এ চালাও:
 
-SoilGrids point-query beta REST service-কে `PAUSED` status দেওয়া হয়েছে; কোনো numeric SoilGrids property কল্পনা করে report-এ ঢোকানো হয় না। Official SoilGrids maps/WMS/WCS আলাদা reference হিসেবে রাখা হয়েছে।
+```javascript
+TERRAVEX_LIVE_3D_MONITOR.getStatus()
+```
 
-ERA5 grid regional / coarse; GloFAS river-discharge cell nearby river-এর হতে পারে, selected property boundary বা একই channel নিশ্চিত নয়। Sentinel STAC result হলো **scene catalogue metadata**—কোনো imagery pixel download, SAR/optical classification, surface-water extraction বা land-cover detection নয়।
+আর Engineering API থেকে:
 
-## Installation
+```javascript
+TERRAVEX_ENGINEERING_STUDIO.getLive3DStatus()
+```
 
-1. GitHub repository-এর বর্তমান version ZIP/branch backup নাও।
-2. Upgrade ZIP extract করো।
-3. `REPLACE_IN_PROJECT_ROOT/`-এর চারটি existing file repository root-এ replace করো:
-   - `index.html`
-   - `advanced-workbench.js`
-   - `engineering-depth-system.js`
-   - `sw.js`
-4. একই folder-এর দুটি নতুন file repository root-এ add করো:
-   - `site-assessment-report.js`
-   - `site-assessment-report.css`
-5. Commit & Push করে GitHub Pages deployment শেষ হতে দাও।
-6. Site HTTPS address-এ খুলে Engineering Project Workspace → Location & Remote-Sensing Intelligence section-এ যাও।
-7. `ENABLE OPTIONAL SITE ASSESSMENT` checkbox select করে `GET LOCATION & GENERATE SITE REPORTS` চাপো এবং browser permission চাইলে Allow দাও।
-8. Report complete হলে Civil Final HTML/JSON অথবা Engineering Studio HTML/JSON export করো। নতুন report-এ optional site section থাকবে।
-9. Remove করতে `CLEAR OPTIONAL SITE REPORT` চাপো।
+Native WebGL ঠিকমতো চললে অন্তত এই শর্তগুলো সত্য হওয়া উচিত:
 
-`sw.js` cache name v82-এ bump করা হয়েছে। Update deploy হওয়ার পর hard refresh (`Ctrl+Shift+R`) করো। PWA Health panel-এ `Refresh cached app shell` ব্যবহার করা যায়।
+- `version: "v83-integrated"`
+- `engine: "native-webgl"`
+- `rendered: true`
+- `stageFound: true`
+- `stageVisible: true`
+- `canvasConnected: true`
+- `renderCount` শূন্যের বেশি
+- `stageWidth` এবং `stageHeight` শূন্য নয়
+
+`engine: "2.5d-fallback"` দেখালে 3D GPU/Shader পাওয়া যায়নি; fallback দৃশ্যমান থাকবে, কিন্তু সেটি Native 3D নয়। `stageVisible: false` অথবা width/height শূন্য হলে monitor container/page layout এখনো hidden থাকতে পারে। Console output ও Screenshot দিয়ে সেটি আলাদা করে নির্ণয় করা যাবে।
 
 ## Rollback
 
-Upgrade ZIP-এর `ROLLBACK_ORIGINAL/` folder-এ মূল uploaded Main ZIP থেকে নেওয়া চারটি original file আছে। Rollback করতে ওই চারটি file root-এ ফিরিয়ে দাও এবং নতুন `site-assessment-report.js` ও `site-assessment-report.css` delete করো; এরপর commit/push ও hard refresh করো।
+V83-এর পরিবর্তন ফিরিয়ে V82 অবস্থায় যেতে হলে `ROLLBACK_TO_V82` থেকে চারটি ফাইল—`index.html`, `advanced-workbench.js`, `advanced-workbench.css`, `sw.js`—repository Root-এ Copy করে Replace করো। Site Assessment-এর তিনটি V82 module রেখে দেবে।
 
-## Requirements
+## সীমাবদ্ধতা ও QA
 
-- HTTPS (GitHub Pages default) বা localhost
-- Browser Geolocation API
-- Internet connection ও target public provider endpoint access
-- Public API CORS/provider availability
-
-যদি browser location permission denied হয়, location unavailable হয়, network/CORS block হয় বা provider outage থাকে, report ওই অংশে `UNAVAILABLE`/error দেখাবে। কোনো fabricated fallback value ব্যবহার করা হয় না।
+- Native WebGL API call, generated geometry, buffer upload, draw call এবং UI integration mock WebGL runtime-এ পরীক্ষা করা হয়েছে।
+- WebGL unavailable fallback-ও mock context-এ পরীক্ষা করা হয়েছে।
+- V82 Site Assessment ও Engineering report regression tests চালানো হয়েছে।
+- CSS parse, HTML duplicate ID, JavaScript syntax ও required Service Worker assets পরীক্ষা করা হয়েছে।
+- **তোমার GitHub Pages deployment এবং তোমার কম্পিউটারের বাস্তব GPU/Chrome-এ Visual Acceptance Test এই পরিবেশে করা হয়নি।** তাই Install-এর পর `getStatus()` দিয়ে Native WebGL বাস্তবে সক্রিয় হয়েছে কি না নিশ্চিত করতে হবে।

@@ -624,3 +624,21 @@
   #tvxDesignOutputDock.tvx-v79-live3d-ready .eng-plan-card{display:none!important;}
   #tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-output-dock-actions{grid-template-columns:1fr 1fr!important;}
 }
+
+
+/* TERRAVEX V80 — fixed monitor mount geometry; renderer now ships inside advanced-workbench.js. */
+#tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v79-live3d-side{min-height:0!important;align-items:start!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-viewport{height:clamp(340px,46vh,470px)!important;min-height:340px!important;max-height:470px!important;position:relative!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready #engThreeModelStage.tvx-live3d-stage:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;z-index:1!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready #engThreeModelStage canvas.tvx-v80-live3d-canvas{display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready #engThreeModelStage[hidden]{display:none!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready #engMassCanvas:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .eng-visual-card{overflow:visible!important;}
+@media(max-width:900px){#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-viewport{height:clamp(280px,38vh,360px)!important;min-height:280px!important;}}
+@media(max-width:560px){#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-viewport{height:260px!important;min-height:260px!important;}}
+
+/* TERRAVEX V83: prevent hidden/zero-sized 3D viewport after Engineering page activation. */
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-viewport{display:block!important;position:relative!important;min-width:0!important;overflow:hidden!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready #engThreeModelStage.tvx-live3d-stage:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready #engThreeModelStage canvas.tvx-v83-live3d-canvas{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready #engMassCanvas:not([hidden]){display:block!important;width:100%!important;height:100%!important;}

@@ -1,15 +1,68 @@
-TERRAVEX V79 AUTOMATED TEST SUMMARY
-===================================
-Runtime mock suite:       30/30 PASS
-Source integration suite: 20/20 PASS
-JavaScript syntax:        3/3 PASS
-CSS parser errors:        0
-HTML duplicate IDs:       0
-Browser GUI visual test:  NOT COMPLETED (Chromium graphics driver unavailable)
-Real GitHub Pages test:   NOT COMPLETED (deployment/browser access unavailable)
+TERRAVEX LIVE 3D MONITOR FIX V83 — TEST RESULTS
+================================================
 
-Runtime test suite:
-  node test-runtime-v79.cjs
+1. Native WebGL mock runtime
+   PASS: native-webgl renderer produced a rendered state, visible stage,
+   connected canvas, 7 WebGL draw calls, 2 buffer uploads, and frame/foundation/
+   stair component overlays.
 
-Source integration suite:
-  node test-integration-v79.cjs
+2. WebGL unavailable fallback
+   PASS: visible 2.5D fallback remained connected and visible when the WebGL
+   context was unavailable. This fallback is explicitly not native 3D.
+
+3. Static monitor integration
+   PASS: 16/16 assertions.
+   Includes base massing without catalogue selection, render-on-calculation,
+   renderer diagnostics, engineering page resume/pause, no CDN dependency,
+   single stage/canvas IDs, monitor dock mount, cache version alignment and
+   preservation of the V82 Site Assessment modules.
+
+4. Site Assessment module regression
+   PASS: optional location gate, single location request, source adapters,
+   report categories, missing-test disclosure, design guidance, HTML/JSON
+   integration, preservation of previous coordinates, and clear action.
+
+5. Site Assessment -> Engineering Design report integration
+   PASS: evidence/provenance retained in HTML/JSON report; clear action removes
+   optional site report context.
+
+6. Engineering Depth regression
+   PASS: 32 assertions.
+
+7. Engineering Automation regression
+   PASS: 33 assertions after updating the legacy test harness's hard-coded
+   V75 cache expectation to the V83 cache namespace. The automation module
+   itself remains from the uploaded Main Source; V83 does not replace it.
+
+8. JavaScript syntax
+   PASS: advanced-workbench.js, sw.js, site-assessment-report.js,
+   engineering-depth-system.js, plus 2 inline scripts in index.html.
+
+9. HTML / CSS / Service Worker integrity
+   PASS: 1,772 HTML IDs, zero duplicates.
+   PASS: 748 top-level CSS rules, zero parser errors.
+   PASS: 72/72 required Service Worker assets resolved against the main source
+   plus V83 patch files.
+
+NOT TESTED
+----------
+- Real GitHub Pages deployment in the user's app.
+- Actual Chrome/Windows GPU rendering, device-specific shader compilation,
+  real pointer interaction and visual acceptance on the user's computer.
+- Actual browser permission flow for WebGL/graphics hardware.
+
+IMPORTANT
+---------
+Native WebGL runtime tests use a mocked WebGL API in Node. They execute the
+actual renderer code and validate render calls/state, but they are not a real
+GPU/browser visual acceptance test. After deployment, verify with:
+  TERRAVEX_LIVE_3D_MONITOR.getStatus()
+  TERRAVEX_ENGINEERING_STUDIO.getLive3DStatus()
+
+Expected Native 3D status includes:
+  version: "v83-integrated"
+  engine: "native-webgl"
+  rendered: true
+  stageVisible: true
+  canvasConnected: true
+  stageWidth > 0 and stageHeight > 0

@@ -7,6 +7,8 @@ const adv = fs.readFileSync(root + '/advanced-workbench.js', 'utf8');
 let currentSiteReport = null;
 const sandbox = {
   window: {
+    addEventListener() {},
+    devicePixelRatio: 1,
     TERRAVEX_SITE_ASSESSMENT: {
       getReportData: () => currentSiteReport,
       renderReportSection: () => currentSiteReport ? '<section>OPTIONAL · LOCATION-BASED SITE ASSESSMENT</section>' : ''
@@ -54,6 +56,6 @@ api.clearSiteAssessmentContext();
 currentSiteReport = null;
 const cleared = api.reportData(model);
 assert.equal(cleared.optionalSiteAssessment, null, 'clear action removes optional assessment from subsequent JSON report');
-assert.ok(adv.includes("names.find(n=>n==='terravex-apex-shell-v82-site-assessment')"), 'PWA health check tracks the current shell cache');
+assert.ok(adv.includes("names.find(n=>n==='terravex-apex-shell-v83-live3d-site')"), 'PWA health check tracks the current shell cache');
 assert.ok(adv.includes("'site-assessment-report.js','site-assessment-report.css'"), 'PWA health check requires the new optional assets');
 console.log('PASS: optional site evidence flows into engineering design HTML/JSON reports, accurate device-location provenance is retained, and clear action removes it.');
