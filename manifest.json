@@ -1,0 +1,13 @@
+{
+  "application": "TERRAVEX APEX",
+  "upgrade": "Live 3D Monitor v78",
+  "baseline": "User-provided fantastic-tribble-main (12).zip / v77",
+  "production_files": [
+    "index.html",
+    "advanced-workbench.js",
+    "advanced-workbench.css",
+    "sw.js"
+  ],
+  "targeted_regression": "18/18 source-level checks passed",
+  "browser_visual_acceptance": "Not completed in this environment; localhost preview blocked by runtime organisation policy"
+}
