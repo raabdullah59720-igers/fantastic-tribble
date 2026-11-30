@@ -378,15 +378,15 @@
 
 /* TERRAVEX v77 — Original 03A/03B viewers are physically placed in the output dock in index.html.
    This block is deliberately last: it overrides legacy dock/mobile rules and avoids duplicate canvases. */
-#tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v77-static-side {
+#tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side {
   display:grid!important;
   grid-template-columns:minmax(0,1fr) minmax(320px,380px)!important;
   gap:14px!important; align-items:start!important; width:100%!important; min-width:0!important;
 }
-#tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v77-static-side > .tvx-pdf-cat-selector {
+#tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side > .tvx-pdf-cat-selector {
   display:block!important; grid-column:1!important; grid-row:1!important; min-width:0!important; width:100%!important;
 }
-#tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v77-monitor-ready {
+#tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v78-live3d-ready {
   display:block!important; visibility:visible!important; opacity:1!important;
   grid-column:2!important; grid-row:1!important; position:sticky!important; top:10px!important;
   inset-inline:auto!important; float:none!important; transform:none!important;
@@ -395,52 +395,232 @@
   overscroll-behavior:contain!important; align-self:start!important; margin:0!important; z-index:4!important;
   box-sizing:border-box!important;
 }
-#tvxDesignViewerDockSlot.tvx-v77-original-viewers {
+#tvxDesignViewerDockSlot.tvx-v78-live3d-viewers {
   display:grid!important; grid-template-columns:minmax(0,1fr)!important; gap:10px!important;
   width:100%!important; min-width:0!important; visibility:visible!important; opacity:1!important;
 }
-#tvxDesignViewerDockSlot.tvx-v77-original-viewers > .eng-visual-card {
+#tvxDesignViewerDockSlot.tvx-v78-live3d-viewers > .eng-visual-card {
   display:block!important; visibility:visible!important; opacity:1!important; width:100%!important;
   max-width:none!important; min-width:0!important; margin:0!important; box-sizing:border-box!important;
 }
-#tvxDesignOutputDock.tvx-v77-monitor-ready .eng-three-model-stage {
+#tvxDesignOutputDock.tvx-v78-live3d-ready .eng-three-model-stage {
   width:100%!important; height:clamp(230px,28vh,300px)!important;
   min-height:230px!important; max-height:300px!important;
 }
-#tvxDesignOutputDock.tvx-v77-monitor-ready #engMassCanvas:not([hidden]),
-#tvxDesignOutputDock.tvx-v77-monitor-ready #engPlanCanvas:not([hidden]) {
+#tvxDesignOutputDock.tvx-v78-live3d-ready #engMassCanvas:not([hidden]),
+#tvxDesignOutputDock.tvx-v78-live3d-ready #engPlanCanvas:not([hidden]) {
   display:block!important; width:100%!important; max-width:100%!important; height:auto!important;
   object-fit:contain!important;
 }
-#tvxDesignOutputDock.tvx-v77-monitor-ready #engMassCanvas {max-height:250px!important;}
-#tvxDesignOutputDock.tvx-v77-monitor-ready #engPlanCanvas {max-height:230px!important;}
-#tvxDesignOutputDock.tvx-v77-monitor-ready .card-head h3 {font-size:.72rem!important;}
-#tvxDesignOutputDock.tvx-v77-monitor-ready .card-head p {font-size:.54rem!important;line-height:1.45!important;}
-#tvxDesignOutputDock.tvx-v77-monitor-ready .tvx-v77-mount-status {
+#tvxDesignOutputDock.tvx-v78-live3d-ready #engMassCanvas {max-height:250px!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready #engPlanCanvas {max-height:230px!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .card-head h3 {font-size:.72rem!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .card-head p {font-size:.54rem!important;line-height:1.45!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-v78-mount-status {
   display:block!important; margin:0 0 9px!important; padding:7px 9px!important; border-radius:7px!important;
   border:1px solid rgba(76,210,165,.30)!important; background:rgba(19,105,82,.14)!important;
   color:#a7e6cf!important; font:600 9px/1.45 ui-monospace,Consolas,monospace!important;
   letter-spacing:.025em!important;
 }
-#tvxDesignOutputDock.tvx-v77-monitor-ready.tvx-dock-collapsed {max-height:58px!important;overflow:hidden!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready.tvx-dock-collapsed {max-height:58px!important;overflow:hidden!important;}
 @media(max-width:760px) {
-  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v77-static-side {
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side {
     grid-template-columns:minmax(0,1fr)!important; gap:12px!important;
   }
-  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v77-static-side > .tvx-pdf-cat-selector {
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side > .tvx-pdf-cat-selector {
     grid-column:1!important; grid-row:1!important;
   }
-  #tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v77-monitor-ready {
+  #tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v78-live3d-ready {
     display:block!important; position:relative!important; top:auto!important; inset:auto!important;
     grid-column:1!important; grid-row:2!important; width:100%!important; max-width:none!important;
     max-height:900px!important; overflow:visible!important; margin:0!important;
   }
-  #tvxDesignOutputDock.tvx-v77-monitor-ready .eng-three-model-stage {
+  #tvxDesignOutputDock.tvx-v78-live3d-ready .eng-three-model-stage {
     height:clamp(230px,38vh,320px)!important; min-height:230px!important; max-height:320px!important;
   }
 }
 @container tvx-design-catalog (max-width:650px) {
-  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v77-static-side {grid-template-columns:minmax(0,1fr)!important;}
-  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v77-static-side > .tvx-pdf-cat-selector {grid-column:1!important;grid-row:1!important;}
-  #tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v77-monitor-ready {grid-column:1!important;grid-row:2!important;position:relative!important;top:auto!important;max-width:none!important;max-height:900px!important;overflow:visible!important;}
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side {grid-template-columns:minmax(0,1fr)!important;}
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side > .tvx-pdf-cat-selector {grid-column:1!important;grid-row:1!important;}
+  #tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v78-live3d-ready {grid-column:1!important;grid-row:2!important;position:relative!important;top:auto!important;max-width:none!important;max-height:900px!important;overflow:visible!important;}
+}
+
+
+/* TERRAVEX v78 — always-on 3D monitor, compact HUD and sticky side docking. */
+#tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side {
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(380px,440px)!important;
+  gap:16px!important;align-items:start!important;width:100%!important;min-width:0!important;
+}
+#tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side>.tvx-pdf-cat-selector {grid-column:1!important;grid-row:1!important;min-width:0!important;}
+#tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v78-live3d-ready {
+  display:block!important;visibility:visible!important;opacity:1!important;position:sticky!important;top:10px!important;
+  grid-column:2!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:440px!important;
+  max-height:calc(100vh - 20px)!important;max-height:calc(100dvh - 20px)!important;height:auto!important;
+  overflow:auto!important;overscroll-behavior:contain!important;align-self:start!important;z-index:8!important;
+  margin:0!important;box-sizing:border-box!important;scrollbar-width:thin;scrollbar-color:rgba(89,185,210,.45) rgba(3,14,24,.25);
+}
+#tvxDesignViewerDockSlot.tvx-v78-live3d-viewers {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important;min-width:0!important;visibility:visible!important;opacity:1!important;}
+#tvxDesignViewerDockSlot.tvx-v78-live3d-viewers>.eng-visual-card {display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-status {
+  margin:7px 0 9px!important;padding:6px 9px!important;border:1px solid rgba(86,195,219,.2)!important;
+  border-radius:7px!important;background:rgba(4,21,34,.78)!important;color:#a9d9e8!important;
+  font:600 9px/1.35 ui-monospace,Consolas,monospace!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-viewport {
+  position:relative!important;display:block!important;width:100%!important;height:clamp(260px,34vh,360px)!important;
+  min-height:260px!important;max-height:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;
+  isolation:isolate!important;border:1px solid rgba(82,197,226,.35)!important;border-radius:12px!important;
+  background:radial-gradient(ellipse at 50% 42%,#12334a 0%,#071b2d 52%,#04111e 100%)!important;
+  box-shadow:inset 0 0 44px rgba(43,169,206,.13),0 12px 30px rgba(0,0,0,.22)!important;
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-viewport:before {
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.3;
+  background-image:linear-gradient(rgba(99,194,220,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(99,194,220,.12) 1px,transparent 1px);
+  background-size:34px 34px;background-position:center center;mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent);
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-stage {
+  position:absolute!important;inset:0!important;z-index:1!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;border:0!important;border-radius:0!important;background:transparent!important;
+  overflow:hidden!important;box-shadow:none!important;
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-stage[hidden],
+#tvxDesignOutputDock.tvx-v78-live3d-ready #engMassCanvas[hidden] {display:none!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-stage canvas.tvx-section01-three-canvas {
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  border:0!important;border-radius:0!important;background:transparent!important;cursor:grab!important;touch-action:none!important;
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready #engMassCanvas:not([hidden]) {
+  position:absolute!important;inset:0!important;z-index:1!important;display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;aspect-ratio:auto!important;object-fit:contain!important;border:0!important;border-radius:0!important;
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-top-hud,
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-bottom-hud {position:absolute;z-index:3;left:9px;right:9px;display:flex;align-items:center;gap:7px;pointer-events:none;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-top-hud {top:9px;justify-content:space-between;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-bottom-hud {bottom:9px;justify-content:flex-start;flex-wrap:wrap;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-live-indicator,
+#tvxDesignOutputDock.tvx-v78-live3d-ready #tvxLive3dModeBadge {
+  display:inline-flex;align-items:center;gap:6px;min-height:23px;padding:4px 8px;border:1px solid rgba(107,203,220,.3);
+  border-radius:99px;background:rgba(3,16,28,.78);backdrop-filter:blur(8px);color:#c8f2f5;
+  font:700 8px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-live-indicator i {
+  display:block;width:6px;height:6px;border-radius:50%;background:#59e4b6;box-shadow:0 0 10px #59e4b6;animation:tvxLivePulse 1.8s ease-in-out infinite;
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-bottom-hud>span:not(.tvx-live3d-model-name) {
+  display:grid;gap:1px;min-width:52px;padding:5px 7px;border:1px solid rgba(96,190,211,.23);border-radius:7px;
+  background:rgba(3,15,27,.76);backdrop-filter:blur(8px);
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-bottom-hud b {color:#e4fbff;font:800 12px/1.1 ui-monospace,Consolas,monospace;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-bottom-hud small {color:#8bb4c4;font:700 7px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-model-name {
+  max-width:46%;margin-left:auto;padding:5px 8px;border:1px solid rgba(231,187,123,.24);border-radius:7px;
+  background:rgba(3,15,27,.75);color:#f1d8ae;font:700 7px/1.3 ui-monospace,Consolas,monospace;
+  text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-grid-mark {position:absolute;right:11px;top:42px;z-index:2;color:rgba(152,213,226,.28);font:700 8px ui-monospace,Consolas,monospace;letter-spacing:.13em;pointer-events:none;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .card-head h3 {font-size:.72rem!important;letter-spacing:.035em!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .card-head p {font-size:.54rem!important;line-height:1.35!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .eng-visual-toolbar {gap:6px!important;margin:7px 0!important;font-size:.52rem!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .eng-visual-toolbar select {max-width:114px!important;padding:5px 6px!important;font-size:.52rem!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .eng-canvas-footer {gap:5px 8px!important;padding-top:7px!important;font-size:7px!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-v78-mount-status {font-size:8px!important;line-height:1.35!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready.tvx-dock-collapsed {max-height:58px!important;overflow:hidden!important;}
+@keyframes tvxLivePulse {0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.78)}}
+@container tvx-design-catalog (max-width:900px) {
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side {grid-template-columns:minmax(0,1fr)!important;}
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side>.tvx-pdf-cat-selector {grid-column:1!important;grid-row:1!important;}
+  #tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v78-live3d-ready {grid-column:1!important;grid-row:2!important;position:relative!important;top:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;}
+}
+@media(max-width:760px) {
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v78-live3d-side {grid-template-columns:minmax(0,1fr)!important;}
+  #tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v78-live3d-ready {position:sticky!important;top:6px!important;grid-column:1!important;grid-row:2!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - 12px)!important;overflow:auto!important;}
+  #tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-viewport {height:clamp(250px,40vh,330px)!important;min-height:250px!important;max-height:330px!important;}
+  #tvxDesignOutputDock.tvx-v78-live3d-ready .tvx-live3d-model-name {max-width:40%;}
+}
+
+/* v78 UX priority: place the live visual monitor immediately below its dock header.
+   This avoids hiding the 3D viewport beneath export controls when the dock is viewport-height limited. */
+#tvxDesignOutputDock.tvx-v78-live3d-ready {display:flex!important;flex-direction:column!important;gap:8px!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready > .tvx-output-dock-head {order:0!important;flex:0 0 auto!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready > #tvxDesignViewerDockSlot {order:1!important;flex:0 0 auto!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready > .tvx-v78-mount-status {order:2!important;flex:0 0 auto!important;margin:0!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready > .tvx-output-dock-actions {order:3!important;flex:0 0 auto!important;margin:0!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready > #tvxProjectKpiDockSlot {order:4!important;flex:0 0 auto!important;}
+#tvxDesignOutputDock.tvx-v78-live3d-ready > #engDesignCatalogMonitor {order:5!important;flex:0 0 auto!important;}
+
+
+/* TERRAVEX v79 — native WebGL monitor: deterministic visibility and responsive dock. */
+#tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v79-live3d-side{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(390px,450px)!important;
+  align-items:start!important;gap:16px!important;width:100%!important;min-width:0!important;
+}
+#tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v79-live3d-side>.tvx-pdf-cat-selector{
+  grid-column:1!important;grid-row:1!important;min-width:0!important;width:100%!important;
+}
+#tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v79-live3d-ready{
+  display:flex!important;flex-direction:column!important;gap:9px!important;visibility:visible!important;opacity:1!important;
+  position:sticky!important;top:88px!important;grid-column:2!important;grid-row:1!important;align-self:start!important;
+  width:100%!important;max-width:450px!important;min-width:0!important;height:auto!important;
+  max-height:calc(100dvh - 100px)!important;overflow:auto!important;overscroll-behavior:contain!important;
+  z-index:9!important;margin:0!important;padding:10px!important;box-sizing:border-box!important;
+  border:1px solid rgba(76,207,230,.38)!important;border-radius:13px!important;
+  background:linear-gradient(150deg,rgba(5,24,39,.99),rgba(4,14,25,.99))!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.30),0 0 24px rgba(30,166,202,.06)!important;
+}
+#tvxDesignOutputDock.tvx-v79-live3d-ready>.tvx-output-dock-head{order:0!important;position:sticky!important;top:0!important;z-index:5!important;flex:0 0 auto!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready>#tvxDesignViewerDockSlot{order:1!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;flex:0 0 auto!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready>.tvx-v79-mount-status{order:2!important;flex:0 0 auto!important;margin:0!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready>.tvx-output-dock-actions{order:3!important;flex:0 0 auto!important;margin:0!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready>#tvxProjectKpiDockSlot{order:4!important;flex:0 0 auto!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready>#engDesignCatalogMonitor{order:5!important;flex:0 0 auto!important;}
+#tvxDesignViewerDockSlot.tvx-v78-live3d-viewers>.eng-visual-card{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-viewport{
+  position:relative!important;display:block!important;width:100%!important;height:clamp(330px,43vh,450px)!important;
+  min-height:330px!important;max-height:450px!important;overflow:hidden!important;isolation:isolate!important;
+  border:1px solid rgba(73,196,221,.34)!important;border-radius:11px!important;
+  background:radial-gradient(ellipse at 50% 38%,#12364c 0%,#081e31 52%,#051321 100%)!important;
+  box-shadow:inset 0 0 55px rgba(30,142,177,.10)!important;
+}
+#tvxDesignOutputDock.tvx-v79-live3d-ready #engThreeModelStage.tvx-live3d-stage{
+  display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;
+  min-height:330px!important;max-height:none!important;overflow:hidden!important;background:transparent!important;
+}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-v79-live3d-canvas{
+  display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  touch-action:none!important;cursor:grab!important;outline:none!important;
+}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-v79-live3d-canvas:active{cursor:grabbing!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-v79-live3d-canvas:focus-visible{outline:2px solid #65d9ee!important;outline-offset:-3px!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready #engMassCanvas[hidden]{display:none!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-top-hud,
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-bottom-hud{z-index:4!important;pointer-events:none!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-top-hud{top:10px!important;left:10px!important;right:10px!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-bottom-hud{bottom:10px!important;left:10px!important;right:10px!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-v79-mount-status{
+  display:block!important;margin:0!important;padding:7px 9px!important;border-radius:8px!important;
+  border:1px solid rgba(76,210,165,.25)!important;background:rgba(19,105,82,.13)!important;
+  color:#a7e6cf!important;font:600 9px/1.45 ui-monospace,Consolas,monospace!important;
+}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .eng-visual-toolbar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important;margin:8px 0!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .eng-visual-toolbar select{max-width:130px!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready .eng-plan-card{margin-top:2px!important;}
+#tvxDesignOutputDock.tvx-v79-live3d-ready.tvx-dock-collapsed{max-height:58px!important;overflow:hidden!important;}
+@media(max-width:1180px){
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v79-live3d-side{grid-template-columns:minmax(0,1fr) minmax(330px,390px)!important;gap:11px!important;}
+  #tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-viewport{height:clamp(290px,40vh,380px)!important;min-height:290px!important;}
+}
+@media(max-width:900px){
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v79-live3d-side{grid-template-columns:minmax(0,1fr)!important;}
+  #tvxPdfDesignCatalog .tvx-pdf-cat-layout.tvx-v79-live3d-side>.tvx-pdf-cat-selector{grid-column:1!important;grid-row:2!important;}
+  #tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v79-live3d-ready{
+    grid-column:1!important;grid-row:1!important;position:sticky!important;top:82px!important;
+    width:100%!important;max-width:none!important;max-height:calc(58dvh - 82px)!important;overflow:auto!important;
+  }
+  #tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-viewport{height:clamp(250px,34vh,320px)!important;min-height:250px!important;}
+}
+@media(max-width:560px){
+  #tvxPdfDesignCatalog #tvxDesignOutputDock.tvx-v79-live3d-ready{top:70px!important;max-height:50dvh!important;padding:7px!important;}
+  #tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-live3d-viewport{height:230px!important;min-height:230px!important;}
+  #tvxDesignOutputDock.tvx-v79-live3d-ready .eng-plan-card{display:none!important;}
+  #tvxDesignOutputDock.tvx-v79-live3d-ready .tvx-output-dock-actions{grid-template-columns:1fr 1fr!important;}
 }
