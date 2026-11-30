@@ -1,88 +1,119 @@
-TERRAVEX APEX — LIVE 3D MONITOR UPGRADE V79
-===========================================
+TERRAVEX APEX — LIVE 3D MONITOR UPGRADE V80
+============================================
 
-এই প্যাকেজটি আগের V78 Live 3D Monitor সমস্যার জন্য তৈরি করা হয়েছে। V78-এ
-মনিটরের render path Three.js CDN loader-এর ওপর নির্ভর করত। CDN/library load না
-হলে 3D stage লুকিয়ে Canvas 2D preview দেখানো হতো। V79-এ Monitor-এর জন্য
-self-contained native WebGL runtime যোগ করা হয়েছে; এতে 3D monitor-এর জন্য
-Three.js/CDN download প্রয়োজন হয় না।
+এই V80 প্যাকেজটি তোমার আপলোড করা Main Source ZIP
+`fantastic-tribble-main (12).zip` ধরে তৈরি। আগের V78/V79 প্যাকেজ কাজ না করার
+পর মূল source, monitor mount, render lifecycle, CSS viewport এবং Service Worker
+cache dependency আবার পরীক্ষা করা হয়েছে।
 
-প্যাকেজে যা আছে
-----------------
+V80-এ কী ঠিক করা হয়েছে
+----------------------
+1. Native WebGL 3D renderer এখন `advanced-workbench.js`-এর ভেতরেই embedded।
+   আলাদা `terravex-live3d-runtime.js` ফাইল যোগ করার প্রয়োজন নেই।
+2. Section 01 Calculate হলে বর্তমান site polygon, coverage, storey ও height থেকে
+   3D building massing তৈরি হবে। Catalogue থেকে কিছু Select না করলেও Base
+   Project Massing দেখানোর ব্যবস্থা রাখা হয়েছে।
+3. Engineering page-এ প্রবেশের পর layout settle হলে monitor আবার render/resize
+   হবে। ফলে hidden page-এ প্রথম Calculate হওয়ার কারণে viewport-এর size ভুল
+   থাকলে পুনরায় ঠিক হওয়ার সুযোগ থাকবে।
+4. Monitor stage, canvas visibility, dimensions, render count ও engine status
+   পরীক্ষা করার diagnostic API যোগ হয়েছে।
+5. Native WebGL context / shader ব্যর্থ হলে text-only monitor না রেখে existing
+   visual 2.5D fallback canvas দেখাবে এবং error status রাখবে।
+6. Desktop-এ right-side sticky monitor; ছোট screen-এ monitor-first layout রাখা হয়েছে।
+7. Service Worker cache version V80 করা হয়েছে। V80 আর কোনো নতুন runtime file
+   mandatory cache-এ খোঁজে না।
+8. Uploaded Main ZIP-এ না থাকা সাতটি `LEGAL/*.md` ফাইল আগের Service Worker-এর
+   REQUIRED_SHELL list-এ ছিল। `cacheRequiredAsset()` সেগুলো না পেলে install
+   ব্যর্থ করত। ওই অনুপস্থিত Legal download files-কে mandatory cache list ও
+   PWA health check থেকে সরানো হয়েছে। Main ZIP-এ থাকা অন্য required assets-এর
+   70/70 path যাচাই করা হয়েছে।
+
+প্যাকেজের ফাইল
+--------------
 REPLACE_IN_PROJECT_ROOT/
   index.html
   advanced-workbench.js
   advanced-workbench.css
   sw.js
-  terravex-live3d-runtime.js   [নতুন bundled renderer]
 
-QA/
-  QA-REPORT-BN.md
-  TEST-RESULTS.txt
+গুরুত্বপূর্ণ: এই V80-এ শুধু চারটি existing root file replace করতে হবে।
+কোনো পঞ্চম runtime file নেই এবং অন্য কোনো panel/source file delete করার দরকার নেই।
 
-INSTALLATION — GitHub Repository
----------------------------------
-1. তোমার বর্তমান TERRAVEX repository/ফোল্ডারের একটি backup রাখো।
-2. ZIP Extract করো।
-3. ZIP-এর REPLACE_IN_PROJECT_ROOT ফোল্ডারের ভেতরের পাঁচটি ফাইল তোমার
-   repository-এর root folder-এ Copy করো। একই নামে থাকা চারটি ফাইল Replace
-   করবে এবং terravex-live3d-runtime.js নতুন ফাইল হিসেবে যোগ করবে।
-4. অন্য কোনো ফাইল Delete বা Replace করবে না। বিশেষ করে app.js, styles.css,
-   অন্য panel, logo, data, library বা project assets অপরিবর্তিত রাখবে।
-5. GitHub-এ Commit ও Push করো এবং Pages deployment সম্পন্ন হতে দাও।
-6. তোমার HTTPS GitHub Pages URL খুলে Ctrl + Shift + R দিয়ে Hard Refresh করো।
-7. Engineering Studio-তে যাও। Section 01-এর geometry / floors / coverage
-   input ঠিক করে Calculate চাপো। Monitor Section 01 input থেকেই building
-   massing তৈরি করবে।
-
-PWA / CACHE REFRESH
+GitHub Installation
 -------------------
-যদি পুরোনো interface দেখা যায়:
-1. App-এর “Source Health & Offline System” panel খুলবে।
-2. “Refresh cached app shell” বাটনে ক্লিক করবে।
-3. Update complete হলে একবার page reload করবে।
+1. GitHub repository-এর বর্তমান branch/download-এর backup রাখো।
+2. ZIP Extract করো।
+3. `REPLACE_IN_PROJECT_ROOT` ফোল্ডারের ভেতরের চারটি ফাইল repository root-এ
+   একই নামের ফাইলগুলোর জায়গায় Replace করো। Folder-টি নিজে nested করে upload করবে না।
+4. অন্য কোনো file delete বা replace করবে না।
+5. চারটি ফাইল Commit ও Push করো। GitHub Pages deployment complete হওয়া পর্যন্ত
+   repository-এর Pages deployment status দেখো।
+6. Published app URL-এ গিয়ে Ctrl + Shift + R দিয়ে Hard Refresh করো।
+7. Engineering Studio → Section 01-এ Storey / Geometry / Coverage input ঠিক রেখে
+   Calculate চাপো। প্রথমবার monitor card visible না হলে page থেকে বের হয়ে আবার
+   Engineering Studio-তে ঢুকে দেখো; V80 entry lifecycle-এ render ও resize retry আছে।
 
-MONITOR CONTROL
----------------
-- Drag: camera orbit
-- Mouse wheel: zoom
-- Double-click বা View Reset: camera reset
-- Glass / Solid / Wire: render mode
-- Auto Rotate: automatic camera rotation চালু/বন্ধ
-- Catalogue design নির্বাচন করলে Staircase, Structural Frame, Foundation,
-  Balcony, Roof, Core, Systems ইত্যাদির schematic overlay যুক্ত হবে।
-- কোনো design select না করলেও Section 01 Base Massing তৈরি হবে।
-- Desktop-এ monitor ডান পাশে sticky থাকবে; smaller screen-এ monitor selector-এর
-  ওপরে অগ্রাধিকার পাবে।
+যদি পুরোনো cache দেখা যায়
+-------------------------
+Chrome/Edge → F12 → Application → Service Workers-এ V80 worker active হয়েছে কি না
+দেখো। Update হয়েছে কিন্তু পুরোনো shell থাকলে একবার page reload করো। দরকার হলে
+Service Workers-এ পুরোনো worker Unregister করে page reload করো; V80 worker নতুন
+cache তৈরি করবে। Site data clear করলে local preferences ও offline data মুছে যেতে পারে,
+তাই সেটি শেষ বিকল্প হিসেবে ব্যবহার করবে।
 
-LIVE DIAGNOSTIC
----------------
-Chrome/Edge-এ App খোলা অবস্থায় F12 → Console-এ লিখতে পারো:
+Monitor Diagnostics
+-------------------
+App খোলা অবস্থায় F12 → Console-এ এই command চালাও:
 
   TERRAVEX_LIVE_3D_MONITOR.getStatus()
 
-প্রত্যাশিত WebGL status:
+Native WebGL সফল হলে প্রত্যাশিত মূল মান:
+  version: "v80-embedded"
   engine: "native-webgl"
   rendered: true
+  stageVisible: true
+  canvasConnected: true
+  stageWidth: একটি positive সংখ্যা
+  stageHeight: একটি positive সংখ্যা
 
-যদি engine "2.5d-fallback" দেখায়, তাহলে browser/device WebGL context বা shader
-চালাতে পারেনি। এই ক্ষেত্রে visual fallback দেখা যাবে; এটি native 3D নয়। Console-
-এর error এবং এই getStatus() result নিয়ে Bug Report করতে হবে।
+আরও একবার জোর করে বর্তমান Section 01 model render করতে:
 
-গুরুত্বপূর্ণ সীমাবদ্ধতা
+  TERRAVEX_LIVE_3D_MONITOR.refresh()
+
+Engineering Studio-এর মাধ্যমে status পেতে:
+
+  TERRAVEX_ENGINEERING_STUDIO.getLive3DStatus()
+
+ফলাফল বুঝবে যেভাবে:
+- `version` না এলে V80 JS load হয়নি বা পুরোনো source চলছে।
+- `stageFound: false` হলে monitor HTML mount পাওয়া যায়নি।
+- `stageVisible: false` বা width/height 0 হলে CSS/layout/mount সমস্যা রয়ে গেছে।
+- `engine: "2.5d-fallback"` হলে Browser/device-এর WebGL context বা shader চালু হয়নি;
+  এটি native 3D নয়, তবে visual fallback দৃশ্যমান থাকা উচিত।
+- `engine: "native-webgl"`, `rendered: true`, `stageVisible: true` হলে renderer
+  model তৈরি করে visible stage-এ attach করেছে।
+
+Control
+-------
+- Mouse drag: orbit
+- Mouse wheel: zoom
+- Double click / Reset View: camera reset
+- Glass / Solid / Wire: rendering mode
+- Auto Rotate: automatic rotation
+- Section 01 input change + Calculate: live model refresh
+
+Engineering limitation
 ----------------------
-- Native WebGL model হলো live conceptual massing visualization; এটি BIM,
-  structural/FEM solver, construction drawing বা construction-ready model নয়।
-- Selected catalogue components schematic overlay; final dimension, material,
-  connection, code compliance বা structural safety যাচাই করে না।
-- Runtime/Integration test-এ WebGL API mock ব্যবহার করা হয়েছে। এই build
-  environment-এ Chromium graphics driver initialize না হওয়ায় GitHub Pages বা
-  তোমার physical PC-তে পূর্ণ browser visual acceptance test করা সম্ভব হয়নি।
-  তাই deployment-এর পর তোমার browser-এ getStatus() দিয়ে WebGL engine status
-  যাচাই করা প্রয়োজন।
+এটি concept-stage architectural massing visualization। এটি BIM, FEM/structural solver,
+construction-ready detail model, permit drawing বা professional certification নয়।
+Catalogue component overlay-গুলো schematic visual representation। Dimensions, materials,
+connections, code compliance ও structural safety qualified engineer দিয়ে independently
+verify করতে হবে।
 
-ROLLBACK
---------
-সমস্যা হলে backup থেকে আগের চারটি ফাইল ফিরিয়ে দাও এবং নতুন
-terravex-live3d-runtime.js সরিয়ে দাও। Source files delete করার আগে backup
-নিশ্চিত করবে।
+QA LIMITATION
+-------------
+Source/mock tests ও syntax/integration checks করা হয়েছে। এই কাজের environment-এ
+Chrome/Chromium-এর graphics driver initialize না হওয়ায় বাস্তব browser/GitHub Pages-এ
+GPU rendering-এর visual acceptance test করা যায়নি। তোমার published app-এর বাস্তব
+WebGL status উপরের Console command দিয়ে যাচাই করতে হবে।
