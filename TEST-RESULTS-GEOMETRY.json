@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "catalogue": {
+    "building": 32,
+    "staircase": 20,
+    "window": 20
+  },
+  "uniqueGeometry": {
+    "buildings": 32,
+    "stairs": 20,
+    "windows": 20
+  },
+  "combinedComposition": {
+    "profile": "flood-stilt-tower",
+    "stair": "double-helix",
+    "window": "bay",
+    "meshVertices": 18768,
+    "lineVertices": 8400
+  }
+}
