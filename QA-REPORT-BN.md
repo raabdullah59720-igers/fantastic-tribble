@@ -1,25 +1,36 @@
-# V85 QA Report — Geometry Runtime + Regression
+# V85.1 QA Report — None Plot / Footprint Geometry
 
-## Test results
-- JavaScript syntax: `node --check` passed for `advanced-workbench.js` and `sw.js`.
-- Source-contract test: 15/15 passed.
-- Embedded `makeGeometry()` runtime test: all 72 catalogue entries executed in a mocked DOM/WebGL-free runtime.
-- Geometry signature uniqueness: Building 32/32, Staircase 20/20, Window 20/20.
-- Mesh/line buffers: non-empty, 7-float stride, every numeric value finite.
-- Combined composition test: AquaShield Flood-Resistant Tower + Double-Helix Staircase + Bay Window generated together (test fixture: 18,768 mesh vertices; 8,400 line vertices).
-- Existing HTML: 1,772 IDs, same order as V84.1, zero duplicates.
-- Layout: no DOM panel added; CSS files not modified; existing mount script ID preserved.
-- V84.1 accuracy and Site Assessment modules remain unmodified.
-- Rollback: SHA-256 of all three rollback files exactly matches V84.1 baseline.
-- Service Worker: cache version rotated; no new runtime asset required.
+## ফলাফল
 
-## Run the included tests
-From the extracted package root:
+| পরীক্ষা | ফলাফল |
+|---|---:|
+| V85 design geometry regression | 15/15 PASS |
+| Building geometry profiles | 32/32 unique signatures |
+| Staircase geometry profiles | 20/20 unique signatures |
+| Window geometry profiles | 20/20 unique signatures |
+| None runtime / report / export checks | 31/31 PASS |
+| Existing non-None geometry regression | PASS |
+| JavaScript syntax: advanced-workbench.js | PASS |
+| JavaScript syntax: sw.js | PASS |
+| Existing HTML IDs | 1,772 preserved in same order |
+| Duplicate HTML IDs | 0 |
+| Script tags | 34 open / 34 close |
+| None option | exactly 1 |
+| Service Worker cache references | matched |
+| ZIP integrity | verified separately after packaging |
 
-```bash
-node QA/test-v85-design-geometry.cjs REPLACE_IN_PROJECT_ROOT/advanced-workbench.js
-node QA/test-v85-live-geometry.cjs REPLACE_IN_PROJECT_ROOT/advanced-workbench.js
-```
+## None runtime checks
 
-## Limitations
-This runtime test executes the actual embedded `makeGeometry()` source and verifies its generated geometry buffers, but it does not run a real browser GPU or prove pixel-perfect rendering on the user's machine. GitHub Pages visual acceptance testing remains necessary after installation. The source catalogue has names/typology without full CAD drawings, dimensions, connections, or material data; the outputs are parametric schematic interpretations, not exact source drawing reproductions or construction-ready, code-certified designs. Stair/window visual types do not establish compliance with egress, headroom, guardrail, structural support, glass/anchor, wind, water, thermal or acoustic requirements.
+The runtime test confirms:
+- selected value is `none`;
+- `geometry: none` and `plotGeometrySpecified: false` are retained;
+- internal rectangle proxy is marked visual-only;
+- plot area, GFA and zone area are null/unavailable;
+- Catalogue dimension schedule reports `NO PLOT / FOOTPRINT GEOMETRY SELECTED · CONCEPT VISUAL PROXY ONLY`;
+- 2D/3D DXF proxy uses `CONCEPT_PROXY` layer;
+- live calculate path accepts None;
+- existing non-None geometry regression still passes.
+
+## Not tested
+
+No live GitHub Pages deployment, real Chrome/GPU visual acceptance, AutoCAD open/plot acceptance or surveyed-site validation was performed in this environment.

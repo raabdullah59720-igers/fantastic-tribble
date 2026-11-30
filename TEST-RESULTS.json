@@ -1,0 +1,22 @@
+{
+  "upgrade": "TERRAVEX Plot / Footprint Geometry None Option V85.1",
+  "checks": {
+    "v85_design_geometry": {"passed": 15, "total": 15},
+    "building_profiles_unique": {"passed": 32, "total": 32},
+    "staircase_profiles_unique": {"passed": 20, "total": 20},
+    "window_profiles_unique": {"passed": 20, "total": 20},
+    "none_runtime": {"passed": 31, "total": 31},
+    "normal_geometry_regression": "PASS",
+    "javascript_syntax": "PASS",
+    "existing_html_ids": {"count": 1772, "order_preserved": true, "duplicates": 0},
+    "script_tags": {"open": 34, "close": 34},
+    "none_option_count": 1,
+    "service_worker_cache_alignment": "PASS"
+  },
+  "not_performed": [
+    "Live GitHub Pages browser acceptance",
+    "Physical GPU visual acceptance",
+    "AutoCAD open/plot acceptance",
+    "Surveyed-site validation"
+  ]
+}
