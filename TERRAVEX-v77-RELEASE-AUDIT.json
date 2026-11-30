@@ -1,0 +1,42 @@
+{
+  "release": "TERRAVEX v77 \u2014 Original Live Monitor Side Preview Fix",
+  "baseline": "v76 cumulative app",
+  "runtime_files_updated": [
+    "index.html",
+    "advanced-workbench.css",
+    "advanced-workbench.js",
+    "sw.js"
+  ],
+  "new_runtime_files": [],
+  "deleted_runtime_files": [],
+  "original_viewer_ids": {
+    "engThreeModelStage": 1,
+    "engMassCanvas": 1,
+    "engPlanCanvas": 1
+  },
+  "reinforcement_monitor_location": "Preserved outside side preview dock in original Section 03 column",
+  "desktop_dock_width_px": [
+    320,
+    380
+  ],
+  "qa": {
+    "root_regression_scripts": "19/19 PASS",
+    "dedicated_v77_contract": "16/16 PASS",
+    "javascript_syntax": "PASS",
+    "html_ids": 1758,
+    "duplicate_ids": 0,
+    "css_top_level_rules": 669,
+    "css_parse_errors": 0,
+    "service_worker_required_assets": 77,
+    "missing_required_assets": 0
+  },
+  "manual_validation": {
+    "live_github_deploy": false,
+    "browser_visual_test": false,
+    "autocad_bricscad_test": false
+  },
+  "limitations": [
+    "Browser launch restricted in this environment; no manual live visual verification.",
+    "Layout-only update; no new engineering solver or calculation certification."
+  ]
+}

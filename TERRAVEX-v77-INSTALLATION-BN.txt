@@ -1,0 +1,39 @@
+TERRAVEX v77 — ORIGINAL LIVE MONITOR SIDE PREVIEW FIX
+বাংলা Installation Guide
+
+গুরুত্বপূর্ণ: এটি সম্পূর্ণ app নয়; v76 baseline-এর জন্য 4-runtime-file upgrade patch।
+
+যে সমস্যাটি ঠিক করা হয়েছে
+- আগের side-preview attempt-এ viewer card duplicate/late re-parent হওয়ার ঝুঁকি ছিল।
+- v77-তে original 03A LIVE 3D CONCEPT MASSING এবং 03B 2D AUTO-CAD FLOOR PLAN PREVIEW card-কে HTML source-এ সরাসরি LIVE OUTPUT MONITOR · SIDE PREVIEW dock-এর ভেতরে physically move করা হয়েছে।
+- Original canvas/stage IDs duplicate করা হয়নি; প্রতিটি ID ঠিক একবার আছে।
+- 03C Reinforcement Detail & BBS Monitor Section 03-এর original column-এ থাকে।
+
+Install steps
+1. GitHub repository-এর বর্তমান v76 version ZIP/backup রাখুন।
+2. এই ZIP extract করুন। ZIP root থেকে নিচের চারটি file repository root-এ copy/overwrite করুন:
+   - index.html
+   - advanced-workbench.css
+   - advanced-workbench.js
+   - sw.js
+3. অন্য কোনো file delete করবেন না।
+4. GitHub Pages deployment complete হওয়া পর্যন্ত অপেক্ষা করে site খুলুন।
+5. Desktop Chrome/Edge-এ Ctrl + Shift + R দিন। PWA install করা থাকলে app পুরোপুরি close করে আবার open করুন।
+6. Engineering Studio > SELECT ANY DESIGN → GENERATE OUTPUT PACK section-এ যান।
+7. LIVE OUTPUT MONITOR · SIDE PREVIEW-এর মধ্যে 03A original live massing monitor এবং 03B original 2D floor-plan monitor থাকা উচিত।
+
+Layout behaviour
+- Desktop: selector বাম column; monitor ডান পাশে 320–380px medium-width column।
+- Narrow/mobile: monitor selector-এর নিচে stack হবে; fixed overlay/hidden monitor নয়।
+- 03C reinforcement monitor Section 03-এর original location-এ থাকবে।
+- Original 3D Three.js viewer, original 2.5D fallback canvas এবং original 2D plan canvas-ই reuse করা হয়েছে; new duplicate renderer/canvas তৈরি হয়নি।
+
+যদি এখনও না দেখা যায়
+- নিশ্চিত করুন চারটি file একই repository root-এ overwrite হয়েছে, subfolder-এ নয়।
+- Deployment-এর পর hard refresh দিন; PWA থাকলে close/reopen করুন।
+- Browser cache পুরোনো service worker ধরে রাখলে app-এর PWA refresh tool চালান অথবা browser-এর site data/cache clear করে পুনরায় খুলুন।
+
+Scope / limitation
+- এই patch monitor-এর DOM position, visibility, responsive layout ও PWA cache version ঠিক করে।
+- এটি নতুন structural solver বা নতুন engineering calculation যোগ করে না।
+- Source-level/automated QA pass করেছে; user-এর live GitHub deployment, Chrome screen ও AutoCAD session-এ manual test করা হয়নি।
