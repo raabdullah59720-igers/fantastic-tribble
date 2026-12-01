@@ -1,0 +1,44 @@
+PASS 1: V84 is a separate read-only additive verification API
+PASS 2: V84 verification UI uses a fixed modal portal and does not insert into existing Workspace flow
+PASS 3: V84 verification module is loaded after existing application scripts
+PASS 4: V85 live 3D monitor bootstrap and design geometry remain present
+PASS 5: V82 optional site assessment remains linked and cached
+PASS 6: V86 service-worker and PWA health checker use the same cache namespace
+PASS 7: Numerical benchmark runner uses a separate Worker and avoids mutating the main Solver Core history
+PASS 8: Structural and remote-sensing scope limitations are explicit
+PASS 9: Input edits mark verification results stale
+PASS 10: HTML and JSON verification annex exports are available
+PASS 11: section-properties known-answer areaM2
+PASS 12: section-properties known-answer IxM4
+PASS 13: section-properties known-answer IyM4
+PASS 14: section-properties known-answer SxM3
+PASS 15: section-properties known-answer SyM3
+PASS 16: section-properties known-answer rxM
+PASS 17: section-properties known-answer ryM
+PASS 18: beam-uniform-load known-answer reactionEachKN
+PASS 19: beam-uniform-load known-answer maxAbsoluteShearKN
+PASS 20: beam-uniform-load known-answer maxSaggingOrFixedMomentKNm
+PASS 21: beam-uniform-load known-answer maxDeflectionM
+PASS 22: beam-uniform-load known-answer maxDeflectionMM
+PASS 23: beam-uniform-load known-answer elasticExtremeFiberStressMPa
+PASS 24: beam-uniform-load known-answer fixedEndReactionKN
+PASS 25: beam-uniform-load known-answer maxAbsoluteShearKN
+PASS 26: beam-uniform-load known-answer maxSaggingOrFixedMomentKNm
+PASS 27: beam-uniform-load known-answer maxDeflectionM
+PASS 28: beam-uniform-load known-answer maxDeflectionMM
+PASS 29: beam-uniform-load known-answer elasticExtremeFiberStressMPa
+PASS 30: hydraulic-pipe known-answer velocityMPerS
+PASS 31: hydraulic-pipe known-answer reynoldsNumber
+PASS 32: hydraulic-pipe known-answer darcyFrictionFactor
+PASS 33: hydraulic-pipe known-answer totalFrictionHeadLossM
+PASS 34: hydraulic-pipe known-answer frictionPressureDropKPa
+PASS 35: thermal-wall known-answer totalResistanceM2KPerW
+PASS 36: thermal-wall known-answer UValueWPerM2K
+PASS 37: thermal-wall known-answer heatFluxWPerM2
+PASS 38: rebar-takeoff known-answer totalBarLengthM
+PASS 39: rebar-takeoff known-answer totalTheoreticalMassKG
+PASS 40: negative validation rejects invalid hollow-section dimensions
+PASS 41: negative validation rejects transitional pipe Reynolds regime
+PASS 42: negative validation rejects missing beam stiffness inputs
+
+TERRAVEX V84 NUMERICAL & COMPATIBILITY QA: 42/42 PASS

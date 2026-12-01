@@ -497,6 +497,7 @@
     state.lastPermissionFix = null;
     const host = $('tvxSaResults');
     if (host) host.innerHTML = '<div class="tvx-sa-empty">Site assessment cleared from this page memory. No location watch or persistent location record was created.</div>';
+    try { window.dispatchEvent(new CustomEvent('tvx:site-assessment-updated', { detail: { cleared:true, generatedAt:new Date().toISOString() } })); } catch (_) {}
     try { window.TERRAVEX_ENGINEERING_STUDIO?.clearSiteAssessmentContext?.(); } catch (_) { /* Existing design outputs remain usable if the integration is unavailable. */ }
     setStatus('IN-MEMORY SITE ASSESSMENT CLEARED.', 'info');
     setBusy(false);
@@ -518,6 +519,7 @@
       const report = buildReport(site, results);
       state.report = report;
       state.error = null;
+      try { window.dispatchEvent(new CustomEvent('tvx:site-assessment-updated', { detail: { generatedAt:report.generatedAt, providers:report.providerStatus || null } })); } catch (_) {}
       try { window.TERRAVEX_ENGINEERING_STUDIO?.setSiteAssessmentContext?.(report); } catch (_) { /* Site report remains exportable from this module even if the design studio is unavailable. */ }
       renderResults(report);
       const available = [report.terrain, report.soilContext, report.hydrology, report.satelliteScenes.sentinel1, report.satelliteScenes.sentinel2]
