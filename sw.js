@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v88-ai-engineering-workbench';
+const CACHE_NAME = 'terravex-apex-shell-v89-cad-geometry-engine';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -30,6 +30,8 @@ const REQUIRED_SHELL = [
   "./engineering-project-workspace.js",
   "./engineering-ai-workbench.css",
   "./engineering-ai-workbench.js",
+  "./engineering-cad-geometry-engine.css",
+  "./engineering-cad-geometry-engine.js",
   "./engineering-project-component-studio.css",
   "./engineering-project-component-studio.js",
   "./engineering-intelligence-framework.css",

@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const CAD=require('./engineering-cad-geometry-engine.js');
+const workspaceSource=fs.readFileSync(__dirname+'/engineering-project-workspace.js','utf8');
+const helperStart=workspaceSource.indexOf('function expandBulgedPolyline('),helperEnd=workspaceSource.indexOf('function parseDxf(',helperStart);
+assert.ok(helperStart>=0&&helperEnd>helperStart,'DXF bulge expansion helper must be present in workspace parser');
+const helperModule={exports:null};vm.runInNewContext(workspaceSource.slice(helperStart,helperEnd)+'\nmodule.exports=expandBulgedPolyline;',{module:helperModule,Math});
+const expandBulgedPolyline=helperModule.exports;
+const parserEnd=workspaceSource.indexOf('function parseIfc(',helperEnd),parserModule={exports:null};
+vm.runInNewContext(workspaceSource.slice(helperStart,parserEnd)+'\nmodule.exports=parseDxf;',{module:parserModule,Math,Number,String,Set});
+const parseDxf=parserModule.exports;
+let passed=0;
+function test(name,fn){fn();passed++;process.stdout.write(`PASS ${passed} - ${name}\n`);}
+const rect={name:'RECT-10x5',units:'Metres',insUnits:6,paths:[{id:'rect-1',type:'LWPOLYLINE',layer:'A-WALL',visible:true,points:[[0,0,0],[10,0,0],[10,5,0],[0,5,0],[0,0,0]]}]};
+test('normalization computes geometry bounds and layer inventory',()=>{const d=CAD.normalize(rect);assert.equal(d.pathCount,1);assert.equal(d.vertexCount,5);assert.deepEqual(d.bounds.min,[0,0,0]);assert.deepEqual(d.bounds.max,[10,5,0]);assert.equal(d.layerCount,1);});
+test('closed rectangle length and plan area are correct',()=>{const m=CAD.metrics(CAD.normalize(rect).paths[0]);assert.equal(m.closed,true);assert.equal(m.length,30);assert.equal(m.area,50);});
+test('audit detects duplicate vertices and keeps bounded topology scope',()=>{const d=CAD.normalize({paths:[{layer:'A',points:[[0,0,0],[1,0,0],[1,0,0],[1,1,0],[0,0,0]]}]});const a=CAD.audit(d);assert.equal(a.closedPaths,1);assert.equal(a.duplicateConsecutiveVertices,1);assert.equal(a.layerCount,1);assert.equal(a.units,'Unspecified');});
+test('audit reports self-crossing bow-tie geometry',()=>{const d=CAD.normalize({paths:[{id:'bow',layer:'CHECK',points:[[0,0,0],[2,2,0],[0,2,0],[2,0,0],[0,0,0]]}]});const a=CAD.audit(d);assert.ok(a.selfCrossings>=1);});
+test('DXF serializer emits valid ASCII sections and preserves layer/units',()=>{const x=CAD.serializeDXF(rect);assert.match(x.text,/\$ACADVER/);assert.match(x.text,/\$INSUNITS\r\n70\r\n6/);assert.match(x.text,/LWPOLYLINE/);assert.match(x.text,/A-WALL/);assert.match(x.text,/\r\nEOF\r\n$/);assert.equal(x.exported,1);});
+test('DXF LWPOLYLINE bulge is tessellated and preserves endpoint',()=>{const pts=expandBulgedPolyline([[0,0,0,1],[2,0,0,0]],false);assert.equal(pts.length,37);assert.ok(Math.abs(pts[18][0]-1)<1e-8);assert.ok(Math.abs(pts[18][1]+1)<1e-8);assert.ok(Math.abs(pts.at(-1)[0]-2)<1e-12&&Math.abs(pts.at(-1)[1])<1e-12&&Math.abs(pts.at(-1)[2])<1e-12);});
+test('DXF bulge zero remains a straight segment and closed loop closes',()=>{const straight=expandBulgedPolyline([[0,0,0,0],[3,0,0,0]],false);assert.equal(straight.length,2);assert.equal(straight[1][0],3);const loop=expandBulgedPolyline([[0,0,0,0],[2,0,0,0],[2,2,0,0]],true);assert.ok(Math.abs(loop.at(-1)[0])<1e-12&&Math.abs(loop.at(-1)[1])<1e-12);});
+test('actual ASCII DXF parser expands an LWPOLYLINE bulge',()=>{const src='0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n6\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nA\n90\n2\n70\n0\n10\n0\n20\n0\n42\n1\n10\n2\n20\n0\n0\nENDSEC\n0\nEOF\n';const d=parseDxf(src,'bulge.dxf');assert.equal(d.pathCount,1);assert.ok(d.paths[0].points.length>30);assert.ok(Math.abs(d.paths[0].points[18][1]+1)<1e-8);assert.equal(d.units,'Metres');});
+test('serializer emits 3D POLYLINE for varying Z coordinates',()=>{const d=CAD.normalize({units:'Metres',paths:[{layer:'3D',points:[[0,0,0],[1,0,2],[1,1,3]]}]});const x=CAD.serializeDXF(d);assert.match(x.text,/AcDb3dPolyline/);assert.match(x.text,/VERTEX/);});
+test('hidden layers are excluded from DXF output',()=>{const d=CAD.normalize({paths:[{layer:'visible',visible:true,points:[[0,0,0],[1,0,0]]},{layer:'hidden',visible:false,points:[[0,0,0],[2,0,0]]}]});const x=CAD.serializeDXF(d);assert.equal(x.exported,1);assert.equal(x.skipped,1);assert.match(x.text,/2\r\nLAYER/);assert.doesNotMatch(x.text.split('ENTITIES')[1],/8\r\nhidden/);});
+test('normalizer rejects non-finite coordinates',()=>{assert.throws(()=>CAD.normalize({paths:[{points:[[0,0,0],[Infinity,1,0]]}]}),/non-finite/i);});
+test('normalizer rejects over-limit path data instead of truncating',()=>{const paths=Array.from({length:CAD.MAX_PATHS||50001},(_,i)=>({points:[[i,0,0],[i+1,0,0]]}));assert.throws(()=>CAD.normalize({paths}),/exceeds/);});
+
+test('layer names are sanitized to DXF-safe identifiers',()=>{const d=CAD.normalize({paths:[{layer:'A/B:WALL',points:[[0,0,0],[1,0,0]]}]});assert.equal(d.paths[0].layer,'A_B_WALL');});
+test('bounded audit preserves full geometry totals after topology cap',()=>{const pts=Array.from({length:1803},(_,i)=>[i,0,0]);const d=CAD.normalize({units:'Metres',paths:[{layer:'LONG',points:pts},{layer:'TAIL',points:[[0,0,0],[0,3,4]]}]});const a=CAD.audit(d);assert.equal(a.analysisLimited,true);assert.equal(a.segmentCount,1803);assert.equal(a.totalLength,1807);assert.equal(a.layers.find(x=>x.layer==='TAIL').length,5);});
+test('classic POLYLINE VERTEX bulge is tessellated by the parser',()=>{const src='0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nCLASSIC\n70\n0\n0\nVERTEX\n10\n0\n20\n0\n42\n1\n0\nVERTEX\n10\n2\n20\n0\n0\nSEQEND\n0\nENDSEC\n0\nEOF\n';const d=parseDxf(src,'classic-bulge.dxf');assert.equal(d.pathCount,1);assert.ok(d.paths[0].points.length>30);assert.ok(Math.abs(d.paths[0].points[18][1]+1)<1e-8);});
+console.log(`TERRAVEX CAD GEOMETRY ENGINE v89: ${passed}/15 TESTS PASSED`);

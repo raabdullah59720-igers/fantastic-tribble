@@ -23,4 +23,6 @@ nodes.tvxAewReview.listeners.click();assert.equal(nodes.tvxAewEngStatus.textCont
 nodes.tvxAewExportSvg.listeners.click();nodes.tvxAewExportObj.listeners.click();nodes.tvxAewGenerateReport.listeners.click();nodes.tvxAewExportJson.listeners.click();nodes.tvxAewPrintReport.listeners.click();
 assert.deepEqual(downloads,['TERRAVEX-SOURCE-2D-DRAWING.svg','TERRAVEX-SOURCE-3D-WIREFRAME.obj','TERRAVEX-ENGINEERING-FINAL-REVIEW.html','TERRAVEX-ENGINEERING-PROJECT-REVIEW.json']);
 assert.equal(nodes.tvxAewReportStatus.textContent,'PRINT VIEW OPENED');
+// v89 shared CAD geometry API must return source coordinates, accept edits and restore the untouched source.
+const sourceModel=api.getGeometryDocument();assert.equal(sourceModel.paths.length,3);const editedModel=JSON.parse(JSON.stringify(sourceModel));editedModel.paths.push({id:'qa-added-line',type:'LINE',layer:'QA',visible:true,points:[[20,20,0],[25,20,0]]});api.setGeometryDocument(editedModel);assert.equal(api.getGeometryDocument().paths.length,4);api.resetGeometryDocument();assert.equal(api.getGeometryDocument().paths.length,3);
 console.log('TERRAVEX AI WORKBENCH TESTS: PASS');console.log(JSON.stringify({sourceCount:api.getState().sourceCount,geometryAvailable:api.getState().geometryAvailable,canvasStrokeCalls:drawCalls.stroke,clashMonitor:'wired',takeoffMonitor:'wired',downloads,printReport:'opened'}));

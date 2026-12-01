@@ -15,7 +15,8 @@
 <link rel="stylesheet" href="advanced-workbench.css?v=83">
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-project-workspace.css?v=71">
-<link rel="stylesheet" href="engineering-ai-workbench.css?v=88">
+<link rel="stylesheet" href="engineering-ai-workbench.css?v=89">
+<link rel="stylesheet" href="engineering-cad-geometry-engine.css?v=89">
 <link rel="stylesheet" href="engineering-project-component-studio.css?v=86">
 <link rel="stylesheet" href="engineering-intelligence-framework.css?v=86">
 <link rel="stylesheet" href="engineering-discipline-monitors.css?v=73.1">
@@ -1929,9 +1930,34 @@
   <section class="tvx-aew-monitor-grid" aria-label="Engineering monitors">
     <article class="tvx-aew-monitor tvx-aew-monitor-wide">
       <div class="tvx-aew-monitor-head"><div><span class="tvx-aew-kicker">02 / DRAWING MONITOR</span><h3>Live 2D Engineering Drawing</h3></div><span id="tvxAew2dStatus" class="tvx-aew-status">WAITING</span></div>
-      <div class="tvx-aew-viewbar"><span id="tvxAew2dMeta">No supported geometry loaded</span><div><button class="btn" id="tvxAew2dFit" type="button">FIT</button><button class="btn" id="tvxAewExportSvg" type="button">EXPORT SVG</button></div></div>
-      <div class="tvx-aew-canvas-wrap"><canvas id="tvxAew2dCanvas" aria-label="Source-derived 2D engineering drawing"></canvas><div id="tvxAew2dEmpty" class="tvx-aew-canvas-empty">2D MONITOR READY<br><small>Upload an ASCII DXF with supported entities.</small></div></div>
-      <div class="tvx-aew-viewfoot" id="tvxAew2dFoot">The drawing will be rendered from parsed source coordinates; no missing geometry will be fabricated.</div>
+      <div class="tvx-aew-viewbar"><span id="tvxAew2dMeta">No supported geometry loaded</span><div><button class="btn" id="tvxAew2dFit" type="button">LEGACY FIT</button><button class="btn" id="tvxAewExportSvg" type="button">EXPORT SVG</button></div></div>
+      <div class="tvx-cad-toolbar" id="tvxCadToolbar" role="toolbar" aria-label="2D CAD geometry tools">
+        <button class="btn active" type="button" data-cad-tool="select" title="Select an entity">SELECT</button>
+        <button class="btn" type="button" data-cad-tool="measure" title="Measure point-to-point distance">MEASURE</button>
+        <button class="btn" type="button" data-cad-tool="line" title="Draw a line">LINE</button>
+        <button class="btn" type="button" data-cad-tool="polyline" title="Click vertices; Enter or double-click to finish">POLYLINE</button>
+        <button class="btn" type="button" data-cad-tool="rectangle" title="Draw a rectangle">RECTANGLE</button>
+        <button class="btn" type="button" data-cad-tool="circle" title="Draw a circle from center and radius point">CIRCLE</button>
+        <button class="btn" type="button" data-cad-tool="vertex" title="Select a vertex, then click its new location">MOVE VERTEX</button>
+        <button class="btn" id="tvxCadFinishPolyline" type="button">FINISH PLINE</button>
+      </div>
+      <div class="tvx-cad-layout">
+        <div class="tvx-aew-canvas-wrap tvx-cad-canvas-wrap"><canvas id="tvxAew2dCanvas" aria-label="Editable 2D engineering CAD drawing"></canvas><div id="tvxAew2dEmpty" class="tvx-aew-canvas-empty">2D CAD STUDIO READY<br><small>Upload a supported ASCII DXF to edit source-derived geometry.</small></div></div>
+        <aside class="tvx-cad-side" aria-label="CAD layer and entity inspector">
+          <div class="tvx-cad-side-head"><b>LAYER MANAGER</b><span id="tvxCadLayerCount">0 LAYERS</span></div>
+          <label class="tvx-cad-field">Active drawing layer<select id="tvxCadActiveLayer"><option value="0">0</option></select></label>
+          <div id="tvxCadLayers" class="tvx-cad-layers"><div class="tvx-cad-empty">No layers loaded.</div></div>
+          <div class="tvx-cad-side-head"><b>ENTITY INSPECTOR</b><span id="tvxCadSelection">NO SELECTION</span></div>
+          <div id="tvxCadInspector" class="tvx-cad-inspector"><div class="tvx-cad-empty">Select a path in the drawing to inspect its geometry.</div></div>
+        </aside>
+      </div>
+      <div class="tvx-cad-actionbar">
+        <span id="tvxCadCoordinates">X — · Y — · Z 0.000</span><label class="tvx-cad-plane">WORKING PLANE Z <input id="tvxCadPlaneZ" type="number" step="any" value="0"></label>
+        <div><button class="btn" id="tvxCadUndo" type="button" disabled>UNDO</button><button class="btn" id="tvxCadRedo" type="button" disabled>REDO</button><button class="btn" id="tvxCadDelete" type="button" disabled>DELETE</button><button class="btn" id="tvxCadSnap" type="button" aria-pressed="true">SNAP ON</button><button class="btn active" id="tvxCadGrid" type="button" aria-pressed="true">GRID ON</button><button class="btn" id="tvxCadFit" type="button">ZOOM FIT</button><button class="btn" id="tvxCadExportDxf" type="button">EXPORT DXF</button><button class="btn" id="tvxCadResetSource" type="button">RESET SOURCE</button></div>
+      </div>
+      <div class="tvx-cad-audit-box"><div class="tvx-cad-side-head"><b>GEOMETRY HEALTH &amp; TOPOLOGY AUDIT</b><button class="btn" id="tvxCadAuditRun" type="button">RUN AUDIT</button></div><div id="tvxCadAudit" class="tvx-cad-audit"><div class="tvx-cad-empty">Geometry audit awaits a parsed drawing.</div></div></div>
+      <div class="tvx-aew-viewfoot" id="tvxAew2dFoot">The editor uses a session-level geometry model. Drawn and modified paths synchronize with the 3D monitor; source files remain unchanged until exported.</div>
+      <span id="tvxCadStatus" class="tvx-cad-status">CAD ENGINE INITIALIZING</span>
     </article>
     <article class="tvx-aew-monitor tvx-aew-monitor-wide">
       <div class="tvx-aew-monitor-head"><div><span class="tvx-aew-kicker">03 / MODEL MONITOR</span><h3>Interactive 3D Geometry View</h3></div><span id="tvxAew3dStatus" class="tvx-aew-status">WAITING</span></div>
@@ -1972,7 +1998,7 @@
 <div class="footer"><span>© 2026 TERRAVEX APEX · Source code: Apache-2.0 (see LICENSE)</span><span>Earth Intelligence • Disaster Operations • IGERS Energy Systems</span><span><a href="#page-legal" data-goto="legal">Terms</a> · <a href="#page-legal" data-goto="legal">Privacy</a> · <a href="#page-legal" data-goto="legal">Copyright</a> · <a href="#page-legal" data-goto="legal">Policies</a></span><span id="footerStatus">Ready for local interaction</span></div>
 </div></main></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="external-library-loader.js?v=54" defer></script>
-<script src="app.js?v=73.1" defer></script>
+<script src="app.js?v=89" defer></script>
 <script src="earth-systems-upgrade.js?v=53" defer></script>
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
@@ -1981,8 +2007,9 @@
 <script src="engineering-depth-system.js?v=86" defer></script>
 <script src="site-assessment-report.js?v=86" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
-<script src="engineering-project-workspace.js?v=88" defer></script>
-<script src="engineering-ai-workbench.js?v=88" defer></script>
+<script src="engineering-project-workspace.js?v=89" defer></script>
+<script src="engineering-ai-workbench.js?v=89" defer></script>
+<script src="engineering-cad-geometry-engine.js?v=89" defer></script>
 <script src="engineering-discipline-monitors.js?v=73.1" defer></script>
 <script src="engineering-solver-core.js?v=71" defer></script>
 <script src="legal-center.js?v=72" defer></script>

@@ -21,6 +21,15 @@ function fileType(ext){return ({dxf:'CAD drawing',dwg:'Native CAD source',ifc:'B
 function iconFor(ext){return ({dxf:'📐',dwg:'📐',ifc:'🏢',pdf:'📕',docx:'📝',xlsx:'📊',xls:'📊',csv:'▤',html:'🌐',htm:'🌐',svg:'🧭',json:'{ }',png:'🖼',jpg:'🖼',jpeg:'🖼',webp:'🖼',txt:'≡',xml:'⌘',rvt:'🏗',rfa:'🧩',zip:'🗜'})[ext]||'📄';}
 function safeDownload(name,content,type='text/plain;charset=utf-8'){const blob=content instanceof Blob?content:new Blob([content],{type});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
 async function hashFile(file){try{if(!crypto?.subtle)return 'not available in this browser context';const h=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch{return 'hash unavailable';}}
+function expandBulgedPolyline(vertices,closed){
+ const verts=Array.isArray(vertices)?vertices:[];if(!verts.length)return [];const out=[[verts[0][0],verts[0][1],verts[0][2]||0]],segments=closed?verts.length:Math.max(0,verts.length-1);
+ for(let i=0;i<segments;i++){const a=verts[i],b=verts[(i+1)%verts.length],bulge=Number(a[3]||0),dx=b[0]-a[0],dy=b[1]-a[1],chord=Math.hypot(dx,dy);
+  if(!Number.isFinite(bulge)||Math.abs(bulge)<1e-10||chord<1e-10){out.push([b[0],b[1],b[2]||0]);continue;}
+  const theta=4*Math.atan(bulge),radius=chord*(1+bulge*bulge)/(4*Math.abs(bulge)),offset=chord*(1-bulge*bulge)/(4*bulge),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=-dy/chord,ny=dx/chord,cx=mx+nx*offset,cy=my+ny*offset,start=Math.atan2(a[1]-cy,a[0]-cx),steps=Math.max(2,Math.min(128,Math.ceil(Math.abs(theta)/(Math.PI/36))));
+  for(let j=1;j<=steps;j++){if(j===steps){out.push([b[0],b[1],b[2]||0]);continue;}const t=j/steps,ang=start+theta*t;out.push([cx+radius*Math.cos(ang),cy+radius*Math.sin(ang),(a[2]||0)+((b[2]||0)-(a[2]||0))*t]);}
+ }
+ return out;
+}
 function parseDxf(text,name){
  const src=String(text||'').replace(/\r/g,'').split('\n');if(src.length<10)throw new Error('DXF text is too short or not a readable ASCII DXF.');
  const pairs=[];for(let i=0;i+1<src.length;i+=2){const c=Number(src[i].trim());if(Number.isFinite(c))pairs.push([c,src[i+1].trim()]);}
@@ -30,15 +39,15 @@ function parseDxf(text,name){
   if(inHeader&&c===9&&v==='$INSUNITS'){const u=pairs[i+1];if(u&&u[0]===70)insUnits=Number(u[1]);}
   if(!inEntities)continue;if(c===0){if(cur)rawEntities.push(cur);cur={type:v,groups:[]};}else if(cur)cur.groups.push([c,v]);
  }
- if(cur)rawEntities.push(cur);const entities=[];for(let i=0;i<rawEntities.length;i++){const e=rawEntities[i];if(e.type==='POLYLINE'){const vertices=[];let j=i+1;for(;j<rawEntities.length&&rawEntities[j].type==='VERTEX';j++){const g=rawEntities[j].groups;const q=c=>{const v=g.find(x=>x[0]===c);return v?Number(v[1]):0;};vertices.push([q(10),q(20),q(30)]);}entities.push({...e,vertices});if(rawEntities[j]?.type==='SEQEND')i=j;else i=j-1;}else if(e.type!=='VERTEX'&&e.type!=='SEQEND')entities.push(e);}
+ if(cur)rawEntities.push(cur);const entities=[];for(let i=0;i<rawEntities.length;i++){const e=rawEntities[i];if(e.type==='POLYLINE'){const vertices=[];let j=i+1;for(;j<rawEntities.length&&rawEntities[j].type==='VERTEX';j++){const g=rawEntities[j].groups;const q=c=>{const v=g.find(x=>x[0]===c);return v?Number(v[1]):0;};vertices.push([q(10),q(20),q(30),q(42)]);}entities.push({...e,vertices});if(rawEntities[j]?.type==='SEQEND')i=j;else i=j-1;}else if(e.type!=='VERTEX'&&e.type!=='SEQEND')entities.push(e);}
  const paths=[];const counts={};let inserts=0,unsupported=0,annotations=0;
  const val=(gs,code,def=0)=>{const q=gs.find(x=>x[0]===code);return q?Number(q[1]):def;};
  for(const e of entities){counts[e.type]=(counts[e.type]||0)+1;const g=e.groups,layer=(g.find(x=>x[0]===8)||[])[1]||'0';let pts=[];
   if(e.type==='LINE'){pts=[[val(g,10),val(g,20),val(g,30)],[val(g,11),val(g,21),val(g,31)]];}
   else if(e.type==='POINT'){pts=[[val(g,10),val(g,20),val(g,30)]];}
-  else if(e.type==='LWPOLYLINE'){let q=null;for(const [c,v] of g){if(c===10){if(q)pts.push(q);q=[Number(v),0,val(g,38),];}else if(c===20&&q)q[1]=Number(v);else if(c===30&&q)q[2]=Number(v);}if(q)pts.push(q);const flag=val(g,70,0);if((flag&1)&&pts.length>2)pts.push(pts[0]);}
+  else if(e.type==='LWPOLYLINE'){const verts=[];let q=null;for(const [c,v] of g){if(c===10){if(q)verts.push(q);q=[Number(v),0,val(g,38),0];}else if(c===20&&q)q[1]=Number(v);else if(c===42&&q)q[3]=Number(v);}if(q)verts.push(q);const flag=val(g,70,0);pts=expandBulgedPolyline(verts,!!(flag&1));}
   else if(e.type==='CIRCLE'||e.type==='ARC'){const cx=val(g,10),cy=val(g,20),cz=val(g,30),r=val(g,40);let a0=0,a1=360;if(e.type==='ARC'){a0=val(g,50);a1=val(g,51);if(a1<a0)a1+=360;}const n=Math.max(16,Math.min(96,Math.ceil((a1-a0)/6)));for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a),cz]);}}
-  else if(e.type==='POLYLINE'){pts=e.vertices||[];const flag=val(g,70,0);if((flag&1)&&pts.length>2)pts.push(pts[0]);}
+  else if(e.type==='POLYLINE'){const flag=val(g,70,0);pts=expandBulgedPolyline(e.vertices||[],!!(flag&1));}
   else if(e.type==='3DFACE'||e.type==='SOLID'){for(const [x,y,z] of [[10,20,30],[11,21,31],[12,22,32],[13,23,33]]){const xx=val(g,x,NaN),yy=val(g,y,NaN),zz=val(g,z,0);if(Number.isFinite(xx)&&Number.isFinite(yy))pts.push([xx,yy,zz]);}if(pts.length>2)pts.push(pts[0]);}
   else if(e.type==='INSERT')inserts++;
   else if(['TEXT','MTEXT','DIMENSION','ATTRIB','ATTDEF','HATCH','ELLIPSE','SPLINE','MLINE','LEADER','MLEADER'].includes(e.type))annotations++;

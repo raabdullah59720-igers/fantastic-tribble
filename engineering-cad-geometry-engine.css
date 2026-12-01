@@ -1,0 +1,47 @@
+/* TERRAVEX v89 — CAD Geometry Studio controls */
+.tvx-cad-toolbar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;padding:8px;border:1px solid rgba(105,153,183,.2);border-radius:9px;background:rgba(5,18,31,.82)}
+.tvx-cad-toolbar .btn,.tvx-cad-actionbar .btn,.tvx-cad-audit-box .btn{font-size:9px;letter-spacing:.04em;padding:6px 9px;min-height:28px}
+.tvx-cad-toolbar .btn.active,.tvx-cad-actionbar .btn.active{border-color:rgba(87,191,219,.68);background:rgba(44,120,151,.25);color:#c8f2ff;box-shadow:inset 0 0 0 1px rgba(87,191,219,.12)}
+.tvx-cad-layout{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:9px;align-items:stretch}
+.tvx-cad-canvas-wrap{height:455px;min-height:330px}
+.tvx-cad-canvas-wrap canvas{cursor:crosshair}
+.tvx-cad-side{min-width:0;max-height:455px;overflow:auto;padding:10px;border:1px solid rgba(105,153,183,.2);border-radius:10px;background:rgba(5,17,29,.72)}
+.tvx-cad-side-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;color:#b7d2e2;font-size:9px;letter-spacing:.1em;font-weight:800}
+.tvx-cad-side-head span{font-size:8px;color:#7796aa;letter-spacing:.04em;font-weight:600;text-align:right}
+.tvx-cad-field{display:flex;flex-direction:column;gap:5px;margin-bottom:9px;color:#8faabc;font-size:9px}
+.tvx-cad-field select,.tvx-cad-rename input{width:100%;min-width:0;padding:7px 8px;border:1px solid rgba(130,174,198,.24);border-radius:7px;background:#071a2b;color:#dcebf4;font:10px Arial,sans-serif}
+.tvx-cad-layers{display:grid;gap:4px;max-height:150px;overflow:auto;margin-bottom:13px}
+.tvx-cad-layer{display:grid;grid-template-columns:14px 9px minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 6px;border:1px solid rgba(130,174,198,.1);border-radius:6px;background:rgba(255,255,255,.025);color:#bed1dc;font-size:9px;cursor:pointer}
+.tvx-cad-layer input{width:12px;height:12px;margin:0;accent-color:#62c6d8}
+.tvx-cad-layer i{width:7px;height:7px;border-radius:50%;background:var(--layer-col,#7ebbd3)}
+.tvx-cad-layer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvx-cad-layer small{color:#7895a8;font-size:8px}
+.tvx-cad-inspector{display:grid;gap:5px;color:#a8becd;font-size:9px}
+.tvx-cad-ins-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid rgba(126,165,190,.1)}
+.tvx-cad-ins-row span{color:#859fb2}.tvx-cad-ins-row b{color:#d3e2eb;text-align:right;overflow-wrap:anywhere;font-weight:700}
+.tvx-cad-rename{display:flex;flex-direction:column;gap:5px;margin-top:8px;color:#91a9ba;font-size:9px}
+.tvx-cad-rename input{margin-top:1px}
+.tvx-cad-inspector .btn{font-size:8px;padding:6px 8px;margin-top:4px}
+.tvx-cad-vertex-list{margin-top:7px;padding-top:7px;border-top:1px solid rgba(126,165,190,.14);color:#8fa8bb;font:8px/1.7 ui-monospace,monospace}
+.tvx-cad-vertex-list b{display:block;color:#b5cfde;font:800 8px Arial,sans-serif;letter-spacing:.08em;margin-bottom:4px}
+.tvx-cad-actionbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px;border:1px solid rgba(105,153,183,.18);border-radius:8px;background:rgba(5,18,31,.72)}
+.tvx-cad-actionbar>span{color:#91b7c9;font:9px ui-monospace,monospace;min-width:150px}
+.tvx-cad-actionbar>div{display:flex;flex-wrap:wrap;gap:5px}
+.tvx-cad-actionbar .btn:disabled{opacity:.38;cursor:not-allowed}
+.tvx-cad-audit-box{margin-top:10px;padding:10px;border:1px solid rgba(105,153,183,.2);border-radius:9px;background:rgba(5,17,29,.66)}
+.tvx-cad-audit-box .tvx-cad-side-head{margin-bottom:7px}
+.tvx-cad-audit{color:#a8becd;font-size:9px}
+.tvx-cad-audit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:5px 0 8px}
+.tvx-cad-audit-grid>div{padding:8px 6px;border:1px solid rgba(126,165,190,.14);border-radius:7px;background:rgba(255,255,255,.025);text-align:center}
+.tvx-cad-audit-grid b{display:block;color:#d9edf5;font-size:16px;line-height:1.2}
+.tvx-cad-audit-grid small{display:block;margin-top:3px;color:#7f9bad;font-size:7px;letter-spacing:.08em}
+.tvx-cad-note{margin:8px 0;padding:7px 8px;border-left:2px solid #d1a04c;background:rgba(156,111,39,.08);color:#c6b58f;font-size:8px;line-height:1.5}
+.tvx-cad-status{display:block;margin-top:7px;color:#8eabba;font:800 8px/1.5 ui-monospace,monospace;letter-spacing:.06em;overflow-wrap:anywhere}
+.tvx-cad-status.good{color:#91e3c4}.tvx-cad-status.warn{color:#f2d39a}.tvx-cad-status.bad{color:#ffb2b2}
+.tvx-cad-empty{padding:10px;text-align:center;border:1px dashed rgba(126,165,190,.16);border-radius:7px;color:#7894a7;font-size:8px;line-height:1.5}
+@media(max-width:1050px){.tvx-cad-layout{grid-template-columns:minmax(0,1fr) 190px}.tvx-cad-canvas-wrap{height:400px}.tvx-cad-side{max-height:400px}}
+@media(max-width:760px){.tvx-cad-layout{grid-template-columns:1fr}.tvx-cad-canvas-wrap{height:330px;min-height:270px}.tvx-cad-side{max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}.tvx-cad-side-head{grid-column:1/-1}.tvx-cad-layers{max-height:125px}.tvx-cad-inspector{max-height:210px;overflow:auto}}
+@media(max-width:520px){.tvx-cad-side{display:block}.tvx-cad-toolbar .btn{flex:1 1 calc(33.333% - 5px)}.tvx-cad-actionbar>span{width:100%}.tvx-cad-actionbar>div{width:100%}.tvx-cad-actionbar .btn{flex:1 1 calc(33.333% - 5px)}.tvx-cad-audit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.tvx-cad-plane{display:flex;align-items:center;gap:5px;color:#88a7ba;font-size:8px;font-weight:800;letter-spacing:.06em}.tvx-cad-plane input{width:88px;min-width:0;padding:5px 6px;border:1px solid rgba(130,174,198,.25);border-radius:6px;background:#071a2b;color:#dcebf4;font:9px ui-monospace,monospace}
+@media(max-width:520px){.tvx-cad-plane{width:100%;justify-content:flex-end}.tvx-cad-plane input{flex:0 0 105px}}
