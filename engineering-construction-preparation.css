@@ -1,0 +1,25 @@
+/* TERRAVEX v87 — Engineering Construction Preparation control deck */
+.tvx-aecp-shell{margin:14px 0 16px;padding:18px;border:1px solid #24516a;border-radius:16px;background:linear-gradient(145deg,#0a1c2b,#07121e 70%);box-shadow:0 12px 36px #0003;min-width:0}
+.tvx-aecp-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.tvx-aecp-kicker{font-size:9px;letter-spacing:1.7px;font-weight:900;color:#56d8e8}
+.tvx-aecp-heading h3{margin:7px 0 6px;font-size:clamp(15px,1.8vw,21px);line-height:1.35;color:#e4f4ff;letter-spacing:.35px}
+.tvx-aecp-heading p{margin:0;max-width:850px;color:#91aabd;font-size:11px;line-height:1.6}
+.tvx-aecp-live{flex:0 0 auto;border:1px solid #2b5b70;border-radius:99px;padding:7px 10px;color:#9de9ee;background:#0b2634;font-size:9px;font-weight:900;letter-spacing:.6px}
+.tvx-aecp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.tvx-aecp-actions .btn{font-size:10px;min-height:34px}
+.tvx-aecp-flow{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:16px 0;padding:11px 12px;border:1px solid #18394f;border-radius:11px;background:#06131f;overflow-x:auto}
+.tvx-aecp-flow>div{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tvx-aecp-flow b{display:grid;place-items:center;width:23px;height:23px;border:1px solid #28617a;border-radius:7px;background:#0b2b3c;color:#75e4ee;font-size:9px}
+.tvx-aecp-flow span{color:#b8cbd8;font-size:9px;font-weight:900;letter-spacing:.7px}
+.tvx-aecp-flow>i{font-style:normal;color:#4d7a91;font-size:17px}
+.tvx-aecp-monitors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.tvx-aecp-monitor{min-width:0;min-height:112px;padding:11px;border:1px solid #1a3a50;border-radius:10px;background:linear-gradient(145deg,#0a1b2a,#081521)}
+.tvx-aecp-monitor-top{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#80a6bd;font-size:8px;font-weight:900;letter-spacing:.65px}
+.tvx-aecp-monitor-top b{color:#b5c6d1;font-size:8px;text-align:right}
+.tvx-aecp-monitor-top b.good{color:#8ee6c6}.tvx-aecp-monitor-top b.warn{color:#ffd28b}.tvx-aecp-monitor-top b.blocked{color:#ff9cae}
+.tvx-aecp-monitor>strong{display:block;margin-top:12px;color:#e0f2ff;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.tvx-aecp-monitor>small{display:block;margin-top:6px;color:#7895a9;font-size:9px;line-height:1.5}
+.tvx-aecp-monitor-output{border-color:#245b70;background:linear-gradient(145deg,#0c2836,#081521)}
+.tvx-aecp-note{margin-top:11px;padding:10px 12px;border:1px solid #25465b;border-radius:9px;background:#071521;color:#91aabd;font-size:10px;line-height:1.55}
+@media(max-width:1050px){.tvx-aecp-monitors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tvx-aecp-shell{padding:12px}.tvx-aecp-heading{display:block}.tvx-aecp-live{display:inline-block;margin-top:10px}.tvx-aecp-monitors{grid-template-columns:1fr}.tvx-aecp-flow{justify-content:flex-start}.tvx-aecp-actions .btn{flex:1 1 145px}}
