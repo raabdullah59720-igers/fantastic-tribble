@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict');
+const V90=require('./engineering-solid-model-engine-v90.js');
+let n=0;function test(name,fn){fn();n++;console.log(`PASS ${n} - ${name}`);}
+const rectangle={id:'path-rect',type:'LWPOLYLINE',layer:'A-WALL',visible:true,points:[[0,0,2],[10,0,2],[10,5,2],[0,5,2],[0,0,2]]};
+test('triangulates a convex rectangle into two faces',()=>{const t=V90.triangulatePolygon(rectangle.points.slice(0,-1));assert.equal(t.length,2);});
+test('creates a rectangular prism with correct mesh counts and volume',()=>{const s=V90.buildPrism(rectangle,3,{id:'s1'});assert.equal(s.vertices.length,8);assert.equal(s.faces.length,8);assert.equal(s.baseArea,50);assert.equal(s.volume,150);assert.equal(s.height,3);assert.equal(s.sourcePathId,'path-rect');});
+test('triangulates a concave L-shaped polygon',()=>{const p={...rectangle,points:[[0,0,0],[4,0,0],[4,1,0],[1,1,0],[1,4,0],[0,4,0],[0,0,0]]};const s=V90.buildPrism(p,2);assert.equal(s.baseArea,7);assert.equal(s.volume,14);assert.equal(s.vertices.length,12);});
+test('rejects open polylines',()=>{assert.throws(()=>V90.buildPrism({...rectangle,points:rectangle.points.slice(0,-1)},3),/closed/i);});
+test('rejects non-planar outlines',()=>{const p={...rectangle,points:[[0,0,0],[10,0,0],[10,5,1],[0,5,1],[0,0,0]]};assert.throws(()=>V90.buildPrism(p,3),/planar/i);});
+test('rejects self-intersecting bow-tie boundaries',()=>{const p={id:'bow',layer:'x',points:[[0,0,0],[2,2,0],[0,2,0],[2,0,0],[0,0,0]]};assert.throws(()=>V90.buildPrism(p,2),/self-intersects/i);});
+test('rejects non-positive extrusion heights',()=>{assert.throws(()=>V90.buildPrism(rectangle,0),/positive/i);assert.throws(()=>V90.buildPrism(rectangle,-3),/positive/i);});
+test('regenerates solids from the edited linked 2D path',()=>{const s=V90.buildPrism(rectangle,3,{id:'s1'});const model={paths:[{...rectangle,points:[[0,0,2],[20,0,2],[20,5,2],[0,5,2],[0,0,2]]}],solids:[s]};const next=V90.regenerateSolids(model);assert.equal(next[0].status,'CURRENT');assert.equal(next[0].baseArea,100);assert.equal(next[0].volume,300);});
+test('marks solids stale when their source outline becomes invalid',()=>{const s=V90.buildPrism(rectangle,3,{id:'s1'});const model={paths:[{...rectangle,points:[[0,0,2],[10,0,2],[10,5,2],[0,5,2]]}],solids:[s]};const next=V90.regenerateSolids(model);assert.match(next[0].status,/STALE/);});
+test('clips a mesh face to the upper section half-space',()=>{const poly=[[0,0,0],[1,0,2],[1,1,2],[0,1,0]];const clip=V90.clipPolygonZ(poly,1,'above');assert.ok(clip.length>=3);assert.ok(clip.every(p=>p[2]>=1-1e-9));});
+test('clips a mesh face to the lower section half-space',()=>{const poly=[[0,0,0],[1,0,2],[1,1,2],[0,1,0]];const clip=V90.clipPolygonZ(poly,1,'below');assert.ok(clip.length>=3);assert.ok(clip.every(p=>p[2]<=1+1e-9));});
+test('exports indexed mesh faces as Wavefront OBJ',()=>{const s=V90.buildPrism(rectangle,3,{id:'s1'});const obj=V90.serializeOBJ([s]);assert.match(obj,/^# TERRAVEX v90/m);assert.match(obj,/^v 0\.00000000000 0\.00000000000 2\.00000000000/m);assert.match(obj,/^f /m);assert.match(obj,/o A-WALL/m);});
+test('excludes stale solids from OBJ export',()=>{const s=V90.buildPrism(rectangle,3,{id:'s1'});s.status='STALE';const obj=V90.serializeOBJ([s]);assert.doesNotMatch(obj,/^v /m);});
+test('preserves path linkage and drawing-unit metadata',()=>{const s=V90.buildPrism(rectangle,3,{units:'Metres'});assert.equal(s.sourcePathId,'path-rect');assert.equal(s.units,'Metres');assert.equal(s.modelType,'PRISM_FROM_CLOSED_PLANAR_POLYLINE');});
+console.log(`TERRAVEX V90 SOLID MODEL ENGINE: ${n}/14 TESTS PASSED`);

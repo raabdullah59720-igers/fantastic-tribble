@@ -1,0 +1,26 @@
+/* TERRAVEX v90 — 3D solid modeling and synchronization controls */
+.tvx-v90-controls{margin:8px 0 10px;padding:10px;border:1px solid rgba(95,166,199,.25);border-radius:10px;background:linear-gradient(135deg,rgba(9,31,49,.97),rgba(7,21,36,.96));color:#d9e9f2}
+.tvx-v90-control-row{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-bottom:9px}
+.tvx-v90-control-row>label:not(.tvx-v90-check){display:flex;flex-direction:column;gap:4px;min-width:145px;color:#98b5c8;font-size:9px;font-weight:700;letter-spacing:.04em}
+.tvx-v90-control-row input[type=number],.tvx-v90-control-row select{width:100%;min-width:90px;padding:7px 8px;border:1px solid rgba(130,174,198,.25);border-radius:7px;background:#071a2b;color:#e4f1f7;font:10px Arial,sans-serif}
+.tvx-v90-control-row>label:first-child{flex:1 1 240px}.tvx-v90-control-row>label:nth-child(2){flex:0 1 150px}
+.tvx-v90-control-row .btn{font-size:9px;min-height:31px;padding:7px 11px}
+.tvx-v90-units{color:#6f99ad;font-weight:500;letter-spacing:0;text-transform:none}
+.tvx-v90-view-row{align-items:center;padding:8px 0;border-top:1px solid rgba(126,165,190,.12);border-bottom:1px solid rgba(126,165,190,.12)}
+.tvx-v90-view-row>label:not(.tvx-v90-check){min-width:105px;flex:0 1 145px}
+.tvx-v90-check{display:flex;align-items:center;gap:6px;color:#9db6c6;font-size:8px;font-weight:800;letter-spacing:.07em;white-space:nowrap}
+.tvx-v90-check input{accent-color:#53b8c8}
+.tvx-v90-object-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:9px;align-items:start;margin:8px 0}
+.tvx-v90-object-row>div:first-child{display:flex;flex-direction:column;gap:4px;padding-top:5px}.tvx-v90-object-row>div:first-child b{font-size:9px;letter-spacing:.1em;color:#b9d6e4}.tvx-v90-object-row>div:first-child span{font-size:8px;line-height:1.4;color:#7996a9}
+.tvx-v90-objects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:140px;overflow:auto}
+.tvx-v90-object{min-width:0;padding:7px 9px;border:1px solid rgba(126,165,190,.17);border-radius:7px;background:rgba(255,255,255,.025);color:#c9dbe5;text-align:left;cursor:pointer}
+.tvx-v90-object:hover,.tvx-v90-object.active{border-color:rgba(98,199,221,.65);background:rgba(44,120,151,.2)}
+.tvx-v90-object.stale{border-color:rgba(218,164,82,.36);background:rgba(140,91,25,.09)}
+.tvx-v90-object b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}.tvx-v90-object small{display:block;margin-top:3px;color:#87a4b6;font-size:8px;line-height:1.4;overflow-wrap:anywhere}
+.tvx-v90-empty{display:block;padding:10px;border:1px dashed rgba(126,165,190,.18);border-radius:7px;color:#7e9aab;font-size:8px;line-height:1.5}
+.tvx-v90-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;padding-top:7px;border-top:1px solid rgba(126,165,190,.12)}
+.tvx-v90-foot>span:first-child{color:#93b6c8;font:8px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.tvx-v90-status{color:#9ab2c2;font:800 8px/1.5 ui-monospace,monospace;letter-spacing:.06em}.tvx-v90-status.good{color:#91e3c4}.tvx-v90-status.warn{color:#f2d39a}.tvx-v90-status.bad{color:#ffb2b2}
+.tvx-v90-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tvx-v90-actions .btn{font-size:8px;padding:6px 9px}
+@media(max-width:720px){.tvx-v90-object-row{grid-template-columns:1fr}.tvx-v90-objects{grid-template-columns:1fr}.tvx-v90-control-row>label:first-child{flex-basis:100%}.tvx-v90-foot{flex-direction:column}}
+@media(max-width:480px){.tvx-v90-control-row>label:not(.tvx-v90-check){flex:1 1 100%;min-width:0}.tvx-v90-control-row .btn{flex:1 1 100%}.tvx-v90-view-row{align-items:flex-start}.tvx-v90-view-row>label:not(.tvx-v90-check){flex:1 1 100%}}
