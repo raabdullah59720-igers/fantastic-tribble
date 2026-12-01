@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path');
+const projectRoot=path.resolve(process.env.TERRAVEX_ROOT||process.cwd());
+const V92=require(path.join(projectRoot,'engineering-structural-analysis-engine-v92.js'));
+const V93=require(path.join(__dirname,'engineering-boq-bbs-construction-docs-v93.js'));
+const model=V92.defaultDemo(),analysis=V92.analyze(model),takeoff=V93.buildFrameTakeoff(model);
+assert.equal(analysis.results.length,3);
+assert.equal(takeoff.rows.length,2);
+assert.ok(Math.abs(takeoff.rows.find(x=>x.unit==='m').quantity-6)<1e-10);
+assert.ok(Math.abs(takeoff.rows.find(x=>x.unit==='m³').quantity-.06)<1e-10);
+const combined=V93.makeReportData({project:{name:'v92 integration verification',currency:'BDT'},model:V93.summarizeModel(model,analysis),analysis:{results:analysis.results.map(x=>({combo:x.combo,name:x.combo.name,maxMomentKNm:x.maxMomentKNm.value,maxShearKN:x.maxShearKN.value,maxDeflectionM:x.maxDeflectionM.value,maxStressMPa:x.maxElasticStressMPa.value}))},boq:takeoff.rows,bbs:[{mark:'B1',diameterMm:16,quantity:4,cutLengthMm:6000,densityKgM3:7850}],methodStatement:{activity:'Example only'},itp:[]});
+const report=V93.reportHtml(combined);
+assert.ok(report.includes('v92 integration verification'));
+assert.ok(report.includes('1.0D'));
+assert.ok(report.includes('45.0000'));
+assert.ok(report.includes('B1'));
+console.log('TERRAVEX v93 / v92 INTEGRATION: PASS — model take-off and analysis summary are consolidated into the construction report');
