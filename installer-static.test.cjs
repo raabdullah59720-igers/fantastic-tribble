@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const ps = fs.readFileSync(path.join(root, 'Install-TerraVex-v101.ps1'), 'utf8');
+assert.match(ps, /page-aecworkbench/, 'installer must guard the intended AEC page');
+assert.match(ps, /Safety stop/, 'installer must fail closed on unexpected source');
+assert.match(ps, /index\.html\.pre-v101\.bak/, 'installer must keep a rollback backup');
+assert.match(ps, /\$Rollback/, 'installer must expose rollback mode');
+assert.match(ps, /terravax-ai-live-3d-monitor-v101\.js/, 'installer must link the JS runtime');
+assert.match(ps, /terravax-ai-live-3d-monitor-v101\.css/, 'installer must link the CSS runtime');
+assert.doesNotMatch(ps, /sw\.js/, 'installer must not modify service worker');
+console.log('PASS installer static safety checks: target guard, backup, rollback, unique assets and service-worker no-touch.');

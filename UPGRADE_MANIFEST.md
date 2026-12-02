@@ -1,33 +1,37 @@
-# TERRAVEX v87 — Upgrade Manifest
+# v101 Upgrade Manifest
 
-## Target baseline
-- User-uploaded source archive: `fantastic-tribble-main (14).zip`
-- Source archive SHA-256: `7adabf879c399b90f31c6656e08788c788712cce1a0cc7d61086f2b2ab26b84f`
-- Observed application shell cache before upgrade: `terravex-apex-shell-v86-engineering-intelligence`
-- Upgrade release: `TERRAVEX v87 — Engineering Construction Preparation Control Deck`
+Release: `TERRAVEX_V101_AI_ASSISTED_ENGINEERING_LIVE_3D_MONITOR_PATCH_ONLY`
+Target: TerraVex AEC workbench page `#page-aecworkbench`.
 
-## Delivery scope
-This is a **patch-only** package. It is not a complete TerraVex application archive.
+## Added files
+- `terravax-ai-live-3d-monitor-v101.js` — monitor UI, API adapters, geometry normalization, canvas visualizer, report/export actions.
+- `terravax-ai-live-3d-monitor-v101.css` — responsive dark engineering monitor styling.
+- `Install-TerraVex-v101.ps1` — guarded install / rollback script.
+- `START_HERE_BN_EN.md` — bilingual installation and capability guide.
+- `QA_AND_REGRESSION_REPORT.md` — checks and limits.
+- `tests/v101-monitor.test.cjs` — Node VM integration test.
 
-| Relative path | Action | Purpose |
-|---|---|---|
-| `index.html` | REPLACE | Rebrands the existing independent Engineering Project Workspace as the AI Engineering Workbench; loads the new stylesheet and module. Existing page IDs and existing upload/2D/3D controls are preserved. |
-| `sw.js` | REPLACE | Bumps the PWA shell cache to v87 and precaches the two new runtime assets. |
-| `engineering-construction-preparation.css` | ADD | Responsive styling for the new control deck and seven monitor cards. |
-| `engineering-construction-preparation.js` | ADD | Adds workflow controls, source-based monitor statuses, HTML review report, browser print/PDF workflow and JSON manifest export. Reuses existing workspace APIs. |
-| `test-engineering-construction-preparation.cjs` | ADD | Focused static integration contract test (9 assertions). |
-| `UPGRADE_MANIFEST.md` | ADD | This manifest. |
-| `INSTALLATION_AND_ROLLBACK.md` | ADD | GitHub installation and rollback instructions. |
-| `QA_AND_REGRESSION_REPORT.md` | ADD | Verification results and known limitations. |
-| `SHA256_CHECKSUM.txt` | ADD | SHA-256 checksums for package files (excluding the ZIP itself). |
+## Existing file modified at install
+- `index.html` — unique CSS link in `<head>` and JS link before `</body>`.
 
-## Design decisions
-- The existing `page-engworkspace` is already a separate navigation page from Engineering Studio. The patch upgrades and renames that independent page instead of creating a duplicate workspace with a second upload store.
-- The original workspace's upload pipeline, supported ASCII-DXF parser, 2D canvas, Three.js 3D viewport, discipline monitors, solver core, source inventory and exports remain the underlying systems.
-- The new module does not duplicate file storage or re-parse files.
-- Clash detection and material BOQ/costing are explicitly marked unavailable/unverified. No fake results are generated.
-- The new report is a source-intake and evidence-gap review. It is not a construction design certificate.
-- This release uses deterministic local parsing/rules. No generative-AI inference service is connected.
+## No-touch guarantees
+- Does not overwrite v90-v100 files.
+- Does not edit existing structural calculations, geometry source or workbench upload logic.
+- Does not modify `sw.js`, app manifest, passwords, permissions, or service worker cache rules.
+- Installer refuses to run unless the expected `page-aecworkbench` anchor exists.
+- Keeps a pre-v101 index backup for one-command rollback.
 
-## Compatibility
-Designed against the uploaded source archive only. Apply to the same repository baseline or reconcile changes manually. Do not blindly overwrite a newer or different TerraVex branch.
+## Integration sources
+- Parent workbench: `TERRAVEX_AEC_WORKBENCH.getState()`, `.getSelectedSource()`, `.getGeometryDocument()`.
+- v90: `TERRAVEX_SOLID_MODEL_ENGINE_V90.getSnapshot()`.
+- v91: `TERRAVEX_BIM_CLASH_ENGINE_V91.getSnapshot()`.
+- v91.1: `TERRAVEX_INDEPENDENT_3D_MONITORS_V91_1.getSnapshot()`.
+- v92: `TERRAVEX_STRUCTURAL_ANALYSIS_V92.getReport()` / `.getModel()`.
+- v93: `TERRAVEX_BOQ_BBS_DOCS_V93.getSnapshot()`.
+- v94: `TERRAVEX_AI_ENGINEERING_COPILOT_V94.getSnapshot()`.
+- v95: `TERRAVEX_DESIGN_OPTIMIZATION_V95.getData()`.
+- v96: `TERRAVEX_MATERIAL_SECTION_INTELLIGENCE_V96.getState()`.
+- v97: `TERRAVEX_STEEL_DESIGN_VERIFICATION_V97.getState()`.
+- v98: `TERRAVEX_RCC_DESIGN_VERIFICATION_V98.getState()`.
+- v99: `TERRAVEX_FOUNDATION_GEOTECHNICAL_V99.getState()`.
+- v100: supported global-name candidates are probed defensively; actual API presence is displayed, never assumed.

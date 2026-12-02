@@ -1,49 +1,42 @@
-# QA & Regression Report — TERRAVEX v87
+# v101 QA / Regression Report
 
-## Scope actually implemented
-This patch adds a dedicated control deck to the existing independent Engineering Project Workspace, renames the navigation/page label, and adds HTML review report / browser print-to-PDF / JSON manifest controls. It reuses the existing upload, DXF parser, 2D canvas, 3D viewport, discipline monitors and workspace API.
+## Automated checks
 
-It does **not** add a general-purpose AI design generator, a new FEM solver, full BIM geometry extraction, a clash-detection engine, or a verified material BOQ/rate engine. No generative-AI inference service is connected.
+Run from the patch directory:
 
-## Verification results
+```bash
+node --check terravax-ai-live-3d-monitor-v101.js
+node tests/v101-monitor.test.cjs
+```
 
-| Check | Result | Notes |
-|---|---|---|
-| New integration contract | PASS | 9/9 focused assertions |
-| JavaScript syntax | PASS | All top-level `.js` files in the source project, including the new module, passed `node --check` |
-| CommonJS test syntax | PASS | All top-level `.cjs` files, including the new test, passed `node --check` |
-| HTML ID uniqueness | PASS | 1,772 IDs; 1,772 unique; zero duplicates |
-| Local script / stylesheet references | PASS | Zero missing relative references found in `index.html` |
-| Service-worker asset registration | PASS | New CSS and JS are required cached assets; cache key bumped to v87 |
-| Existing architecture preservation | PASS | `page-engworkspace`, original upload inputs, 2D canvas, 3D viewport, discipline monitor host and existing export controls remain in `index.html` |
-| Existing selected regression suites | PASS | Architecture Studio, Engineering Depth System, Relay Server, RF Interference, Space Communications and Space Environment suites passed |
-| Browser visual / real deployment test | NOT VERIFIED | No browser GUI or live GitHub Pages deployment was exercised |
-| Native CAD interoperability | NOT VERIFIED | No AutoCAD/BricsCAD/IFC authoring application test was performed |
+The regression harness verifies:
+- v101 public API registration.
+- Parent AEC workbench source + geometry synchronization.
+- LINE, closed polyline and 3D polyline normalization.
+- Genuine non-planar Z-depth detection versus planar-only geometry.
+- v90, v91, v92 and v100 API detection; absent modules remain `not-loaded`.
+- Getter exceptions surface as `error` rather than being reported as successful analysis.
+- Explicit engineering limitations remain present in exported data.
 
-## Legacy test-harness caveats
-The uploaded archive includes legacy tests with stale expectations or unresolved placeholder paths. Observed examples:
-- Some tests attempt to read `REPLACE_IN_PROJECT_ROOT/...` instead of a project-relative file.
-- Some tests require a `fixtures/engineering-solver-worker.js` file that is not present in the uploaded archive.
-- Some tests assert older service-worker cache names (for example v75) or older automation module versions.
-- Some tests use incomplete browser mocks (for example, a `window` object without `addEventListener`).
+## Static / packaging checks
 
-These tests were not treated as proof of a new runtime defect. They are recorded as NOT VERIFIED / legacy harness mismatch. The new focused contract test passed.
+- JS syntax: run `node --check` before packaging.
+- Installer target guard: verifies expected `id="page-aecworkbench"` before any writes.
+- Idempotence: CSS/JS tags are inserted only once; repeated install refreshes only the new v101 assets.
+- Rollback: pre-v101 `index.html` backup restored and v101 assets removed.
+- ZIP integrity and SHA-256 are checked during release packaging.
 
-## Devil's Advocate findings
-1. The title says AI-Assisted, but this patch does not connect to a generative-AI model. It currently uses local deterministic parsing and rules-based source review.
-2. The 2D/3D previews are limited by the existing parser. Unsupported DXF entities, blocks, XREFs and binary DXF can make previews incomplete.
-3. IFC is inventory-only in the existing workspace; full IFC geometry is not rendered.
-4. DWG/Revit/PDF/Office inputs are not fully parsed by the existing browser workspace.
-5. A parsed 3D coordinate range does not prove a complete building model.
-6. No dedicated clash solver is connected. The new monitor explicitly says NOT CONNECTED.
-7. No material semantic model or verified rate library is connected. The BOQ/cost monitor explicitly says NOT VERIFIED.
-8. The generated HTML/PDF report is a source-intake and evidence-gap report, not a structural design report or construction approval.
-9. The browser print workflow depends on popup permission and the browser's Save as PDF facility.
-10. A qualified engineer must review any engineering design before construction use.
+## Not verified in this execution environment
 
-## Release decision
-**PATCH PACKAGE: READY FOR CONTROLLED INTEGRATION INTO THE MATCHING UPLOADED BASELINE.**
+- This environment does not contain the actual TerraVex source archive / `index.html` for a full real-app integration test. Installer target and runtime API assumptions are explicitly guarded, but the actual repository must pass the installer preflight.
+- Native desktop browser rendering and live GitHub Pages deployment are not verified here.
+- Real application v90-v100 engine availability depends on the user's deployed code and current page session.
+- No independent structural analysis, engineering code verification, design certification, field testing or physical sensor connection is performed by this monitor.
 
-**Engineering status: SOURCE INTAKE / GEOMETRY REVIEW ONLY — NOT FOR CONSTRUCTION.**
+Additional installer static test:
 
-No claim is made that the app has been deployed or visually verified in a live browser.
+```bash
+node tests/installer-static.test.cjs
+```
+
+PowerShell execution itself is not available in the build container; the `.ps1` script is supplied for the user's Windows PowerShell environment and has not been represented as executed here.
