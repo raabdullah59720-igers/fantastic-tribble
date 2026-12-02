@@ -1,10 +1,10 @@
-# Latest additive integration — TABGES v103.0.0 (2026-12-02)
+# Latest additive integration — TABGES v104.0.0 (2026-12-02)
 
-This source package includes a new independent **TERRAVEX Automatic Building Generation & Engineering System (TABGES)** panel under ENGINEERING SECTOR. It provides chat-style incremental building concept generation up to 100 above-ground storeys, browser-local project memory, floor-range scheduling, 2D schematic plans, on-demand Three.js concept massing with SVG fallback, and JSON/CSV/SVG/R12-DXF/HTML exports.
+The independent **TERRAVEX Automatic Building Generation & Engineering System (TABGES)** panel now includes conservative typo-tolerant local interpretation for common English, Bangla and Romanised Bangla instructions; incremental floor/room programming; design-style and facade preference fields; 2D SVG/R12-DXF downloads; 3D conceptual OBJ/MTL downloads; and an expanded downloadable HTML review report with Print / Save as PDF.
 
-Read `INSTALL-TABGES-v103-BN.txt`, `TABGES-README.md` and `TABGES-QA-REPORT.md` for current installation, supported inputs and engineering limits. The pre-existing version-specific release notes below are retained as historical project documentation.
+Read `INSTALL-TABGES-v104-BN.txt`, `TABGES-v104-UPGRADE-REPORT-BN.md` and `test-tabges-building-engine.cjs` for installation, tested input patterns and engineering limits. Historical release notes below are retained.
 
-**Important:** the TABGES 100-storey setting is a concept-generation capability, not a structural design or construction approval. This static build uses a bounded local instruction parser; unrestricted AI chat requires a separately hosted secure model endpoint.
+**Important:** local phrase normalisation is not unrestricted multilingual AI. A truly open-ended assistant requires a separately hosted secure model endpoint; no provider API key belongs in the browser. TABGES outputs are schematic concepts, not structural certification or construction approval.
 
 ---
 

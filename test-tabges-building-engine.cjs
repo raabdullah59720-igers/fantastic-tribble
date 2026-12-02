@@ -144,7 +144,7 @@ check('HTML report escapes user-controlled project names', () => {
 check('Unknown instruction does not change the model', () => {
   let p = apply(engine.createProject(), 'I want a 4-storey residential building.');
   const before = JSON.stringify(p);
-  const r = engine.parseInstruction('Make it more beautiful with a futuristic style.', p);
+  const r = engine.parseInstruction('Please invent a quantum cloud with xyzzy dynamics.', p);
   assert.equal(r.recognized, false);
   assert.equal(JSON.stringify(p), before);
 });
@@ -162,17 +162,160 @@ check('Standalone TABGES nav item and page container are mounted', () => {
   assert.match(html, /id="tabgesPlanViewport"/);
 });
 check('TABGES CSS and JS are linked by the application shell', () => {
-  assert.match(html, /tabges-building-engine\.css\?v=103\.0\.0/);
-  assert.match(html, /tabges-building-engine\.js\?v=103\.0\.0/);
+  assert.match(html, /tabges-building-engine\.css\?v=104\.0\.0/);
+  assert.match(html, /tabges-building-engine\.js\?v=104\.0\.0/);
 });
 check('Core navigation recognizes and lifecycle-renders the TABGES panel', () => {
   assert.match(app, /tabges:'TERRAVEX Automatic Building Generation & Engineering System'/);
   assert.match(app, /TERRAVEX_TABGES\?\.enter/);
 });
 check('Service worker cache version and required shell include TABGES assets', () => {
-  assert.match(sw, /terravex-apex-shell-v103-tabges-chat-building-engine/);
+  assert.match(sw, /terravex-apex-shell-v104-tabges-conversation-export/);
   assert.match(sw, /\.\/tabges-building-engine\.js/);
   assert.match(sw, /\.\/tabges-building-engine\.css/);
+});
+
+
+check('Typo-tolerant Romanised Bangla creates the intended 100-storey residential project', () => {
+  const r = engine.parseInstruction('I want a 100 storey residensial blding', null);
+  assert.equal(r.recognized, true);
+  assert.equal(r.project.storeys, 100);
+  assert.equal(r.project.buildingType, 'residential');
+  assert.ok(r.interpretation.corrections.some(x => x.from === 'residensial' && x.to === 'residential'));
+});
+check('English word numerals and common misspellings are normalized', () => {
+  const r = engine.parseInstruction('Build a ten floor comercial ofice tower', null);
+  assert.equal(r.recognized, true);
+  assert.equal(r.project.storeys, 10);
+  assert.equal(r.project.buildingType, 'commercial');
+});
+check('Bangla verbal numbers and apartment counts are converted to the expected floor programme', () => {
+  let p = apply(engine.createProject(), 'আমি ১০০ তলা আবাসিক ভবন চাই');
+  p = apply(p, '২ থেকে ২০ তলা পর্যন্ত প্রতি তলায় ৪টি ফ্ল্যাট থাকবে');
+  assert.equal(p.storeys, 100);
+  assert.equal(p.floors[1].unitsPerFloor, 4);
+  assert.equal(p.floors[19].unitsPerFloor, 4);
+  assert.equal(p.floors[20].unitsPerFloor, 0);
+});
+check('Per-apartment spaces apply to residential typical floors, not the ground-floor public programme', () => {
+  let p = apply(engine.createProject(), 'I want a 12-storey residential building.');
+  p = apply(p, 'Ground floor should have parking and lobby.');
+  p = apply(p, 'Each apartment should have one kitchen and one living room.');
+  assert.equal(p.floors[0].spaces.length, 0);
+  assert.ok(p.floors[1].spaces.some(x => x.type === 'kitchen' && x.perUnit && x.count === 1));
+  assert.ok(p.floors[11].spaces.some(x => x.type === 'living-room' && x.perUnit));
+});
+check('Ground floor room counts are parsed despite typo and Banglish counter wording', () => {
+  let p = apply(engine.createProject(), 'I want a 10-storey hospital.');
+  p = apply(p, 'Ground floor a 2 ta kicthen and 1 ta reception rakhbe.');
+  assert.equal(p.floors[0].spaces.find(x => x.type === 'kitchen').count, 2);
+  assert.ok(p.floors[0].spaces.some(x => x.type === 'reception'));
+});
+check('Supported healthcare room programmes are stored by floor', () => {
+  let p = apply(engine.createProject(), 'I want a 20-storey hospital.');
+  p = apply(p, 'Floors 2 to 5 should include 3 ICU, 2 wards and 1 operating theatre.');
+  for (let i=1;i<=4;i++) {
+    assert.ok(p.floors[i].spaces.some(x => x.type === 'icu' && x.count === 3));
+    assert.ok(p.floors[i].spaces.some(x => x.type === 'ward' && x.count === 2));
+    assert.ok(p.floors[i].spaces.some(x => x.type === 'operating-theatre'));
+  }
+  assert.equal(p.floors[5].spaces.length, 0);
+});
+check('Architectural style and facade preference are retained in the project model', () => {
+  let p = apply(engine.createProject(), 'I want a 5-storey office building.');
+  p = apply(p, 'Make it modern with a glass facade.');
+  assert.equal(p.designStyle, 'Modern');
+  assert.equal(p.facadeMaterial, 'Glass');
+});
+check('A single-floor request is scoped to that floor only', () => {
+  let p = apply(engine.createProject(), 'I want a 12-storey residential building.');
+  p = apply(p, 'On floor 8 add a gym.');
+  assert.ok(p.floors[7].spaces.some(x => x.type === 'gym'));
+  assert.equal(p.floors[6].spaces.length, 0);
+  assert.equal(p.floors[8].spaces.length, 0);
+});
+check('A request for a floor above the current project is safely blocked', () => {
+  const p = apply(engine.createProject(), 'I want a 5-storey building.');
+  const before = JSON.stringify(p);
+  const r = engine.parseInstruction('On floor 8 add a gym.', p);
+  assert.equal(r.recognized, false);
+  assert.equal(r.blocked, true);
+  assert.equal(JSON.stringify(p), before);
+});
+check('Schematic room annotations are included in the SVG and DXF', () => {
+  let p = apply(engine.createProject(), 'I want a 4-storey residential building.');
+  p = apply(p, 'Ground floor should have 2 kitchens and a reception.');
+  assert.match(engine.makePlanSvg(p, 1), /PROGRAMMED SPACES/);
+  assert.match(engine.makeDxf(p, p.floors[0]), /TABGES-SPACE-NOTES/);
+});
+check('OBJ model export contains valid vertices, faces, and a matching material library reference', () => {
+  let p = apply(engine.createProject(), 'I want a 10-storey residential building.');
+  p = apply(p, 'Building footprint 30 m x 20 m.');
+  const obj = engine.makeObj(p);
+  const vertices = obj.split(/\r?\n/).filter(x => x.startsWith('v '));
+  const faces = obj.split(/\r?\n/).filter(x => x.startsWith('f '));
+  assert.match(obj, /mtllib TABGES-Building-Concept\.mtl/);
+  assert.ok(vertices.length >= 80);
+  assert.ok(faces.length >= 60);
+  const maxIndex = Math.max(...faces.flatMap(line => line.slice(2).trim().split(/\s+/).map(Number)));
+  assert.ok(maxIndex <= vertices.length);
+  assert.match(engine.makeMtl(), /newmtl BuildingMass/);
+});
+check('Final report includes a print-to-PDF route, floor spaces and the design conversation', () => {
+  let p = apply(engine.createProject(), 'I want a 3-storey residential building.');
+  p = apply(p, 'Ground floor should have one reception.');
+  p.name = '<unsafe project>';
+  const report = engine.makeReportHtml(p);
+  assert.match(report, /Print \/ Save as PDF/);
+  assert.match(report, /Reception/);
+  assert.match(report, /Recent Conversation/);
+  assert.doesNotMatch(report, /<unsafe project>/);
+  assert.match(report, /&lt;unsafe project&gt;/);
+});
+check('Legacy stored projects receive space and preference defaults without changing their schema version', () => {
+  const legacy = engine.createProject();
+  delete legacy.floors[0].spaces;
+  delete legacy.designStyle;
+  delete legacy.facadeMaterial;
+  const r = engine.parseInstruction('Add one kitchen.', legacy);
+  assert.equal(r.recognized, true);
+  assert.equal(r.project.schemaVersion, 1);
+  assert.ok(Array.isArray(r.project.floors[0].spaces));
+});
+check('Unknown natural-language request remains non-mutating after fuzzy normalization', () => {
+  const p = apply(engine.createProject(), 'I want a 4-storey residential building.');
+  const before = JSON.stringify(p);
+  const r = engine.parseInstruction('Please invent a quantum cloud with xyzzy dynamics.', p);
+  assert.equal(r.recognized, false);
+  assert.equal(JSON.stringify(p), before);
+});
+check('Configured upper-floor spaces prevent an unconfirmed building-height reduction', () => {
+  let p = apply(engine.createProject(), 'I want a 10-storey residential building.');
+  p = apply(p, 'On floor 9 add a gym.');
+  const blocked = engine.parseInstruction('up to 5 floors', p);
+  assert.equal(blocked.recognized, false);
+  assert.equal(blocked.blocked, true);
+  assert.equal(p.storeys, 10);
+  const confirmed = engine.parseInstruction('confirm reduce to 5 floors', p);
+  assert.equal(confirmed.recognized, true);
+  assert.equal(confirmed.project.storeys, 5);
+});
+check('Floor-to-floor range wording is recognized without treating it as total storeys', () => {
+  let p = apply(engine.createProject(), 'I want a 12-storey residential building.');
+  p = apply(p, 'Floors 2 to floor 6 should have 2 apartments per floor.');
+  assert.equal(p.storeys, 12);
+  assert.equal(p.floors[1].unitsPerFloor, 2);
+  assert.equal(p.floors[5].unitsPerFloor, 2);
+  assert.equal(p.floors[6].unitsPerFloor, 0);
+});
+check('TABGES exports and UI controls are linked in the v104 application shell', () => {
+  const html = fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const js = fs.readFileSync(path.join(root,'tabges-building-engine.js'),'utf8');
+  const sw = fs.readFileSync(path.join(root,'sw.js'),'utf8');
+  for (const id of ['tabgesExportDxf','tabgesExportSvg','tabgesExportObj','tabgesExportMtl','tabgesExportReport']) assert.match(html, new RegExp('id="'+id+'"'));
+  assert.match(js, /makeObj\(project\)/);
+  assert.match(js, /makeReportHtml\(project\)/);
+  assert.match(sw, /terravex-apex-shell-v104-tabges-conversation-export/);
 });
 
 console.log(`\nTABGES TEST SUMMARY: ${passed} assertions passed.`);

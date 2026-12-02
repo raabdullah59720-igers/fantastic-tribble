@@ -1,0 +1,13 @@
+TERRAVEX TABGES v104.0.0 — INSTALLATION
+
+1) আগে GitHub repository-র বর্তমান version backup/branch তৈরি করো।
+2) এই patch ZIP Extract করো।
+3) ZIP-এর folder structure অনুযায়ী ফাইলগুলো repository root-এ copy/upload করো।
+4) মোট ১০টি ফাইল থাকবে: ৭টি existing file replace/update হবে (index.html, sw.js, tabges-building-engine.js, tabges-building-engine.css, test-tabges-building-engine.cjs, README.md, TABGES-VERSION.txt) এবং ৩টি নতুন documentation/manifest file add হবে।
+5) GitHub-এ Commit & Push করো।
+6) Deployment শেষ হলে browser hard refresh (Ctrl+Shift+R) করো। Service-worker cache v104 নামে bump করা হয়েছে।
+7) TABGES খুলে typo test, বাংলা/English/Banglish command, room allocation, 2D DXF/SVG, 3D OBJ/MTL এবং Final Report download পরীক্ষা করো।
+
+এই patch শুধুমাত্র TABGES এবং shell cache version-এর প্রয়োজনীয় integration file পরিবর্তন করে। অন্য TerraVex module source replace করা হয়নি।
+
+গুরুত্বপূর্ণ: এই release-এর local interpreter bounded phrase + spelling normalizer; সব ভাষা ও যেকোনো unrestricted বাক্য বোঝার জন্য secure server-side AI backend প্রয়োজন। Browser-এ API key বসানো যাবে না। Generated plans/models conceptual; construction-ready নয়।

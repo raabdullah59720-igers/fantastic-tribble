@@ -33,7 +33,109 @@
     return String(input == null ? '' : input).replace(/[০-৯٠-٩]/g, ch => map[ch] || ch);
   }
   function cleanText(input) {
-    return normalizeDigits(input).toLowerCase().replace(/[–—]/g, '-').replace(/[×]/g, 'x').replace(/\s+/g, ' ').trim();
+    return normalizeDigits(input).normalize('NFKC').toLowerCase().replace(/[–—]/g, '-').replace(/[×]/g, 'x').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  }
+  // Local-first language bridge: common Bangla/Banglish variants + conservative typo correction.
+  // It is deliberately bounded. Unclear requests are not guessed into engineering changes.
+  const PHRASE_ALIASES = [
+    [/\b(bulding|buliding|blding|buidling)\b/gi, ' building '],
+    [/\b(flor|florr)\b/gi, ' floor '],
+    [/\b(kicthen|kithcen|kitcen)\b/gi, ' kitchen '],
+    [/\b(abasik|abashik|abashick|basha bari|bari bari)\b/gi, ' residential '],
+    [/\b(comercial|commerical|banijjik|banijjic)\b/gi, ' commercial '],
+    [/\b(hospitel|hospitl|hospitality)\b/gi, ' hospital '],
+    [/\b(ofice|offce|officee)\b/gi, ' office '],
+    [/\b(aprtment|apartmant|appartment|aprtmnt|flatbari)\b/gi, ' apartment '],
+    [/\b(bedrom|bedrum|bed room|bed rooms)\b/gi, ' bedroom '],
+    [/\b(bathrom|bathrum|bath room|washroom|toilet)\b/gi, ' bathroom '],
+    [/\b(baranda|barandah|verandah)\b/gi, ' balcony '],
+    [/\b(ranna ghor|rannaghor|khabar toiri ghor)\b/gi, ' kitchen '],
+    [/\b(boshar ghor|bosar ghor|drawing room|lounge)\b/gi, ' living room '],
+    [/\b(khawar ghor|khabar ghor)\b/gi, ' dining room '],
+    [/\b(garaz|garage|car park)\b/gi, ' parking '],
+    [/\b(lobi|reception area)\b/gi, ' lobby '],
+    [/\b(shiri|siri|stair|stairs)\b/gi, ' staircase '],
+    [/\b(lift|elevator)\b/gi, ' elevator '],
+    [/\b(chad|chhad|terrace)\b/gi, ' rooftop '],
+    [/\b(bagan|green roof)\b/gi, ' garden '],
+    [/\b(surjo panel|solar panel)\b/gi, ' solar '],
+    [/\b(prottek|protek|protiti|protita|proti|shob|sob|sokol)\b/gi, ' each '],
+    [/\b(tolay|tolai|tolae|floor e|floor a|floor-e|tola te)\b/gi, ' floor '],
+    [/\b(tola|tala|tolah|talah)\b/gi, ' floor '],
+    [/\b(theke|thake)\b/gi, ' theke '],
+    [/\b(porjonto|porjonto|projonto)\b/gi, ' through '],
+    [/\b(thakbe|thakben|rakhbe|rakhben|rakho|dao|diba|dibey)\b/gi, ' '],
+    [/\b(ekta|akta|ekti)\b/gi, ' 1 '],
+    [/\b(duita|duta|dui ta|dui-ti|dui)\b/gi, ' 2 '],
+    [/\b(tinta|tin ta|tinti|tin)\b/gi, ' 3 '],
+    [/\b(charta|char ta|chaar ta|chaar|char)\b/gi, ' 4 '],
+    [/\b(panchta|pach ta|panch ta|panch|pach)\b/gi, ' 5 '],
+    [/\b(choyta|choy ta|choy)\b/gi, ' 6 '],
+    [/\b(satta|sat ta|shat ta|sat)\b/gi, ' 7 '],
+    [/\b(at ta|aat ta|aat)\b/gi, ' 8 '],
+    [/\b(noyta|noy ta|noy)\b/gi, ' 9 '],
+    [/\b(dosh ta|doshta|dosh)\b/gi, ' 10 '],
+    [/\b(one|a single)\b/gi, ' 1 '], [/\b(two)\b/gi, ' 2 '], [/\b(three)\b/gi, ' 3 '],
+    [/\b(four)\b/gi, ' 4 '], [/\b(five)\b/gi, ' 5 '], [/\b(six)\b/gi, ' 6 '],
+    [/\b(seven)\b/gi, ' 7 '], [/\b(eight)\b/gi, ' 8 '], [/\b(nine)\b/gi, ' 9 '], [/\b(ten)\b/gi, ' 10 '],
+    [/একটি|একটা/gu, ' 1 '], [/দুইটি|দুইটা|দুই/gu, ' 2 '], [/তিনটি|তিনটা|তিন/gu, ' 3 '],
+    [/চারটি|চারটা|চার/gu, ' 4 '], [/পাঁচটি|পাঁচটা|পাঁচ/gu, ' 5 '], [/ছয়টি|ছয়টি|ছয়টা|ছয়টা|ছয়|ছয়/gu, ' 6 '],
+    [/সাতটি|সাতটা|সাত/gu, ' 7 '], [/আটটি|আটটা|আট/gu, ' 8 '], [/নয়টি|নয়টি|নয়টা|নয়টা|নয়|নয়/gu, ' 9 '], [/দশটি|দশটা|দশ/gu, ' 10 '],
+    [/আবাসিক|বসতবাড়ি|বসতবাড়ি|বাসাবাড়ি|বাসাবাড়ি/gu, ' residential '],
+    [/বাণিজ্যিক/gu, ' commercial '], [/হাসপাতাল|ক্লিনিক/gu, ' hospital '], [/অফিস/gu, ' office '],
+    [/স্কুল|বিদ্যালয়|বিদ্যালয়/gu, ' school '], [/বিশ্ববিদ্যালয়|বিশ্ববিদ্যালয়|কলেজ/gu, ' university '],
+    [/ফ্ল্যাট|অ্যাপার্টমেন্ট|এপার্টমেন্ট/gu, ' apartment '], [/তলায়|তলায়|তলা|ফ্লোর/gu, ' floor '],
+    [/প্রতি|প্রতিটি|প্রত্যেক/gu, ' each '], [/নিচতলা|ভূতল/gu, ' ground floor '],
+    [/উপরতলা|উপরের তলা/gu, ' upper floor '], [/বেডরুম|শয়নকক্ষ|শয়নকক্ষ/gu, ' bedroom '],
+    [/বাথরুম|গোসলখানা/gu, ' bathroom '], [/বারান্দা/gu, ' balcony '], [/রান্নাঘর/gu, ' kitchen '],
+    [/বসার ঘর/gu, ' living room '], [/খাবার ঘর/gu, ' dining room '], [/পার্কিং|গাড়ি পার্কিং|গাড়ি পার্কিং/gu, ' parking '],
+    [/লবি|রিসেপশন/gu, ' lobby '], [/সিঁড়ি|সিঁড়ি/gu, ' staircase '], [/লিফট/gu, ' elevator '],
+    [/ছাদ/gu, ' rooftop '], [/বাগান/gu, ' garden '], [/সোলার|সৌর প্যানেল/gu, ' solar ']
+  ];
+  const TYPO_VOCABULARY = [
+    'building','residential','commercial','office','hotel','hospital','school','university','industrial',
+    'apartment','apartments','bedroom','bedrooms','bathroom','bathrooms','kitchen','living','dining','room',
+    'parking','lobby','entrance','balcony','staircase','elevator','floor','floors','storey','storeys',
+    'rooftop','garden','solar','plot','footprint','meter','meters','metre','metres','classroom','laboratory',
+    'library','ward','icu','reception','conference','gym','cafeteria','storage','laundry','prayer','basement','facade'
+  ];
+  function editDistance(a, b) {
+    if (Math.abs(a.length-b.length)>2) return 99;
+    const row=Array.from({length:b.length+1},(_,i)=>i);
+    for(let i=1;i<=a.length;i++){
+      let prev=row[0]; row[0]=i;
+      for(let j=1;j<=b.length;j++){
+        const old=row[j]; row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1)); prev=old;
+      }
+    }
+    return row[b.length];
+  }
+  function canonicalizeInstruction(input) {
+    let text=cleanText(input);
+    for(const [pattern,replacement] of PHRASE_ALIASES) text=text.replace(pattern,replacement);
+    text=text.replace(/(\d+)\s*(?:টি|টা)\s*(floor|apartment|bedroom|bathroom)/g,'$1 $2');
+    const corrections=[];
+    text=text.replace(/[\p{L}]+/gu, token=>{
+      if(token.length<5 || TYPO_VOCABULARY.includes(token)) return token;
+      const limit=token.length>=9?2:1;
+      let best=99, candidate=null, tied=false;
+      for(const word of TYPO_VOCABULARY){
+        if(Math.abs(word.length-token.length)>limit) continue;
+        const distance=editDistance(token,word);
+        if(distance<best){best=distance;candidate=word;tied=false;}
+        else if(distance===best){tied=true;}
+      }
+      if(candidate && best>0 && best<=limit && !tied){corrections.push({from:token,to:candidate});return candidate;}
+      return token;
+    });
+    text=text.replace(/\s+/g,' ').trim();
+    return {text,corrections};
+  }
+  function countNearTerm(text, term) {
+    const before=new RegExp('(?:^|\\b)(\\d{1,2})\\s*(?:(?:ta|ti|of|no|টি|টা)\\s*)?$').exec(text.slice(0,Math.max(0,text.indexOf(term))).slice(-32));
+    if(before) return Number(before[1]);
+    const after=new RegExp('^\\s*(\\d{1,2})\\s*(?:(?:ta|ti|no|টি|টা)\\b)?').exec(text.slice(text.indexOf(term)+term.length));
+    return after?Number(after[1]):1;
   }
   function makeFloor(level) {
     return {
@@ -49,7 +151,8 @@
       balcony: false,
       liftCore: true,
       stairCore: true,
-      notes: []
+      notes: [],
+      spaces: []
     };
   }
   function createProject() {
@@ -68,6 +171,8 @@
       floors: [makeFloor(1)],
       activeScope: {start:1,end:1},
       roofFeatures: [],
+      designStyle: null,
+      facadeMaterial: null,
       messages: [],
       revisions: [],
       designBasis: {
@@ -89,6 +194,7 @@
     for (let level = 1; level <= count; level++) {
       const floor = existing.has(level) ? clone(existing.get(level)) : makeFloor(level);
       floor.level = level;
+      floor.spaces = Array.isArray(floor.spaces) ? floor.spaces : [];
       floor.label = level === 1 ? 'Ground Floor' : 'Floor ' + level;
       if (level === 1) floor.role = 'ground';
       else if (floor.role === 'ground') floor.role = 'typical';
@@ -103,6 +209,7 @@
   }
   function parseRange(text) {
     const patterns = [
+      /\b(?:floors?|levels?)\s*(\d{1,3})\s*(?:to|through|-)\s*(?:floors?|levels?)\s*(\d{1,3})\b/,
       /\b(?:floors?|storeys?|stories|levels?|tolas?|talas?)\s*(\d{1,3})\s*(?:to|through|-)\s*(\d{1,3})\b/,
       /\b(\d{1,3})\s*(?:to|through|-)\s*(\d{1,3})\s*(?:floors?|storeys?|stories|levels?|tolas?|talas?)\b/,
       /(?:^|[^0-9a-z])(\d{1,3})\s*(?:theke|thake|থেকে)\s*(\d{1,3})\s*(?:tola|tala|floor|floors?|তলা)/
@@ -126,10 +233,17 @@
     if (!(a > 0 && b > 0 && a <= 1000 && b <= 1000)) return null;
     return {widthM:a, depthM:b, sourceUnits:(m[2] + ' × ' + m[4]).toLowerCase(), enteredWidth:Number(m[1]), enteredDepth:Number(m[3])};
   }
+  function parseSingleFloor(text) {
+    const patterns=[/\b(?:on|at|for|in)\s+(?:the\s+)?(?:floor|level|storey)\s*(?:no\.?\s*)?(\d{1,3})\b/i,/\b(?:floor|level)\s*(?:no\.?\s*)?(\d{1,3})\b/i,/\b(\d{1,3})(?:st|nd|rd|th)\s+floor\b/i];
+    for(const re of patterns){const m=text.match(re);if(m)return Number(m[1]);}
+    return null;
+  }
   function resolveScope(text, project, range) {
     if (range) return {start:range.start, end:range.end};
     if (/\b(ground floor|ground level|ground)\b/.test(text) || /নিচতলা|ভূতল/.test(text)) return {start:1,end:1};
     if (/\b(top floor|highest floor|penthouse level)\b/.test(text)) return {start:project.storeys,end:project.storeys};
+    const single=parseSingleFloor(text);
+    if(single!==null) return {start:single,end:single};
     if (/\b(each floor|every floor|all floors|typical floor|per floor|on every floor|prottek floor|proti tolay)\b/.test(text) || /প্রতি তলা|প্রতিটি তলা/.test(text)) {
       return {start: project.storeys > 1 ? 2 : 1, end:project.storeys};
     }
@@ -138,8 +252,13 @@
     return {start:1,end:project.storeys};
   }
   function parseInstruction(raw, currentProject) {
-    const text = cleanText(raw);
+    const sourceText = String(raw == null ? '' : raw);
+    const interpreted = canonicalizeInstruction(sourceText);
+    const text = interpreted.text;
     const project = currentProject ? clone(currentProject) : createProject();
+    project.designStyle = project.designStyle || null;
+    project.facadeMaterial = project.facadeMaterial || null;
+    for (const floor of (project.floors || [])) floor.spaces = Array.isArray(floor.spaces) ? floor.spaces : [];
     const operations = [];
     const range = parseRange(text);
     let requestedStoreys = null;
@@ -157,7 +276,7 @@
         return {recognized:false, blocked:true, reason:'TABGES supports a maximum of 100 above-ground storeys in this generation workflow. No model changes were applied.', operations:[]};
       }
       if (requestedStoreys < project.storeys) {
-        const removedLevels = project.floors.slice(requestedStoreys).some(f => f.unitsPerFloor || f.bedroomsPerUnit || f.bathroomsPerUnit || f.parking || f.lobby || f.entrance || f.balcony);
+        const removedLevels = project.floors.slice(requestedStoreys).some(f => f.unitsPerFloor || f.bedroomsPerUnit || f.bathroomsPerUnit || f.parking || f.lobby || f.entrance || f.balcony || (f.spaces||[]).length);
         if (removedLevels && !/\b(confirm|reduce|decrease|remove|delete)\b/.test(text)) {
           return {recognized:false, blocked:true, reason:'This change would remove configured floors. No model changes were applied. Send an explicit instruction such as “confirm reduce to 10 floors” to proceed; you can also use Undo after an accepted revision.', operations:[]};
         }
@@ -198,7 +317,9 @@
     const footprint = parseDimensions(text, 'footprint');
     if (footprint) { project.footprint = footprint; project.designBasis.geometry = 'USER-ENTERED FOOTPRINT'; project.designBasis.dimensionStatus = 'FOOTPRINT DIMENSIONS PROVIDED'; operations.push({type:'footprint',value:footprint}); }
 
-    const explicitScopeCue = !!range || /\b(ground floor|ground level|ground|top floor|highest floor|penthouse level|each floor|every floor|all floors|typical floor|per floor|on every floor|prottek floor|proti tolay)\b/.test(text) || /নিচতলা|ভূতল|প্রতি তলা|প্রতিটি তলা/.test(text);
+    const singleFloor=parseSingleFloor(text);
+    if(singleFloor!==null && !range && singleFloor>project.storeys) return {recognized:false,blocked:true,reason:`Floor ${singleFloor} is outside the current ${project.storeys}-storey project. Increase the building storeys first; no model changes were applied.`,operations:[],interpretation:interpreted};
+    const explicitScopeCue = !!range || singleFloor!==null || /\b(ground floor|ground level|ground|top floor|highest floor|penthouse level|each floor|every floor|all floors|typical floor|per floor|on every floor|prottek floor|proti tolay)\b/.test(text) || /নিচতলা|ভূতল|প্রতি তলা|প্রতিটি তলা/.test(text);
     const scope = resolveScope(text, project, range);
     if (explicitScopeCue) project.activeScope = clone(scope);
     const unitMatch = /(\d{1,3})\s*(?:(?:ta|ti|টা|টি)\s*)?(?:apartments?|flats?|units?|famil(?:y|ies)\s+units?)\b|(\d{1,3})\s*(?:টি|টা)?\s*(?:ফ্ল্যাট|অ্যাপার্টমেন্ট|ইউনিট)/.exec(text);
@@ -258,12 +379,44 @@
       operations.push({type:'roof-program',value:clone(project.roofFeatures)});
     }
 
+    const spaceRules = [
+      ['kitchen','Kitchen',/\bkitchen\b/],['living-room','Living room',/\bliving room\b/],['dining-room','Dining room',/\bdining room\b/],
+      ['study-room','Study room',/\bstudy room\b|\bstudy\b/],['classroom','Classroom',/\bclassrooms?\b/],['laboratory','Laboratory',/\blaborator(?:y|ies)\b|\blab\b/],
+      ['library','Library',/\blibrar(?:y|ies)\b/],['ward','Patient ward',/\bwards?\b/],['icu','ICU',/\bicu\b/],
+      ['operating-theatre','Operating theatre',/\boperating theatre\b|\boperation theatre\b|\boperating room\b/],
+      ['consultation-room','Consultation room',/\bconsult(?:ation|ing) room\b/],['conference-room','Conference room',/\bconference room\b|\bmeeting room\b/],
+      ['reception','Reception',/\breception\b/],['gym','Gym / fitness room',/\bgym\b|\bfitness room\b/],['cafeteria','Cafeteria',/\bcafeteria\b|\bcanteen\b/],
+      ['storage','Storage room',/\bstorage room\b|\bstore room\b/],['laundry','Laundry',/\blaundry\b/],['server-room','Server room',/\bserver room\b/],
+      ['prayer-room','Prayer room',/\bprayer room\b|\bprayer space\b/],['shop','Shop / retail unit',/\bshops?\b|\bretail unit\b/]
+    ];
+    const removeSpace = /\b(remove|delete|clear| বাদ দাও|bad dao|baad dao|sorai|soriye dao)\b/.test(text);
+    const perUnitSpace = /\b(per apartment|each apartment|per unit|each unit|in every apartment|inside each flat)\b|প্রতি অ্যাপার্টমেন্ট/.test(text);
+    for (const [type,label,re] of spaceRules) {
+      if (!re.test(text)) continue;
+      const termMatch=text.match(re); const term=termMatch?termMatch[0]:'';
+      const quantity=term?countNearTerm(text,term):1;
+      const spaceTarget=perUnitSpace && scope.start===1 && project.storeys>1 ? {start:2,end:project.storeys} : scope;
+      for(let level=spaceTarget.start;level<=spaceTarget.end;level++){
+        const floor=project.floors[level-1]; floor.spaces=Array.isArray(floor.spaces)?floor.spaces:[];
+        const existing=floor.spaces.find(space=>space.type===type && !!space.perUnit===!!perUnitSpace);
+        if(removeSpace){floor.spaces=floor.spaces.filter(space=>!(space.type===type && !!space.perUnit===!!perUnitSpace));}
+        else if(existing){existing.count=quantity;existing.label=label;}
+        else floor.spaces.push({type,label,count:quantity,perUnit:perUnitSpace});
+      }
+      operations.push({type:'space',spaceType:type,label,count:quantity,perUnit:perUnitSpace,start:spaceTarget.start,end:spaceTarget.end,removed:removeSpace});
+    }
+
+    const styleRules=[['Modern',/\b(modern|contemporary)\b|আধুনিক/],['Minimalist',/\b(minimalist|minimal)\b/],['Futuristic',/\b(futuristic|sci[- ]?fi)\b/],['Classic',/\b(classical|classic|neoclassical)\b/],['Traditional',/\btraditional|heritage\b|ঐতিহ্যবাহী/],['Brutalist',/\bbrutalist\b/]];
+    for(const [style,re] of styleRules) if(re.test(text)){project.designStyle=style;operations.push({type:'design-style',value:style});break;}
+    const facadeRules=[['Glass',/\b(glass facade|glass curtain wall|curtain wall)\b/],['Brick',/\b(brick facade|brick cladding)\b/],['Concrete',/\b(concrete facade|exposed concrete)\b/],['Stone',/\b(stone facade|stone cladding)\b/],['Timber',/\b(timber facade|wood cladding)\b/]];
+    for(const [material,re] of facadeRules) if(re.test(text)){project.facadeMaterial=material;operations.push({type:'facade-material',value:material});break;}
+
     if (!operations.length) {
-      return {recognized:false, blocked:false, reason:'I could not safely map that message to a supported building instruction. No project changes were applied. Try specifying storeys, floor ranges, apartments per floor, bedrooms, bathrooms, plot/footprint dimensions, or floor features.', operations:[]};
+      return {recognized:false, blocked:false, reason:'I could not safely map that message to a supported building instruction. No project changes were applied. I can currently understand common building terms, supported room programmes, floor ranges, dimensions and style requests in English, Bangla and common Romanised Bangla. Try a shorter instruction or specify the floor/space you mean.', operations:[], interpretation:interpreted};
     }
     project.updatedAt = new Date().toISOString();
     project.lastCommandStatus = 'CONCEPT MODEL UPDATED';
-    return {recognized:true, blocked:false, project, operations, scope};
+    return {recognized:true, blocked:false, project, operations, scope, interpretation:interpreted};
   }
   function unique(values) { return [...new Set(values)]; }
   function totalMetrics(project) {
@@ -278,6 +431,7 @@
       totalUnits:units,
       totalBedrooms:bedrooms,
       totalBathrooms:bathrooms,
+      totalProgrammedSpaces:floors.reduce((n,f)=>n+(f.spaces||[]).reduce((sum,sp)=>sum+Number(sp.count||0),0),0),
       footprintAreaM2:footprintArea,
       grossFloorAreaM2:footprintArea === null ? null : footprintArea * project.storeys
     };
@@ -316,7 +470,9 @@
     } else {
       rooms.push(`<rect class="tb-plan-zone" x="${x+10}" y="${y+10}" width="${pw-20}" height="${ph-20}" rx="5"/><text x="${x+pw/2}" y="${y+ph/2-5}" text-anchor="middle">${floor.parking?'PARKING / VEHICLE ZONE':floor.lobby?'LOBBY / PUBLIC SPACE':'UNPROGRAMMED FLOOR AREA'}</text><text class="tb-plan-small" x="${x+pw/2}" y="${y+ph/2+17}" text-anchor="middle">SPACE ALLOCATION NOT YET DEFINED</text>`);
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Schematic floor plan for ${esc(floor.label)}"><style>.tb-plan-shell{fill:#142e44;stroke:#83a9c6;stroke-width:3}.tb-plan-unit{fill:#173d56;stroke:#5c95b7;stroke-width:1.3}.tb-plan-zone{fill:#1c3b52;stroke:#5c95b7;stroke-width:1.4;stroke-dasharray:5 4}.tb-plan-core{fill:#153a4c;stroke:#58c6d9;stroke-width:2}.tb-plan-title{font:800 13px Arial;letter-spacing:1.5px;fill:#d5eaf8}.tb-plan-note{font:800 10px Arial;fill:#88a5ba}.tb-plan-small{font:9px Arial;fill:#91b7cb}.tb-plan-core-label{font:800 10px Arial;fill:#c9f1f2}text:not(.tb-plan-title):not(.tb-plan-note):not(.tb-plan-small):not(.tb-plan-core-label){font:800 10px Arial;fill:#e4f0f7}</style><rect width="${w}" height="${h}" fill="#091321"/><text class="tb-plan-title" x="28" y="30">${esc(floor.label.toUpperCase())} · SCHEMATIC PLAN</text><rect class="tb-plan-shell" x="${x}" y="${y}" width="${pw}" height="${ph}" rx="6"/>${rooms.join('')}<rect class="tb-plan-core" x="${x+pw/2-42}" y="${y+ph/2-38}" width="84" height="76" rx="5"/><text class="tb-plan-core-label" x="${x+pw/2}" y="${y+ph/2-5}" text-anchor="middle">CORE</text><text class="tb-plan-small" x="${x+pw/2}" y="${y+ph/2+12}" text-anchor="middle">LIFT / STAIR</text><text class="tb-plan-note" x="28" y="365">${esc(labels.join(' · ') || 'CONCEPT ZONING')} · NOT A DIMENSIONED CONSTRUCTION PLAN</text></svg>`;
+    const spaceLabel=(floor.spaces||[]).map(sp=>`${sp.count||1} × ${sp.label}${sp.perUnit?' / unit':''}`).join(' · ');
+    const spaceMarkup=spaceLabel?`<text class="tb-plan-space" x="28" y="345">PROGRAMMED SPACES: ${esc(spaceLabel).slice(0,180)}</text>`:'';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Schematic floor plan for ${esc(floor.label)}"><style>.tb-plan-shell{fill:#142e44;stroke:#83a9c6;stroke-width:3}.tb-plan-unit{fill:#173d56;stroke:#5c95b7;stroke-width:1.3}.tb-plan-zone{fill:#1c3b52;stroke:#5c95b7;stroke-width:1.4;stroke-dasharray:5 4}.tb-plan-core{fill:#153a4c;stroke:#58c6d9;stroke-width:2}.tb-plan-title{font:800 13px Arial;letter-spacing:1.5px;fill:#d5eaf8}.tb-plan-note{font:800 10px Arial;fill:#88a5ba}.tb-plan-small{font:9px Arial;fill:#91b7cb}.tb-plan-core-label{font:800 10px Arial;fill:#c9f1f2}.tb-plan-space{font:8px Arial;fill:#a8cce0}text:not(.tb-plan-title):not(.tb-plan-note):not(.tb-plan-small):not(.tb-plan-core-label){font:800 10px Arial;fill:#e4f0f7}</style><rect width="${w}" height="${h}" fill="#091321"/><text class="tb-plan-title" x="28" y="30">${esc(floor.label.toUpperCase())} · SCHEMATIC PLAN</text><rect class="tb-plan-shell" x="${x}" y="${y}" width="${pw}" height="${ph}" rx="6"/>${rooms.join('')}${spaceMarkup}<rect class="tb-plan-core" x="${x+pw/2-42}" y="${y+ph/2-38}" width="84" height="76" rx="5"/><text class="tb-plan-core-label" x="${x+pw/2}" y="${y+ph/2-5}" text-anchor="middle">CORE</text><text class="tb-plan-small" x="${x+pw/2}" y="${y+ph/2+12}" text-anchor="middle">LIFT / STAIR</text><text class="tb-plan-note" x="28" y="365">${esc(labels.join(' · ') || 'CONCEPT ZONING')} · NOT A DIMENSIONED CONSTRUCTION PLAN</text></svg>`;
   }
   function makeMassSvg(project, selectedLevel) {
     const count=project.storeys, maxH=235, unitH=maxH/count, left=200, top=54, frontW=205, sideW=80, depthY=42, height=maxH;
@@ -339,14 +495,46 @@
       `0\nLINE\n8\nTABGES-OUTLINE\n10\n0\n20\n0\n30\n0\n11\n${w}\n21\n0\n31\n0\n0\nLINE\n8\nTABGES-OUTLINE\n10\n${w}\n20\n0\n30\n0\n11\n${w}\n21\n${d}\n31\n0\n0\nLINE\n8\nTABGES-OUTLINE\n10\n${w}\n20\n${d}\n30\n0\n11\n0\n21\n${d}\n31\n0\n0\nLINE\n8\nTABGES-OUTLINE\n10\n0\n20\n${d}\n30\n0\n11\n0\n21\n0\n31\n0\n`,
       `0\nLINE\n8\nTABGES-CORE\n10\n${w*.42}\n20\n${d*.38}\n30\n0\n11\n${w*.58}\n21\n${d*.62}\n31\n0\n`,
       `0\nTEXT\n8\nTABGES-NOTES\n10\n0\n20\n${d+1200}\n30\n0\n40\n500\n1\n${label}\n`,
-      `0\nTEXT\n8\nTABGES-NOTES\n10\n0\n20\n${d+500}\n30\n0\n40\n350\n1\n${project.storeys} STOREYS - ${String(floor.label).replace(/[^A-Za-z0-9 -]/g,' ')}\n`
+      `0\nTEXT\n8\nTABGES-NOTES\n10\n0\n20\n${d+500}\n30\n0\n40\n350\n1\n${project.storeys} STOREYS - ${String(floor.label).replace(/[^A-Za-z0-9 -]/g,' ')}\n`,
+      ...(floor.spaces||[]).map((sp,i)=>`0\nTEXT\n8\nTABGES-SPACE-NOTES\n10\n0\n20\n${d+1800+i*420}\n30\n0\n40\n300\n1\n${Number(sp.count)||1} X ${String(sp.label).replace(/[^A-Za-z0-9 -]/g,' ')}${sp.perUnit?' PER UNIT':''}\n`)
     ].join('');
     return `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${entities}0\nENDSEC\n0\nEOF\n`;
   }
+  function makeObj(project) {
+    const floorHeight=Number(project.floorToFloorM)||DEFAULT_FLOOR_HEIGHT;
+    const width=project.footprint?project.footprint.widthM:20;
+    const depth=project.footprint?project.footprint.depthM:15;
+    const totalHeight=project.storeys*floorHeight;
+    const vertices=[]; const faces=[]; const materials=[];
+    function box(name,x0,y0,z0,x1,y1,z1,material){
+      const base=vertices.length+1;
+      vertices.push([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);
+      faces.push({name,material,items:[[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[5,1,4,8]].map(face=>face.map(i=>base+i-1))});
+      materials.push(material);
+    }
+    box('Building_Concept_Mass',-width/2,0,-depth/2,width/2,totalHeight,depth/2,'BuildingMass');
+    const slabT=Math.max(.12,Math.min(.25,floorHeight*.06));
+    for(let level=1;level<project.storeys;level++){
+      const y=level*floorHeight-slabT/2;
+      box('Floor_Slab_'+level,-width/2,y,-depth/2,width/2,y+slabT,depth/2,'FloorSlab');
+    }
+    const coreW=Math.min(width*.22,4.2), coreD=Math.min(depth*.22,4.2);
+    box('Vertical_Core_Concept',-coreW/2,0,-coreD/2,coreW/2,totalHeight,coreD/2,'Core');
+    const lines=[`# TERRAVEX TABGES ${project.storeys}-storey conceptual massing export`,`# Project: ${String(project.name||'Untitled Building').replace(/[\r\n]/g,' ')}`,`# Units: metres where site footprint/floor height are supplied; default footprint is assumed concept dimensions.`,`# Footprint supplied: ${project.footprint?'YES':'NO - 20m x 15m placeholder used'}`,`# NOT A CONSTRUCTION MODEL · no structural member sizing or FEM validation`,`mtllib TABGES-Building-Concept.mtl`];
+    for(const v of vertices) lines.push(`v ${v[0].toFixed(4)} ${v[1].toFixed(4)} ${v[2].toFixed(4)}`);
+    for(const item of faces){lines.push(`o ${item.name}`,'usemtl '+item.material);for(const face of item.items)lines.push('f '+face.join(' '));}
+    return lines.join('\n')+'\n';
+  }
+  function makeMtl() {
+    return ['# TABGES conceptual materials','newmtl BuildingMass','Ka 0.08 0.16 0.22','Kd 0.10 0.38 0.56','Ks 0.18 0.18 0.18','Ns 30','', 'newmtl FloorSlab','Ka 0.12 0.16 0.18','Kd 0.35 0.48 0.55','Ks 0.10 0.10 0.10','Ns 18','', 'newmtl Core','Ka 0.07 0.15 0.18','Kd 0.18 0.60 0.62','Ks 0.12 0.12 0.12','Ns 22',''].join('\n');
+  }
+
   function makeReportHtml(project) {
     const metrics=totalMetrics(project), checks=validateProject(project);
-    const floorRows=project.floors.map(f=>`<tr><td>${f.level}</td><td>${esc(f.label)}</td><td>${f.unitsPerFloor}</td><td>${f.bedroomsPerUnit}</td><td>${f.bathroomsPerUnit}</td><td>${[f.parking?'Parking':'',f.lobby?'Lobby':'',f.balcony?'Balcony':''].filter(Boolean).join(', ')||'—'}</td></tr>`).join('');
-    return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(project.name)} · TABGES Review</title><style>body{font:14px/1.55 Arial,sans-serif;max-width:1000px;margin:30px auto;padding:0 20px;color:#17212c}h1,h2{color:#17476b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd4dc;padding:7px;text-align:left}th{background:#eef3f7}.warn{color:#8b5700}.fail{color:#a20c21}.muted{color:#546273}</style></head><body><h1>TERRAVEX TABGES · Building Concept Review</h1><h2>${esc(project.name)}</h2><p class="muted">Generated ${new Date().toLocaleString()} · Status: CONCEPT ONLY · Not for construction.</p><p>Type: ${esc(TYPE_LABELS[project.buildingType]||project.buildingType)} · Storeys: ${metrics.storeys} · Indicative height: ${metrics.heightM.toFixed(2)} m (assumed ${project.floorToFloorM} m floor-to-floor).</p><p>Plot: ${project.plot?project.plot.widthM.toFixed(2)+' m × '+project.plot.depthM.toFixed(2)+' m':'Not supplied'} · Building footprint: ${project.footprint?project.footprint.widthM.toFixed(2)+' m × '+project.footprint.depthM.toFixed(2)+' m':'Not supplied; preview is unscaled'}.</p><p>Units: ${metrics.totalUnits} · Bedrooms: ${metrics.totalBedrooms} · Bathrooms: ${metrics.totalBathrooms} · Gross floor area: ${metrics.grossFloorAreaM2===null?'Not calculated':metrics.grossFloorAreaM2.toFixed(2)+' m² (simple footprint × storeys only)'}.</p><h2>Floor programme</h2><table><thead><tr><th>Level</th><th>Label</th><th>Units/floor</th><th>Bedrooms/unit</th><th>Bathrooms/unit</th><th>Features</th></tr></thead><tbody>${floorRows}</tbody></table><h2>Validation and limitations</h2><ul>${checks.map(x=>`<li class="${x.level==='FAIL'?'fail':'warn'}"><b>${x.level}</b> — ${esc(x.text)}</li>`).join('')}</ul><p><b>Engineering release boundary:</b> this is a natural-language-driven concept and schematic geometry generator. It does not perform structural FEM, member reinforcement design, geotechnical/foundation design, MEP design, fire/life-safety code verification, detailed room geometry, permit compliance or construction approval. Verify all inputs and outputs with qualified professionals and the approving authority.</p></body></html>`;
+    const floorRows=project.floors.map(f=>{const spaces=(f.spaces||[]).map(sp=>`${sp.count||1} × ${esc(sp.label)}${sp.perUnit?' / unit':''}`).join('; ');return `<tr><td>${f.level}</td><td>${esc(f.label)}</td><td>${f.unitsPerFloor}</td><td>${f.bedroomsPerUnit}</td><td>${f.bathroomsPerUnit}</td><td>${[f.parking?'Parking':'',f.lobby?'Lobby':'',f.entrance?'Entrance':'',f.balcony?'Balcony':'',spaces].filter(Boolean).join('; ')||'—'}</td></tr>`;}).join('');
+    const conversation=(project.messages||[]).slice(-40).map(m=>`<li><b>${m.role==='user'?'Instruction':'TABGES response'}:</b> ${esc(m.text)}</li>`).join('');
+    const revisions=(project.revisions||[]).slice(-20).map((r,i)=>`<li>Revision ${i+1} · ${esc(r.at||'')}</li>`).join('');
+    return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(project.name)} · TABGES Final Report</title><style>body{font:14px/1.55 Arial,sans-serif;max-width:1100px;margin:30px auto;padding:0 20px;color:#17212c}h1,h2{color:#17476b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd4dc;padding:7px;text-align:left;vertical-align:top}th{background:#eef3f7}.warn{color:#8b5700}.fail{color:#a20c21}.muted{color:#546273}.actions{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #ccd4dc}@media print{.actions{display:none}body{margin:0;max-width:none}h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><div class="actions"><button onclick="window.print()">Print / Save as PDF</button> <span class="muted">Choose “Save as PDF” in your browser print dialog.</span></div><h1>TERRAVEX TABGES · Building Design Review Report</h1><h2>${esc(project.name)}</h2><p class="muted">Generated ${new Date().toLocaleString()} · Status: CONCEPT / SCHEMATIC · Not for construction.</p><h2>1. Project Summary</h2><p>Type: ${esc(TYPE_LABELS[project.buildingType]||project.buildingType)} · Storeys: ${metrics.storeys} · Indicative height: ${metrics.heightM.toFixed(2)} m (floor-to-floor ${project.floorToFloorM} m).</p><p>Architectural style: ${esc(project.designStyle||'Not specified')} · Facade material: ${esc(project.facadeMaterial||'Not specified')}.</p><p>Plot: ${project.plot?project.plot.widthM.toFixed(2)+' m × '+project.plot.depthM.toFixed(2)+' m':'Not supplied'} · Building footprint: ${project.footprint?project.footprint.widthM.toFixed(2)+' m × '+project.footprint.depthM.toFixed(2)+' m':'Not supplied; concept placeholder used for massing export'}.</p><p>Units: ${metrics.totalUnits} · Bedrooms: ${metrics.totalBedrooms} · Bathrooms: ${metrics.totalBathrooms} · Programmed spaces: ${metrics.totalProgrammedSpaces} · Gross floor area: ${metrics.grossFloorAreaM2===null?'Not calculated':metrics.grossFloorAreaM2.toFixed(2)+' m² (simple footprint × storeys only)'}.</p><h2>2. Floor-by-Floor Programme</h2><table><thead><tr><th>Level</th><th>Label</th><th>Units/floor</th><th>Bedrooms/unit</th><th>Bathrooms/unit</th><th>Features / spaces</th></tr></thead><tbody>${floorRows}</tbody></table><h2>3. Validation and Outstanding Work</h2><ul>${checks.map(x=>`<li class="${x.level==='FAIL'?'fail':'warn'}"><b>${x.level}</b> — ${esc(x.text)}</li>`).join('')}</ul><h2>4. Recent Conversation / Design Brief</h2><ul>${conversation||'<li>No instructions recorded.</li>'}</ul><h2>5. Revision History</h2><ul>${revisions||'<li>No saved revision snapshots.</li>'}</ul><h2>6. Engineering Release Boundary</h2><p><b>This report is not a construction document, permit, certified design or engineering approval.</b> The local language interpreter is a bounded, typo-tolerant phrase interpreter. It can normalize common English, Bangla and Romanised Bangla phrasing; it is not an unrestricted AI model and may not understand every language or ambiguous request.</p><p>The 2D plans and exported OBJ are schematic concept geometry. This release does not execute structural FEM, member/reinforcement design, geotechnical/foundation design, MEP routing, fire/life-safety code verification, authority compliance or construction approval. Missing inputs are not inferred as verified facts. Independent checking by qualified professionals and approval by the relevant authority are required before use for construction.</p><p class="muted">Project data is stored locally in this browser unless separately exported. This report was generated from the currently saved TABGES project state.</p></body></html>`;
   }
   function fileDownload(name, content, mime) {
     const blob = new Blob([content], {type:mime || 'application/octet-stream'});
@@ -377,6 +565,7 @@
         const parsed = JSON.parse(raw);
         if (!parsed || parsed.schemaVersion !== 1 || !Number.isInteger(parsed.storeys) || parsed.storeys < 1 || parsed.storeys > MAX_STOREYS) return null;
         parsed.floors = Array.isArray(parsed.floors) ? parsed.floors : [makeFloor(1)];
+        parsed.designStyle = parsed.designStyle || null; parsed.facadeMaterial = parsed.facadeMaterial || null;
         resizeFloors(parsed, parsed.storeys);
         parsed.messages = Array.isArray(parsed.messages) ? parsed.messages.slice(-MAX_MESSAGES) : [];
         parsed.revisions = Array.isArray(parsed.revisions) ? parsed.revisions.slice(-MAX_REVISIONS) : [];
@@ -507,7 +696,8 @@
       $('tabgesPlanViewport').innerHTML=makePlanSvg(project,selectedLevel);
       renderMassView();
       const metrics=totalMetrics(project);
-      $('tabgesFloorSummary').textContent=`${floor.unitsPerFloor} units · ${floor.bedroomsPerUnit||'—'} bedrooms/unit · ${floor.bathroomsPerUnit||'—'} bathrooms/unit`;
+      const spaces=(floor.spaces||[]).map(sp=>`${sp.count||1} ${sp.label}${sp.perUnit?' / unit':''}`).join(', ');
+      $('tabgesFloorSummary').textContent=`${floor.unitsPerFloor} units · ${floor.bedroomsPerUnit||'—'} bedrooms/unit · ${floor.bathroomsPerUnit||'—'} bathrooms/unit${spaces?' · '+spaces:''}`;
     }
     function renderSummary() {
       const m=totalMetrics(project);
@@ -521,10 +711,11 @@
       $('tabgesDimensionBasis').textContent=project.footprint?'FOOTPRINT ENTERED': 'UNSCALED CONCEPT';
       $('tabgesPlotBasis').textContent=project.plot?`${project.plot.widthM.toFixed(2)} × ${project.plot.depthM.toFixed(2)} m`:'NOT PROVIDED';
       $('tabgesRoofFeatures').textContent=project.roofFeatures.length?project.roofFeatures.join(' · '):'Not specified';
+      if($('tabgesDesignPreferences')) $('tabgesDesignPreferences').textContent=[project.designStyle,project.facadeMaterial?project.facadeMaterial+' facade':null].filter(Boolean).join(' · ')||'Not specified';
       $('tabgesFloorCount').textContent=project.storeys+' LEVELS';
       const table=$('tabgesSchedule');
-      table.innerHTML='<div class="tb-schedule-head"><span>LEVEL</span><span>PROGRAMME</span><span>UNITS</span><span>ROOMS / UNIT</span></div>'+project.floors.map(f=>`<button type="button" class="tb-schedule-row ${f.level===selectedLevel?'active':''}" data-level="${f.level}"><span>${f.level===1?'G':String(f.level).padStart(2,'0')}</span><span>${esc(f.label)}${f.parking?' · Parking':''}${f.lobby?' · Lobby':''}</span><span>${f.unitsPerFloor||'—'}</span><span>${f.bedroomsPerUnit||'—'} bed / ${f.bathroomsPerUnit||'—'} bath</span></button>`).join('');
-      table.querySelectorAll('[data-level]').forEach(btn=>btn.addEventListener('click',()=>{selectedLevel=Number(btn.dataset.level);renderFloors();renderSummary();}));
+      table.innerHTML='<div class="tb-schedule-head"><span>LEVEL</span><span>PROGRAMME</span><span>UNITS</span><span>ROOMS / SPACES</span></div>'+project.floors.map(f=>{const spaceText=(f.spaces||[]).map(sp=>`${sp.count||1}×${esc(sp.label)}${sp.perUnit?'/unit':''}`).join(', ');return `<button type="button" class="tb-schedule-row ${f.level===selectedLevel?'active':''}" data-level="${f.level}"><span>${f.level===1?'G':String(f.level).padStart(2,'0')}</span><span>${esc(f.label)}${f.parking?' · Parking':''}${f.lobby?' · Lobby':''}</span><span>${f.unitsPerFloor||'—'}</span><span>${f.bedroomsPerUnit||'—'} bed / ${f.bathroomsPerUnit||'—'} bath${spaceText?' · '+spaceText:''}</span></button>`;}).join('');
+      table.querySelectorAll('[data-level]').forEach(btn=>btn.addEventListener('click',()=>{selectedLevel=Number(btn.dataset.level);project.activeScope={start:selectedLevel,end:selectedLevel};renderFloors();renderSummary();persist();}));
       const checks=validateProject(project);
       $('tabgesValidation').innerHTML=checks.map(item=>`<div class="tb-check ${item.level.toLowerCase().replace(/[^a-z]+/g,'-')}"><b>${esc(item.level)}</b><span>${esc(item.text)}</span></div>`).join('');
     }
@@ -586,11 +777,16 @@
         if(op.type==='footprint')return 'Building footprint dimensions recorded';
         if(op.type==='floor-height')return `Floor-to-floor height set to ${op.value} m`;
         if(op.type==='roof-program')return `Roof: ${op.value.join(', ')}`;
+        if(op.type==='space')return `${op.removed?'Removed':'Programmed'} ${op.count} ${op.label}${op.perUnit?' per unit':''} on floors ${op.start}–${op.end}`;
+        if(op.type==='design-style')return `Architectural style preference: ${op.value}`;
+        if(op.type==='facade-material')return `Facade material preference: ${op.value}`;
         return op.type;
       });
       project=updated;
+      if(result.scope && result.scope.start===result.scope.end) selectedLevel=result.scope.start;
       const metrics=totalMetrics(project);
-      addMessage('assistant',`Project updated successfully. ${ops.join('; ')}. Current model: ${getProjectSummary(project)}. Indicative height: ${metrics.heightM.toFixed(1)} m. Geometry remains conceptual until a surveyed footprint and engineering design basis are supplied.`);
+      const correctionNote=result.interpretation&&result.interpretation.corrections&&result.interpretation.corrections.length?` I interpreted likely spelling variants: ${result.interpretation.corrections.map(c=>c.from+' → '+c.to).join(', ')}.`:'';
+      addMessage('assistant',`Project updated successfully. ${ops.join('; ')}. Current model: ${getProjectSummary(project)}. Indicative height: ${metrics.heightM.toFixed(1)} m.${correctionNote} Geometry remains conceptual until a surveyed footprint and engineering design basis are supplied.`);
       statusMessage='MODEL UPDATED · CONCEPT ONLY';
       $('tabgesEngineStatus').textContent=statusMessage;
       render();
@@ -598,7 +794,7 @@
 
     $('tabgesSend').addEventListener('click',()=>{const input=$('tabgesInput');processMessage(input.value);input.value='';input.focus();});
     $('tabgesInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('tabgesSend').click();}});
-    $('tabgesFloorSelect').addEventListener('change',event=>{selectedLevel=Number(event.target.value)||1;renderFloors();renderSummary();});
+    $('tabgesFloorSelect').addEventListener('change',event=>{selectedLevel=Number(event.target.value)||1;if(project)project.activeScope={start:selectedLevel,end:selectedLevel};renderFloors();renderSummary();persist();});
     $('tabgesProjectName').addEventListener('change',event=>{if(project){project.name=String(event.target.value||'Untitled Building Project').slice(0,120);persist();}});
     $('tabgesNewProject').addEventListener('click',()=>{
       if(project && project.messages.length && !win.confirm('Start a new TABGES project? The current project remains saved in this browser until replaced by a new project.')) return;
@@ -611,7 +807,9 @@
     $('tabgesExportCsv').addEventListener('click',()=>{if(!project)return;const rows=[['Level','Label','Role','Units per floor','Bedrooms per unit','Bathrooms per unit','Parking','Lobby','Balcony'],...project.floors.map(f=>[f.level,f.label,f.role,f.unitsPerFloor,f.bedroomsPerUnit,f.bathroomsPerUnit,f.parking,f.lobby,f.balcony])];fileDownload('TABGES-Floor-Schedule.csv','\uFEFF'+rows.map(r=>r.map(csvEscape).join(',')).join('\r\n'),'text/csv;charset=utf-8');});
     $('tabgesExportDxf').addEventListener('click',()=>{if(!project)return;fileDownload('TABGES-Concept-Floor-Plan-R12.dxf',makeDxf(project,project.floors[selectedLevel-1]),'application/dxf');});
     $('tabgesExportSvg').addEventListener('click',()=>{if(!project)return;fileDownload('TABGES-Concept-Floor-Plan.svg',makePlanSvg(project,selectedLevel),'image/svg+xml');});
-    $('tabgesExportReport').addEventListener('click',()=>{if(!project)return;fileDownload('TABGES-Building-Review.html',makeReportHtml(project),'text/html;charset=utf-8');});
+    if($('tabgesExportObj')) $('tabgesExportObj').addEventListener('click',()=>{if(!project)return;fileDownload('TABGES-Building-Concept.obj',makeObj(project),'text/plain;charset=utf-8');});
+    if($('tabgesExportMtl')) $('tabgesExportMtl').addEventListener('click',()=>{if(!project)return;fileDownload('TABGES-Building-Concept.mtl',makeMtl(),'text/plain;charset=utf-8');});
+    $('tabgesExportReport').addEventListener('click',()=>{if(!project)return;fileDownload('TABGES-Final-Building-Report.html',makeReportHtml(project),'text/html;charset=utf-8');});
 
     if (!project) {
       $('tabgesChatLog').innerHTML='<div class="tb-empty">Start by describing your building in natural language. Example: “I want a 100-storey residential tower.”</div>';
@@ -630,6 +828,6 @@
   return {
     STORAGE_KEY, MAX_STOREYS, TYPE_LABELS,
     createProject, parseInstruction, totalMetrics, validateProject,
-    makePlanSvg, makeMassSvg, makeDxf, makeReportHtml, mount
+    canonicalizeInstruction, makePlanSvg, makeMassSvg, makeDxf, makeObj, makeMtl, makeReportHtml, mount
   };
 });

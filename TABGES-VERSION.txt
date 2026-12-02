@@ -1,10 +1,4 @@
-TERRAVEX TABGES
-Version: 103.0.0
-Date: 2026-12-02
-Patch type: Additive independent Building Generation panel
-Maximum supported concept storeys: 100 above-ground storeys
-Project memory: Browser-local storage
-Natural-language interface: Bounded local interpreter (English / Bangla numeral and selected Bangla or romanised-Bangla patterns)
-3D view: On-demand Three.js WebGL + SVG fallback
-Outputs: JSON, CSV, SVG, DXF R12 review subset, HTML report
-Release boundary: Concept / schematic only / not for construction
+TERRAVEX TABGES v104.0.0
+Upgrade: typo-tolerant local phrase interpretation for common English, Bangla and Romanised Bangla instructions, expanded space programming, 3D OBJ/MTL export, expanded final HTML report with print-to-PDF.
+Maximum concept storeys: 100.
+Engineering status: concept / schematic only; not for construction.

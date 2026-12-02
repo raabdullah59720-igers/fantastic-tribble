@@ -1,0 +1,44 @@
+{
+  "product": "TERRAVEX APEX",
+  "module": "TERRAVEX Automatic Building Generation & Engineering System (TABGES)",
+  "version": "104.0.0",
+  "date": "2026-12-02",
+  "patch_type": "incremental additive enhancement",
+  "modified_existing_files": [
+    "index.html",
+    "sw.js",
+    "tabges-building-engine.js",
+    "tabges-building-engine.css",
+    "test-tabges-building-engine.cjs",
+    "README.md",
+    "TABGES-VERSION.txt"
+  ],
+  "added_files": [
+    "TABGES-PATCH-MANIFEST-v104.json",
+    "INSTALL-TABGES-v104-BN.txt",
+    "TABGES-v104-UPGRADE-REPORT-BN.md"
+  ],
+  "removed_files": [],
+  "features": [
+    "conservative fuzzy spelling correction",
+    "common English/Bangla/Romanised Bangla phrase aliases",
+    "incremental room/space schedules",
+    "single-floor targeting and selection context",
+    "style and facade preferences",
+    "3D OBJ+MTL download",
+    "2D SVG/DXF downloads",
+    "expanded printable HTML final report"
+  ],
+  "qa": {
+    "focused_test_assertions": 39,
+    "legacy_storey_limit": 100,
+    "schema_version_unchanged": true,
+    "unrelated_modules_rewritten": false
+  },
+  "limitations": [
+    "not unrestricted multilingual LLM",
+    "no secure AI backend configured",
+    "2D and 3D exports are schematic concept geometry",
+    "no FEM/structural certification, full BIM, MEP, permit or construction approval"
+  ]
+}
