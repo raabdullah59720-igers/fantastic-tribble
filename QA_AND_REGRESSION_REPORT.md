@@ -1,30 +1,25 @@
-# TerraVex v101.2 QA / Regression Report
+# QA and Regression Report — v102.1.0
 
-## Automated checks
+## Automated results
 
-- `node --check terravax-ai-live-3d-monitor-v101.js` — PASS.
-- `node tests/v101-monitor.test.cjs` — PASS: workbench sync, line/polyline normalization, genuine Z-depth guard, v90/v91/v92/v100 getter detection, missing-engine and getter-error handling.
-- `node tests/installer-static.test.cjs` — PASS: exact-title target guard, legacy fallback, bounded source scan, cache-busting, rollback and service-worker no-touch.
-- `node tests/target-detection.test.cjs` — PASS: heading ancestor with alternate ID resolves; non-heading page title match resolves; legacy page ID fallback resolves.
-- ZIP archive integrity, extracted file inventory and SHA-256 — checked separately at packaging.
+Six Node.js test scripts were run locally:
 
-## v101.2 fixes
+1. `accuracy-cross-validation.test.cjs` — EMSC property normalization; USGS/EMSC time-distance matching; magnitude disagreement flag; MiniSEED-2 fixed-header parsing; D/R/Q/M quality indicator semantics; timestamp correction application/non-application; data-quality flag handling; station identity match/mismatch; invalid day-of-year rejection; all four FFWC water-level bands; invalid numeric input.
+2. `core.test.cjs` — prior v102 USGS normalization, alert classification, station inventory parsing, SeedLink packet framing and v4 station handshake queue.
+3. `installer-v1021-static.test.cjs` — v102 baseline requirement, root/anchor guard, backup/rollback markers, exact asset references and prior module/service-worker isolation.
+4. `mount-smoke.test.cjs` — mocked DOM mount, launcher/panel creation, event listener wiring, public status API and truthful empty startup state.
+5. `panel-markup.test.cjs` — all panel tabs, isolated CSS namespace, 41 unique DOM IDs.
+6. `runtime-static.test.cjs` — source coverage, protocol handshake, data-provenance wording, non-prediction guard, regional tsunami notification filter, flood interface and no-seismogram guard.
 
-- Removed runtime dependency on one hard-coded DOM page ID.
-- Target resolution is heading-first (to avoid sidebar/menu labels), then page/section title matching, and uses the legacy ID only as fallback.
-- API diagnostics distinguish runtime load, target found, mount completed and visibility.
-- Recovery timer runs even if initial target detection fails, so later tab/page activation can be detected.
-- Existing monitor node is moved/reused rather than duplicated if the host container changes.
-- Per-page MutationObserver/ResizeObserver are disconnected and re-bound on target moves.
-- Installer validates target evidence in actual repository source and excludes its own files from that search.
-- Installer writes only after all preflight checks and creates v101.2 rollback copies.
+**Result: all test scripts passed.** JavaScript syntax checks passed for both runtime files. CSS parser and ZIP extraction/integrity checks are performed in the packaging verification step. MiniSEED-2 time correction uses the 0.0001-second fixed-header unit and respects the activity flag indicating whether correction was already applied.
 
-## Not verified in this environment
+## What this does not prove
 
-- Windows PowerShell execution; PowerShell runtime is unavailable in this Linux container.
-- Full user TerraVex browser integration and actual section ID, because the latest source ZIP is not present in this session.
-- Chrome/Edge visual rendering, service-worker cache state, GitHub Pages deployment, GPU/WebGL and v90–v100 live module globals.
+- PowerShell installer execution on Windows was not performed in this Linux build environment unless `pwsh` is available; static installer checks do not replace execution in the user's repository.
+- The actual GitHub Pages deployment, Chrome/Edge rendering, CORS availability, live EMSC/USGS/NOAA data, EarthScope WSS connection, real MiniSEED record stream and FFWC portal access were not tested against the user's app.
+- No live seismic waveform decoding, instrument response calibration, PGA/PGV computation, earthquake early-warning algorithm or tsunami/flood evacuation certification is included.
+- A source link or iframe does not constitute an authenticated data connection.
 
-## Engineering boundary
+## Regression boundary
 
-This is an integration/monitor layer, not an engineering solver. It does not calculate FEM, perform structural code checks, validate design safety, certify construction readiness or generate a signed professional design certificate. Engine API presence does not equal a passed design check.
+The patch updates three named v102 runtime assets and cache query strings in `index.html` only. It does not modify `sw.js`, v90–v101 modules, other app panels or project data. The installer keeps an external local backup and rollback path.

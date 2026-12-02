@@ -1,69 +1,52 @@
-# TERRAVEX v101.2 — Exact AEC Panel Target Recovery
+# TERRAVEX v102.1 — Accuracy & Cross-Validation Upgrade
 
-## কী সমস্যা ঠিক করে
+**Patch-only overlay for an already-installed TerraVex v102.0 Multi-Hazard Earth Intelligence panel.** This is not a standalone website and it is not a full-app replacement.
 
-v101.1-এর installer ও runtime মূলত `#page-aecworkbench`-এর ওপর নির্ভরশীল ছিল। বাস্তব app-এর AI-Assisted Engineering Design & Construction Preparation System section অন্য `page-*` ID বা section container ব্যবহার করলে monitor সঠিক জায়গা খুঁজে পেত না। v101.2-তে runtime:
+## বাংলা — কী উন্নতি হয়েছে
 
-1. প্রথমে ওই system-এর প্রকৃত heading এবং তার page ancestor খোঁজে—sidebar/menu label-এর চেয়ে visible section heading-কে অগ্রাধিকার দেয়।
-2. heading না থাকলে title text-সহ page/section container খোঁজে; তারপর legacy `#page-aecworkbench` fallback ব্যবহার করে।
-3. container ID ভিন্ন হলেও title-based match হলে monitor সেখানে mount করে।
-4. host page replace/re-render হলে document observer ও 1.8-second recovery loop দিয়ে monitor পুনরায় attach করে।
-5. বর্তমান target ID, target খোঁজার পদ্ধতি, mount status এবং failure reason Console API-তে দেয়।
-6. বিদ্যমান monitor DOM থাকলে duplicate তৈরি না করে একই node নতুন target-এ সরায়।
+- **USGS + EMSC earthquake catalogue cross-check:** ২৪ ঘণ্টার regional EMSC feed এনে USGS event-এর সঙ্গে origin time (≤৯০ সেকেন্ড) এবং epicentre distance (≤৭৫ কিমি) দিয়ে মিলিয়ে দেখা হয়। Magnitude disagreement >১.০ হলে `REVIEW_DISAGREEMENT` দেখায়। এটি catalogue agreement, independent sensor confirmation বা probability score নয়; দুই catalogue একই contributing station data ব্যবহার করতে পারে।
+- **USGS solution metadata:** `NST / GAP / RMS` এবং event quality metadata পাওয়া গেলে table-এ দেখায়। মান না থাকলে `—`; কৃত্রিম grade বা confidence percentage বানানো হয় না।
+- **SeedLink MiniSEED-2 record QC:** header থেকে network/station/channel, UTC time correction, sample count, sample rate, data offset এবং Blockette 1000 record-length metadata যাচাই করে। D/R/Q/M quality indicator-কে বৈধ MiniSEED-2 data publication type হিসেবে আলাদা label-এ দেখায়; quality indicator Q বা M হওয়াকে একা error ধরা হয় না। Header-এর data-quality flags (যেমন missing/padded data, telemetry sync error, questionable time tag) এবং station mismatch, malformed header, impossible time, record-length mismatch review flag হয়. MiniSEED waveform sample bytes decode করা হয় না; PGA/PGV বা seismogram তৈরি হয় না। MiniSEED-3-ও এই module-এ decode করা হয় না।
+- **Sequence tracking:** একই station-এর আলাদা channel/stream আলাদা করে sequence monitoring হয়। Sequence jump মানেই packet loss—এমন সিদ্ধান্ত দেওয়া হয় না; protocol specification নিজেই সতর্ক করে যে sequence gap দিয়ে missing data নিশ্চিত হয় না।
+- **Tsunami false-alert reduction:** NOAA Atom entry-র warning/watch/advisory headline এখনও দেখা যায়, কিন্তু browser notification কেবল ৬০ মিনিটের মধ্যে নতুন message এবং title/summary-তে Bangladesh/Bay of Bengal/Andaman/Nicobar/Myanmar/Cox's Bazar/Chattogram-এর মতো regional text match থাকলেই তৈরি হয়। এটিও area verification নয়, national warning নয়। পুরোনো feed item active warning প্রমাণ করে না।
+- **FFWC water-level stage classifier:** station name, observed level, official danger level (একই station/datum/metre) এবং observation time manually input করলে Normal/Warning/Flood/Severe band দেখায়। ছয় ঘণ্টার বেশি পুরোনো বা future-dated input stale/invalid হয়। এটি manual cross-check; live FFWC API integration নয় এবং কোনো automatic evacuation alert পাঠায় না।
+- **False-alert controls:** প্রথম catalogue load-এ কেবল সর্বশেষ ৫ মিনিটের নতুন qualifying earthquake item notification পেতে পারে; পরবর্তী refresh-এ ১৫ মিনিট। পুরোনো feed items notification burst ঘটাবে না।
 
-## Installation
+## Install (Windows PowerShell)
 
-1. ZIP extract করুন।
-2. ZIP-এর ফাইলগুলো আপনার বর্তমান TerraVex repository root-এ copy করুন; পুরোনো unrelated file delete করবেন না।
-3. সেই repository root-এ PowerShell খুলে চালান:
+1. এই ZIP extract করো।
+2. Extracted files তোমার **existing TerraVex repository root**-এ copy করো; matching patch files overwrite করো। অন্য কোনো app file delete করো না।
+3. Repository root-এ PowerShell খুলে চালাও:
 
-   `powershell -ExecutionPolicy Bypass -File .\Install-TerraVex-v101.ps1`
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install-TerraVex-v102.1.ps1 -Root ".\"
+```
 
-4. Installer repository source-এ AEC page ID অথবা exact target title না পেলে কোনো পরিবর্তন না করে stop করবে। Patch-এর নিজের documentation/runtime-কে source evidence হিসেবে গণ্য করে না।
-5. Installer existing v101.1 index/JS/CSS-এর `.pre-v101.2.bak` backup রাখে, version query `v=101.2` করে এবং **service worker modify করে না**।
-6. GitHub-এ changed files commit/push করুন। Pages deployment complete হলে `Ctrl+Shift+R` দিন।
+4. `index.html` এবং তিনটি runtime asset GitHub-এ commit/push করো। GitHub Pages deployment সম্পন্ন হলে Chrome/Edge-এ `Ctrl + Shift + R` দাও।
+5. Launcher: **EARTH INTELLIGENCE → Multi-Hazard Monitor**.
 
-## Runtime diagnosis
+### Rollback
 
-Chrome/Edge → TerraVex page → `F12` → Console:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install-TerraVex-v102.1.ps1 -Root ".\" -Rollback
+```
 
-`window.TERRAVEX_AI_LIVE_3D_MONITOR_V101.getMountStatus()`
+Installer প্রথমে নিশ্চিত করে যে v102 baseline-এর তিনটি asset link ও files আছে। না থাকলে কোনো পরিবর্তন না করে থেমে যাবে। Backup repository root-এর বাইরে `..\\.terravax-v1021-local-backup` folder-এ থাকে। Rollback `index.html` এবং তিনটি overwritten v102 runtime asset pre-v102.1 অবস্থায় ফিরিয়ে দেয়।
 
-Expected successful status:
+## English — Scope and restrictions
 
-- `runtimeLoaded: true`
-- `targetFound: true`
-- `mounted: true`
-- `targetId`: actual DOM ID (may differ from `page-aecworkbench`)
-- `reason: "mounted"`
+This additive patch replaces only the three existing v102 runtime assets (`terravex-multi-hazard-core-v102.js`, `terravex-multi-hazard-earth-intelligence-v102.js`, `terravex-multi-hazard-earth-intelligence-v102.css`) and updates their cache query strings in `index.html`. It does not edit `sw.js`, other TerraVex panels, v90–v101 modules, credentials, or project data.
 
-Diagnostic meanings:
+The monitor remains decision-support software. It does not predict earthquakes, decode calibrated waveform samples, compute PGA/PGV, directly ingest INCOIS/BMD internal telemetry, connect to FFWC's registered API, or issue guaranteed emergency broadcasts. Always use current official BMD, DDM, FFWC/BWDB and INCOIS instructions.
 
-- **API is undefined:** JS file did not load, index.html did not deploy the v101.2 script reference, or an old service-worker/app cache is serving stale index. Verify Network tab for `terravax-ai-live-3d-monitor-v101.js?v=101.2`.
-- **targetFound=false:** deployed DOM does not expose the expected title or legacy ID. The original page markup/source needs inspection; runtime will not guess a random location.
-- **targetFound=true, mounted=false:** target found but mount did not complete; inspect Console errors and returned `lastError`.
-- **mounted=true but not visible:** target DOM exists, so inspect active tab/page visibility and CSS/layout in DevTools. This is distinct from target discovery.
+## Local validation
 
-If a stale service worker is confirmed, use DevTools → Application → Service Workers → Update, then reload. Unregister/clear site data only if Update does not resolve the stale cached shell; it may clear app-local cached data.
+Run every test after extraction:
 
-## Rollback
+```powershell
+node --check .\terravex-multi-hazard-core-v102.js
+node --check .\terravex-multi-hazard-earth-intelligence-v102.js
+Get-ChildItem .\tests\*.test.cjs | ForEach-Object { node $_.FullName }
+```
 
-`powershell -ExecutionPolicy Bypass -File .\Install-TerraVex-v101.ps1 -Rollback`
-
-Restores the pre-v101.2 index and v101 runtime assets, returning to the previous v101.1 state where backups exist.
-
-## What this monitor does / does not do
-
-- Read-only monitoring of geometry exposed by the parent AEC workbench and the v90–v100 browser APIs.
-- Exports observed 2D SVG, observed non-planar 3D wire geometry OBJ, section-wise CSV, JSON and print-ready report.
-- Does not synthesize a solid from planar 2D lines; OBJ remains disabled until genuine non-planar Z coordinates exist.
-- Does not itself execute FEM, code verification, BIM clash computation or construction approval. An API status of `connected` means the getter was available, not that a design passed verification.
-
-## English quick reference
-
-- Release: TerraVex v101.2 target recovery.
-- Target strategy: exact AEC section title discovery, then legacy `#page-aecworkbench` fallback.
-- Install: `powershell -ExecutionPolicy Bypass -File .\Install-TerraVex-v101.ps1`
-- Rollback: `powershell -ExecutionPolicy Bypass -File .\Install-TerraVex-v101.ps1 -Rollback`
-- Console: `window.TERRAVEX_AI_LIVE_3D_MONITOR_V101.getMountStatus()`
-- No service-worker changes; verify deployed asset URL query `v=101.2`.
+The seven Node.js test scripts include core logic, catalogue reconciliation, MiniSEED-2 header/time-correction/flag checks, FFWC threshold bands, mock-DOM mount, panel markup, runtime provenance guards, and installer static safety checks.

@@ -1,17 +1,33 @@
-# TerraVex v101.2 Upgrade Manifest
+# Upgrade Manifest — v102.1.0
 
-- Version: `v101.2-target-recovery`
-- Goal: resolve the actual AI-Assisted Engineering Design & Construction Preparation System host container without assuming a single DOM ID.
-- Runtime: `terravax-ai-live-3d-monitor-v101.js`, `terravax-ai-live-3d-monitor-v101.css`.
-- Installer: `Install-TerraVex-v101.ps1`.
-- Target resolution order: exact AEC heading ancestor first; then title-matched page/section containers; legacy `#page-aecworkbench` fallback.
-- Lifecycle: document-level MutationObserver plus periodic 1.8 s recovery; safe existing-node reuse; no duplicate monitor root.
-- Diagnostics: `getMountStatus()` returns runtimeLoaded, targetFound, mounted, targetId, targetKind, reason, monitorId, monitorInDocument, lastError.
-- Engine behaviour: read-only snapshots from exposed v90–v100 APIs; no new structural solver or fake results.
-- Geometry safety: planar 2D remains planar; OBJ available only with actual non-planar Z coordinates and represents wire geometry, not a solid mesh.
-- Exports: SVG, OBJ wire geometry, section-wise CSV, JSON, print-ready HTML/PDF workflow.
-- Installer safeguards: source evidence search excludes this patch's own runtime/docs/tests; bounded to 600 source candidates; validates head/body and duplicate-free final tags before writing; backups are `.pre-v101.2.bak`.
-- Cache-busting: JS/CSS link query `v=101.2`.
-- Service worker: not modified to avoid unknown cache-strategy regressions.
-- Rollback: restore `index.html`, JS and CSS pre-v101.2 backups.
-- Deployment caveat: no current user app source archive was supplied in this turn; actual integration on their full app and GitHub Pages must be verified after install.
+**Product:** TerraVex Multi-Hazard Earth Intelligence Panel  
+**Patch type:** Additive accuracy / cross-validation overlay over v102.0.0  
+**Patch artifact:** `TERRAVEX_V102_1_ACCURACY_CROSS_VALIDATION_PATCH_ONLY.zip`
+
+## Included
+
+- `terravex-multi-hazard-core-v102.js` — added EMSC event normalization, geodesic time/distance catalogue matching, MiniSEED-2 fixed-header parser, time-correction handling and data-quality flag assessment, FFWC stage classifier.
+- `terravex-multi-hazard-earth-intelligence-v102.js` — EMSC catalogue fetch, USGS/EMSC event reconciliation, USGS solution metadata display, regional-text/freshness-filtered tsunami notifications, MiniSEED-2 record integrity and per-channel sequence tracking, FFWC manual stage interface, expanded status API, reduced historical notification bursts.
+- `terravex-multi-hazard-earth-intelligence-v102.css` — namespaced styles for new cross-check and flood input UI only.
+- `Install-TerraVex-v102.1.ps1` — verifies v102 baseline, backs up exact original index and three v102 assets, replaces only those assets and updates version query strings; supports rollback.
+- `tests/` — seven automated Node.js test scripts.
+- `START_HERE_BN_EN.md`, `SOURCES_AND_ENGINEERING_LIMITS.md`, `QA_AND_REGRESSION_REPORT.md`, `VERSION.txt`, `SHA256SUMS.txt`.
+
+## Deliberately not changed
+
+- `sw.js` / service worker
+- Existing v90–v101 modules
+- Existing application page navigation and unrelated panels
+- Any private agency credentials or user data
+
+## Runtime source boundaries
+
+- USGS ComCat fast GeoJSON remains the primary automatic earthquake event feed.
+- EMSC FDSN is an additional event catalogue for time/epicentre agreement. It is not a second ground-sensor array and catalogues may share contributing waveforms/stations.
+- EarthScope FDSN station service is station metadata; SeedLink WSS is the optional live data stream. MiniSEED-2 fixed header is inspected, sample waveform values are not decoded or calibrated.
+- NOAA Atom warnings are retained as source bulletins; notifications are freshness and regional-name filtered but their area/scope/expiry is not comprehensively decoded in this patch.
+- INCOIS and BMD remain official links/portal; their internal instrument feeds are not directly ingested.
+- FFWC stage checker is manual; API remains registration/schema dependent.
+- NASA IMERG and GloFAS remain source context; latency and product coverage limits are disclosed.
+
+See `SOURCES_AND_ENGINEERING_LIMITS.md` for sources, threshold details and limitations.
