@@ -10,5 +10,11 @@ assert.match(ps, /index\.html\.pre-v101\.bak/, 'installer must keep a rollback b
 assert.match(ps, /\$Rollback/, 'installer must expose rollback mode');
 assert.match(ps, /terravax-ai-live-3d-monitor-v101\.js/, 'installer must link the JS runtime');
 assert.match(ps, /terravax-ai-live-3d-monitor-v101\.css/, 'installer must link the CSS runtime');
+assert.match(ps, /\.pre-v101\.bak/, 'installer must preserve pre-hotfix assets for rollback');
+assert.match(ps, /v=101\.1/, 'installer must update the cache-busting query version');
 assert.doesNotMatch(ps, /sw\.js/, 'installer must not modify service worker');
-console.log('PASS installer static safety checks: target guard, backup, rollback, unique assets and service-worker no-touch.');
+const js = fs.readFileSync(path.join(root, 'terravax-ai-live-3d-monitor-v101.js'), 'utf8');
+assert.match(js, /function startMountWatch\(/, 'runtime must watch the document for host page rerenders');
+assert.match(js, /state\.root\.parentNode !== currentPage|state\.root\.parentNode === page/, 'runtime must detect detached monitor DOM');
+assert.match(js, /getMountStatus/, 'runtime must expose mount diagnostics');
+console.log('PASS installer/runtime static checks: target guard, reversible asset backups, cache busting, persistence observer, diagnostics and service-worker no-touch.');

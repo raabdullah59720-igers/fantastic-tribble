@@ -12,7 +12,7 @@
     page: null, root: null, geometry: [], source: null, engines: [],
     view: '3d', yaw: -0.52, pitch: 0.42, zoom: 1, dragging: false,
     lastPointer: null, lastPayload: null, lastDraw: 0, resizeObserver: null,
-    timer: null, mounted: false, error: ''
+    timer: null, mounted: false, error: '', mountObserver: null, globalEventsAttached: false
   };
 
   var ENGINE_SPECS = [
@@ -275,7 +275,7 @@
   }
   function makePayload() {
     var p = {
-      product: 'TerraVex AI-Assisted Engineering Live Monitor', version: 'v101',
+      product: 'TerraVex AI-Assisted Engineering Live Monitor', version: 'v101.1-hotfix',
       generatedAt: new Date().toISOString(),
       source: { name: getName(state.source), connectedWorkbench: !!(state.payload && state.payload.workbenchFound) },
       geometry: { entityCount: state.geometry.length, vertexCount: allPoints().length, hasNonPlanarZ: allPoints().some(function (pt) { return Math.abs(pt.z) > 1e-8; }), sourceGeometryAvailable: state.geometry.length > 0 },
@@ -375,8 +375,12 @@
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { canvas.addEventListener(ev, function () { state.dragging = false; state.lastPointer = null; }); });
       canvas.addEventListener('wheel', function (e) { e.preventDefault(); state.zoom = Math.max(.25, Math.min(4, state.zoom * (e.deltaY < 0 ? 1.08 : .92))); drawCanvas(); }, { passive: false });
     }
-    window.addEventListener('resize', drawCanvas);
-    ['tvx:aec-workbench-rendered', 'tvx:v90-rendered', 'tvx:v100-rendered', 'tvx:engineering-state-changed'].forEach(function (name) { window.addEventListener(name, refresh); });
+    if (!state.globalEventsAttached) {
+      window.addEventListener('resize', drawCanvas);
+      ['tvx:aec-workbench-rendered', 'tvx:v90-rendered', 'tvx:v100-rendered', 'tvx:engineering-state-changed'].forEach(function (name) { window.addEventListener(name, refresh); });
+      state.globalEventsAttached = true;
+    }
+    if (state.mutationObserver) { state.mutationObserver.disconnect(); state.mutationObserver = null; }
     if (window.MutationObserver && state.page) {
       var debounce = null;
       var observer = new MutationObserver(function (records) {
@@ -395,7 +399,7 @@
     var root = document.createElement('section'); root.id = ROOT_ID; root.className = 'tvx101-shell';
     root.innerHTML = `
       <div class="tvx101-head">
-        <div><div class="tvx101-kicker">TERRAVEX · ENGINEERING INTELLIGENCE / v101</div><h2>UNIFIED ENGINEERING LIVE 3D MONITOR</h2><p>AI-Assisted Engineering Design &amp; Construction Preparation System</p></div>
+        <div><div class="tvx101-kicker">TERRAVEX · ENGINEERING INTELLIGENCE / v101.1</div><h2>UNIFIED ENGINEERING LIVE 3D MONITOR</h2><p>AI-Assisted Engineering Design &amp; Construction Preparation System</p></div>
         <div class="tvx101-head-right"><span class="tvx101-live"><i></i> LIVE SYNC</span><button type="button" id="tvx101-refresh" class="tvx101-btn primary">↻ Refresh Snapshot</button></div>
       </div>
       <div class="tvx101-banner"><strong>READ-ONLY ENGINEERING MONITOR</strong><span>Import / select the design in the parent AEC workbench. This panel observes exposed model and engine outputs; it does not silently change the source design.</span></div>
@@ -420,23 +424,49 @@
     return root;
   }
   function mount() {
-    if (state.mounted) return true;
     var page = byId('page-aecworkbench');
     if (!page) return false;
-    if (byId(ROOT_ID)) { state.mounted = true; return true; }
+    var existing = byId(ROOT_ID);
+    if (state.mounted && state.root && state.root.parentNode === page && existing === state.root) return true;
+    if (existing && existing.parentNode === page) {
+      state.page = page; state.root = existing; state.mounted = true;
+      return true;
+    }
+    // The host AEC page may replace its children during navigation or re-render.
+    // Rebuild the monitor when its previous DOM node has been detached.
+    if (state.mutationObserver) { state.mutationObserver.disconnect(); state.mutationObserver = null; }
+    if (state.resizeObserver) { state.resizeObserver.disconnect(); state.resizeObserver = null; }
     state.page = page; state.root = buildUI(); page.appendChild(state.root); state.mounted = true;
     attachEvents(); refresh();
-    state.timer = window.setInterval(function () { if (!document.hidden && state.mounted) refresh(); }, REFRESH_MS);
+    if (!state.timer) state.timer = window.setInterval(function () {
+      var currentPage = byId('page-aecworkbench');
+      if (currentPage && (!state.root || state.root.parentNode !== currentPage)) mount();
+      if (!document.hidden && state.mounted) refresh();
+    }, REFRESH_MS);
     if (window.ResizeObserver) { state.resizeObserver = new ResizeObserver(drawCanvas); state.resizeObserver.observe(state.root); }
     return true;
   }
+  function startMountWatch() {
+    if (!window.MutationObserver || !document.documentElement || state.mountObserver) return;
+    var debounce = null;
+    state.mountObserver = new MutationObserver(function () {
+      if (debounce) window.clearTimeout(debounce);
+      debounce = window.setTimeout(function () { mount(); }, 120);
+    });
+    state.mountObserver.observe(document.documentElement, { childList: true, subtree: true });
+  }
   function boot() {
+    startMountWatch();
     if (mount()) return;
-    var tries = 0;
-    var retry = window.setInterval(function () { tries++; if (mount() || tries > 60) window.clearInterval(retry); }, 500);
+    // Fallback for legacy DOM implementations without MutationObserver.
+    if (!window.MutationObserver) {
+      var tries = 0;
+      var retry = window.setInterval(function () { tries++; if (mount() || tries > 120) window.clearInterval(retry); }, 500);
+    }
   }
   var api = {
-    version: 'v101', refresh: refresh,
+    version: 'v101.1-hotfix', refresh: refresh,
+    getMountStatus: function () { var p = byId('page-aecworkbench'); return { targetFound: !!p, mounted: !!(state.mounted && state.root && state.root.parentNode === p), targetId: 'page-aecworkbench' }; },
     getSnapshot: function () { return makePayload(); },
     getGeometry: function () { return state.geometry.slice(); },
     exportSVG: svgExport, exportOBJ: objExport,
@@ -444,6 +474,7 @@
       if (state.timer) window.clearInterval(state.timer);
       if (state.resizeObserver) state.resizeObserver.disconnect();
       if (state.mutationObserver) state.mutationObserver.disconnect();
+      if (state.mountObserver) state.mountObserver.disconnect();
       if (state.root && state.root.parentNode) state.root.parentNode.removeChild(state.root);
       state.mounted = false; state.root = null;
     }

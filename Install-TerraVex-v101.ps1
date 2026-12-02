@@ -7,20 +7,27 @@ $ErrorActionPreference = 'Stop'
 $indexPath = Join-Path $Root 'index.html'
 $jsName = 'terravax-ai-live-3d-monitor-v101.js'
 $cssName = 'terravax-ai-live-3d-monitor-v101.css'
-$backupPath = Join-Path $Root 'index.html.pre-v101.bak'
+$indexBackup = Join-Path $Root 'index.html.pre-v101.bak'
+$jsBackup = Join-Path $Root ($jsName + '.pre-v101.bak')
+$cssBackup = Join-Path $Root ($cssName + '.pre-v101.bak')
 
 if (-not (Test-Path -LiteralPath $indexPath -PathType Leaf)) {
-    throw "index.html was not found in '$Root'. Run this installer from the repository root or pass -Root. No files were changed."
+    throw "index.html was not found in '$Root'. Run from the repository root or pass -Root. No files were changed."
 }
 
 if ($Rollback) {
-    if (-not (Test-Path -LiteralPath $backupPath -PathType Leaf)) {
-        throw "Rollback backup '$backupPath' does not exist. No files were changed."
+    if (Test-Path -LiteralPath $indexBackup -PathType Leaf) {
+        Copy-Item -LiteralPath $indexBackup -Destination $indexPath -Force
     }
-    Copy-Item -LiteralPath $backupPath -Destination $indexPath -Force
-    Remove-Item -LiteralPath (Join-Path $Root $jsName) -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath (Join-Path $Root $cssName) -Force -ErrorAction SilentlyContinue
-    Write-Host 'TerraVex v101 rolled back. Original index.html restored; v101 assets removed.' -ForegroundColor Green
+    foreach ($pair in @(@{Backup=$jsBackup; Target=(Join-Path $Root $jsName)}, @{Backup=$cssBackup; Target=(Join-Path $Root $cssName)})) {
+        if (Test-Path -LiteralPath $pair.Backup -PathType Leaf) {
+            Copy-Item -LiteralPath $pair.Backup -Destination $pair.Target -Force
+            Remove-Item -LiteralPath $pair.Backup -Force
+        } else {
+            Remove-Item -LiteralPath $pair.Target -Force -ErrorAction SilentlyContinue
+        }
+    }
+    Write-Host 'TerraVex v101 rollback completed. Available pre-v101 backups were restored.' -ForegroundColor Green
     exit 0
 }
 
@@ -32,35 +39,42 @@ foreach ($asset in @($sourceJs, $sourceCss)) {
 
 $html = [System.IO.File]::ReadAllText($indexPath, [System.Text.Encoding]::UTF8)
 if ($html -notmatch 'id\s*=\s*["'']page-aecworkbench["'']') {
-    throw "Safety stop: this index.html does not contain the expected AEC workbench anchor id='page-aecworkbench'. The patch was NOT installed. Supply the matching TerraVex AEC workbench source and do not force-install this overlay."
+    throw "Safety stop: this index.html does not contain id='page-aecworkbench'. The patch was NOT installed. No files were changed. The exact AEC workbench source is required; do not force-install into another page."
 }
-
-$cssTag = '<link rel="stylesheet" href="' + $cssName + '?v=101">'
-$jsTag = '<script src="' + $jsName + '?v=101" defer></script>'
+$cssTag = '<link rel="stylesheet" href="' + $cssName + '?v=101.1">'
+$jsTag = '<script src="' + $jsName + '?v=101.1" defer></script>'
 $changed = $false
-if ($html -notmatch [regex]::Escape($cssName)) {
+if ($html -match [regex]::Escape($cssName)) {
+    $before = $html
+    $html = [regex]::Replace($html, '(<link\b[^>]*href=["''][^"'']*' + [regex]::Escape($cssName) + ')(?:\?[^"'']*)?(["''])', '$1?v=101.1$2', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if ($html -ne $before) { $changed = $true }
+} else {
     if ($html -notmatch '(?i)</head>') { throw 'Safety stop: </head> was not found; index.html left unchanged.' }
-    $html = [regex]::Replace($html, '(?i)</head>', "    $cssTag`r`n</head>", 1)
-    $changed = $true
+    $html = [regex]::Replace($html, '(?i)</head>', "    $cssTag`r`n</head>", 1); $changed = $true
 }
-if ($html -notmatch [regex]::Escape($jsName)) {
+if ($html -match [regex]::Escape($jsName)) {
+    $before = $html
+    $html = [regex]::Replace($html, '(<script\b[^>]*src=["''][^"'']*' + [regex]::Escape($jsName) + ')(?:\?[^"'']*)?(["''])', '$1?v=101.1$2', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if ($html -ne $before) { $changed = $true }
+} else {
     if ($html -notmatch '(?i)</body>') { throw 'Safety stop: </body> was not found; index.html left unchanged.' }
-    $html = [regex]::Replace($html, '(?i)</body>', "    $jsTag`r`n</body>", 1)
-    $changed = $true
+    $html = [regex]::Replace($html, '(?i)</body>', "    $jsTag`r`n</body>", 1); $changed = $true
 }
 
-# Only create a rollback copy immediately before the first actual v101 index change.
-if ($changed -and -not (Test-Path -LiteralPath $backupPath)) {
-    Copy-Item -LiteralPath $indexPath -Destination $backupPath
-}
-
-$destJs = Join-Path $Root $jsName
-$destCss = Join-Path $Root $cssName
+# Preserve the first pre-v101 source and preserve any existing v101 assets before refreshing them.
+if ($changed -and -not (Test-Path -LiteralPath $indexBackup)) { Copy-Item -LiteralPath $indexPath -Destination $indexBackup }
+$destJs = Join-Path $Root $jsName; $destCss = Join-Path $Root $cssName
+if ((Test-Path -LiteralPath $destJs) -and -not (Test-Path -LiteralPath $jsBackup)) { Copy-Item -LiteralPath $destJs -Destination $jsBackup }
+if ((Test-Path -LiteralPath $destCss) -and -not (Test-Path -LiteralPath $cssBackup)) { Copy-Item -LiteralPath $destCss -Destination $cssBackup }
 if ([System.IO.Path]::GetFullPath($sourceJs) -ne [System.IO.Path]::GetFullPath($destJs)) { Copy-Item -LiteralPath $sourceJs -Destination $destJs -Force }
 if ([System.IO.Path]::GetFullPath($sourceCss) -ne [System.IO.Path]::GetFullPath($destCss)) { Copy-Item -LiteralPath $sourceCss -Destination $destCss -Force }
 if ($changed) { [System.IO.File]::WriteAllText($indexPath, $html, [System.Text.UTF8Encoding]::new($false)) }
 
-Write-Host 'TerraVex v101 installed into page-aecworkbench.' -ForegroundColor Green
-Write-Host 'Added: terravax-ai-live-3d-monitor-v101.js and terravax-ai-live-3d-monitor-v101.css'
-Write-Host 'Modified: index.html only (plus the first-install rollback backup). Service worker and existing modules were not changed.'
-Write-Host 'If a previous v101 install existed, this run refreshes the assets without adding duplicate tags.'
+$verify = [System.IO.File]::ReadAllText($indexPath, [System.Text.Encoding]::UTF8)
+if ($verify -notmatch [regex]::Escape($jsName) -or $verify -notmatch [regex]::Escape($cssName)) {
+    throw 'Post-install verification failed: v101 runtime links are not present in index.html.'
+}
+Write-Host 'TerraVex v101.1 persistence hotfix installed into #page-aecworkbench.' -ForegroundColor Green
+Write-Host 'The monitor now auto-remounts if the host AEC workbench replaces its page contents.'
+Write-Host 'Check browser console: window.TERRAVEX_AI_LIVE_3D_MONITOR_V101.getMountStatus()'
+Write-Host 'Rollback: .\Install-TerraVex-v101.ps1 -Rollback'
