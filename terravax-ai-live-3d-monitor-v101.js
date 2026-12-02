@@ -12,7 +12,7 @@
     page: null, root: null, geometry: [], source: null, engines: [],
     view: '3d', yaw: -0.52, pitch: 0.42, zoom: 1, dragging: false,
     lastPointer: null, lastPayload: null, lastDraw: 0, resizeObserver: null,
-    timer: null, mounted: false, error: '', mountObserver: null, globalEventsAttached: false
+    timer: null, mounted: false, error: '', mountObserver: null, globalEventsAttached: false, targetKind: '', targetId: ''
   };
 
   var ENGINE_SPECS = [
@@ -35,6 +35,88 @@
   ];
 
   function byId(id) { return document.getElementById(id); }
+  function normalizeTargetText(value) {
+    return String(value || '').toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, '');
+  }
+  var TARGET_LABEL = 'aiassistedengineeringdesignconstructionpreparationsystem';
+  function targetLabelMatches(value) {
+    var text = normalizeTargetText(value);
+    return text.indexOf(TARGET_LABEL) >= 0 || text.indexOf('aiassistedengineeringdesignconstructionpreparation') >= 0;
+  }
+  function isMonitorNode(el) {
+    if (!el) return false;
+    if (el.id === ROOT_ID) return true;
+    try { return !!(el.closest && el.closest('#' + ROOT_ID)); } catch (_) { return false; }
+  }
+  function attachedToDocument(el) {
+    if (!el) return false;
+    if (el.isConnected === true) return true;
+    var node = el;
+    while (node) { if (node === document.documentElement || node === document.body) return true; node = node.parentNode; }
+    return false;
+  }
+  function findTargetPage() {
+    // Keep the selected container while it remains attached; this prevents our own
+    // monitor heading from being mistaken for the host application's title.
+    if (state.page && attachedToDocument(state.page)) return { element: state.page, kind: state.targetKind || 'cached-target', id: state.page.id || '' };
+
+    // Prefer the real heading and its page ancestor before scanning all page text.
+    // This avoids mounting into a sidebar/menu that merely contains a navigation label.
+    try {
+      var headings = document.querySelectorAll ? document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"],[data-title]') : [];
+      for (var h = 0; h < headings.length; h++) {
+        var heading = headings[h];
+        var headingText = heading && (heading.innerText || heading.textContent || (heading.getAttribute && heading.getAttribute('data-title')));
+        if (!heading || isMonitorNode(heading) || !targetLabelMatches(headingText)) continue;
+        var ancestor = heading.parentElement, fallback = null, depth = 0;
+        while (ancestor && depth++ < 8 && ancestor !== document.body && ancestor !== document.documentElement) {
+          if (isMonitorNode(ancestor)) break;
+          if ((ancestor.id && /^page-/i.test(ancestor.id)) || (ancestor.getAttribute && (ancestor.getAttribute('data-page-id') || ancestor.getAttribute('data-section-id'))))
+            return { element: ancestor, kind: 'heading-ancestor-page', id: ancestor.id || '' };
+          if (!fallback && (String(ancestor.tagName || '').toLowerCase() === 'section' || String(ancestor.tagName || '').toLowerCase() === 'article' || String(ancestor.tagName || '').toLowerCase() === 'main')) fallback = ancestor;
+          ancestor = ancestor.parentElement;
+        }
+        if (fallback) return { element: fallback, kind: 'heading-ancestor-section', id: fallback.id || '' };
+      }
+    } catch (_) {}
+
+    // If a custom non-heading title is used, match its containing page/section text.
+    // The original ID remains a compatibility fallback, not the only allowed target.
+    var selectors = '[id^="page-"], [data-page-id], [data-section-id], section, article, main, [role="main"]';
+    var candidates = [];
+    try {
+      var nodes = document.querySelectorAll ? document.querySelectorAll(selectors) : [];
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (!el || isMonitorNode(el) || el === document.body || el === document.documentElement) continue;
+        var txt = el.innerText || el.textContent || '';
+        if (!targetLabelMatches(txt)) continue;
+        var length = String(txt).length;
+        if (length < 20 || length > 160000) continue;
+        var visible = true;
+        try { if (typeof el.getClientRects === 'function') visible = el.getClientRects().length > 0; } catch (_) {}
+        var isPageId = !!(el.id && /^page-/i.test(el.id));
+        var hasPageData = !!(el.getAttribute && el.getAttribute('data-page-id'));
+        candidates.push({ element: el, length: length, visible: visible, priority: isPageId ? 0 : (hasPageData ? 1 : 2), kind: isPageId ? 'page-id-title-match' : (hasPageData ? 'data-page-title-match' : 'section-title-match') });
+      }
+    } catch (_) {}
+    if (candidates.length) {
+      candidates.sort(function (a, b) {
+        if (a.visible !== b.visible) return a.visible ? -1 : 1;
+        // Prefer an app page container to an inner title wrapper, then choose the
+        // smallest matching candidate within that class.
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        return a.length - b.length;
+      });
+      var best = candidates[0];
+      return { element: best.element, kind: best.kind, id: best.element.id || '' };
+    }
+
+    // Legacy compatibility fallback only after title-driven discovery.
+    var legacy = byId('page-aecworkbench');
+    if (legacy && !isMonitorNode(legacy)) return { element: legacy, kind: 'legacy-page-id-fallback', id: legacy.id };
+    return null;
+  }
   function safeText(value, max) {
     if (value === null || value === undefined) return '—';
     if (typeof value === 'number') return Number.isFinite(value) ? String(Number(value.toPrecision(6))) : '—';
@@ -275,7 +357,7 @@
   }
   function makePayload() {
     var p = {
-      product: 'TerraVex AI-Assisted Engineering Live Monitor', version: 'v101.1-hotfix',
+      product: 'TerraVex AI-Assisted Engineering Live Monitor', version: 'v101.2-target-recovery',
       generatedAt: new Date().toISOString(),
       source: { name: getName(state.source), connectedWorkbench: !!(state.payload && state.payload.workbenchFound) },
       geometry: { entityCount: state.geometry.length, vertexCount: allPoints().length, hasNonPlanarZ: allPoints().some(function (pt) { return Math.abs(pt.z) > 1e-8; }), sourceGeometryAvailable: state.geometry.length > 0 },
@@ -354,6 +436,22 @@
     try { renderState(gather()); setNotice('Live snapshot refreshed from exposed workbench / engine APIs.', 'good'); }
     catch (e) { state.error = String(e && e.message || e); setNotice('Monitor refresh issue: ' + safeText(state.error, 150), 'warn'); }
   }
+  function watchCurrentPage() {
+    if (state.mutationObserver) { state.mutationObserver.disconnect(); state.mutationObserver = null; }
+    if (!window.MutationObserver || !state.page) return;
+    var debounce = null;
+    var observer = new MutationObserver(function (records) {
+      var externalChange = records.some(function (record) {
+        var target = record.target && record.target.nodeType === 1 ? record.target : (record.target && record.target.parentElement);
+        return !(target && target.closest && target.closest('#' + ROOT_ID));
+      });
+      if (!externalChange) return;
+      if (debounce) window.clearTimeout(debounce);
+      debounce = window.setTimeout(function () { refresh(); }, 500);
+    });
+    observer.observe(state.page, { childList: true, subtree: true, attributes: false });
+    state.mutationObserver = observer;
+  }
   function attachEvents() {
     var tab2 = byId('tvx101-tab-2d'), tab3 = byId('tvx101-tab-3d');
     if (tab2) tab2.addEventListener('click', function () { setView('2d'); });
@@ -380,26 +478,13 @@
       ['tvx:aec-workbench-rendered', 'tvx:v90-rendered', 'tvx:v100-rendered', 'tvx:engineering-state-changed'].forEach(function (name) { window.addEventListener(name, refresh); });
       state.globalEventsAttached = true;
     }
-    if (state.mutationObserver) { state.mutationObserver.disconnect(); state.mutationObserver = null; }
-    if (window.MutationObserver && state.page) {
-      var debounce = null;
-      var observer = new MutationObserver(function (records) {
-        var externalChange = records.some(function (record) {
-          var target = record.target && record.target.nodeType === 1 ? record.target : (record.target && record.target.parentElement);
-          return !(target && target.closest && target.closest('#' + ROOT_ID));
-        });
-        if (!externalChange) return;
-        if (debounce) window.clearTimeout(debounce);
-        debounce = window.setTimeout(function () { refresh(); }, 500);
-      });
-      observer.observe(state.page, { childList: true, subtree: true, attributes: false }); state.mutationObserver = observer;
-    }
+    watchCurrentPage();
   }
   function buildUI() {
     var root = document.createElement('section'); root.id = ROOT_ID; root.className = 'tvx101-shell';
     root.innerHTML = `
       <div class="tvx101-head">
-        <div><div class="tvx101-kicker">TERRAVEX · ENGINEERING INTELLIGENCE / v101.1</div><h2>UNIFIED ENGINEERING LIVE 3D MONITOR</h2><p>AI-Assisted Engineering Design &amp; Construction Preparation System</p></div>
+        <div><div class="tvx101-kicker">TERRAVEX · ENGINEERING INTELLIGENCE / v101.2</div><h2>UNIFIED ENGINEERING LIVE 3D MONITOR</h2><p>AI-Assisted Engineering Design &amp; Construction Preparation System</p></div>
         <div class="tvx101-head-right"><span class="tvx101-live"><i></i> LIVE SYNC</span><button type="button" id="tvx101-refresh" class="tvx101-btn primary">↻ Refresh Snapshot</button></div>
       </div>
       <div class="tvx101-banner"><strong>READ-ONLY ENGINEERING MONITOR</strong><span>Import / select the design in the parent AEC workbench. This panel observes exposed model and engine outputs; it does not silently change the source design.</span></div>
@@ -424,25 +509,35 @@
     return root;
   }
   function mount() {
-    var page = byId('page-aecworkbench');
-    if (!page) return false;
+    var resolved = findTargetPage();
+    var page = resolved && resolved.element;
+    if (!page) {
+      state.mounted = false;
+      state.error = 'Target panel not found. Expected the AI-Assisted Engineering Design & Construction Preparation System title or legacy #page-aecworkbench.';
+      return false;
+    }
+    state.targetKind = resolved.kind || '';
+    state.targetId = resolved.id || '';
     var existing = byId(ROOT_ID);
     if (state.mounted && state.root && state.root.parentNode === page && existing === state.root) return true;
-    if (existing && existing.parentNode === page) {
-      state.page = page; state.root = existing; state.mounted = true;
+    if (existing) {
+      // Reuse and move an existing monitor node instead of creating a duplicate.
+      if (existing.parentNode !== page) {
+        if (state.mutationObserver) { state.mutationObserver.disconnect(); state.mutationObserver = null; }
+        if (state.resizeObserver) { state.resizeObserver.disconnect(); state.resizeObserver = null; }
+        page.appendChild(existing);
+      }
+      state.page = page; state.root = existing; state.mounted = true; state.error = '';
+      watchCurrentPage();
+      if (window.ResizeObserver && !state.resizeObserver) { state.resizeObserver = new ResizeObserver(drawCanvas); state.resizeObserver.observe(state.root); }
+      refresh();
       return true;
     }
-    // The host AEC page may replace its children during navigation or re-render.
-    // Rebuild the monitor when its previous DOM node has been detached.
+    // Host page may be replaced during navigation; detach per-page observers before remount.
     if (state.mutationObserver) { state.mutationObserver.disconnect(); state.mutationObserver = null; }
     if (state.resizeObserver) { state.resizeObserver.disconnect(); state.resizeObserver = null; }
-    state.page = page; state.root = buildUI(); page.appendChild(state.root); state.mounted = true;
+    state.page = page; state.root = buildUI(); page.appendChild(state.root); state.mounted = true; state.error = '';
     attachEvents(); refresh();
-    if (!state.timer) state.timer = window.setInterval(function () {
-      var currentPage = byId('page-aecworkbench');
-      if (currentPage && (!state.root || state.root.parentNode !== currentPage)) mount();
-      if (!document.hidden && state.mounted) refresh();
-    }, REFRESH_MS);
     if (window.ResizeObserver) { state.resizeObserver = new ResizeObserver(drawCanvas); state.resizeObserver.observe(state.root); }
     return true;
   }
@@ -451,22 +546,38 @@
     var debounce = null;
     state.mountObserver = new MutationObserver(function () {
       if (debounce) window.clearTimeout(debounce);
-      debounce = window.setTimeout(function () { mount(); }, 120);
+      debounce = window.setTimeout(function () { mount(); }, 160);
     });
     state.mountObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
   function boot() {
     startMountWatch();
-    if (mount()) return;
-    // Fallback for legacy DOM implementations without MutationObserver.
-    if (!window.MutationObserver) {
-      var tries = 0;
-      var retry = window.setInterval(function () { tries++; if (mount() || tries > 120) window.clearInterval(retry); }, 500);
-    }
+    mount();
+    // Keep a low-frequency recovery loop even where MutationObserver exists but the
+    // host uses hidden/template panels whose activation does not trigger observed mutations.
+    if (!state.timer) state.timer = window.setInterval(function () {
+      var current = findTargetPage();
+      if (current && (!state.mounted || !state.root || state.root.parentNode !== current.element || state.page !== current.element)) mount();
+      else if (!current) state.mounted = false;
+      if (!document.hidden && state.mounted) refresh();
+    }, REFRESH_MS);
   }
   var api = {
-    version: 'v101.1-hotfix', refresh: refresh,
-    getMountStatus: function () { var p = byId('page-aecworkbench'); return { targetFound: !!p, mounted: !!(state.mounted && state.root && state.root.parentNode === p), targetId: 'page-aecworkbench' }; },
+    version: 'v101.2-target-recovery', refresh: refresh, mountNow: mount,
+    getMountStatus: function () {
+      var resolved = findTargetPage(); var p = resolved && resolved.element;
+      return {
+        runtimeLoaded: true,
+        targetFound: !!p,
+        mounted: !!(state.mounted && state.root && state.root.parentNode === p),
+        targetId: (p && p.id) || (resolved && resolved.id) || null,
+        targetKind: (resolved && resolved.kind) || null,
+        monitorId: ROOT_ID,
+        monitorInDocument: !!byId(ROOT_ID),
+        reason: p ? (state.mounted && state.root && state.root.parentNode === p ? 'mounted' : 'target-found-not-mounted') : 'target-title-or-page-container-not-found',
+        lastError: state.error || ''
+      };
+    },
     getSnapshot: function () { return makePayload(); },
     getGeometry: function () { return state.geometry.slice(); },
     exportSVG: svgExport, exportOBJ: objExport,
@@ -476,7 +587,7 @@
       if (state.mutationObserver) state.mutationObserver.disconnect();
       if (state.mountObserver) state.mountObserver.disconnect();
       if (state.root && state.root.parentNode) state.root.parentNode.removeChild(state.root);
-      state.mounted = false; state.root = null;
+      state.mounted = false; state.root = null; state.page = null; state.targetKind = ''; state.targetId = '';
     }
   };
   window.TERRAVEX_AI_LIVE_3D_MONITOR_V101 = api;

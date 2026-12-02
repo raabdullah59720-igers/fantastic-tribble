@@ -36,7 +36,7 @@ vm.createContext(context);
 vm.runInContext(source, context, { filename: jsPath });
 const api = sandboxWindow.TERRAVEX_AI_LIVE_3D_MONITOR_V101;
 assert.ok(api, 'public monitor API should be registered');
-assert.equal(api.version, 'v101.1-hotfix');
+assert.equal(api.version, 'v101.2-target-recovery');
 api.refresh();
 const snap = api.getSnapshot();
 assert.equal(snap.source.name, 'Sample beam model.dxf');

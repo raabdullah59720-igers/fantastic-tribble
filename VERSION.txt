@@ -1,0 +1,5 @@
+TERRAVEX v101.2 — EXACT AEC PANEL TARGET RECOVERY
+Runtime API: window.TERRAVEX_AI_LIVE_3D_MONITOR_V101
+Install: powershell -ExecutionPolicy Bypass -File .\Install-TerraVex-v101.ps1
+Rollback: powershell -ExecutionPolicy Bypass -File .\Install-TerraVex-v101.ps1 -Rollback
+Asset query version: v=101.2

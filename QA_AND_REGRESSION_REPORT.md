@@ -1,24 +1,30 @@
-# v101.1 Hotfix QA / Regression Report
+# TerraVex v101.2 QA / Regression Report
 
-## Checks performed in this environment
-- `node --check terravax-ai-live-3d-monitor-v101.js`
-- `node tests/v101-monitor.test.cjs`
-- `node tests/installer-static.test.cjs`
-- ZIP extraction and archive integrity check
-- SHA-256 generation and independent archive listing
+## Automated checks
 
-## Regression coverage
-- Workbench source and geometry normalization.
-- Line, closed polyline and 3D polyline handling.
-- Genuine non-planar Z-depth guard; planar-only geometry is not treated as a solid.
-- v90, v91, v92, v100 API detection; absent engines remain `not-loaded`.
-- Getter exceptions remain visible as `error`.
-- Mount-lifecycle fix: `mount()` rechecks the actual target/root attachment even when an earlier mount flag is set.
-- Document-level MutationObserver and periodic recovery detect AEC page replacement / monitor detachment and remount the monitor.
-- Existing window-level event listeners are not duplicated during remount.
-- Installer static checks cover expected anchor guard, index+asset backups, cache-busting link refresh, rollback, and service-worker no-touch.
+- `node --check terravax-ai-live-3d-monitor-v101.js` — PASS.
+- `node tests/v101-monitor.test.cjs` — PASS: workbench sync, line/polyline normalization, genuine Z-depth guard, v90/v91/v92/v100 getter detection, missing-engine and getter-error handling.
+- `node tests/installer-static.test.cjs` — PASS: exact-title target guard, legacy fallback, bounded source scan, cache-busting, rollback and service-worker no-touch.
+- `node tests/target-detection.test.cjs` — PASS: heading ancestor with alternate ID resolves; non-heading page title match resolves; legacy page ID fallback resolves.
+- ZIP archive integrity, extracted file inventory and SHA-256 — checked separately at packaging.
 
-## Not verified
-- The actual user TerraVex source `index.html` was not available in this build session, so a full app integration test could not be run.
-- Windows PowerShell runtime, actual Chrome rendering, GitHub Pages deployment, and browser engine globals v90-v100 are not verified here.
-- The monitor reads exposed APIs; it does not calculate FEM, certify code compliance, approve construction, or create a signed engineering design report.
+## v101.2 fixes
+
+- Removed runtime dependency on one hard-coded DOM page ID.
+- Target resolution is heading-first (to avoid sidebar/menu labels), then page/section title matching, and uses the legacy ID only as fallback.
+- API diagnostics distinguish runtime load, target found, mount completed and visibility.
+- Recovery timer runs even if initial target detection fails, so later tab/page activation can be detected.
+- Existing monitor node is moved/reused rather than duplicated if the host container changes.
+- Per-page MutationObserver/ResizeObserver are disconnected and re-bound on target moves.
+- Installer validates target evidence in actual repository source and excludes its own files from that search.
+- Installer writes only after all preflight checks and creates v101.2 rollback copies.
+
+## Not verified in this environment
+
+- Windows PowerShell execution; PowerShell runtime is unavailable in this Linux container.
+- Full user TerraVex browser integration and actual section ID, because the latest source ZIP is not present in this session.
+- Chrome/Edge visual rendering, service-worker cache state, GitHub Pages deployment, GPU/WebGL and v90–v100 live module globals.
+
+## Engineering boundary
+
+This is an integration/monitor layer, not an engineering solver. It does not calculate FEM, perform structural code checks, validate design safety, certify construction readiness or generate a signed professional design certificate. Engine API presence does not equal a passed design check.
