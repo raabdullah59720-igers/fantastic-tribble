@@ -1,0 +1,33 @@
+TERRAVEX TABGES v103.0.0 — GitHub Pages Installation (বাংলা)
+
+এই প্যাকেজে তোমার আপলোড করা TerraVex source-এর সম্পূর্ণ snapshot রাখা হয়েছে এবং TABGES-কে আলাদা Engineering Sector panel হিসেবে যুক্ত করা হয়েছে। ZIP-এর ভেতরে ফাইলগুলো repository root-এ রাখার মতো করে সাজানো।
+
+INSTALLATION
+1. GitHub repository-র বর্তমান সম্পূর্ণ source-এর backup/clone রাখো।
+2. এই ZIP extract করো। ZIP-এর root-এ index.html, app.js, sw.js, stylesheets এবং JavaScript files পাওয়া যাবে।
+3. Extract করা package-এর সব contents তোমার GitHub repository root-এ copy করো। একই নামের চারটি modified file (index.html, app.js, sw.js, README.md) overwrite হবে; নতুন TABGES files যোগ হবে। unrelated repository files delete করবে না।
+4. Hidden .nojekyll file-টি রাখতে হবে। ZIP-এর সব file সরাসরি repository root-এ থাকবে; অতিরিক্ত nested folder তৈরি করবে না।
+5. GitHub Desktop / Git দিয়ে changed files review করে commit ও push করো।
+6. GitHub Pages-এর existing publishing branch ও /(root) setting অপরিবর্তিত রাখো।
+7. Deployment শেষ হলে HTTPS app খুলে Ctrl+Shift+R দাও। Installed PWA পুরোনো shell দেখালে app-এর Source Health & Offline panel থেকে cached app shell refresh করে reload করো। নতুন service-worker cache: terravex-apex-shell-v103-tabges-chat-building-engine.
+8. Sidebar → ENGINEERING SECTOR → Automatic Building Engine খুলে কাজ শুরু করো।
+
+ব্যবহারের নমুনা
+- I want a 100-storey residential tower.
+- Ground floor should have parking, a main entrance and a lobby.
+- Floors 2 to 20 should have 4 apartments on each floor.
+- Each apartment should have 3 bedrooms, 2 bathrooms and a balcony.
+- Add a rooftop garden and solar array.
+
+বাংলা বা romanised Bangla-তেও supported phrases ব্যবহার করা যায়। Engine একই project-এর context রেখে পরের instruction apply করবে। Unsupported বা ambiguous instruction এলে model নীরবে পরিবর্তন করবে না।
+
+গুরুত্বপূর্ণ সীমা
+- 100 storeys হলো concept-generation limit; এটি 100-storey structural design certification নয়।
+- 2D preview schematic; 3D preview conceptual massing। Structural FEM, high-rise wind/seismic analysis, foundation design, MEP, fire/life-safety approval, full BIM/IFC এবং construction certification এই release-এ সম্পন্ন হয় না।
+- Browser-এর local storage-এ project save হয়; cloud sync নেই। JSON export দিয়ে backup রাখো।
+- Current build-এর chat interpreter bounded local parser; unrestricted LLM নয়। GitHub Pages frontend-এ AI API key রাখা যাবে না। ভবিষ্যতে secure backend যুক্ত করতে হবে।
+- 3D WebGL library panel খোলার সময় on-demand load হয়। Network/WebGL ব্যর্থ হলে SVG isometric fallback দেখাবে।
+
+FOCUSED TEST
+Node.js 18+ থাকলে extracted folder-এ terminal খুলে চালাও:
+node test-tabges-building-engine.cjs

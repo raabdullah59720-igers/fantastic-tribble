@@ -1,0 +1,28 @@
+{
+  "product": "TERRAVEX APEX",
+  "module": "TERRAVEX Automatic Building Generation & Engineering System (TABGES)",
+  "version": "103.0.0",
+  "date": "2026-12-02",
+  "patch_type": "additive",
+  "modified_existing_files": [
+    "index.html",
+    "app.js",
+    "sw.js",
+    "README.md"
+  ],
+  "added_files": [
+    "tabges-building-engine.js",
+    "tabges-building-engine.css",
+    "test-tabges-building-engine.cjs",
+    "TABGES-README.md",
+    "INSTALL-TABGES-v103-BN.txt",
+    "TABGES-VERSION.txt",
+    "TABGES-QA-REPORT.md",
+    "TABGES-PATCH-MANIFEST.json"
+  ],
+  "removed_files": [],
+  "maximum_concept_storeys": 100,
+  "project_storage": "browser-local",
+  "ai_mode": "bounded local instruction interpreter; no hosted LLM endpoint configured",
+  "engineering_release": "concept and schematic only; not for construction"
+}
