@@ -1,0 +1,38 @@
+/* TERRAVEX v110 open-floor coordination panel; scoped to its own namespace. */
+.tvx-fc-panel{margin-top:16px;padding:16px;border:1px solid #24536a;border-radius:16px;background:linear-gradient(150deg,rgba(9,31,45,.98),rgba(5,19,31,.98));color:#e7f3f7;box-shadow:0 12px 32px rgba(0,0,0,.22);min-width:0;}
+.tvx-fc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;}
+.tvx-fc-kicker{display:block;color:#80cfe0;font-size:10px;font-weight:800;letter-spacing:.16em;margin-bottom:5px;}
+.tvx-fc-head h3{margin:0;color:#eff8fb;font-size:clamp(15px,1.3vw,20px);line-height:1.25;letter-spacing:.025em;}
+.tvx-fc-head p{max-width:900px;color:#9bb9c5;font-size:12px;line-height:1.55;margin:7px 0 0;}
+.tvx-fc-release{flex:0 0 auto;border:1px solid #32758a;color:#9fe5ee;background:#0b3343;border-radius:999px;padding:6px 10px;font:700 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;}
+.tvx-fc-controls{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:10px;margin:12px 0;}
+.tvx-fc-controls label{display:flex;flex-direction:column;gap:6px;color:#b7d1da;font-size:11px;font-weight:700;min-width:0;}
+.tvx-fc-controls select,.tvx-fc-controls input{width:100%;min-width:0;height:38px;border:1px solid #31566a;border-radius:8px;background:#0a202e;color:#e7f4f8;padding:7px 9px;font-family:inherit;font-size:12px;font-weight:500;line-height:1.2;box-sizing:border-box;color-scheme:dark;}
+.tvx-fc-controls select:focus,.tvx-fc-controls input:focus{outline:2px solid #47b9d0;outline-offset:1px;}
+.tvx-fc-export-options{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 11px;border:1px solid #25495b;border-radius:9px;background:#0a1d2a;margin-bottom:12px;}
+.tvx-fc-export-options label{display:flex;align-items:center;gap:8px;color:#bad1db;font-size:11px;}
+.tvx-fc-export-options input{accent-color:#41c2d7;}
+.tvx-fc-export-options span{color:#79b6c6;font:700 10px ui-monospace,SFMono-Regular,Consolas,monospace;}
+.tvx-fc-preview-head,.tvx-fc-measure-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 8px;color:#dcecf1;font-size:11px;letter-spacing:.04em;}
+.tvx-fc-preview-head span,.tvx-fc-measure-head span{color:#83bac9;font:600 10px ui-monospace,SFMono-Regular,Consolas,monospace;text-align:right;}
+.tvx-fc-preview{width:100%;min-height:280px;overflow:hidden;border:1px solid #284b5d;border-radius:10px;background:#071722;}
+.tvx-fc-svg{display:block;width:100%;height:auto;max-height:680px;}
+.tvx-fc-empty{display:grid;place-items:center;min-height:280px;color:#86aebc;font-size:12px;padding:24px;text-align:center;}
+.tvx-fc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 15px;}
+.tvx-fc-actions .btn{min-height:38px;font-size:11px;white-space:normal;}
+.tvx-fc-measurements{overflow-x:auto;border:1px solid #25485a;border-radius:9px;background:#081c29;}
+.tvx-fc-table{width:100%;min-width:510px;border-collapse:collapse;font-size:11px;}
+.tvx-fc-table th,.tvx-fc-table td{padding:8px 10px;border-bottom:1px solid #1a3b4d;text-align:left;white-space:nowrap;}
+.tvx-fc-table th{color:#9bd7e2;background:#0d2a3a;font-size:10px;text-transform:uppercase;letter-spacing:.05em;}
+.tvx-fc-table td{color:#c7dce3;}
+.tvx-fc-table td:nth-child(3){color:#f3d5a1;font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;}
+.tvx-fc-source{margin-top:10px;padding:9px 11px;border-left:3px solid #c69c60;background:rgba(108,75,32,.14);color:#ddc69f;font-size:10px;line-height:1.5;}
+.tvx-fc-status{margin-top:9px;padding:8px 10px;border:1px solid #2b5367;border-radius:8px;background:#0a2331;color:#a9d9e3;font:700 10px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;}
+.tvx-fc-status[data-state="warn"],.tvx-fc-status[data-state="error"]{border-color:#81583f;color:#f2c18d;background:#2b1e18;}
+.tvx-fc-engineering-note{margin-top:11px;padding:10px 12px;border:1px solid #5d4b32;border-radius:9px;background:rgba(67,49,27,.18);color:#c8b797;font-size:10px;line-height:1.55;}
+.tvx-fc-engineering-note>b{display:block;color:#e9c98e;letter-spacing:.08em;margin-bottom:5px;}
+.tvx-fc-engineering-note ul{margin:0;padding-left:17px;}
+.tvx-fc-engineering-note li+li{margin-top:4px;}
+@media(max-width:1050px){.tvx-fc-controls{grid-template-columns:repeat(3,minmax(110px,1fr));}}
+@media(max-width:650px){.tvx-fc-panel{padding:11px;border-radius:12px;}.tvx-fc-head{flex-direction:column;}.tvx-fc-controls{grid-template-columns:repeat(2,minmax(0,1fr));}.tvx-fc-actions{display:grid;grid-template-columns:1fr 1fr;}.tvx-fc-actions .btn{width:100%;}.tvx-fc-preview{min-height:200px;}.tvx-fc-head p{font-size:11px;}}
+@media(max-width:390px){.tvx-fc-controls{grid-template-columns:1fr;}.tvx-fc-actions{grid-template-columns:1fr;}}
