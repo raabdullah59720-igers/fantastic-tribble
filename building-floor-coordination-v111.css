@@ -1,0 +1,12 @@
+/* TERRAVEX v111.2: additive controls for full-building open-floor Autodesk coordination. */
+.tvx-fc-v111-actions,.tvx-fc-pack-actions{display:grid;grid-template-columns:minmax(220px,1fr) minmax(280px,1.35fr);gap:14px;align-items:center;margin:12px 0;padding:13px 14px;border:1px solid #2b6176;border-radius:11px;background:linear-gradient(135deg,rgba(10,43,59,.94),rgba(7,25,39,.96));color:#e8f4f7;min-width:0}
+.tvx-fc-v111-actions>div:first-child,.tvx-fc-pack-actions>div:first-child{min-width:0}
+.tvx-fc-v111-actions b,.tvx-fc-pack-actions small{display:block;color:#98ddeb;font:800 10px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.1em}
+.tvx-fc-v111-actions span,.tvx-fc-pack-actions p{display:block;margin:6px 0 0;color:#a9c6d0;font-size:11px;line-height:1.55}
+.tvx-fc-pack-actions h5{margin:5px 0 0;color:#f0f8fa;font-size:13px;letter-spacing:.035em}
+.tvx-fc-v111-buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.tvx-fc-v111-buttons .btn{min-height:38px;white-space:normal;font-size:11px;line-height:1.35}
+.tvx-fc-pack-actions{margin-top:14px}
+.tvx-fc-pack-actions p{max-width:780px}
+@media(max-width:850px){.tvx-fc-v111-actions,.tvx-fc-pack-actions{grid-template-columns:1fr}.tvx-fc-v111-buttons .btn{flex:1 1 190px}}
+@media(max-width:520px){.tvx-fc-v111-actions,.tvx-fc-pack-actions{padding:10px}.tvx-fc-v111-buttons{display:grid;grid-template-columns:1fr}.tvx-fc-v111-buttons .btn{width:100%}}
