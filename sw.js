@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v108-pile-site-intelligence';
+const CACHE_NAME = 'terravex-apex-shell-v109-geotechnical-intelligence';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -60,6 +60,12 @@ const REQUIRED_SHELL = [
   "./pile-foundation-catalog-v107.js",
   "./pile-site-intelligence-v108.js",
   "./pile-site-intelligence-v108.css",
+  "./engineering-foundation-geotechnical-v99.js",
+  "./engineering-foundation-geotechnical-v99.css",
+  "./geotechnical-intelligence-core-v109.js",
+  "./geotechnical-intelligence-core-v109.css",
+  "./geotechnical-knowledge-base-v109.json",
+  "./TERRAVEX-GEOTECHNICAL-PROJECT-TEMPLATE-v109.json",
   "./hazard-intelligence.css",
   "./hazard-intelligence.js",
   "./satellite-pass-tracker.css",

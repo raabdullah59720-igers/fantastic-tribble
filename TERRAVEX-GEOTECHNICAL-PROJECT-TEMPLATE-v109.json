@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "terravex-geotechnical-project.v109",
+  "generatedBy": "TERRAVEX GEOTECHNICAL INTELLIGENCE CORE v109",
+  "project": {
+    "projectId": "PROJECT-001",
+    "name": "Example project — replace all values",
+    "jurisdiction": "Bangladesh",
+    "codeBasis": "BNBC",
+    "codeEdition": "BNBC 2020 — confirm exact Part / Chapter / clauses",
+    "geotechnicalReportRef": "GEO-REPORT-REF-001",
+    "datum": "Project survey datum",
+    "siteName": "Site name"
+  },
+  "sourceRegister": [
+    {
+      "id": "GEO-REPORT-REF-001",
+      "type": "GEOTECHNICAL_REPORT",
+      "title": "Replace with actual report title",
+      "revision": "Rev 0",
+      "date": "YYYY-MM-DD",
+      "organisation": "Testing / consulting organisation",
+      "pageOrSection": "Borehole logs and interpretive report",
+      "sourceRef": "Actual file name / document control ID",
+      "reviewedBy": "Reviewer name",
+      "reviewStatus": "TO_BE_VERIFIED"
+    }
+  ],
+  "boreholes": [
+    {
+      "id": "BH-01",
+      "method": "Rotary wash / selected method",
+      "groundRLm": null,
+      "completedAt": "YYYY-MM-DD",
+      "sourceRef": "GEO-REPORT-REF-001",
+      "groundwater": {
+        "depthM": null,
+        "measuredAt": "YYYY-MM-DD",
+        "season": "Record actual seasonal condition",
+        "sourceRef": "GEO-REPORT-REF-001"
+      }
+    }
+  ],
+  "soilLayers": [
+    {
+      "boreholeId": "BH-01",
+      "topDepthM": 0,
+      "bottomDepthM": 1,
+      "soilType": "Replace with actual soil description",
+      "USCS": "",
+      "gammaBulkKNm3": null,
+      "gammaDryKNm3": null,
+      "gammaSatKNm3": null,
+      "phiDeg": null,
+      "suKPa": null,
+      "EsKPa": null,
+      "sourceRef": "GEO-REPORT-REF-001",
+      "pageOrSection": "Actual page / log interval"
+    }
+  ],
+  "sptRecords": [
+    {
+      "boreholeId": "BH-01",
+      "testId": "SPT-01",
+      "depthM": 1.5,
+      "Nraw": null,
+      "N60": null,
+      "energyRatioPercent": null,
+      "correctionMethod": "Record report method; do not infer",
+      "sourceRef": "GEO-REPORT-REF-001",
+      "pageOrSection": "Actual SPT table row"
+    }
+  ],
+  "cptRecords": [
+    {
+      "boreholeId": "CPT-01",
+      "testId": "CPT-01-001",
+      "depthM": 1,
+      "qcMPa": null,
+      "fsKPa": null,
+      "u2KPa": null,
+      "sourceRef": "Actual CPT report ID"
+    }
+  ],
+  "labTests": [
+    {
+      "boreholeId": "BH-01",
+      "sampleId": "Sample ID",
+      "depthM": null,
+      "testType": "Atterberg / triaxial / consolidation / other",
+      "value": null,
+      "unit": "",
+      "testMethod": "",
+      "sourceRef": "Actual lab certificate ID"
+    }
+  ],
+  "loadCombinations": [
+    {
+      "supportId": "C-01",
+      "combinationId": "SLS-01",
+      "limitState": "SLS",
+      "axialCompressionKN": null,
+      "upliftKN": null,
+      "horizontalXKN": null,
+      "horizontalYKN": null,
+      "momentXKNm": null,
+      "momentYKNm": null,
+      "sourceRef": "Actual structural analysis report"
+    }
+  ],
+  "pileDesignEvidence": [
+    {
+      "pileType": "Selected pile type",
+      "pileDiameterM": null,
+      "pileLengthM": null,
+      "shaftResistanceKN": null,
+      "toeResistanceKN": null,
+      "groupEfficiency": null,
+      "designMethod": "Reference the adopted calculation method",
+      "sourceRef": "Reviewed calculation / test reference",
+      "reviewedBy": "Geotechnical engineer name"
+    }
+  ],
+  "pileTests": [
+    {
+      "pileId": "TP-01",
+      "testType": "Static compression / tension / lateral / dynamic / integrity",
+      "testDate": "YYYY-MM-DD",
+      "maxLoadKN": null,
+      "settlementMM": null,
+      "sourceRef": "Actual signed test report",
+      "acceptanceBasis": "Project specification / adopted standard"
+    }
+  ],
+  "monitoringRecords": [
+    {
+      "stationId": "ST-01",
+      "timestamp": "YYYY-MM-DDThh:mm:ssZ",
+      "sensorType": "Piezometer / inclinometer / settlement / strain / load / accelerometer",
+      "value": null,
+      "unit": "",
+      "calibrationRef": "Calibration certificate reference",
+      "sourceRef": "Instrument log reference"
+    }
+  ],
+  "consolidationLayers": []
+}
