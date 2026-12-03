@@ -1,10 +1,11 @@
 TERRAVEX TABGES
-Version: 105.0.0
-Base: TABGES v104.0.0
-Mode: Incremental Advanced CAD / Prompt / Design Review Upgrade
+Version: 106.0.0
+Base: TABGES v105.0.0
+Mode: AI Design Bridge + Secure Server Adapter + Advanced CAD / Prompt / Design Review
 Storey target: 1–100 above-ground storeys (concept generation)
-DXF: ASCII AC1009 R12-compatible 2D LINE/TEXT and 3D 3DFACE exports
-Wireframe: WebGL toggle with SVG fallback + 3D DXF LINE export
-Upload review: ASCII DXF, IFC STEP, OBJ, MTL, SVG, TABGES JSON local parsers; native/binary formats via consent-based optional endpoint
-AI: Optional secure endpoint adapter; bounded local interpreter remains default
-Engineering status: Concept / schematic only; not construction-ready
+AI: Optional server-side OpenAI Responses API adapter using structured JSON output; provider key stays on server
+Frontend: Access-token field, backend health check, request timeout, remote design prompt and consent-based text-CAD review
+2D / 3D: Existing schematic concept plans, massing, sections, wireframe and DXF / SVG / OBJ exports retained
+Validation: Server-side project-patch allow-list and browser-side runtime validation
+Engineering status: Concept / schematic only; not construction-ready, BIM-certified or structurally verified
+Deployment: Static frontend + separately hosted Node.js 20+ AI backend

@@ -1,0 +1,48 @@
+TERRAVEX / TABGES v106 — INSTALLATION (বাংলা)
+
+এই ZIP-টি repository root-এ extract করুন এবং একই path-এর পুরোনো ফাইল overwrite করুন। ZIP-এ কেবল পরিবর্তিত/নতুন ফাইল রয়েছে; অন্য panel, module, image, data source বা app file মুছে ফেলা হয়নি।
+
+১) GitHub frontend update
+- ZIP extract করুন TerraVex GitHub repository-এর root folder-এ।
+- Replace হবে: index.html, sw.js, advanced-workbench.js (শুধু PWA cache diagnostic sync), tabges-advanced-workbench.js, tabges-advanced-workbench.css, TABGES-VERSION.txt, test-tabges-building-engine.cjs, test-preservation-and-pwa.py.
+- নতুন folder tabges-ai-backend/, test-tabges-ai-upgrade-v106.cjs এবং QA-REPORT-TABGES-AI-v106-BN.md যোগ হবে।
+- বিদ্যমান V84/V86 compatibility regression test-এ PWA cache expectation-ও v106-এর সঙ্গে sync করা হয়েছে।
+- GitHub-এ commit/push করুন। GitHub Pages deploy শেষ হলে browser hard refresh দিন; দরকার হলে site data/cache clear করে আবার খুলুন।
+
+২) AI backend আলাদাভাবে deploy করুন — এটি বাধ্যতামূলক
+শুধু GitHub Pages-এ ZIP upload করলে AI model চালু হবে না। GitHub Pages static hosting; Node.js backend আলাদা Node 20+ hosting/VPS/Render/Railway service-এ চালাতে হবে।
+
+- tabges-ai-backend/ folder backend hosting machine-এ deploy করুন।
+- .env.example কপি করে .env তৈরি করুন।
+- এই environment values সেট করুন:
+  OPENAI_API_KEY = আপনার API provider key (শুধু server secret)
+  OPENAI_MODEL = আপনার API project-এ enabled model
+  OPENAI_REASONING_EFFORT = high (প্রয়োজনে medium/low)
+  TABGES_ACCESS_TOKEN = কমপক্ষে 24 character-এর random service token
+  TABGES_ALLOWED_ORIGINS = আপনার frontend-এর exact origin, যেমন https://USERNAME.github.io
+  PORT = hosting provider-এর নির্দেশিত port (লোকালে 8787)
+- .env কখনো GitHub-এ commit/upload করবেন না। Provider API key browser field-এ দেবেন না।
+- node server.mjs দিয়ে চালান; hosting-এ HTTPS reverse proxy ব্যবহার করুন।
+- Backend base URL-এর health endpoint হবে /health এবং AI endpoint হবে /api/tabges।
+
+৩) TerraVex panel-এ connect করুন
+- Automatic Building Generation Engine panel খুলুন।
+- ENGINEERING PROMPT ORCHESTRATOR section-এ backend URL দিন: https://YOUR-BACKEND-DOMAIN/api/tabges
+- Backend-এর একই TABGES_ACCESS_TOKEN লিখুন। এটি provider API key নয়।
+- SAVE ENDPOINT + ACCESS চাপুন।
+- TEST AI CONNECTION চাপুন।
+- Use configured AI backend checkbox select করুন।
+- RUN AI DESIGN PROMPT চাপুন।
+
+৪) QA
+Repository root-এ চালান:
+  node test-tabges-building-engine.cjs
+  node test-tabges-ai-upgrade-v106.cjs
+
+গুরুত্বপূর্ণ সীমা
+- API provider account-এ enabled model এবং API billing/usage প্রয়োজন হতে পারে। .env.example-এ দেওয়া model নামটি আপনার account-এ enabled নাও থাকতে পারে; প্রয়োজনে OPENAI_MODEL পরিবর্তন করুন।
+- Service AI design intent বোঝে এবং structured patch তৈরি করে। বিদ্যমান TABGES renderer-ই schematic 2D/3D model তৈরি করে।
+- 100 storey হলো concept-generation limit; কোনো structural feasibility guarantee নয়। DXF/OBJ/SVG output schematic geometry; native DWG/complete BIM/FEM/structural certification/construction approval নয়।
+- Confidence হলো instruction interpretation confidence; safety score নয়।
+- Shared service token public static website-এ পূর্ণ user authentication নয়; browser localStorage/devtools থেকে দেখা সম্ভব। Public users থাকলে OAuth/Cloudflare Access/per-user authentication বা authenticated API gateway ব্যবহার করুন।
+- Backend CORS origin allow-list, access-token check, IP rate limit, body size limit ও patch validation ব্যবহার করে; production security review-এর বিকল্প নয়।

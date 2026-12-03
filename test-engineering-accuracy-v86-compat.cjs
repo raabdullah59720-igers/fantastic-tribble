@@ -52,10 +52,10 @@ check('V82 optional site assessment remains linked and cached', () => {
   assert.ok(sw.includes('./site-assessment-report.js'));
   assert.ok(sw.includes('./site-assessment-report.css'));
 });
-check('V86 service-worker and PWA health checker use the same cache namespace', () => {
-  assert.ok(sw.includes("terravex-apex-shell-v86-engineering-intelligence"));
-  assert.ok(advanced.includes('terravex-apex-shell-v86-engineering-intelligence'));
-  assert.ok(advanced.includes('expected v86 shell cache'));
+check('Current service-worker and PWA health checker use the v106 cache namespace', () => {
+  assert.ok(sw.includes("terravex-apex-shell-v106-tabges-ai-bridge"));
+  assert.ok(advanced.includes('terravex-apex-shell-v106-tabges-ai-bridge'));
+  assert.ok(advanced.includes('expected v106 shell cache'));
   assert.ok(sw.includes('./engineering-accuracy-verification.js'));
   assert.ok(sw.includes('./engineering-solver-worker.js'));
   assert.ok(sw.includes('./engineering-project-component-studio.js'));

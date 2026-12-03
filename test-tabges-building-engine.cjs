@@ -164,15 +164,15 @@ check('Standalone TABGES nav item and page container are mounted', () => {
 check('TABGES CSS and JS are linked by the application shell', () => {
   assert.match(html, /tabges-building-engine\.css\?v=105\.0\.0/);
   assert.match(html, /tabges-building-engine\.js\?v=105\.0\.0/);
-  assert.match(html, /tabges-advanced-workbench\.js\?v=105\.0\.0/);
-  assert.match(html, /tabges-advanced-workbench\.css\?v=105\.0\.0/);
+  assert.match(html, /tabges-advanced-workbench\.js\?v=106\.0\.0/);
+  assert.match(html, /tabges-advanced-workbench\.css\?v=106\.0\.0/);
 });
 check('Core navigation recognizes and lifecycle-renders the TABGES panel', () => {
   assert.match(app, /tabges:'TERRAVEX Automatic Building Generation & Engineering System'/);
   assert.match(app, /TERRAVEX_TABGES\?\.enter/);
 });
 check('Service worker cache version and required shell include TABGES assets', () => {
-  assert.match(sw, /terravex-apex-shell-v105-tabges-advanced-cad/);
+  assert.match(sw, /terravex-apex-shell-v106-tabges-ai-bridge/);
   assert.match(sw, /\.\/tabges-building-engine\.js/);
   assert.match(sw, /\.\/tabges-building-engine\.css/);
   assert.match(sw, /\.\/tabges-advanced-workbench\.js/);
@@ -312,14 +312,14 @@ check('Floor-to-floor range wording is recognized without treating it as total s
   assert.equal(p.floors[5].unitsPerFloor, 2);
   assert.equal(p.floors[6].unitsPerFloor, 0);
 });
-check('TABGES exports and UI controls are linked in the v105 application shell', () => {
+check('TABGES exports and UI controls are linked in the v106 application shell', () => {
   const html = fs.readFileSync(path.join(root,'index.html'),'utf8');
   const js = fs.readFileSync(path.join(root,'tabges-building-engine.js'),'utf8');
   const sw = fs.readFileSync(path.join(root,'sw.js'),'utf8');
   for (const id of ['tabgesExportDxf','tabgesExportSvg','tabgesExportObj','tabgesExportMtl','tabgesExportReport']) assert.match(html, new RegExp('id="'+id+'"'));
   assert.match(js, /makeObj\(project\)/);
   assert.match(js, /makeReportHtml\(project\)/);
-  assert.match(sw, /terravex-apex-shell-v105-tabges-advanced-cad/);
+  assert.match(sw, /terravex-apex-shell-v106-tabges-ai-bridge/);
 });
 
 console.log(`\nTABGES TEST SUMMARY: ${passed} assertions passed.`);

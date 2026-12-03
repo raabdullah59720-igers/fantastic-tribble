@@ -22,7 +22,7 @@ assert len(new_ids) == len(set(new_ids)), 'Duplicate static HTML IDs detected'
 print(f'PASS Existing static HTML IDs/order preserved: {len(old_ids)}')
 
 cache = re.search(r"const CACHE_NAME\s*=\s*['\"]([^'\"]+)['\"]", sw).group(1)
-assert cache == 'terravex-apex-shell-v86-engineering-intelligence', cache
+assert cache == 'terravex-apex-shell-v106-tabges-ai-bridge', cache
 assert cache in advanced, 'PWA health checker cache namespace differs from service worker'
 print('PASS Service Worker and PWA checker cache namespace match')
 

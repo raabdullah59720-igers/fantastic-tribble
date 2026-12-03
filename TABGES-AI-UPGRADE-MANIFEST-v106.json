@@ -1,0 +1,72 @@
+{
+  "product": "TERRAVEX APEX",
+  "module": "Automatic Building Generation Engine (TABGES)",
+  "version": "106.0.0",
+  "base_version": "105.0.0",
+  "date": "2026-12-03",
+  "upgrade_type": "additive secure AI bridge and prompt workflow integration",
+  "modified_files": [
+    "index.html",
+    "sw.js",
+    "advanced-workbench.js",
+    "tabges-advanced-workbench.js",
+    "tabges-advanced-workbench.css",
+    "TABGES-VERSION.txt",
+    "test-tabges-building-engine.cjs",
+    "test-preservation-and-pwa.py",
+    "test-engineering-accuracy-v86-compat.cjs",
+    "test-engineering-site-report-integration.cjs"
+  ],
+  "added_files": [
+    "tabges-ai-backend/server.mjs",
+    "tabges-ai-backend/package.json",
+    "tabges-ai-backend/.env.example",
+    "tabges-ai-backend/.gitignore",
+    "tabges-ai-backend/README-BN.md",
+    "test-tabges-ai-upgrade-v106.cjs",
+    "INSTALL-TABGES-AI-UPGRADE-v106-BN.txt",
+    "QA-REPORT-TABGES-AI-v106-BN.md"
+  ],
+  "preserved": [
+    "Existing TABGES building engine and project schema",
+    "Existing 100-storey concept limit",
+    "Existing floor-range and Bangla/Banglish local parsing",
+    "Existing 2D/3D preview and wireframe behavior",
+    "Existing section view and DXF/SVG/OBJ/MTL/HTML exports",
+    "Unrelated TerraVex panels and application modules"
+  ],
+  "features": [
+    "Server-side OpenAI Responses API adapter with structured JSON output",
+    "Natural-language instruction + project context + recent conversation input",
+    "Server-side provider API key only",
+    "Browser service access-token field (not provider key)",
+    "AI backend /health connection test",
+    "HTTPS/CORS origin allow-list, access-token check, rate limiting and request-size limit",
+    "Allow-listed patch validation and clarification-required no-mutation behavior",
+    "Request timeout and explicit remote error handling",
+    "Optional remote review for supported text-based CAD/model formats with user consent",
+    "Cache-busting refresh for the modified PWA diagnostics script"
+  ],
+  "limitations": [
+    "GitHub Pages cannot host the Node.js backend; a separate Node 20+ host is required",
+    "The AI bridge does not make TABGES a full ChatGPT clone or unrestricted autonomous agent",
+    "Existing TABGES geometry remains schematic concept geometry",
+    "No FEM, code certification, detailed BIM, native DWG authoring or construction approval",
+    "Shared token in browser localStorage is not full authentication for public users"
+  ],
+  "qa": {
+    "legacy_tabges_assertions": 39,
+    "new_ai_bridge_assertions": 18,
+    "provider_network_call_performed": false,
+    "node_syntax_checks": [
+      "tabges-advanced-workbench.js",
+      "advanced-workbench.js",
+      "tabges-ai-backend/server.mjs"
+    ],
+    "static_html_ids_preserved": 1866,
+    "duplicate_static_html_ids": 0,
+    "service_worker_required_assets": 85,
+    "service_worker_missing_assets": 0,
+    "service_worker_cache_marker_match": true
+  }
+}
