@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=83">
+<link rel="stylesheet" href="advanced-workbench.css?v=107.0.0">
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-project-workspace.css?v=71">
 <link rel="stylesheet" href="engineering-ai-workbench.css?v=89">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="site-assessment-report.css?v=82">
 <link rel="stylesheet" href="architecture-form-studio.css?v=61">
 <link rel="stylesheet" href="tabges-building-engine.css?v=105.0.0">
-<link rel="stylesheet" href="tabges-advanced-workbench.css?v=106.0.0">
+<link rel="stylesheet" href="tabges-advanced-workbench.css?v=105.0.0">
 <link rel="stylesheet" href="hazard-intelligence.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1305,7 +1305,7 @@
   <div class="eng-catalog-fullwidth-card">
         <div class="eng-design-catalog-embed" id="engDesignCatalogEmbed">
           <div class="eng-design-catalog-title"><b>01B / CATEGORY-BASED DESIGN SELECTOR</b><span>225 PDF-DERIVED OPTIONS · SELECT TO GENERATE IN THE SIDE-BY-SIDE MONITOR</span></div>
-      <div class="tvx-design-catalog-gate" id="tvxDesignCatalogSourceGate"><b>PDF DESIGN CATALOG STATUS: SOURCE INSPECTED · 225 RECORDS AVAILABLE</b><p>All entries from the supplied 9-page PDF are indexed below. Concept previews are schematic and are not approved engineering designs.</p></div>
+      <div class="tvx-design-catalog-gate" id="tvxDesignCatalogSourceGate"><b>PDF DESIGN CATALOG STATUS: 225 SOURCE RECORDS + 20 CURATED PILE OPTIONS AVAILABLE</b><p>All entries from the supplied 9-page PDF are indexed below. Concept previews are schematic and are not approved engineering designs.</p></div>
       <div class="tvx-pdf-design-catalog" id="tvxPdfDesignCatalog">
         <div class="tvx-pdf-cat-layout tvx-v77-static-side">
           <div class="tvx-pdf-cat-selector">
@@ -1315,7 +1315,7 @@
                 <b>SELECT ANY DESIGN → GENERATE OUTPUT PACK</b>
                 <p id="tvxPdfCatalogIntro">Loading 225 PDF catalogue entries…</p>
               </div>
-              <span>225 SOURCE ENTRIES</span>
+              <span>225 PDF SOURCE + 20 CURATED PILE OPTIONS</span>
               <div class="tvx-pdf-cat-generate-row">
                 <span id="tvxPdfCatalogSelectionState" aria-live="polite">No design selected · choose a design below</span>
                 <button class="btn primary" type="button" id="tvxPdfCatalogGeneratePack" disabled>Generate Output Pack</button>
@@ -1323,10 +1323,32 @@
             </div>
             <div class="tvx-pdf-cat-filters">
               <label>Search all design names / descriptions<input id="tvxPdfCatalogSearch" type="search" placeholder="Search design, system, staircase, window, foundation…" autocomplete="off"></label>
-              <label>Design group<select id="tvxPdfCatalogGroup"><option value="all">All 225 designs</option><option value="building">Building concepts (32)</option><option value="architecture">Architectural categories (33)</option><option value="staircase">Staircase types (20)</option><option value="window">Window types (20)</option><option value="future-structural">Future structural concepts (120)</option></select></label>
+              <label>Design group<select id="tvxPdfCatalogGroup"><option value="all">All 245 design options</option><option value="building">Building concepts (32)</option><option value="architecture">Architectural categories (33)</option><option value="staircase">Staircase types (20)</option><option value="window">Window types (20)</option><option value="future-structural">Future structural concepts (120)</option><option value="pile-foundation">Pile foundation options (20)</option></select></label>
               <label>Sub-category<select id="tvxPdfCatalogCategory"><option value="all">All categories</option></select></label>
             </div>
-            <div class="tvx-pdf-cat-meta" id="tvxPdfCatalogMeta" aria-live="polite">225 PDF records · search or select a group.</div>
+            <details class="tvx-pile-advisor" id="tvxPileAdvisor">
+              <summary><b>PILE FOUNDATION SELECTION GUIDE</b><span>Rule-based preliminary shortlist · not a design approval</span></summary>
+              <div class="tvx-pile-advisor-grid">
+                <label>Preliminary soil profile
+                  <select id="tvxPileAdvisorSoil"><option value="unknown">Unknown / investigation not reviewed</option><option value="soft">Soft clay / compressible deposits</option><option value="loose">Loose to medium granular soil</option><option value="dense">Dense granular / stiff soil</option><option value="rock">Rock / hard bearing stratum</option><option value="variable">Variable fill / obstructions</option><option value="expansive">Expansive clay profile</option></select>
+                </label>
+                <label>Groundwater condition
+                  <select id="tvxPileAdvisorGroundwater"><option value="unknown">Unknown / seasonal data missing</option><option value="high">High groundwater / water-bearing strata</option><option value="stable">Lower / stable groundwater level</option></select>
+                </label>
+                <label>Vibration / noise sensitivity
+                  <select id="tvxPileAdvisorVibration"><option value="unknown">Not assessed</option><option value="normal">Normal construction tolerance</option><option value="sensitive">Sensitive neighbours / low vibration needed</option></select>
+                </label>
+                <label>Rig access / headroom
+                  <select id="tvxPileAdvisorAccess"><option value="unknown">Not assessed</option><option value="normal">Normal rig access / headroom</option><option value="restricted">Restricted access / low headroom</option></select>
+                </label>
+                <label>Dominant load action
+                  <select id="tvxPileAdvisorLoad"><option value="compression">Predominantly compression</option><option value="tension">Significant tension / uplift present</option><option value="lateral">Significant lateral force / moment present</option></select>
+                </label>
+                <div class="tvx-pile-advisor-actions"><button class="btn primary" type="button" id="tvxPileAdvisorRun">Screen candidate systems</button><button class="btn" type="button" id="tvxPileAdvisorReset">Reset screening</button></div>
+              </div>
+              <div id="tvxPileAdvisorResults" class="tvx-pile-advisor-results" aria-live="polite">Select the available site conditions, then run the preliminary shortlist. No recommendation is made while key conditions remain unknown.</div>
+            </details>
+            <div class="tvx-pdf-cat-meta" id="tvxPdfCatalogMeta" aria-live="polite">225 PDF-derived designs + 20 curated pile foundation options · search or select a group.</div>
             <section class="tvx-composition-panel" aria-label="Multi-category design composition">
               <div class="tvx-composition-panel-title"><b>COMPOSITION BASKET · BUILD ONE COORDINATED DESIGN</b><span>ONE SELECTION PER CATEGORY SLOT</span></div>
               <div id="tvxPdfCompositionBasket" class="tvx-composition-basket" aria-live="polite"><div class="tvx-composition-empty">Add one or more category designs. Staircase + door + window + roof + structural choices will be applied to the same building.</div></div>
@@ -1733,7 +1755,7 @@
     <div class="tvx-mansion-subhead"><h4>07 / FOUNDATION CONCEPT, SOIL-BEARING SCREEN & FOOTING BBS</h4><span>DEEP MODE · VERIFIED GEOTECHNICAL INPUT REQUIRED</span></div>
     <div class="tvx-mansion-warning"><b>Foundation boundary:</b> this is a preliminary load / bearing / quantity screen. It does not design flexure, one-way shear, punching, settlement, pile resistance, pile caps or soil-structure interaction. Do not use the generated typical detail as a construction reinforcement drawing.</div>
     <div class="tvx-mansion-fields">
-      <label>Foundation system<select id="tvxFoundationType"><option value="isolated">Isolated pad footing</option><option value="combined">Combined footing · area screen</option><option value="raft">Raft / mat · area screen</option><option value="piles">Pile foundation · count screen</option></select></label>
+      <label>Foundation system<select id="tvxFoundationType"><option value="isolated">Isolated pad footing</option><option value="combined">Combined footing · area screen</option><option value="raft">Raft / mat · area screen</option><option value="piles">Pile foundation · axial count + automatic concept drawing</option></select></label>
       <label>Governing service column load (kN)<input id="tvxFoundationLoad" type="number" min="0.1" max="100000" step="1" placeholder="From complete 3D model / load schedule"></label>
       <label>Allowable bearing pressure (kPa)<input id="tvxFoundationQallow" type="number" min="1" max="5000" step="1" placeholder="Signed geotechnical report only"></label>
       <label>Column width (m)<input id="tvxFoundationColumnB" type="number" min="0.15" max="3" step="0.01" value="0.45"></label>
@@ -1747,12 +1769,20 @@
       <label>Service moment My (kN·m) · optional<input id="tvxFoundationMy" type="number" step="0.1" placeholder="Enter signed service moment"></label>
       <label>Allowable single-pile axial capacity (kN)<input id="tvxFoundationPileCapacity" type="number" min="1" max="100000" step="1" placeholder="Geotechnical report / load test"></label>
       <label>Pile-group efficiency (0–1)<input id="tvxFoundationPileEfficiency" type="number" min="0.1" max="1" step="0.01" placeholder="Project-specific geotechnical design"></label>
+      <label>Structural allowable axial capacity / pile (kN) · required for drawing<input id="tvxFoundationPileStructuralCapacity" type="number" min="0.001" max="10000000" step="0.1" placeholder="Structural design / manufacturer / test basis"></label>
+      <label>Geotechnical report / pile capacity reference · required<input id="tvxFoundationPileGeotechSource" type="text" maxlength="180" placeholder="Report ID, page, test record / revision"></label>
+      <label>Structural pile capacity reference · required<input id="tvxFoundationPileStructuralSource" type="text" maxlength="180" placeholder="Signed calculation / specification / revision"></label>
+      <label>Pile diameter (m) · project input<input id="tvxFoundationPileDiameter" type="number" min="0.1" max="3" step="0.01" placeholder="e.g. 0.45"></label>
+      <label>Pile design length (m) · project input<input id="tvxFoundationPileLength" type="number" min="1" max="150" step="0.1" placeholder="From geotechnical design"></label>
+      <label>Pile spacing centre-to-centre (m)<input id="tvxFoundationPileSpacing" type="number" min="0.01" max="30" step="0.01" placeholder="Project-specific spacing"></label>
+      <label>Pile centre-to-pile-cap edge distance (m)<input id="tvxFoundationPileEdge" type="number" min="0.01" max="15" step="0.01" placeholder="Pile centre to cap edge"></label>
+      <label>Pile-cap thickness (m)<input id="tvxFoundationPileCapThickness" type="number" min="0.2" max="10" step="0.01" placeholder="Engineer-designed cap depth"></label>
     </div>
     <div class="tvx-mansion-actions"><button class="btn primary" id="tvxFoundationAnalyze" type="button">Run foundation screen</button><span id="tvxFoundationStatus" class="tvx-eng-status warn">FOUNDATION INPUTS REQUIRED</span></div>
     <div class="tvx-mansion-summary" id="tvxFoundationResults"><div class="tvx-mansion-empty">Foundation estimate is blocked until governing load and geotechnical resistance are entered.</div></div>
     <div class="tvx-mansion-plan-meta"><b>Auto-plot foundation monitor</b><span>Representative grid only · not whole-building setout</span></div>
     <div class="tvx-mansion-plan" id="tvxFoundationPreview"><div class="tvx-mansion-empty">No foundation geometry will be invented without required inputs.</div></div>
-    <p class="tvx-mansion-note">The default column and footing parameters are clearly provisional concept values. The DXF labels them as assumptions. Full foundation design must use every governing column/wall reaction, biaxial moments, groundwater, settlement, liquefaction, negative skin friction, group effects, punching, flexure, shear, anchorage, pile cap action and structural/geotechnical interaction.</p>
+    <p class="tvx-mansion-note">Pile option: when Pile foundation is selected and all mandatory values / source references pass validation, DXF export automatically appends a representative pile-group plan and typical section. Enter and review both Mx and My explicitly; use 0 only when the axial-only case is confirmed. Missing or conflicting inputs create an INPUT HOLD sheet, not invented pile geometry. The pile drawing is axial concept screening only. The default column and footing parameters remain provisional concept values. Full foundation design must use every governing column/wall reaction, biaxial moments, groundwater, settlement, liquefaction, negative skin friction, group effects, punching, flexure, shear, anchorage, pile cap action and structural/geotechnical interaction.</p>
   </article>
   <article class="tvx-mansion-card" id="tvxRebarPanel">
     <div class="tvx-mansion-subhead"><h4>08 / ENGINEER-ENTERED MEMBER REINFORCEMENT & BBS TAKE-OFF</h4><span>SELECTED DETAIL → QUANTITY / BAR SCHEDULE → DXF REVIEW</span></div>
@@ -1977,10 +2007,10 @@
 
 <section class="page tvx-tabges-page" id="page-tabges" aria-labelledby="tabgesTitle">
   <div class="tb-hero">
-    <div><div class="tb-eyebrow">TERRAVEX / ENGINEERING SECTOR / TABGES 106.0.0</div><h2 id="tabgesTitle">Automatic Building Generation Engine</h2><p>Describe a building in ordinary messages. TABGES keeps one project context, applies incremental floor-by-floor changes, and refreshes its schematic 2D plan, 3D concept massing and floor programme.</p></div>
+    <div><div class="tb-eyebrow">TERRAVEX / ENGINEERING SECTOR / TABGES 105.0.0</div><h2 id="tabgesTitle">Automatic Building Generation Engine</h2><p>Describe a building in ordinary messages. TABGES keeps one project context, applies incremental floor-by-floor changes, and refreshes its schematic 2D plan, 3D concept massing and floor programme.</p></div>
     <div class="tb-hero-badges"><span class="tb-badge good">100-STOREY GENERATION TARGET</span><span class="tb-badge">CHAT-DRIVEN WORKFLOW</span><span class="tb-badge">LOCAL PROJECT MEMORY</span></div>
   </div>
-  <div class="tb-safety"><b>DEVIL'S ADVOCATE / ENGINEERING LIMIT:</b> The local interpreter remains bounded. Broader AI design-intent interpretation is optional and requires the separate TABGES Node backend to be deployed and configured. AI updates the editable concept programme; the existing renderer generates schematic geometry. These previews are not detailed architectural working drawings, BIM-certified solids, structural analysis, code compliance or construction approval. Missing dimensions are not guessed or presented as surveyed data.</div>
+  <div class="tb-safety"><b>DEVIL'S ADVOCATE / ENGINEERING LIMIT:</b> This release generates an editable concept programme and schematic geometry from a bounded local-language command interpreter. The current GitHub Pages app has no secure LLM or high-rise solver backend configured. These previews are not detailed architectural working drawings, BIM-certified solids, structural analysis, code compliance or construction approval. Missing dimensions are not guessed or presented as surveyed data.</div>
   <div class="tb-metrics" aria-live="polite">
     <div class="tb-metric"><small>ABOVE-GROUND STOREYS</small><strong id="tabgesMetricFloors">—</strong><span>Generation limit: 100</span></div>
     <div class="tb-metric"><small>INDICATIVE BUILDING HEIGHT</small><strong id="tabgesMetricHeight">—</strong><span>Based on entered / assumed floor height</span></div>
@@ -2033,12 +2063,13 @@
 <div class="footer"><span>© 2026 TERRAVEX APEX · Source code: Apache-2.0 (see LICENSE)</span><span>Earth Intelligence • Disaster Operations • IGERS Energy Systems</span><span><a href="#page-legal" data-goto="legal">Terms</a> · <a href="#page-legal" data-goto="legal">Privacy</a> · <a href="#page-legal" data-goto="legal">Copyright</a> · <a href="#page-legal" data-goto="legal">Policies</a></span><span id="footerStatus">Ready for local interaction</span></div>
 </div></main></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="external-library-loader.js?v=54" defer></script>
+<script src="pile-foundation-catalog-v107.js?v=107.0.0" defer></script>
 <script src="app.js?v=89" defer></script>
 <script src="earth-systems-upgrade.js?v=53" defer></script>
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=106.0.0" defer></script>
+<script src="advanced-workbench.js?v=107.0.0" defer></script>
 <script src="engineering-depth-system.js?v=86" defer></script>
 <script src="site-assessment-report.js?v=86" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
@@ -2048,7 +2079,8 @@
 <script src="engineering-discipline-monitors.js?v=73.1" defer></script>
 <script src="engineering-solver-core.js?v=71" defer></script>
 <script src="legal-center.js?v=72" defer></script>
-<script src="architecture-form-studio.js?v=63" defer></script>
+<script src="architecture-form-studio.js?v=107.0.0" defer></script>
+<script src="pile-foundation-drawing-v106.js?v=107.0.0" defer></script>
 <script src="engineering-automation-orchestrator.js?v=74" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
 
@@ -2099,5 +2131,5 @@
 <script src="engineering-project-component-studio.js?v=86" defer></script>
 <script src="engineering-intelligence-framework.js?v=86" defer></script>
 <script src="tabges-building-engine.js?v=105.0.0" defer></script>
-<script src="tabges-advanced-workbench.js?v=106.0.0" defer></script>
+<script src="tabges-advanced-workbench.js?v=105.0.0" defer></script>
 </body></html>

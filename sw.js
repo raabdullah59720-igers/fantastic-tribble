@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v106-tabges-ai-bridge';
+const CACHE_NAME = 'terravex-apex-shell-v107-pile-foundation-catalog';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -56,6 +56,8 @@ const REQUIRED_SHELL = [
   "./site-assessment-report.css",
   "./site-assessment-report.js",
   "./architecture-form-studio.js",
+  "./pile-foundation-drawing-v106.js",
+  "./pile-foundation-catalog-v107.js",
   "./hazard-intelligence.css",
   "./hazard-intelligence.js",
   "./satellite-pass-tracker.css",

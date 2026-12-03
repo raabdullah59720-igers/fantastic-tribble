@@ -642,3 +642,31 @@
 #tvxDesignOutputDock.tvx-v79-live3d-ready #engThreeModelStage.tvx-live3d-stage:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;}
 #tvxDesignOutputDock.tvx-v79-live3d-ready #engThreeModelStage canvas.tvx-v83-live3d-canvas{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;}
 #tvxDesignOutputDock.tvx-v79-live3d-ready #engMassCanvas:not([hidden]){display:block!important;width:100%!important;height:100%!important;}
+
+/* TERRAVEX v107 — pile foundation selector and suitability shortlist. Additive-only styles. */
+.tvx-pile-advisor{margin:12px 0 14px;padding:12px 14px;border:1px solid rgba(111,189,202,.32);border-radius:12px;background:linear-gradient(135deg,rgba(7,30,45,.96),rgba(13,45,61,.86));color:#d9edf1}
+.tvx-pile-advisor>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.tvx-pile-advisor>summary::-webkit-details-marker{display:none}
+.tvx-pile-advisor>summary b{font-size:.78rem;letter-spacing:.08em;color:#8de4ec}
+.tvx-pile-advisor>summary span{font-size:.72rem;color:#a7c4ce;text-align:right}
+.tvx-pile-advisor[open]>summary{padding-bottom:10px;border-bottom:1px solid rgba(111,189,202,.2);margin-bottom:10px}
+.tvx-pile-advisor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tvx-pile-advisor-grid label{display:grid;gap:5px;font-size:.72rem;color:#a9c4ce}
+.tvx-pile-advisor-grid select{width:100%;min-height:38px;border:1px solid rgba(122,188,201,.35);border-radius:7px;background:#071b2b;color:#e4f3f5;padding:7px;font:inherit}
+.tvx-pile-advisor-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.tvx-pile-advisor-actions .btn{min-height:38px}
+.tvx-pile-advisor-results{margin-top:10px;padding:10px;border-radius:8px;background:rgba(3,16,27,.72);font-size:.78rem;line-height:1.55;color:#d7e9ed}
+.tvx-pile-advisor-results .tvx-pile-candidate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid rgba(116,174,190,.18)}
+.tvx-pile-advisor-results .tvx-pile-candidate:last-child{border-bottom:0}
+.tvx-pile-advisor-results .tvx-pile-candidate b{color:#9fe4eb}
+.tvx-pile-advisor-results .tvx-pile-candidate small{display:block;color:#a8c0c9;margin-top:3px}
+.tvx-pile-advisor-results .tvx-pile-candidate button{white-space:nowrap;border:1px solid rgba(113,201,213,.5);border-radius:7px;background:#10364a;color:#e3f7f8;padding:7px 10px;cursor:pointer;font-size:.72rem}
+.tvx-pile-advisor-results .tvx-pile-warning{color:#efc98e;font-weight:600;margin-top:8px}
+.tvx-cat-card[data-tvxc-family="pile-foundation"]{border-color:rgba(110,205,216,.46)}
+.tvx-cat-card[data-tvxc-family="pile-foundation"] .tvx-cat-card-head span{color:#8fe3eb}
+.tvx-pile-pack-summary{margin:12px 0;padding:12px;border:1px solid rgba(113,190,203,.34);border-radius:10px;background:rgba(8,32,47,.82)}
+.tvx-pile-pack-summary h5{margin:0 0 8px;color:#9fe5eb}
+.tvx-pile-pack-summary p{margin:5px 0;color:#c1d8df;font-size:.8rem}
+.tvx-pile-pack-summary button{margin-top:8px}
+@media(max-width:850px){.tvx-pile-advisor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tvx-pile-advisor-grid{grid-template-columns:1fr}.tvx-pile-advisor>summary{align-items:flex-start;flex-direction:column}.tvx-pile-advisor>summary span{text-align:left}.tvx-pile-advisor-results .tvx-pile-candidate{grid-template-columns:1fr}.tvx-pile-advisor-results .tvx-pile-candidate button{width:100%}}
