@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v111-main-autodesk-floor-coordination';
+const CACHE_NAME = 'terravex-apex-shell-v112-engineering-intelligence-verification';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -28,6 +28,9 @@ const REQUIRED_SHELL = [
   "./building-floor-coordination-v110.js",
   "./building-floor-coordination-v111.css",
   "./building-floor-coordination-v111.js",
+  "./engineering-intelligence-verification-core-v112.js",
+  "./engineering-intelligence-verification-core-v112.css",
+  "./engineering-knowledge-registry-v112.json",
   "./reinforcement-detail-studio.css",
   "./reinforcement-detail-studio.js",
   "./engineering-project-workspace.css",
