@@ -1,0 +1,42 @@
+{
+  "product": "TERRAVEX TABGES",
+  "version": "105.0.0",
+  "baseVersion": "104.0.0",
+  "type": "incremental-patch",
+  "fileCount": 13,
+  "preservation": "Existing TABGES project storage key/schema and unrelated TerraVex modules are retained; index/app/service-worker integration and TABGES runtime are extended.",
+  "features": [
+    "secure AI prompt endpoint adapter with allow-listed project patches",
+    "3D wireframe monitor mode and SVG fallback",
+    "2D plan DXF export",
+    "2D A-A/B-B section SVG and DXF export",
+    "3D DXF 3DFACE surface export",
+    "3D wireframe DXF LINE export",
+    "local DXF/IFC/OBJ/MTL/SVG/JSON upload review",
+    "consent-based optional remote DWG/Revit/PDF/image review",
+    "downloadable HTML review report"
+  ],
+  "changedExistingFiles": [
+    "index.html",
+    "app.js",
+    "sw.js",
+    "tabges-building-engine.js",
+    "test-tabges-building-engine.cjs"
+  ],
+  "newFiles": [
+    "tabges-advanced-workbench.js",
+    "tabges-advanced-workbench.css",
+    "test-tabges-advanced-workbench.cjs",
+    "TABGES-VERSION.txt",
+    "TABGES-v105-UPGRADE-REPORT-BN.md",
+    "TABGES-v105-BACKEND-CONTRACT.md",
+    "INSTALL-TABGES-v105-BN.txt"
+  ],
+  "limits": [
+    "No native DWG writer or ACIS solid generation",
+    "No unrestricted LLM without a separately deployed secure backend",
+    "Local DWG/Revit/PDF/raster geometry extraction is not implemented",
+    "3D DXF surfaces and wireframes are schematic concept geometry",
+    "No FEM, structural design certification, geotechnical design, code approval or construction release"
+  ]
+}

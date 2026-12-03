@@ -487,6 +487,15 @@
     const selectedY=bottom-(Math.max(1,Math.min(count,selectedLevel))/count)*height;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" role="img" aria-label="Conceptual isometric building massing with ${count} storeys"><style>.tb-mass-ground{fill:#112338;stroke:#395f7b}.tb-mass-side{fill:#123c60;stroke:#3b7897}.tb-mass-front{fill:#1e6d9c;stroke:#64b8d8}.tb-mass-roof{fill:#2a7397;stroke:#82cce7}.tb-mass-floorline{stroke:#bedff1;stroke-opacity:.48;stroke-width:.8}.tb-mass-selected{stroke:#ffc86d;stroke-width:3;stroke-dasharray:6 4}.tb-mass-label{font:800 11px Arial;letter-spacing:1.3px;fill:#d8ecf7}.tb-mass-small{font:9px Arial;fill:#88a9bf}.tb-mass-toplabel{font:800 9px Arial;fill:#a9d9ed}.tb-mass-count{font:800 52px Arial;fill:#8dd8f2}</style><defs><linearGradient id="tbFront" x1="0" x2="1"><stop offset="0" stop-color="#1e6d9c"/><stop offset="1" stop-color="#17476b"/></linearGradient><linearGradient id="tbSide" x1="0" x2="1"><stop offset="0" stop-color="#123c60"/><stop offset="1" stop-color="#0c2943"/></linearGradient></defs><rect width="600" height="360" fill="#091321"/><path class="tb-mass-ground" d="M90 300 L310 300 L415 246 L190 246 Z"/><path class="tb-mass-side" d="M${left+frontW} ${top} L${left+frontW+sideW} ${top-depthY} L${left+frontW+sideW} ${bottom-depthY} L${left+frontW} ${bottom} Z"/><path class="tb-mass-front" d="M${left} ${top} L${left+frontW} ${top} L${left+frontW} ${bottom} L${left} ${bottom} Z"/><path class="tb-mass-roof" d="M${left} ${top} L${left+frontW} ${top} L${left+frontW+sideW} ${top-depthY} L${left+sideW} ${top-depthY} Z"/>${lines.join('')}<line class="tb-mass-selected" x1="${left-8}" y1="${selectedY}" x2="${left+frontW+sideW+3}" y2="${selectedY-depthY/2}"/><text class="tb-mass-label" x="40" y="324">${count} STOREYS · CONCEPT MASSING</text><text class="tb-mass-small" x="40" y="342">SELECTED LEVEL: ${selectedLevel} · NOT STRUCTURALLY ANALYSED</text><text class="tb-mass-toplabel" x="${left+frontW+sideW+8}" y="${top-depthY-4}">ROOF</text><text class="tb-mass-count" x="440" y="70">${count}</text><text class="tb-mass-small" x="440" y="88">STOREYS</text><text class="tb-mass-small" x="440" y="108">HEIGHT ≈ ${(count*Number(project.floorToFloorM||DEFAULT_FLOOR_HEIGHT)).toFixed(1)} m*</text><text class="tb-mass-small" x="440" y="124">*ASSUMED LEVEL HEIGHT</text></svg>`;
   }
+  function makeMassWireSvg(project, selectedLevel) {
+    const count=project.storeys, left=150, top=42, frontW=245, sideW=85, depthY=38, bottom=310, height=bottom-top;
+    const lines=[];const step=Math.max(1,Math.ceil(count/100));
+    for(let i=1;i<count;i+=step){const yy=bottom-(i/count)*height;lines.push(`<line x1="${left}" y1="${yy}" x2="${left+frontW}" y2="${yy}"/><line x1="${left+frontW}" y1="${yy}" x2="${left+frontW+sideW}" y2="${yy-depthY}"/>`);}
+    const cols=[];for(let i=0;i<=4;i++){const x=left+i*frontW/4;cols.push(`<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}"/>`);}
+    const y=bottom-(Math.max(1,Math.min(count,selectedLevel))/count)*height;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" role="img" aria-label="Building wireframe with ${count} storeys"><rect width="600" height="360" fill="#07111d"/><g fill="none" stroke="#59d9ff" stroke-width="1.3"><path d="M${left} ${top} H${left+frontW} L${left+frontW+sideW} ${top-depthY} H${left+sideW} Z M${left} ${top} V${bottom} H${left+frontW} V${top} M${left+frontW} ${top} L${left+frontW+sideW} ${top-depthY} V${bottom-depthY} L${left+frontW} ${bottom}"/>${lines.join('')}${cols.join('')}<path d="M${left+frontW/2} ${top} V${bottom} M${left+frontW} ${top+height/2} L${left+frontW+sideW} ${top+height/2-depthY}" stroke="#8eeaff"/></g><line x1="${left-10}" y1="${y}" x2="${left+frontW+sideW+10}" y2="${y-depthY/2}" stroke="#ffc86d" stroke-width="3" stroke-dasharray="6 4"/><text x="24" y="334" fill="#b7d7e8" font-family="Arial" font-size="12">${count} STOREYS · WIREFRAME CONCEPT · SELECTED LEVEL ${selectedLevel}</text></svg>`;
+  }
+
   function makeDxf(project, floor) {
     const w = project.footprint ? project.footprint.widthM*1000 : 24000;
     const d = project.footprint ? project.footprint.depthM*1000 : 18000;
@@ -556,7 +565,7 @@
     let project = loadProject(win) || null;
     let selectedLevel = 1;
     let statusMessage = 'READY · WAITING FOR BUILDING DESCRIPTION';
-    const threeState = {promise:null,ready:false,failed:false,THREE:null,renderer:null,scene:null,camera:null,group:null,resizeObserver:null,theta:0.72,phi:1.12,radius:52,userAdjusted:false,drag:null};
+    const threeState = {promise:null,ready:false,failed:false,THREE:null,renderer:null,scene:null,camera:null,group:null,resizeObserver:null,theta:0.72,phi:1.12,radius:52,userAdjusted:false,drag:null,wireframe:false};
 
     function loadProject(w) {
       try {
@@ -617,9 +626,15 @@
       }
       const bodyGeometry=new THREE.BoxGeometry(width,height,depth);
       const bodyMaterial=new THREE.MeshStandardMaterial({color:0x1d668b,roughness:.78,metalness:.08});
-      const body=new THREE.Mesh(bodyGeometry,bodyMaterial); body.position.y=height/2; group.add(body);
-      const edges=new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeometry),new THREE.LineBasicMaterial({color:0x9ad8ef,transparent:true,opacity:.8}));
+      const body=new THREE.Mesh(bodyGeometry,bodyMaterial); body.position.y=height/2; body.visible=!threeState.wireframe; group.add(body);
+      const edges=new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeometry),new THREE.LineBasicMaterial({color:threeState.wireframe?0x72e6ff:0x9ad8ef,transparent:true,opacity:.92}));
       edges.position.y=height/2; group.add(edges);
+      if(threeState.wireframe){
+        const framePts=[]; const xs=[-width/2,-width/4,0,width/4,width/2], zs=[-depth/2,-depth/4,0,depth/4,depth/2];
+        for(const x of xs) for(const z of zs){framePts.push(x,0,z,x,height,z);}
+        for(let level=1;level<=count;level++){const y=level*floorHeight;for(const x of xs){framePts.push(x,y,-depth/2,x,y,depth/2);}for(const z of zs){framePts.push(-width/2,y,z,width/2,y,z);}}
+        const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(framePts,3));group.add(new THREE.LineSegments(fg,new THREE.LineBasicMaterial({color:0x54d8ff,transparent:true,opacity:.78})));
+      }
       const points=[];
       for(let level=1;level<count;level++){
         const y=level*floorHeight;
@@ -636,7 +651,7 @@
       threeState.camera.lookAt(0,height/2,0);
       threeState.camera.far=Math.max(300,height*5); threeState.camera.updateProjectionMatrix();
       threeState.renderer.render(threeState.scene,threeState.camera);
-      $('tabges3dStatus').textContent='WEBGL 3D · DRAG TO ORBIT · WHEEL TO ZOOM';
+      $('tabges3dStatus').textContent=(threeState.wireframe?'WIREFRAME MODE · ':'SOLID MODE · ')+'WEBGL 3D · DRAG TO ORBIT · WHEEL TO ZOOM';
     }
     function resizeThree() {
       if(!threeState.ready)return;
@@ -677,14 +692,14 @@
       }
       threeState.promise=libraries.loadThree().then(THREE=>{initThree(THREE);return THREE;}).catch(()=>{
         threeState.failed=true;$('tabges3dStatus').textContent='SVG FALLBACK · WEBGL LIBRARY UNAVAILABLE';
-        if(project)$('tabgesMassViewport').innerHTML=makeMassSvg(project,selectedLevel);
+        if(project)$('tabgesMassViewport').innerHTML=threeState.wireframe?makeMassWireSvg(project,selectedLevel):makeMassSvg(project,selectedLevel);
         return null;
       });
       return threeState.promise;
     }
     function renderMassView() {
       if(threeState.ready){drawThreeModel();return;}
-      $('tabgesMassViewport').innerHTML=project?makeMassSvg(project,selectedLevel):'<div class="tb-placeholder">3D concept massing will appear after your first instruction.</div>';
+      $('tabgesMassViewport').innerHTML=project?(threeState.wireframe?makeMassWireSvg(project,selectedLevel):makeMassSvg(project,selectedLevel)):'<div class="tb-placeholder">3D concept massing will appear after your first instruction.</div>';
       if(!threeState.failed)$('tabges3dStatus').textContent='ISOMETRIC PREVIEW · WEBGL LOADS ON OPEN';
     }
     function renderFloors() {
@@ -822,12 +837,32 @@
     $('tabgesEngineStatus').textContent=statusMessage;
     if (win.TERRAVEX_TABGES) { win.TERRAVEX_TABGES.enter = () => { if (project) render(); ensureThree(); }; win.TERRAVEX_TABGES.leave = () => {}; }
     win.addEventListener('beforeunload',persist);
-    return {getProject:()=>project?clone(project):null, processMessage, save:persist};
+    const runtime={getProject:()=>project?clone(project):null,processMessage,save:persist,refresh:render,selectLevel(level){if(!project)return false;const n=Math.max(1,Math.min(project.storeys,Number(level)||1));selectedLevel=n;$('tabgesFloorSelect').value=String(n);renderFloors();return true;},setWireframe(enabled){threeState.wireframe=!!enabled;if(threeState.ready)drawThreeModel();else renderMassView();return threeState.wireframe;},getSelectedLevel:()=>selectedLevel,applyProjectPatch(patch,userText,assistantText){
+      if(!patch||typeof patch!=='object'||Array.isArray(patch))return {ok:false,reason:'AI patch is not a valid object.'};
+      const base=project?clone(project):createProject();
+      const next=clone(base);
+      const allowedTypes=['residential','commercial','office','hotel','healthcare','education','industrial','mixed'];
+      const bounded=(v,min,max)=>Number.isFinite(Number(v))&&Number(v)>=min&&Number(v)<=max;
+      if(patch.storeys!==undefined){if(!Number.isInteger(Number(patch.storeys))||!bounded(patch.storeys,1,100))return {ok:false,reason:'Storey count must be an integer from 1 to 100.'};const target=Number(patch.storeys);if(target<next.storeys&&next.floors.slice(target).some(f=>f.unitsPerFloor||f.spaces?.length||f.parking||f.lobby||f.entrance||f.balcony))return {ok:false,reason:'Reducing the storey count would remove configured floor data. Confirm this reduction explicitly in a separate instruction.'};resizeFloors(next,target);}
+      if(patch.name!==undefined)next.name=String(patch.name).slice(0,120);
+      if(patch.buildingType!==undefined){if(!allowedTypes.includes(patch.buildingType))return {ok:false,reason:'Unsupported building type in AI patch.'};next.buildingType=patch.buildingType;}
+      if(patch.floorToFloorM!==undefined){if(!bounded(patch.floorToFloorM,2,8))return {ok:false,reason:'Floor-to-floor height must be between 2 and 8 metres.'};next.floorToFloorM=Number(patch.floorToFloorM);}
+      for(const key of ['plot','footprint'])if(patch[key]!==undefined){const v=patch[key];if(!v||!bounded(v.widthM,1,500)||!bounded(v.depthM,1,500))return {ok:false,reason:`${key} dimensions must be between 1 and 500 metres.`};next[key]={widthM:Number(v.widthM),depthM:Number(v.depthM)};}
+      for(const key of ['designStyle','facadeMaterial'])if(patch[key]!==undefined)next[key]=String(patch[key]).slice(0,80);
+      if(Array.isArray(patch.roofFeatures))next.roofFeatures=[...new Set(patch.roofFeatures.map(x=>String(x).slice(0,80)))].slice(0,20);
+      const boolFields=['parking','lobby','entrance','balcony','liftCore','stairCore'];
+      if(Array.isArray(patch.floors)){for(const fp of patch.floors){const level=Number(fp.level);if(!Number.isInteger(level)||level<1||level>next.storeys)continue;const f=next.floors[level-1];for(const k of ['label','role'])if(fp[k]!==undefined)f[k]=String(fp[k]).slice(0,80);for(const k of ['unitsPerFloor','bedroomsPerUnit','bathroomsPerUnit'])if(fp[k]!==undefined){const max=k==='unitsPerFloor'?200:12;if(!Number.isInteger(Number(fp[k]))||!bounded(fp[k],0,max))return {ok:false,reason:`Invalid ${k} value on floor ${level}.`};f[k]=Number(fp[k]);}for(const k of boolFields)if(fp[k]!==undefined)f[k]=!!fp[k];if(Array.isArray(fp.spaces)){const types=['kitchen','living-room','dining-room','study-room','classroom','laboratory','library','ward','icu','operating-theatre','consultation-room','conference-room','reception','gym','cafeteria','storage','laundry','server-room','prayer-room','shop'];const clean=[];for(const sp of fp.spaces.slice(0,40)){if(!types.includes(sp.type)||!bounded(sp.count??1,1,100))continue;clean.push({type:sp.type,label:String(sp.label||sp.type).slice(0,80),count:Number(sp.count||1),perUnit:!!sp.perUnit});}f.spaces=clean;}}}
+      next.updatedAt=new Date().toISOString();next.lastCommandStatus='AI-ASSISTED CONCEPT PATCH';
+      if(project){project.revisions.push({at:new Date().toISOString(),snapshot:clone(project)});project.revisions=project.revisions.slice(-MAX_REVISIONS);}
+      project=next;if(userText)addMessage('user',String(userText).slice(0,1800));if(assistantText)addMessage('assistant',String(assistantText).slice(0,1800));selectedLevel=Math.min(selectedLevel,project.storeys);render();return {ok:true,project:clone(project)};
+    }};
+    win.TERRAVEX_TABGES_RUNTIME=runtime;
+    return runtime;
   }
 
   return {
     STORAGE_KEY, MAX_STOREYS, TYPE_LABELS,
     createProject, parseInstruction, totalMetrics, validateProject,
-    canonicalizeInstruction, makePlanSvg, makeMassSvg, makeDxf, makeObj, makeMtl, makeReportHtml, mount
+    canonicalizeInstruction, makePlanSvg, makeMassSvg, makeMassWireSvg, makeDxf, makeObj, makeMtl, makeReportHtml, mount
   };
 });

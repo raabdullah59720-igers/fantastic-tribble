@@ -1,0 +1,38 @@
+TERRAVEX TABGES v105.0.0 — INSTALLATION (বাংলা)
+
+গুরুত্বপূর্ণ: এই ZIP হলো v104-এর ওপর incremental patch। আগে GitHub repository-তে TABGES v104 সফলভাবে আপলোড করা থাকতে হবে।
+
+১) বর্তমান GitHub repository-র backup/commit নাও।
+২) TERRAVEX-TABGES-v105.0.0-INCREMENTAL-PATCH.zip Extract All করো।
+৩) Extract করা folder-এর ভিতরের সব ফাইল repository Root-এ upload করো; nested folder তৈরি কোরো না।
+৪) ১৩টি ফাইলের মধ্যে পুরোনো একই নামের ফাইল overwrite হবে, নতুন ফাইল add হবে।
+৫) GitHub-এ Commit changes করো।
+৬) GitHub Pages deployment শেষ হলে app খুলে Ctrl+Shift+R দাও। প্রয়োজনে Service Worker cache clear করে reload করো।
+
+নতুন Panel location:
+ENGINEERING SECTOR → Automatic Building Engine → Advanced Prompt / CAD Review / Cross-Section / Autodesk DXF
+
+নতুন Download:
+- 2D PLAN DXF — selected floor
+- 2D SECTION DXF — A-A অথবা B-B
+- 3D MODEL DXF — 3DFACE surface model
+- 3D WIREFRAME DXF — 3D LINE grid
+- Existing SVG / OBJ / MTL / JSON / HTML report exports remain.
+
+Wireframe:
+Advanced Workbench → WIREFRAME MODE checkbox। এটি বিদ্যমান 3D Building Monitor-এ প্রভাব ফেলবে।
+
+Design Upload:
+ASCII DXF, IFC STEP, OBJ, MTL, SVG এবং TABGES JSON locally inspect করা যায়। DWG, Revit, PDF ও ছবি local parser দিয়ে পূর্ণাঙ্গ CAD geometry হিসেবে পড়া হয় না। এগুলোর remote analysis চাইলে trusted HTTPS endpoint configure করতে হবে এবং “I consent to send...” checkbox দিয়ে explicit consent দিতে হবে।
+
+AI Prompt:
+Endpoint URL optional। কোনো backend configure না থাকলে পুরোনো bounded local interpreter কাজ করবে; unrestricted language model নয়। Backend response contract: TABGES-v105-BACKEND-CONTRACT.md। Provider API key কখনো GitHub/browser code-এ রাখবে না।
+
+AutoCAD / Autodesk:
+DXF ফাইল AutoCAD বা compatible Autodesk CAD application-এ খুলবে। 3D DXF হলো 3DFACE surface geometry; native DWG/ACIS solid নয়। Open করার পর UNITS যাচাই, ZOOM EXTENTS এবং AUDIT চালাও।
+
+Engineering সতর্কতা:
+সব output concept/schematic। Construction-এর আগে প্রকৃত survey, dimension verification, applicable code review, structural/geotechnical/MEP/fire engineering এবং qualified professional approval আবশ্যক।
+
+Rollback:
+GitHub commit history থেকে আগের commit restore করো অথবা backup ZIP পুনরায় deploy করো।

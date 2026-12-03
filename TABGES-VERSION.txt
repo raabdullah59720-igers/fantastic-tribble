@@ -1,4 +1,10 @@
-TERRAVEX TABGES v104.0.0
-Upgrade: typo-tolerant local phrase interpretation for common English, Bangla and Romanised Bangla instructions, expanded space programming, 3D OBJ/MTL export, expanded final HTML report with print-to-PDF.
-Maximum concept storeys: 100.
-Engineering status: concept / schematic only; not for construction.
+TERRAVEX TABGES
+Version: 105.0.0
+Base: TABGES v104.0.0
+Mode: Incremental Advanced CAD / Prompt / Design Review Upgrade
+Storey target: 1–100 above-ground storeys (concept generation)
+DXF: ASCII AC1009 R12-compatible 2D LINE/TEXT and 3D 3DFACE exports
+Wireframe: WebGL toggle with SVG fallback + 3D DXF LINE export
+Upload review: ASCII DXF, IFC STEP, OBJ, MTL, SVG, TABGES JSON local parsers; native/binary formats via consent-based optional endpoint
+AI: Optional secure endpoint adapter; bounded local interpreter remains default
+Engineering status: Concept / schematic only; not construction-ready

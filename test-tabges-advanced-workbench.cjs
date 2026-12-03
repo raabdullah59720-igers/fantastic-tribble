@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict');
+const engine=require('./tabges-building-engine.js');
+const adv=require('./tabges-advanced-workbench.js');
+let passed=0;function check(name,fn){fn();passed++;console.log('PASS',name);}
+const p=engine.parseInstruction('I want a 12-storey residential building with a 30 m x 20 m footprint.',null).project;
+const withFloors=engine.parseInstruction('Floors 2 to 8 should have 4 apartments per floor, 3 bedrooms and 2 bathrooms per apartment.',p).project;
+check('Advanced workbench exports and version are available',()=>{assert.equal(adv.version,'105.0.0');for(const k of ['makePlanDxf','makeSectionDxf','make3dDxf','makeWireframeDxf','parseDxf','analyzeFile'])assert.equal(typeof adv[k],'function');});
+check('2D plan export is ASCII DXF R12 with layer table and entities',()=>{const d=adv.makePlanDxf(withFloors,2);assert.match(d,/AC1009/);assert.match(d,/A-WALL/);assert.match(d,/A-DIMS/);assert.match(d,/\nLINE\n/);assert.match(d,/\nTEXT\n/);assert.match(d,/\nEOF\n/);});
+check('2D section export includes floor levels, core and column layers',()=>{const d=adv.makeSectionDxf(withFloors,4);assert.match(d,/A-SECTION/);assert.match(d,/S-CORE/);assert.match(d,/S-COLUMN/);assert.match(d,/LEVEL 12/);});
+check('3D DXF export uses 3DFACE surfaces for a multi-storey concept model',()=>{const d=adv.make3dDxf(withFloors);const parsed=adv.parseDxf(d);assert.ok(parsed.counts['3DFACE']>=20);assert.ok(parsed.layers.includes('A-ENVELOPE'));assert.ok(parsed.layers.includes('S-SLAB'));});
+check('3D wireframe DXF export contains 3D grid lines without surface faces',()=>{const d=adv.makeWireframeDxf(withFloors);const parsed=adv.parseDxf(d);assert.ok(parsed.counts.LINE>100);assert.equal(parsed.counts['3DFACE']||0,0);});
+check('DXF parser counts dimensions, texts, layers and common CAD entities',()=>{const d='0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA-WALL\n10\n0\n20\n0\n11\n10\n21\n0\n0\nDIMENSION\n8\nA-DIMS\n0\nTEXT\n8\nA-ANNO\n1\nSECTION A-A\n0\nENDSEC\n0\nEOF\n';const r=adv.parseDxf(d);assert.equal(r.counts.LINE,1);assert.equal(r.dimensions,1);assert.equal(r.textCount,1);assert.ok(r.layers.includes('A-DIMS'));});
+check('DXF uploaded-design review flags missing section/dimension evidence',()=>{const file={name:'plan.dxf',type:'application/dxf',size:120};const d='0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA-WALL\n10\n0\n20\n0\n11\n10\n21\n0\n0\nENDSEC\n0\nEOF\n';const r=adv.analyzeFile(file,d);assert.equal(r.data.format,'DXF');assert.ok(r.checks.some(x=>x.label==='Section drawing evidence'&&x.status==='NOT EVIDENT'));assert.ok(r.missing.length>0);});
+check('OBJ upload review reports mesh size and missing semantic evidence',()=>{const r=adv.analyzeFile({name:'model.obj',size:50},'v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n');assert.equal(r.data.vertices,3);assert.equal(r.data.faces,1);});
+check('IFC upload review counts building storeys, walls and doors',()=>{const r=adv.analyzeFile({name:'model.ifc',size:100},'#1=IFCBUILDINGSTOREY();\n#2=IFCWALL();\n#3=IFCDOOR();');assert.equal(r.data.counts.IfcBuildingStorey,1);assert.equal(r.data.counts.IfcWall,1);assert.equal(r.data.counts.IfcDoor,1);});
+check('SVG review identifies vector primitives and viewBox',()=>{const r=adv.analyzeFile({name:'plan.svg',size:50},'<svg viewBox="0 0 100 100"><rect/><line/><text>SECTION A-A</text></svg>');assert.equal(r.data.counts.rect,1);assert.equal(r.data.viewBox,'0 0 100 100');});
+check('100-storey section output remains bounded and labelled schematic',()=>{const tower=engine.parseInstruction('I want a 100-storey office tower',null).project;const svg=adv.sectionSvg(tower,99);assert.match(svg,/100 STOREYS/);assert.match(svg,/SELECTED F99/);assert.match(adv.sectionSvg(tower,99,'B-B'),/SECTION B-B/);assert.match(svg,/Schematic section only/);});
+check('B-B section export uses the alternate building axis',()=>{const d=adv.makeSectionDxf(withFloors,3,'B-B');assert.match(d,/SECTION B-B/);});
+check('MTL file review identifies material libraries without claiming geometry',()=>{const r=adv.analyzeFile({name:'materials.mtl',size:20},'newmtl Brick\nKd 0.5 0.2 0.1');assert.equal(r.data.materials,1);assert.match(r.data.notice,/does not contain building geometry/);});
+console.log(`\nTABGES ADVANCED WORKBENCH TEST SUMMARY: ${passed} assertions passed.`);
