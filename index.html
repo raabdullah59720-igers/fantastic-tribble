@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=107.0.0">
+<link rel="stylesheet" href="advanced-workbench.css?v=108.0.0">
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-project-workspace.css?v=71">
 <link rel="stylesheet" href="engineering-ai-workbench.css?v=89">
@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="btcl-signal-hub.css">
 <link rel="stylesheet" href="mobile-network-monitor.css">
 <link rel="stylesheet" href="atmospheric-watch.css">
+<link rel="stylesheet" href="pile-site-intelligence-v108.css?v=108.0.0">
 <link rel="preconnect" href="https://earthquake.usgs.gov" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://celestrak.org" crossorigin>
@@ -1346,6 +1347,49 @@
                 </label>
                 <div class="tvx-pile-advisor-actions"><button class="btn primary" type="button" id="tvxPileAdvisorRun">Screen candidate systems</button><button class="btn" type="button" id="tvxPileAdvisorReset">Reset screening</button></div>
               </div>
+              <section id="tvxPileSiteIntelligenceV108" class="tvx-pile-site-intel" aria-labelledby="tvxPileSiteIntelTitle">
+                <div class="tvx-pile-site-intel-head">
+                  <div><small>OPTIONAL FIELD / REMOTE-SENSING CONTEXT</small><b id="tvxPileSiteIntelTitle">PILE SITE INTELLIGENCE</b><p>Location, satellite imagery, regional earthquake records and real field-instrument feeds. No data source can independently determine pile capacity.</p></div>
+                  <label class="tvx-site-master-switch"><input id="tvxPileLocationSystemToggle" type="checkbox" role="switch"><span class="tvx-switch-track"></span><span class="tvx-switch-label">LOCATION SYSTEM <strong id="tvxPileLocationSystemState">OFF</strong></span></label>
+                </div>
+                <div class="tvx-site-intel-grid">
+                  <article class="tvx-site-intel-card">
+                    <div class="tvx-site-intel-card-head"><b>01 · DEVICE LOCATION</b><span id="tvxPileLocationBadge" class="tvx-site-state">OFF</span></div>
+                    <p>Uses browser / operating-system geolocation (GNSS/GPS may contribute). It does not expose satellite count or raw GNSS signal quality.</p>
+                    <div class="tvx-site-location-readout" id="tvxPileLocationReadout">No site coordinates acquired.</div>
+                    <div class="tvx-site-actions"><button type="button" class="btn primary" id="tvxPileLocationRefresh" disabled>Acquire / Refresh Location</button><button type="button" class="btn" id="tvxPileLocationClear" disabled>Clear</button></div>
+                    <div class="tvx-site-manual-grid"><label>Manual site latitude<input id="tvxPileManualLat" type="number" min="-90" max="90" step="any" placeholder="e.g. 25.7" disabled></label><label>Manual site longitude<input id="tvxPileManualLon" type="number" min="-180" max="180" step="any" placeholder="e.g. 88.9" disabled></label><button type="button" class="btn" id="tvxPileManualApply" disabled>Use Coordinates</button></div>
+                    <small class="tvx-site-footnote">Use surveyed project coordinates for engineering set-out. Device location is context only; stated accuracy is not a boundary survey.</small>
+                  </article>
+                  <article class="tvx-site-intel-card">
+                    <div class="tvx-site-intel-card-head"><b>02 · SATELLITE IMAGERY</b><span id="tvxPileSatelliteBadge" class="tvx-site-state">OFF</span></div>
+                    <label class="tvx-site-check"><input id="tvxPileSatelliteToggle" type="checkbox" disabled> Enable NASA GIBS satellite imagery context</label>
+                    <div class="tvx-satellite-preview" id="tvxPileSatellitePreview"><div>Satellite imagery is off. Turn on Location System and enable this source to load a site-centred image.</div><img id="tvxPileSatelliteImage" alt="NASA satellite imagery centred on the selected project site" hidden></div>
+                    <div class="tvx-site-actions"><button type="button" class="btn" id="tvxPileSatelliteRefresh" disabled>Refresh Satellite Layer</button><a id="tvxPileSatelliteSource" href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Worldview</a></div>
+                    <small class="tvx-site-footnote">Visual land / surface context only. The displayed imagery cannot reveal subsurface strata, pile toe resistance or allowable pile load.</small>
+                  </article>
+                  <article class="tvx-site-intel-card">
+                    <div class="tvx-site-intel-card-head"><b>03 · REGIONAL EARTHQUAKE FEED</b><span id="tvxPileSeismicBadge" class="tvx-site-state">OFF</span></div>
+                    <label class="tvx-site-check"><input id="tvxPileSeismicToggle" type="checkbox" disabled> Enable USGS regional earthquake event query</label>
+                    <div class="tvx-site-query-grid"><label>Search radius (km)<input id="tvxPileQuakeRadius" type="number" min="25" max="2000" step="25" value="250" disabled></label><label>Look-back (days)<select id="tvxPileQuakeDays" disabled><option value="30">30 days</option><option value="90">90 days</option><option value="365">365 days</option></select></label></div>
+                    <div class="tvx-site-actions"><button type="button" class="btn" id="tvxPileSeismicRefresh" disabled>Fetch Regional Events</button></div>
+                    <div class="tvx-site-feed" id="tvxPileSeismicFeed">No regional events requested.</div>
+                    <small class="tvx-site-footnote">USGS event catalogue is not a live local accelerometer stream, site-specific PGA / response spectrum or pile-capacity test.</small>
+                  </article>
+                  <article class="tvx-site-intel-card">
+                    <div class="tvx-site-intel-card-head"><b>04 · GROUND / PILE INSTRUMENTS</b><span id="tvxPileSensorsBadge" class="tvx-site-state">NOT CONNECTED</span></div>
+                    <label class="tvx-site-check"><input id="tvxPileSensorsToggle" type="checkbox" disabled> Enable a project sensor gateway</label>
+                    <label class="tvx-site-form-label">HTTPS sensor gateway endpoint<input id="tvxPileSensorEndpoint" type="url" placeholder="https://your-gateway.example/api/latest" disabled></label>
+                    <label class="tvx-site-form-label">Optional gateway bearer token (session only)<input id="tvxPileSensorToken" type="password" autocomplete="off" placeholder="Not stored by TERRAVEX" disabled></label>
+                    <div class="tvx-site-actions"><button type="button" class="btn primary" id="tvxPileSensorConnect" disabled>Connect / Test Gateway</button><button type="button" class="btn" id="tvxPileSensorClear" disabled>Clear Sensor Data</button></div>
+                    <div class="tvx-site-feed" id="tvxPileSensorFeed">No field sensor gateway configured.</div>
+                    <small class="tvx-site-footnote">Supported readings include accelerometer, pore pressure / piezometer, groundwater, inclinometer, pile-head settlement, pile strain and load-cell measurements.</small>
+                  </article>
+                </div>
+                <div class="tvx-site-intel-summary" id="tvxPileSiteIntelSummary" role="status" aria-live="polite">OFF · No location or external site data is being collected.</div>
+                <details class="tvx-site-schema"><summary>Field sensor gateway data contract</summary><pre>{ "stationId": "PILE-TEST-01", "timestamp": "2026-12-03T05:00:00Z", "sensors": { "accelerometer": { "x": 0.01, "y": 0.02, "z": 9.81, "unit": "m/s2" }, "porePressureKPa": 42.5, "groundwaterDepthM": 3.2, "inclinometerDisplacementMm": 1.4, "pileHeadSettlementMm": 2.1, "pileStrainMicrostrain": 85, "pileLoadKN": 650 } }</pre><p>Return JSON from the HTTPS endpoint with CORS enabled for this app origin. The API token stays in memory and is cleared when Location System is turned OFF.</p></details>
+                <div class="tvx-site-intel-boundary"><b>ENGINEERING BOUNDARY</b> GNSS / satellite imagery / regional earthquake events cannot calculate shaft resistance, toe resistance, pile length or pile count. Pile sizing still requires verified borehole and SPT/CPT / laboratory data, groundwater, complete support reactions and design-code checks. Field sensors monitor observed behaviour and do not replace investigation or pile load testing.</div>
+              </section>
               <div id="tvxPileAdvisorResults" class="tvx-pile-advisor-results" aria-live="polite">Select the available site conditions, then run the preliminary shortlist. No recommendation is made while key conditions remain unknown.</div>
             </details>
             <div class="tvx-pdf-cat-meta" id="tvxPdfCatalogMeta" aria-live="polite">225 PDF-derived designs + 20 curated pile foundation options · search or select a group.</div>
@@ -2063,13 +2107,14 @@
 <div class="footer"><span>© 2026 TERRAVEX APEX · Source code: Apache-2.0 (see LICENSE)</span><span>Earth Intelligence • Disaster Operations • IGERS Energy Systems</span><span><a href="#page-legal" data-goto="legal">Terms</a> · <a href="#page-legal" data-goto="legal">Privacy</a> · <a href="#page-legal" data-goto="legal">Copyright</a> · <a href="#page-legal" data-goto="legal">Policies</a></span><span id="footerStatus">Ready for local interaction</span></div>
 </div></main></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="external-library-loader.js?v=54" defer></script>
-<script src="pile-foundation-catalog-v107.js?v=107.0.0" defer></script>
+<script src="pile-foundation-catalog-v107.js?v=108.0.0" defer></script>
+<script src="pile-site-intelligence-v108.js?v=108.0.0" defer></script>
 <script src="app.js?v=89" defer></script>
 <script src="earth-systems-upgrade.js?v=53" defer></script>
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=107.0.0" defer></script>
+<script src="advanced-workbench.js?v=108.0.0" defer></script>
 <script src="engineering-depth-system.js?v=86" defer></script>
 <script src="site-assessment-report.js?v=86" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
@@ -2080,7 +2125,7 @@
 <script src="engineering-solver-core.js?v=71" defer></script>
 <script src="legal-center.js?v=72" defer></script>
 <script src="architecture-form-studio.js?v=107.0.0" defer></script>
-<script src="pile-foundation-drawing-v106.js?v=107.0.0" defer></script>
+<script src="pile-foundation-drawing-v106.js?v=108.0.0" defer></script>
 <script src="engineering-automation-orchestrator.js?v=74" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
 
