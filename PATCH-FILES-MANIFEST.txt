@@ -1,0 +1,18 @@
+TERRAVEX v119 PATCH CONTENTS
+
+REPLACE in repository root:
+  index.html
+  app.js
+  sw.js
+
+ADD to repository root:
+  site-plotting-animation-studio-v119.js
+  site-plotting-animation-studio-v119-webgl.js
+  site-plotting-animation-studio-v119.css
+
+OPTIONAL documentation / QA:
+  INSTALL-SITE-PLOTTING-STANDALONE-v119-BN.txt
+  QA-REPORT-SITE-PLOTTING-STANDALONE-v119-BN.md
+  QA/test-site-plotting-animation-studio-v119.cjs
+
+KEEP the existing baseline file site-plotting-animation-studio-v118.css. It provides shared base styles used by the standalone v119 panel. Do not remove unrelated app files.

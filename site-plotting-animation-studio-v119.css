@@ -1,0 +1,22 @@
+/* TERRAVEX v119: stand-alone field plotting page + native WebGL monitor presentation. */
+.tvx-fplot-page{min-width:0}
+.tvx-fplot-page>.page-head{margin-bottom:16px}
+.tvx-fplot-page .tvx-field-plot-panel{margin:0;min-height:calc(100vh - 170px)}
+.tvx-siteplot-nav{border-color:rgba(72,175,193,.28)!important;background:linear-gradient(110deg,rgba(16,63,79,.32),rgba(9,28,44,.12))!important}
+.tvx-siteplot-nav span:first-child{color:#65d5cf!important}
+.tvx-siteplot-nav b{font-size:11px}
+.tvx-fplot-webgl-host{display:none;position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#153b54 0%,#081b2a 58%,#06111c 100%);touch-action:none}
+.tvx-fplot-webgl-host.ready{display:block}
+.tvx-fplot-webgl-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:none}
+.tvx-fplot-webgl-canvas:active{cursor:grabbing}
+.tvx-fplot-webgl-active #tvxFieldPlotCanvas{display:none!important}
+.tvx-fplot-webgl-active .tvx-fplot-canvas-label{z-index:3;color:#9fe9df;border:1px solid rgba(89,207,194,.28)}
+.tvx-fplot-page .tvx-fplot-monitor-column{min-width:0}
+.tvx-fplot-page .tvx-fplot-layout{grid-template-columns:minmax(285px,360px) minmax(0,1fr)}
+.tvx-fplot-page .tvx-fplot-monitor-column{position:relative}
+.tvx-fplot-page .tvx-fplot-exports{margin-bottom:2px}
+.tvx-fplot-page .tvx-fplot-control-card select:focus,.tvx-fplot-page .tvx-fplot-control-card input:focus{outline:2px solid rgba(95,218,214,.35);outline-offset:1px}
+.tvx-fplot-page .tvx-fplot-stage-list{max-height:300px}
+.tvx-fplot-page .tvx-fplot-canvas-wrap{background:#061321}
+@media(max-width:1120px){.tvx-fplot-page .tvx-fplot-layout{grid-template-columns:1fr}}
+@media(max-width:720px){.tvx-fplot-page .tvx-field-plot-panel{min-height:0}.tvx-fplot-page .tvx-fplot-layout{padding:0 9px 10px}.tvx-fplot-page .tvx-fplot-exports{margin:0 9px;padding:11px}.tvx-fplot-page .tvx-fplot-monitor-column{min-width:0}.tvx-fplot-page .tvx-fplot-canvas-wrap{min-height:210px}.tvx-fplot-webgl-canvas{min-height:210px}}

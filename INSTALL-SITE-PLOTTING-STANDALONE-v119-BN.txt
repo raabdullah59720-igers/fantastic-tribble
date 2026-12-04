@@ -1,0 +1,51 @@
+TERRAVEX APEX — SITE PLOTTING ANIMATION STUDIO v119
+Patch / Upgrade package (FULL APP নয়)
+
+এই প্যাকেজটি আপনার দেওয়া fantastic-tribble-main (17).zip baseline-এর জন্য তৈরি।
+এটি সম্পূর্ণ app নয়; কেবল পরিবর্তিত ও নতুন প্রয়োজনীয় ফাইল রয়েছে।
+
+ইনস্টলেশন
+1) GitHub repository-র root folder খুলুন।
+2) প্যাকেজের root-এ থাকা নিচের ৩টি পুরোনো file replace করুন:
+   - index.html
+   - app.js
+   - sw.js
+3) নিচের ৩টি নতুন file repository root-এ add করুন:
+   - site-plotting-animation-studio-v119.js
+   - site-plotting-animation-studio-v119-webgl.js
+   - site-plotting-animation-studio-v119.css
+4) site-plotting-animation-studio-v118.css fileটি repository-তে রাখবেন। v119 তার shared layout/style rules ব্যবহার করে।
+5) QA ও documentation file deploy-এর জন্য আবশ্যক নয়। চাইলে QA folder এবং এই instruction/report file-গুলো repository-তে রাখতে পারেন।
+6) সব পরিবর্তন commit/push করার পর GitHub Pages deployment সম্পন্ন হলে browser-এ hard refresh দিন (Ctrl+Shift+R)। Service-worker cache key v119-এ bump করা হয়েছে।
+
+কোথায় পাবেন
+Sidebar > ENGINEERING SECTOR > Site Plotting Animation Studio
+
+এই patch-এ যা হয়েছে
+- Engineering Studio-র ভিতরের embedded “04 / SITE PLOTTING ANIMATION” block সরিয়ে standalone page করা হয়েছে।
+- Sidebar-এ আলাদা navigation entry যোগ হয়েছে।
+- Standalone panel-এ নিজস্ব design upload, model unit ও vertical-axis controls, site datum/orientation controls, stage timeline, animation controls, analysis report, set-out CSV, source SVG/PNG ও video export controls রয়েছে।
+- 3D model input: OBJ, ASCII STL, Binary STL, এবং ASCII DXF-এর supported 3D entities (যেমন 3DFACE/SOLID/TRACE)।
+- পূর্বের 2D ASCII DXF, SVG, GeoJSON/JSON ও coordinate CSV support রাখা হয়েছে।
+- Native Three.js WebGL 3D monitor পাওয়া গেলে সেটি ব্যবহার হবে; না হলে আগের isometric canvas fallback চলবে।
+- Model geometry source group/elevation-band অনুযায়ী progressive display হবে। File-এর group order বা elevation band-কে বাস্তব construction order হিসেবে ধরা হবে না।
+- Existing Engineering Studio ও অন্য panel/functionality-তে অন্য কোনো ইচ্ছাকৃত পরিবর্তন করা হয়নি।
+
+সরাসরি support নয়
+IFC, STEP, GLB/GLTF, DWG, RVT ও PDF এই release-এ সরাসরি parse হয় না। প্রয়োজন হলে supported OBJ বা ASCII DXF-এ export/convert করুন।
+
+সীমাবদ্ধতা ও engineering সতর্কতা
+- OBJ/STL-এ নির্ভরযোগ্য unit metadata সাধারণত থাকে না। Upload-এর পরে source model-এর প্রকৃত unit নির্বাচন ও vertical axis নিশ্চিত করুন।
+- Group name/source elevation band কেবল display grouping; এগুলো verified construction sequence নয়।
+- Drawing একা site boundary legality, survey benchmark, CRS, tolerance বা real-world stakeout accuracy প্রমাণ করে না।
+- Survey origin, northing/easting, CRS ও transform তথ্য অনুমান করে তৈরি করা হয় না।
+- Field verification/as-built ধাপ source drawing-এ না থাকলে HOLD / NOT IN SOURCE থাকবে।
+- Video export browser MediaRecorder, canvas capture এবং WebGL/Three.js availability-এর ওপর নির্ভর করে। সাধারণত WebM; MP4 browser support থাকলে তবেই।
+- Three.js CDN load বা WebGL fail করলে isometric canvas fallback থাকবে।
+- এটি field-plotting visualization/review aid; approved survey data, construction method statement বা professional sign-off-এর বিকল্প নয়।
+
+Rollback
+পুরোনো index.html, app.js ও sw.js GitHub commit history থেকে restore করুন এবং v119-এর তিনটি নতুন asset file সরিয়ে দিন। অন্য baseline file মুছবেন না।
+
+BASELINE NOTE
+আপনার দেওয়া source ZIP-এ তিনটি v113 asset অনুপস্থিত ছিল, যদিও index.html-এ সেগুলোর reference আছে। Plotting panel patch সেগুলো তৈরি/প্রতিস্থাপন করে না। v119 service worker install আটকে না যাওয়ার জন্য অনুপস্থিত তিনটি path REQUIRED_SHELL থেকে বাদ দেওয়া হয়েছে; ওই পুরোনো v113 reference-এর কার্যকারিতা আলাদা করে ঠিক করতে হবে।
