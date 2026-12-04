@@ -1,0 +1,70 @@
+TERRAVEX APEX – BUILDING CONSTRUCTION PLATFORM
+UPGRADE v121 | INSTALLATION GUIDE (বাংলা)
+====================================================
+
+এই ZIP একটি PATCH / UPGRADE PACKAGE। এটি Full App নয়।
+Source baseline: fantastic-tribble-main (17).zip
+Integration baseline: আগের v119 Standalone Site Plotting + v120 DXF Auto Intake upgrade-এর ওপর নির্মিত।
+
+গুরুত্বপূর্ণ ইনস্টলেশন শর্ত
+--------------------------
+GitHub repository-তে আগে v119 এবং v120 upgrade-এর প্রয়োজনীয় ফাইলগুলো থাকা আবশ্যক।
+যদি v119/v120 এখনো ইনস্টল না করা থাকে, আগে v119, তারপর v120, সবশেষে এই v121 patch প্রয়োগ করুন।
+আগের plotting CSS/JS বা অন্য existing modules মুছবেন না।
+
+কোন ফাইল Replace করবেন
+-----------------------
+Repository root-এ নিচের ৪টি ফাইল Replace করুন:
+  1. index.html
+  2. app.js
+  3. sw.js
+  4. site-plotting-animation-studio-v120.js
+
+নিচের ২টি নতুন ফাইল Repository root-এ Add করুন:
+  5. terravex-apex-construction-platform-v121.js
+  6. terravex-apex-construction-platform-v121.css
+
+QA ও documentation ফাইলগুলো তাদের নির্দিষ্ট path-এ রাখুন:
+  7. INSTALL-TERRAVEX-APEX-CONSTRUCTION-PLATFORM-v121-BN.txt
+  8. ROLLBACK-TERRAVEX-APEX-CONSTRUCTION-PLATFORM-v121-BN.txt
+  9. QA-REPORT-TERRAVEX-APEX-CONSTRUCTION-PLATFORM-v121-BN.md
+ 10. UPGRADE-MANIFEST-v121.json
+ 11. PATCH-FILES-MANIFEST-v121.txt
+ 12. QA/test-v121-core.cjs
+ 13. QA/test-v121-static.cjs
+
+কোনো existing feature, panel বা asset delete করবেন না। ZIP-এর folder structure অক্ষত রেখে extract/copy করুন।
+
+ইনস্টলেশনের পর
+---------------
+1. GitHub-এ সব পরিবর্তন commit/push করুন।
+2. GitHub Pages deployment সফল হয়েছে কি না Actions/Pages status-এ দেখুন।
+3. Deployment শেষ হলে TERRAVEX-এর tab বন্ধ করে পুনরায় খুলুন এবং Ctrl+Shift+R দিন।
+4. নতুন navigation-এর CONSTRUCTION DELIVERY group-এ Design Intake Hub ও ০১–০৯ workspace দেখুন।
+5. Project Management-এ একটি test project তৈরি করে Project ID তৈরি হচ্ছে কি না যাচাই করুন।
+6. Design Intake Hub-এ একটি ছোট test DXF/PDF/CSV file upload করে তার extraction status দেখুন।
+7. DXF file-এর পাশে Open in Site Plotting ব্যবহার করে আগের Site Plotting Studio-তে hand-off যাচাই করুন।
+
+LOCAL DATA / PRIVACY – অত্যন্ত গুরুত্বপূর্ণ
+------------------------------------------
+এই v121 build-এ project metadata, WBS/BOQ/QA/HSE/MEP/coordination/FM records browser localStorage-এ থাকে;
+মূল uploaded file browser IndexedDB-তে থাকে। এটি server database নয়, encrypted cloud storage নয় এবং অন্য device/user-এর সঙ্গে sync করে না।
+Browser data clear করলে এই local records ও uploaded file মুছে যেতে পারে। Shared/computer lab device-এ confidential project file রাখবেন না।
+Project JSON export-এ metadata/audit থাকে; uploaded binary documents export-এর মধ্যে থাকে না। আলাদা document backup না করে browser storage clear করবেন না।
+
+ROLE SELECTOR-টি local workflow demonstration; এটি authentication বা security boundary নয়। বাস্তব multi-user access-এর জন্য backend, identity provider, server-side RBAC, encrypted storage ও audit infrastructure আলাদাভাবে লাগবে।
+
+এই build-এ IFC text inventory, DXF supported entity parsing, CSV header/row count ইত্যাদি সীমিত extraction হয়। PDF/DWG/RVT/XLSX/ZIP সম্পূর্ণ engineering model হিসেবে parse হয় না। Unsupported entity/format হলে status ও limitation দেখুন।
+
+QA চালানো (ঐচ্ছিক, Node.js প্রয়োজন)
+-----------------------------------
+Repository root থেকে:
+  node QA/test-v121-core.cjs
+  node QA/test-v121-static.cjs
+
+আগের v119/v120 regression test files repository-তে থাকলে সেগুলোও চালান:
+  node QA/test-site-plotting-animation-studio-v119.cjs
+  node QA/test-site-plotting-animation-studio-v120.cjs
+
+Production construction release, regulatory approval বা engineer seal এই software upgrade দ্বারা দেওয়া হয় না।
+সব critical engineering deliverable উপযুক্ত qualified professional দ্বারা যাচাই ও অনুমোদিত না হওয়া পর্যন্ত release blocked রাখতে হবে।

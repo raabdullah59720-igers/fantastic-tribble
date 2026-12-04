@@ -1,0 +1,110 @@
+{
+  "product": "TERRAVEX APEX – Building Construction Engineering & Project Delivery Platform",
+  "release": "v121.0.0",
+  "delivery_type": "patch-only upgrade; not a full application archive",
+  "baseline": {
+    "file": "fantastic-tribble-main (17).zip",
+    "sha256": "a3bee468e69ac8928842939c1efd3c56557cc694fb6ad22933116d0132134398"
+  },
+  "integration_dependencies": [
+    {
+      "release": "v119",
+      "file": "TERRAVEX-SITE-PLOTTING-STANDALONE-UPGRADE-v119.zip",
+      "sha256": "7f2b2c5da13066c79bb84e682cedc47c3f13b7fc0ecb553318c4faeba521cb60"
+    },
+    {
+      "release": "v120",
+      "file": "TERRAVEX-DXF-AUTO-UPLOAD-ANIMATION-UPGRADE-v120.zip",
+      "sha256": "917cc354b1893115b5c36ac6199b2e4faf498e5d6cfe687d9642eae0a8fdbec7"
+    }
+  ],
+  "upgrade_strategy": "Replace four modified existing files and add two new v121 application assets. Preserve all other existing files and modules.",
+  "new_independent_panels": [
+    "Building Design Intake & Processing Hub",
+    "01 Project Management & Planning",
+    "02 Commercial & Quantity Surveying",
+    "03 Procurement & Inventory Management",
+    "04 Construction Site Operations",
+    "05 QA/QC & Inspection Management",
+    "06 HSE & Safety Management",
+    "07 MEP & Fire Engineering",
+    "08 BIM & Construction Coordination",
+    "09 Handover & Facility Management"
+  ],
+  "modified_existing_files": [
+    "index.html",
+    "app.js",
+    "sw.js",
+    "site-plotting-animation-studio-v120.js"
+  ],
+  "new_application_assets": [
+    "terravex-apex-construction-platform-v121.js",
+    "terravex-apex-construction-platform-v121.css"
+  ],
+  "archive_entry_count": 13,
+  "patch_files": {
+    "index.html": {
+      "bytes": 525781,
+      "sha256": "15fa6ff76e97653bc0c85c19a59c43be5a67fa504f22e40094941565499d7f12"
+    },
+    "app.js": {
+      "bytes": 112543,
+      "sha256": "b0a6c92b7ce47ce2e9e604b8f8f9b3172a79fd7022356cb8ccc9e99fab0b23fe"
+    },
+    "sw.js": {
+      "bytes": 8781,
+      "sha256": "1e44faa6dbc2f33d65822e6151dc44d5bc299973b6064de67d3385a20052c0b8"
+    },
+    "site-plotting-animation-studio-v120.js": {
+      "bytes": 84154,
+      "sha256": "fcf3d89842ff9049abd12d9d1804d3d81c16ebcf923cf92487580bbe3665d698"
+    },
+    "terravex-apex-construction-platform-v121.js": {
+      "bytes": 80638,
+      "sha256": "59f141d6f80698c84e30a9edb19a3eab3a708474baa132870c7328c4667c35b1"
+    },
+    "terravex-apex-construction-platform-v121.css": {
+      "bytes": 11471,
+      "sha256": "bb36073a47c73266583ce006910849eeed2e8256545df341c0fca1f20819a0a8"
+    },
+    "INSTALL-TERRAVEX-APEX-CONSTRUCTION-PLATFORM-v121-BN.txt": {
+      "bytes": 5326,
+      "sha256": "826bfab88c9608754c815393b62af456961e865ff61d52175358c25038519a90"
+    },
+    "ROLLBACK-TERRAVEX-APEX-CONSTRUCTION-PLATFORM-v121-BN.txt": {
+      "bytes": 2150,
+      "sha256": "a56d16edf09a48dca46404b797e3128b9018cfce2b9c38c232cded3aa8f6de80"
+    },
+    "QA-REPORT-TERRAVEX-APEX-CONSTRUCTION-PLATFORM-v121-BN.md": {
+      "bytes": 8879,
+      "sha256": "a755d763cfd945f9db82ec449d25b2100af1c2453c9ab74d6cd5937bf8604a36"
+    },
+    "QA/test-v121-core.cjs": {
+      "bytes": 3317,
+      "sha256": "ccf0dd8feda202d85ac1fab8284e6217a79e5007142c4839b59400e6e21c2995"
+    },
+    "QA/test-v121-static.cjs": {
+      "bytes": 2961,
+      "sha256": "ebc56f9965d5a2337e63efc32d1c82a1b05ca832ea930e903bf14d605d941422"
+    }
+  },
+  "manifest_notes": "UPGRADE-MANIFEST-v121.json and PATCH-FILES-MANIFEST-v121.txt are also in the 13-entry archive. The hash list omits its own self-hash to avoid recursive hashing.",
+  "data_storage": {
+    "project_metadata": "browser localStorage",
+    "uploaded_binaries": "browser IndexedDB",
+    "server_database": false,
+    "server_authentication": false,
+    "encryption_at_rest": false,
+    "cross_device_sync": false
+  },
+  "qa": {
+    "v121_core": "PASS",
+    "v121_static_integration": "PASS",
+    "pwa_shell_assets": "128/128 present",
+    "v119_regression": "9/9 PASS",
+    "v120_regression": "8/8 PASS",
+    "chromium_ui_smoke": "NOT COMPLETED",
+    "field_test": "NOT COMPLETED"
+  },
+  "known_limit": "Local-first partial workflow platform. Full BIM/IFC geometry processing, automated clash detection, production backend/auth, complete MEP/fire design, full quantity takeoff, and certified engineering approval are not included."
+}

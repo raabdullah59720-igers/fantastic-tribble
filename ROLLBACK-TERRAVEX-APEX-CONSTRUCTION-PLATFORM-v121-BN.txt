@@ -1,0 +1,32 @@
+TERRAVEX APEX v121 – ROLLBACK GUIDE
+==================================
+
+Rollback করার আগে
+------------------
+- বর্তমান GitHub repository commit/hash সংরক্ষণ করুন।
+- v121 browser-local project records এবং uploaded binaries আলাদা করে export/backup করার ব্যবস্থা না করে browser data clear করবেন না।
+- v121 metadata export-এ uploaded binary file অন্তর্ভুক্ত হয় না।
+
+Code rollback
+-------------
+1. GitHub repository history থেকে v121 প্রয়োগের ঠিক আগের commit checkout/revert করুন।
+2. অথবা v121 patch-এর আগে সংরক্ষিত backup থেকে এই ৪টি file restore করুন:
+     index.html
+     app.js
+     sw.js
+     site-plotting-animation-studio-v120.js
+3. নিচের v121-only assets সরানো যেতে পারে, তবে কেবল rollback করা repository-তে অন্য কোনো page/script সেগুলো refer করছে না নিশ্চিত হওয়ার পর:
+     terravex-apex-construction-platform-v121.js
+     terravex-apex-construction-platform-v121.css
+4. পুরোনো v119/v120 Site Plotting assets বা আগের কোনো TERRAVEX module মুছবেন না।
+5. GitHub Pages redeploy হওয়ার পর tab বন্ধ করে পুনরায় খুলুন এবং hard refresh দিন।
+
+Local data বিষয়ে
+-----------------
+v121 data keys:
+  localStorage: terravex:apex-construction:v121
+  localStorage: terravex:apex:active-project-id
+  IndexedDB: terravex-apex-construction-v121
+
+Code rollback করলে এই local data browser-এ থেকে যেতে পারে, তবে পুরোনো app তা বুঝতে বা ব্যবহার করতে পারবে না।
+ব্যবহারকারীর অনুমতি ও উপযুক্ত export/backup ছাড়া localStorage বা IndexedDB manually delete করবেন না।

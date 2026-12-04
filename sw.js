@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v120-dxf-auto-intake';
+const CACHE_NAME = 'terravex-apex-shell-v120-dxf-auto-intake-v121-construction-platform';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -33,6 +33,8 @@ const REQUIRED_SHELL = [
   "./terravex-final-release-assurance-v117.js",
   "./terravex-final-release-assurance-v117.css",
   "./site-plotting-animation-studio-v120.js",
+  "./terravex-apex-construction-platform-v121.js",
+  "./terravex-apex-construction-platform-v121.css",
   "./site-plotting-animation-studio-v120.css",
   "./site-plotting-animation-studio-v119-webgl.js",
   "./site-plotting-animation-studio-v119.css",
