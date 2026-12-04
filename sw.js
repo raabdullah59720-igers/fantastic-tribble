@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v112-engineering-intelligence-verification';
+const CACHE_NAME = 'terravex-apex-shell-v114-live-3d-visual-style-studio';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -24,6 +24,8 @@ const REQUIRED_SHELL = [
   "./thunderstorm-hero.webp",
   "./advanced-workbench.css",
   "./advanced-workbench.js",
+  "./live3d-visual-style-studio-v114.js",
+  "./live3d-visual-style-studio-v114.css",
   "./building-floor-coordination-v110.css",
   "./building-floor-coordination-v110.js",
   "./building-floor-coordination-v111.css",
@@ -31,6 +33,19 @@ const REQUIRED_SHELL = [
   "./engineering-intelligence-verification-core-v112.js",
   "./engineering-intelligence-verification-core-v112.css",
   "./engineering-knowledge-registry-v112.json",
+  "./engineering-structural-analysis-engine-v92.js",
+  "./engineering-structural-analysis-engine-v92.css",
+  "./engineering-material-section-intelligence-v96.js",
+  "./engineering-material-section-intelligence-v96.css",
+  "./engineering-steel-design-verification-v97.js",
+  "./engineering-steel-design-verification-v97.css",
+  "./engineering-rcc-design-verification-v98.js",
+  "./engineering-rcc-design-verification-v98.css",
+  "./engineering-unified-civil-structural-intelligence-v100.js",
+  "./engineering-unified-civil-structural-intelligence-v100.css",
+  "./engineering-computational-design-accuracy-core-v113.js",
+  "./engineering-computational-design-accuracy-core-v113.css",
+  "./engineering-computational-engineering-registry-v113.json",
   "./reinforcement-detail-studio.css",
   "./reinforcement-detail-studio.js",
   "./engineering-project-workspace.css",

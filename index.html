@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
 <link rel="stylesheet" href="advanced-workbench.css?v=108.0.0">
+<link rel="stylesheet" href="live3d-visual-style-studio-v114.css?v=114.0.0">
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-project-workspace.css?v=71">
 <link rel="stylesheet" href="engineering-ai-workbench.css?v=89">
@@ -57,6 +58,12 @@
 <link rel="stylesheet" href="building-floor-coordination-v110.css?v=110.0.0">
 <link rel="stylesheet" href="building-floor-coordination-v111.css?v=111.2.0">
 <link rel="stylesheet" href="engineering-intelligence-verification-core-v112.css?v=112.0.0">
+<link rel="stylesheet" href="engineering-structural-analysis-engine-v92.css?v=92.0.0">
+<link rel="stylesheet" href="engineering-material-section-intelligence-v96.css?v=96.0.0">
+<link rel="stylesheet" href="engineering-steel-design-verification-v97.css?v=97.0.0">
+<link rel="stylesheet" href="engineering-rcc-design-verification-v98.css?v=98.0.0">
+<link rel="stylesheet" href="engineering-unified-civil-structural-intelligence-v100.css?v=100.0.0">
+<link rel="stylesheet" href="engineering-computational-design-accuracy-core-v113.css?v=113.0.0">
 </head>
 <body><div id="tvxPasswordGate" role="dialog" aria-modal="true" aria-labelledby="tvxGateTitle"><div class="tvx-gate-card"><div class="tvx-gate-brand"><div class="tvx-gate-logo">TVX</div><div><b>TERRAVEX APEX</b><small>EARTH INTELLIGENCE / PRIVATE DEVICE LOCK</small></div></div><div class="tvx-gate-eyebrow">DEVICE ACCESS CONTROL</div><h1 id="tvxGateTitle">Preparing secure app lock…</h1><p id="tvxGateSubtitle">Your password will be stored as a cryptographic verifier on this browser only.</p><form id="tvxGateForm" autocomplete="on"><div class="tvx-gate-field"><label for="tvxGatePassword">App password</label><input id="tvxGatePassword" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required autofocus></div><div class="tvx-gate-field" id="tvxGateConfirmWrap"><label for="tvxGateConfirm">Confirm password</label><input id="tvxGateConfirm" name="confirmPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password"></div><label class="tvx-gate-show"><input id="tvxGateShowPassword" type="checkbox"> Show password</label><p id="tvxGateMessage" role="status" aria-live="polite">Preparing password lock…</p><button class="tvx-gate-submit" id="tvxGateSubmit" type="submit">Continue</button><button class="tvx-gate-secondary" id="tvxGateClearForm" type="button">Clear input fields</button></form><div class="tvx-gate-warning"><b>Important security note</b>This device lock remembers only a salted password hash, not the password itself. Because this is a static GitHub Pages app, it does not protect public source files or data endpoints from a determined visitor. Use server-side authentication / an identity access gateway for true website-wide privacy.</div></div></div><div class="shell">
 <aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark">◉</div><div><strong>TERRAVEX</strong><small>APEX / EARTH INTELLIGENCE</small></div></div>
@@ -1420,8 +1427,10 @@
             </div>
             <div id="tvxDesignViewerDockSlot" class="tvx-design-viewer-dock-slot tvx-v77-original-viewers" aria-label="Original live 3D and 2D design views">
 <div class="card eng-visual-card">
-        <div class="card-head"><div><h3>03 / LIVE 3D CONCEPT MASSING</h3><p class="tiny">Native WebGL building massing from Section 01 geometry; selected design labels update the monitor · drag to orbit / wheel to zoom</p></div><span class="badge sim">NATIVE WEBGL · CONCEPTUAL MASSING</span></div>
-        <div class="eng-visual-toolbar"><label for="engRenderMode">Visual style</label><select id="engRenderMode"><option value="glass">Glass / premium</option><option value="solid">Architectural solid</option><option value="wire">Wireframe</option></select><label class="eng-toggle"><input id="engAutoRotate" type="checkbox" checked> Auto rotate</label><button class="btn small-button" id="engViewReset">Reset view</button></div>
+        <div class="card-head"><div><h3>03 / LIVE 3D CONCEPT MASSING</h3><p class="tiny">Native WebGL concept massing from Section 01 · 15 visual styles plus legacy glass · export style-matched 2D / 3D / report · drag to orbit / wheel to zoom</p></div><span class="badge sim">NATIVE WEBGL · CONCEPTUAL MASSING</span></div>
+        <div class="eng-visual-toolbar tvx-v114-visual-toolbar"><label for="engRenderMode">Visual style</label><select id="engRenderMode" aria-label="Choose one of 15 live 3D visualization styles or the legacy Glass view">
+          <option value="glass" selected>Legacy · Glass / Premium</option><option value="solid">01 · Solid Building Model</option><option value="wire">02 · Wireframe Model</option><option value="xray">03 · X-Ray / Open Building</option><option value="section-cut">04 · Section Cut</option><option value="exploded-floor">05 · Exploded Floor Model</option><option value="structural-grid">06 · Structural Grid Model</option><option value="material-facade">07 · Material &amp; Facade Model</option><option value="foundation">08 · Foundation Model</option><option value="engineering-analysis">09 · Engineering Analysis Model</option><option value="construction-sequence">10 · Construction Sequence Model</option><option value="individual-floor">11 · Individual Floor Model</option><option value="structural-frame">12 · Structural Frame Model</option><option value="mep-coordination">13 · MEP Coordination Model</option><option value="reinforcement-detail">14 · Reinforcement Detailing Model</option><option value="digital-twin">15 · Full Building Digital Twin Model</option></select><label id="engVisualFloorLabel" class="tvx-v114-floor-control" for="engVisualFloor">Floor / stage<select id="engVisualFloor" aria-label="Select floor or construction stage"><option value="0">Ground / Datum</option></select></label><label class="eng-toggle"><input id="engAutoRotate" type="checkbox" checked> Auto rotate</label><button class="btn small-button" id="engViewReset">Reset view</button></div>
+        <div class="tvx-v114-style-export" id="tvxV114StyleExport" aria-label="Download selected visualization outputs"><div class="tvx-v114-style-status" id="engVisualStyleStatus" role="status" aria-live="polite">VISUAL STYLE ENGINE · WAITING FOR SECTION 01 MODEL</div><div class="tvx-v114-export-buttons"><button class="btn small-button" id="engStyleExport2D" type="button">↓ 2D DXF</button><button class="btn small-button" id="engStyleExport3D" type="button">↓ 3D DXF</button><button class="btn small-button" id="engStyleExportSvg" type="button">↓ 2D SVG</button><button class="btn primary small-button" id="engStyleExportReport" type="button">↓ Final Report · HTML / PDF</button></div><small>All exports use the current Section 01 model revision. Unsupported discipline geometry is explicitly marked unavailable, never fabricated. Reports are concept/review documents, not construction approvals.</small></div>
         <div id="engThreeModelStatus" class="eng-three-model-status tvx-live3d-status" aria-live="polite">INITIALISING LIVE 3D PROJECT MODEL · BASE SECTION 01 GEOMETRY</div>
         <div class="tvx-live3d-viewport" id="tvxLive3dViewport" aria-label="Persistent live 3D building concept viewport">
           <div id="engThreeModelStage" class="eng-three-model-stage tvx-live3d-stage" aria-label="Interactive native WebGL 3D building concept model; drag to orbit, mouse wheel to zoom"></div>
@@ -2122,7 +2131,7 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="advanced-workbench.js?v=111.2.0" defer></script>
+<script src="advanced-workbench.js?v=114.0.0" defer></script>
 <script src="engineering-depth-system.js?v=86" defer></script>
 <script src="site-assessment-report.js?v=86" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
@@ -2188,4 +2197,11 @@
 <script src="building-floor-coordination-v110.js?v=110.0.0" defer></script>
 <script src="building-floor-coordination-v111.js?v=111.2.0" defer></script>
 <script src="engineering-intelligence-verification-core-v112.js?v=112.0.0" defer></script>
+<script src="engineering-structural-analysis-engine-v92.js?v=92.0.0" defer></script>
+<script src="engineering-material-section-intelligence-v96.js?v=96.0.0" defer></script>
+<script src="engineering-steel-design-verification-v97.js?v=97.0.0" defer></script>
+<script src="engineering-rcc-design-verification-v98.js?v=98.0.0" defer></script>
+<script src="engineering-unified-civil-structural-intelligence-v100.js?v=100.0.0" defer></script>
+<script src="engineering-computational-design-accuracy-core-v113.js?v=113.0.0" defer></script>
+<script src="live3d-visual-style-studio-v114.js?v=114.0.0" defer></script>
 </body></html>
