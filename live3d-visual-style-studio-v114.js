@@ -145,6 +145,7 @@
     return avail+' · '+(snapshot?'SECTION 01 MODEL LOADED':'WAITING FOR MODEL');
   }
   const api={version:'v114.0.0',styles:STYLE_DEFS,styleDefinition,makePlanDxf,make3dDxf,makeSvg,buildReport};
+  if(root)root.TERRAVEX_LIVE3D_VISUAL_STYLE_API=api;
   if(typeof module==='object'&&module.exports)module.exports=api;
   if(!root||!root.document)return;
 

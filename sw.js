@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v115-live-3d-cursor-selection';
+const CACHE_NAME = 'terravex-apex-shell-v116-model-output-assurance';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -28,6 +28,8 @@ const REQUIRED_SHELL = [
   "./live3d-visual-style-studio-v114.css",
   "./live3d-cursor-selection-v115.js",
   "./live3d-cursor-selection-v115.css",
+  "./live3d-model-output-accuracy-v116.js",
+  "./live3d-model-output-accuracy-v116.css",
   "./building-floor-coordination-v110.css",
   "./building-floor-coordination-v110.js",
   "./building-floor-coordination-v111.css",
