@@ -120,9 +120,9 @@ measurement={distanceM:3.741,basis:'3D distance'};selected={...selected};rootHan
 assert.ok(elements.get('tvxV115SelectionReadout').innerHTML.includes('3.741 m'));
 
 // PWA and HTML integration checks.
-assert.ok(html.includes('live3d-cursor-selection-v115.js?v=116.0.0'));
-assert.ok(html.includes('live3d-cursor-selection-v115.css?v=116.0.0'));
-assert.ok(swSrc.includes('terravex-apex-shell-v116-model-output-assurance'));
+assert.ok(html.includes('live3d-cursor-selection-v115.js?v=117.0.0'));
+assert.ok(html.includes('live3d-cursor-selection-v115.css?v=117.0.0'));
+assert.ok(swSrc.includes('terravex-apex-shell-v117-final-release-assurance'));
 assert.ok(swSrc.includes('./live3d-cursor-selection-v115.js') && swSrc.includes('./live3d-cursor-selection-v115.css'));
-assert.ok(runtimeSrc.includes("terravex-apex-shell-v116-model-output-assurance"));
+assert.ok(runtimeSrc.includes("terravex-apex-shell-v117-final-release-assurance"));
 console.log('PASS · v115 runtime contracts · ray picking math · mode-specific geometry buffers · selection actions · UI mount · PWA integration');

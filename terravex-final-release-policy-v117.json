@@ -1,0 +1,53 @@
+{
+  "schema": "TERRAVEX-FINAL-RELEASE-POLICY-v117",
+  "version": "117.0.0",
+  "releaseLabel": "FINAL CONSOLIDATED RELEASE · CURRENT APPLICATION BRANCH",
+  "releaseBoundary": "NOT FOR CONSTRUCTION · NOT A PERMIT / CODE-COMPLIANCE / PROFESSIONAL CERTIFICATION",
+  "principles": [
+    "Single current project snapshot for review and evidence export",
+    "Read-only final review; no hidden recalculation or remote service calls",
+    "Explicit PASS, REVIEW, HOLD and NOT RUN states",
+    "Stale input revisions cannot be represented as current review results",
+    "Credential-like fields are excluded from the project backup export",
+    "No missing FEM, MEP, reinforcement, geotechnical or digital-twin geometry is fabricated",
+    "Professional review remains required before design use or construction"
+  ],
+  "criticalModules": [
+    "TERRAVEX_ENGINEERING_STUDIO",
+    "TERRAVEX_LIVE_3D_MONITOR",
+    "TERRAVEX_LIVE3D_VISUAL_STYLE_API",
+    "TERRAVEX_MODEL_OUTPUT_ACCURACY_V116",
+    "TERRAVEX_COMPUTATIONAL_DESIGN_ACCURACY_CORE_V113",
+    "TERRAVEX_ENGINEERING_INTELLIGENCE_CORE_V112"
+  ],
+  "optionalModules": [
+    "TERRAVEX_STRUCTURAL_ANALYSIS_V92",
+    "TERRAVEX_MATERIAL_SECTION_INTELLIGENCE_V96",
+    "TERRAVEX_STEEL_DESIGN_VERIFICATION_V97",
+    "TERRAVEX_RCC_DESIGN_VERIFICATION_V98",
+    "TERRAVEX_UNIFIED_CIVIL_STRUCTURAL_INTELLIGENCE_V100",
+    "TERRAVEX_FOUNDATION_GEOTECHNICAL_V99",
+    "TERRAVEX_GEOTECHNICAL_INTELLIGENCE_CORE_V109",
+    "TERRAVEX_BUILDING_FLOOR_COORDINATION_V111",
+    "TERRAVEX_ENGINEERING_SOLVER_CORE",
+    "TERRAVEX_AUTO_PILE_FOUNDATION_V106",
+    "TERRAVEX_PILE_FOUNDATION_CATALOG_V107",
+    "TERRAVEX_PILE_SITE_INTELLIGENCE_V108"
+  ],
+  "releaseWorkflow": [
+    "Read current Section 01 model",
+    "Run read-only v113 computational pre-flight",
+    "Run read-only v112 integrated evidence review",
+    "Run v116 model-to-output consistency audit",
+    "Audit existing geotechnical evidence and floor/CAD coordination when available",
+    "Compare starting and ending input fingerprints",
+    "Export project backup, release manifest and QA report with limitations"
+  ],
+  "nonGoals": [
+    "No universal 3D FEM solver",
+    "No automatic clause-by-clause code compliance",
+    "No construction approval or professional seal",
+    "No automatic remote solver, satellite or seismic API calls",
+    "No silent project restore or mutation"
+  ]
+}

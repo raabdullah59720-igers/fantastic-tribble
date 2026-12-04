@@ -164,11 +164,11 @@ audit=fakeRoot.TERRAVEX_MODEL_OUTPUT_ACCURACY_V116.runAudit();
 assert.ok(!audit.blockers.some(x=>x.startsWith('Uncalculated input changes:')),'a newer successful calculation must clear pending edit state');
 
 // Service worker and HTML must load + cache v116 assets.
-assert.ok(indexHtml.includes('live3d-model-output-accuracy-v116.js?v=116.0.0'));
-assert.ok(indexHtml.includes('live3d-model-output-accuracy-v116.css?v=116.0.0'));
-assert.ok(indexHtml.includes('advanced-workbench.js?v=116.0.0')&&indexHtml.includes('advanced-workbench.css?v=116.0.0'),'main renderer JS/CSS cache-bust versions must move with the release');
-assert.ok(indexHtml.includes('live3d-visual-style-studio-v114.js?v=116.0.0')&&indexHtml.includes('live3d-cursor-selection-v115.js?v=116.0.0'));
-assert.ok(swSrc.includes('terravex-apex-shell-v116-model-output-assurance'));
+assert.ok(indexHtml.includes('live3d-model-output-accuracy-v116.js?v=117.0.0'));
+assert.ok(indexHtml.includes('live3d-model-output-accuracy-v116.css?v=117.0.0'));
+assert.ok(indexHtml.includes('advanced-workbench.js?v=117.0.0')&&indexHtml.includes('advanced-workbench.css?v=117.0.0'),'main renderer JS/CSS cache-bust versions must move with the release');
+assert.ok(indexHtml.includes('live3d-visual-style-studio-v114.js?v=117.0.0')&&indexHtml.includes('live3d-cursor-selection-v115.js?v=117.0.0'));
+assert.ok(swSrc.includes('terravex-apex-shell-v117-final-release-assurance'));
 assert.ok(swSrc.includes('./live3d-model-output-accuracy-v116.js')&&swSrc.includes('./live3d-model-output-accuracy-v116.css'));
 assert.ok(runtime.includes('sourceActiveLines')&&runtime.includes('modelRevision'));
 console.log('PASS · v116 deterministic model revision · 3D floor-zone overlays · export-safe cursor overlays · plan/3D validation · fail-closed drawing exports · downloadable blocker report · PWA integration');
