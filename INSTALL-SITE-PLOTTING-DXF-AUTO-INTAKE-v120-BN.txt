@@ -1,0 +1,31 @@
+TERRAVEX v120 · DXF AUTO INTAKE / UPLOAD FIX
+
+এটি v119 Standalone Site Plotting Animation Studio-এর উপর patch; Full App নয়।
+
+GitHub-এ একই folder/path-এ Replace করুন:
+  index.html
+  sw.js
+
+Add করুন:
+  site-plotting-animation-studio-v120.js
+  site-plotting-animation-studio-v120.css
+
+বাকি v119 ফাইলগুলো (বিশেষত site-plotting-animation-studio-v119-webgl.js এবং site-plotting-animation-studio-v119.css) রেখে দিন।
+
+ব্যবহার:
+1) GitHub Pages update/deploy হওয়ার পর browser-এ hard refresh করুন (Ctrl+Shift+R)।
+2) Site Plotting Animation Studio খুলুন।
+3) 3D DXF file drop করুন বা Upload 3D DXF button-এ select করুন।
+4) File read + supported entities/block references analyse হবে; successful import হলে animation নিজে থেকে শুরু হবে।
+5) Video download করতে Record & Download Video button চাপুন। Video codec/MP4 availability browser-এর ওপর নির্ভরশীল।
+
+DXF intake scope:
+- ASCII এবং Binary DXF group-code readers; `$INSUNITS`-এর common/extended unit codes mapped to metres where defined
+- LINE, POINT, LWPOLYLINE, POLYLINE/3D POLYLINE, 3DFACE, SOLID, TRACE, CIRCLE, ARC, ELLIPSE, TEXT/MTEXT, SPLINE control polygon
+- BLOCK/INSERT expansion (nested block সীমা 5, array safety limit 128 instances)
+- $INSUNITS থাকলে unit conversion; না থাকলে native drawing-unit preview (কোনো metre অনুমান করা হয় না)
+
+সীমাবদ্ধতা:
+Native ACIS 3DSOLID/REGION/BODY, proxy geometry, কিছু HATCH/SURFACE/MESH variant ও unsupported entities-এর body/curves সরাসরি triangulate করা হয় না। এসব entity থাকলে supported geometry render হবে এবং unsupported object report-এ দেখাবে। CAD source-এ ACIS solid থাকলে export/tessellate as 3DFACE/mesh/3D polyline করুন। DXF-এ থাকা geometry থেকে প্রকৃত survey datum, CRS, benchmark, field tolerances বা construction order জানা যায় না।
+
+QA: local Node parser tests pass; production browser/AutoCAD real-file interoperability and field survey tests remain unverified.

@@ -1,0 +1,4 @@
+/* TERRAVEX SITE PLOTTING STUDIO v120 · DXF AUTO INTAKE */
+.tvx-fplot-upload{transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;cursor:pointer}
+.tvx-fplot-upload.is-dragover{border-color:#4bd9c5!important;background:rgba(42,184,174,.13)!important;box-shadow:0 0 0 3px rgba(75,217,197,.14),0 0 26px rgba(75,217,197,.12)}
+.tvx-fplot-upload input[type=file]{cursor:pointer}
