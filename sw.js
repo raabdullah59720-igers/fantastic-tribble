@@ -1,5 +1,5 @@
 /* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v117-final-release-assurance';
+const CACHE_NAME = 'terravex-apex-shell-v118-site-plotting-animation';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -32,6 +32,8 @@ const REQUIRED_SHELL = [
   "./live3d-model-output-accuracy-v116.css",
   "./terravex-final-release-assurance-v117.js",
   "./terravex-final-release-assurance-v117.css",
+  "./site-plotting-animation-studio-v118.js",
+  "./site-plotting-animation-studio-v118.css",
   "./terravex-final-release-policy-v117.json",
   "./building-floor-coordination-v110.css",
   "./building-floor-coordination-v110.js",

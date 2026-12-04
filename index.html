@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="tvx-release" content="v117.0.0-final-consolidated"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
+<meta name="tvx-release" content="v118.0.0-field-plotting-animation"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
 <title>TERRAVEX APEX | Earth Intelligence</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="external-library-loader.css?v=54">
@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="live3d-cursor-selection-v115.css?v=117.0.0">
 <link rel="stylesheet" href="live3d-model-output-accuracy-v116.css?v=117.0.0">
 <link rel="stylesheet" href="terravex-final-release-assurance-v117.css?v=117.0.0">
+<link rel="stylesheet" href="site-plotting-animation-studio-v118.css?v=118.0.0">
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-project-workspace.css?v=71">
 <link rel="stylesheet" href="engineering-ai-workbench.css?v=89">
@@ -1421,7 +1422,7 @@
           <aside class="tvx-pdf-cat-dock tvx-v77-monitor-ready tvx-dock-visible" id="tvxDesignOutputDock" aria-label="Persistent selected-design visual and report monitor">
             <div class="tvx-output-dock-head">
               <div><b>LIVE OUTPUT MONITOR · SIDE PREVIEW</b><span id="tvxDockSelectedDesign">Awaiting design selection</span></div>
-              <div class="tvx-output-dock-head-actions"><span id="tvxDockProjectContext">Project / storeys not yet applied</span><button class="btn small-button" type="button" id="tvxDockExpand" aria-pressed="false">Expand monitor</button><button class="btn small-button" type="button" id="tvxDockCollapse" aria-expanded="true">Minimise</button></div>
+              <div class="tvx-output-dock-head-actions"><span id="tvxDockProjectContext">Project / storeys not yet applied</span><button class="btn small-button" type="button" id="tvxDockOpenFieldPlot" aria-controls="tvxFieldPlottingStudio">Field Plot</button><button class="btn small-button" type="button" id="tvxDockExpand" aria-pressed="false">Expand monitor</button><button class="btn small-button" type="button" id="tvxDockCollapse" aria-expanded="true">Minimise</button></div>
             </div>
             <div class="tvx-v77-mount-status" id="tvxV77MountStatus" role="status" aria-live="polite">LIVE VIEWERS MOUNTED · 03A NATIVE WEBGL SECTION 01 MASSING + 03B 2D FLOOR PLAN · 03C REINFORCEMENT REMAINS IN ITS ORIGINAL SECTION</div>
             <div class="tvx-output-dock-actions">
@@ -1451,6 +1452,31 @@
         <div class="eng-canvas-footer"><span id="engPlanUse">BUILDING PROGRAM</span><span id="engPlanDimensions">AUTO-ASSUMED DIMENSIONS</span><span id="engPlanStatus">2D PLAN READY</span><span>NOT A PERMIT / CONSTRUCTION DRAWING</span></div>
       </div>
 </div>
+<section class="card tvx-field-plot-panel" id="tvxFieldPlottingStudio" aria-labelledby="tvxFieldPlotTitle">
+  <div class="card-head tvx-fplot-head"><div><h3 id="tvxFieldPlotTitle">04 / SITE PLOTTING ANIMATION & FIELD SET-OUT STUDIO</h3><p class="tiny">Upload a supported vector design, review its layers and units, then play or record a drawing-derived staged field plotting sequence.</p></div><span class="badge sim">VECTOR INPUT · 1920×1080 · 30 FPS · WEBM / MP4 IF SUPPORTED</span></div>
+  <div class="tvx-fplot-boundary"><b>DEVIL'S-ADVOCATE CHECK / ENGINEERING BOUNDARY</b> The animation only plots entities found in the uploaded drawing. A drawing alone does not establish legal site limits, survey control, benchmark, CRS, field tolerances, excavation depth, construction method or as-built accuracy. Missing stages are marked NOT IN SOURCE; no geometry is invented.</div>
+  <div class="tvx-fplot-layout">
+    <aside class="tvx-fplot-controls">
+      <section class="tvx-fplot-control-card"><h4>01 / UPLOAD DESIGN</h4><label class="tvx-fplot-upload" for="tvxFieldPlotFile"><span class="tvx-fplot-upload-icon">⇧</span><b>Choose drawing file</b><small>ASCII DXF · SVG · GeoJSON / JSON · coordinate CSV</small><input id="tvxFieldPlotFile" type="file" accept=".dxf,.svg,.json,.geojson,.csv,text/plain,application/json,image/svg+xml"></label><p class="tvx-fplot-help">DWG: Save As ASCII DXF. PDF/scanned drawings do not provide reliable coordinates; export vector DXF/SVG first. Maximum file size 25 MB.</p>
+        <label for="tvxFieldPlotUnits">Drawing units</label><select id="tvxFieldPlotUnits"><option value="auto">Auto from file metadata</option><option value="m">Metres (m)</option><option value="mm">Millimetres (mm)</option><option value="cm">Centimetres (cm)</option><option value="ft">Feet (ft)</option><option value="in">Inches (in)</option></select>
+      </section>
+      <section class="tvx-fplot-control-card"><h4>02 / SITE DATUM & ORIENTATION</h4><div class="tvx-fplot-two"><label>Survey grid Easting (m)<input id="tvxFieldPlotOriginE" type="number" step="0.001" placeholder="Approved origin E"></label><label>Survey grid Northing (m)<input id="tvxFieldPlotOriginN" type="number" step="0.001" placeholder="Approved origin N"></label></div><label for="tvxFieldPlotCrs">Coordinate reference system / project grid reference<input id="tvxFieldPlotCrs" type="text" maxlength="120" placeholder="e.g. project local grid / EPSG code / approved survey CRS"></label><div class="tvx-fplot-two"><label for="tvxFieldPlotRotation">Rotation (° CCW from local X)<input id="tvxFieldPlotRotation" type="number" step="0.001" value="0"></label><label for="tvxFieldPlotScaleFactor">Grid scale factor<input id="tvxFieldPlotScaleFactor" type="number" min="0.000001" max="1000000" step="0.0000001" value="1.0000000"></label></div><label class="tvx-fplot-confirm"><input id="tvxFieldPlotOriginConfirmed" type="checkbox"> I confirm that drawing local origin (0,0) is tied to the entered approved survey control, and the rotation / scale factor come from the project survey basis.</label><p class="tvx-fplot-help">Without CRS, numerical origin, scale factor and explicit confirmation, all output remains in local drawing coordinates. This module applies a declared 2D translation / rotation / scale only; it does not perform a geodetic datum transformation, grid convergence calculation or survey adjustment.</p></section>
+      <section class="tvx-fplot-control-card"><div class="tvx-fplot-section-line"><h4>03 / LAYER MAPPING</h4><button class="btn small-button" id="tvxFieldPlotAnalyze" type="button">Re-analyse</button></div><div id="tvxFieldPlotLayerMap" class="tvx-fplot-layer-map"><span class="tvx-fplot-muted">Upload a vector drawing to inspect layers.</span></div><p class="tvx-fplot-help">Auto-detect uses layer names. Review every important category; a wrong mapping can create an incorrect plotting sequence.</p></section>
+      <section class="tvx-fplot-control-card"><h4>04 / ANIMATION SETTINGS</h4><label for="tvxFieldPlotDuration">Seconds per stage</label><select id="tvxFieldPlotDuration"><option value="2">2 seconds · fast</option><option value="3.2" selected>3.2 seconds · standard</option><option value="5">5 seconds · detailed</option><option value="8">8 seconds · presentation</option></select><div class="tvx-fplot-action-grid"><button class="btn primary" id="tvxFieldPlotPlay" type="button">▶ Play full sequence</button><button class="btn" id="tvxFieldPlotPause" type="button">Ⅱ Pause / Resume</button><button class="btn" id="tvxFieldPlotPrev" type="button">← Previous</button><button class="btn" id="tvxFieldPlotNext" type="button">Next →</button></div></section>
+      <div id="tvxFieldPlotStatus" class="tvx-fplot-status" data-state="info" role="status" aria-live="polite">UPLOAD ASCII DXF, SVG, GEOJSON / JSON OR COORDINATE CSV TO BEGIN.</div>
+      <div id="tvxFieldPlotAnalysis" class="tvx-fplot-analysis"><span class="tvx-fplot-muted">Drawing entity analysis, dimensions, layer roles and source warnings will appear here.</span></div>
+    </aside>
+    <div class="tvx-fplot-monitor-column">
+      <div class="tvx-fplot-monitor-head"><div><b>LIVE FIELD PLOTTING MONITOR</b><span id="tvxFieldPlotCurrentStage">Upload a design to start</span></div><span class="tvx-fplot-stage-count" id="tvxFieldPlotStageIndex">0 / 0</span></div>
+      <div class="tvx-fplot-canvas-wrap"><canvas id="tvxFieldPlotCanvas" width="1920" height="1080" aria-label="Animated isometric construction-site plot visualization derived from uploaded drawing"></canvas><div class="tvx-fplot-canvas-label">SIMULATED SITE VIEW · DRAWING-DERIVED GEOMETRY</div></div>
+      <div class="tvx-fplot-playback"><button class="btn small-button" id="tvxFieldPlotPrev2" type="button" aria-label="Previous stage">◀</button><input id="tvxFieldPlotTimeline" type="range" min="0" max="0" value="0" step="1" aria-label="Field plotting animation timeline"><button class="btn small-button" id="tvxFieldPlotNext2" type="button" aria-label="Next stage">▶</button></div>
+      <div class="tvx-fplot-stage-desc"><b>STAGE DESCRIPTION</b><span id="tvxFieldPlotStageDescription">Waiting for a supported drawing.</span></div>
+      <div class="tvx-fplot-stage-list" id="tvxFieldPlotStageList" aria-label="Field plotting stages"><span class="tvx-fplot-muted">The sequence will be generated after the drawing is analysed.</span></div>
+    </div>
+  </div>
+  <div class="tvx-fplot-exports"><div><b>GENERATE & DOWNLOAD FIELD PLOTTING OUTPUT</b><span id="tvxFieldPlotVideoStatus">No sequence recorded yet. Video is captured from the 1920×1080 animation canvas at up to 30 fps in your browser; the actual codec depends on browser support.</span></div><div class="tvx-fplot-export-buttons"><button class="btn primary" id="tvxFieldPlotVideo" type="button" disabled>● Record & Download Video</button><button class="btn" id="tvxFieldPlotReport" type="button" disabled>↓ Analysis Report · HTML</button><button class="btn" id="tvxFieldPlotCsv" type="button" disabled>↓ Set-out Points · CSV</button><button class="btn" id="tvxFieldPlotSvg" type="button" disabled>↓ 2D Source View · SVG</button><button class="btn" id="tvxFieldPlotPng" type="button" disabled>↓ Current Monitor · PNG</button></div></div>
+  <p class="tvx-fplot-footnote">Video format is selected from browser MediaRecorder support (typically WebM in Chrome; MP4 only when the browser supports it). The recording contains the animated monitor and stage annotations. Video export requires HTTPS and a browser that supports canvas captureStream / MediaRecorder.</p>
+</section>
             <div id="tvxProjectKpiDockSlot" class="tvx-project-kpi-dock-slot"></div>
             <section class="eng-design-catalog-monitor" id="engDesignCatalogMonitor" aria-label="Selected design output in existing Engineering Studio monitor">
               <div class="eng-design-catalog-monitor-head"><b>SELECTED DESIGN · PERSISTENT OUTPUT MONITOR</b><span>INTERACTIVE 3D / AUTOCAD DXF / PROJECT DATA / ALL 15 PACKAGE 02 REPORTS</span></div>
@@ -2210,5 +2236,6 @@
 <script src="live3d-visual-style-studio-v114.js?v=117.0.0" defer></script>
 <script src="live3d-cursor-selection-v115.js?v=117.0.0" defer></script>
 <script src="live3d-model-output-accuracy-v116.js?v=117.0.0" defer></script>
+<script src="site-plotting-animation-studio-v118.js?v=118.0.0" defer></script>
 <script src="terravex-final-release-assurance-v117.js?v=117.0.0" defer></script>
 </body></html>

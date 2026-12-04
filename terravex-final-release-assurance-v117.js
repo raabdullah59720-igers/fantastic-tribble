@@ -35,7 +35,8 @@
     {id:'Engineering Solver Core v71', key:'TERRAVEX_ENGINEERING_SOLVER_CORE', critical:false, methods:['getState','getRegistry','runEligibleAnalyses'], scope:'Existing local bounded solver workflow; no automatic remote solver is assumed.'},
     {id:'Pile Foundation Drawing v106', key:'TERRAVEX_AUTO_PILE_FOUNDATION_V106', critical:false, methods:[], scope:'Existing preliminary pile drawing integration.'},
     {id:'Pile Catalog v107', key:'TERRAVEX_PILE_FOUNDATION_CATALOG_V107', critical:false, methods:[], scope:'Existing pile type selection catalogue.'},
-    {id:'Pile Site Intelligence v108', key:'TERRAVEX_PILE_SITE_INTELLIGENCE_V108', critical:false, methods:[], scope:'Existing site-context and monitoring integration.'}
+    {id:'Pile Site Intelligence v108', key:'TERRAVEX_PILE_SITE_INTELLIGENCE_V108', critical:false, methods:[], scope:'Existing site-context and monitoring integration.'},
+    {id:'Field Plotting Animation Studio v118', key:'TERRAVEX_FIELD_PLOTTING_ANIMATION_V118', critical:false, methods:['getStatus','getModelSnapshot','parseFileContent','buildStages'], scope:'Uploaded vector drawing to staged field plotting animation and browser video; drawing-derived visualization only, not survey control.'}
   ];
   const REQUIRED_ASSETS = [
     'index.html','sw.js','advanced-workbench.js','advanced-workbench.css',
@@ -44,7 +45,8 @@
     'live3d-model-output-accuracy-v116.js','live3d-model-output-accuracy-v116.css',
     'terravex-final-release-assurance-v117.js','terravex-final-release-assurance-v117.css','terravex-final-release-policy-v117.json',
     'engineering-intelligence-verification-core-v112.js','engineering-computational-design-accuracy-core-v113.js',
-    'geotechnical-intelligence-core-v109.js','building-floor-coordination-v111.js'
+    'geotechnical-intelligence-core-v109.js','building-floor-coordination-v111.js',
+    'site-plotting-animation-studio-v118.js','site-plotting-animation-studio-v118.css'
   ];
 
   function safeCall(fn, fallback=null) { try { return typeof fn === 'function' ? fn() : fallback; } catch (error) { return {__error:String(error?.message || error)}; } }
