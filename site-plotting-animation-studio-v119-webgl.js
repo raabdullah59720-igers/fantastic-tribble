@@ -24,7 +24,7 @@
     S.modelGroup=new T.Group();S.modelGroup.position.set(-cx,-cy,-cz);S.scene.add(S.modelGroup);S.contextGroup=new T.Group();S.scene.add(S.contextGroup);
     /* Batch entities by plotting stage + role. Large STL/OBJ files therefore use a
        small number of GPU draw calls instead of one Mesh/Line object per triangle. */
-    const buckets=new Map(),list=snapshot.entities.slice(0,15000);
+    const buckets=new Map(),list=snapshot.entities; // Render every entity accepted by the v120 parser; do not silently truncate at 15,000.
     const getBucket=(stage,role)=>{const key=stage+'|'+role;if(!buckets.has(key))buckets.set(key,{stage,role,faces:[],lines:[],points:[]});return buckets.get(key);};
     for(const e of list){const pts=Array.isArray(e.points)?e.points:[];if(!pts.length)continue;const bucket=getBucket(entityStage(e),e.role||'other');
       if(e.meshFace||/^(OBJ_FACE|STL_TRIANGLE|3DFACE|SOLID|TRACE)$/i.test(e.type||'')){if(pts.length>=3){for(let i=1;i<pts.length-1;i++)bucket.faces.push(...pts[0],...pts[i],...pts[i+1]);for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];bucket.lines.push(...a,...c);}}}
@@ -46,7 +46,7 @@
       if(drops.length){const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(drops,3));marker.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0xffcf70,transparent:true,opacity:.62})))}
       marker.userData.plotStage=markStage;marker.userData.role='source-vertex-projection';S.modelGroup.add(marker);S.items.push({object:marker,stage:markStage});
     }
-    addGrid(b);updateCamera();applyStage();say('NATIVE WEBGL 3D MONITOR READY · '+list.length.toLocaleString()+' SOURCE ENTITIES · '+S.items.length.toLocaleString()+' BATCHED GPU GROUPS · AMBER SOURCE-VERTEX PROJECTIONS ARE SYMBOLIC · NOT SURVEY VERIFIED');render();
+    addGrid(b);updateCamera();applyStage();say('NATIVE WEBGL 3D MONITOR READY · ALL '+list.length.toLocaleString()+' PARSER-ACCEPTED SOURCE ENTITIES INCLUDED · '+S.items.length.toLocaleString()+' BATCHED GPU GROUPS · AMBER SOURCE-VERTEX PROJECTIONS ARE SYMBOLIC · NOT SURVEY VERIFIED');render();
   }
   function updateCamera(){if(!S.camera)return;const c=Math.cos(S.pitch)*S.distance,x=Math.cos(S.yaw)*c,y=Math.sin(S.yaw)*c,z=Math.sin(S.pitch)*S.distance;S.camera.position.set(S.target.x+x,S.target.y+y,S.target.z+z);S.camera.up.set(0,0,1);S.camera.lookAt(S.target);S.camera.updateProjectionMatrix();}
   function applyStage(){for(const item of S.items){const show=S.currentStage>=item.stage;item.object.visible=show;const fraction=S.currentStage===item.stage?Math.max(.04,Math.min(1,S.progress||0)):1;item.object.traverse(o=>{const m=o.material;if(!m)return;const base=o.isMesh?0.74:0.96;m.opacity=show?base*fraction:0;});}}

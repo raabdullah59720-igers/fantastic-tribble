@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v122 service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v122-dxf-hybrid-intake';
+/* TERRAVEX APEX v124 service worker · full-duration field plotting animation assets. */
+const CACHE_NAME = 'terravex-apex-shell-v124-full-plot-sequence';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -35,7 +35,10 @@ const REQUIRED_SHELL = [
   "./site-plotting-animation-studio-v120.js",
   "./terravex-apex-construction-platform-v121.js",
   "./terravex-apex-construction-platform-v121.css",
+  "./storm-to-fusion-research-chamber-v123.js",
+  "./storm-to-fusion-research-chamber-v123.css",
   "./site-plotting-animation-studio-v120.css",
+  "./site-plotting-animation-studio-v124.css",
   "./site-plotting-animation-studio-v119-webgl.js",
   "./site-plotting-animation-studio-v119.css",
   "./site-plotting-animation-studio-v118.css",

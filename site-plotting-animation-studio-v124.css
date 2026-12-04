@@ -1,0 +1,8 @@
+/* TERRAVEX SITE PLOTTING ANIMATION v124 · EXTENDED FULL-SEQUENCE DURATION */
+.tvx-fplot-duration-card{border-color:rgba(81,205,190,.42);background:linear-gradient(145deg,rgba(8,34,48,.88),rgba(5,18,31,.92));}
+.tvx-fplot-duration-card>input[type=number]{font-size:15px!important;font-weight:800;letter-spacing:.02em;color:#a8f2df!important;border-color:rgba(77,211,192,.55)!important;background:#0b2535!important;min-height:42px;}
+.tvx-fplot-duration-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}
+.tvx-fplot-duration-presets .btn{padding:6px 3px;font-size:10px;white-space:nowrap;min-width:0;}
+.tvx-fplot-duration-help{margin:0;color:#9db8c8;font-size:10px;line-height:1.55;}
+.tvx-fplot-duration-estimate{padding:9px 10px;border:1px solid rgba(79,203,187,.28);border-radius:7px;background:rgba(28,101,91,.17);color:#9fe5d6;font-size:10px;line-height:1.55;font-weight:700;font-variant-numeric:tabular-nums;}
+@media(max-width:560px){.tvx-fplot-duration-presets{grid-template-columns:repeat(3,minmax(0,1fr));}}
