@@ -1,5 +1,5 @@
-/* TERRAVEX APEX service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
-const CACHE_NAME = 'terravex-apex-shell-v120-dxf-auto-intake-v121-construction-platform';
+/* TERRAVEX APEX v122 service worker. Core UI and Thunderstorm digital-twin artwork are required for a complete offline panel. */
+const CACHE_NAME = 'terravex-apex-shell-v122-dxf-hybrid-intake';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
