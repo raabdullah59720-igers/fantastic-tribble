@@ -1,0 +1,58 @@
+{
+  "package": "TERRAVEX-UNIVERSAL-ENGINEERING-INPUT-VERIFICATION-CORE-UPGRADE-v125",
+  "version": "125.0.0",
+  "build_date": "2026-12-05",
+  "type": "patch-only",
+  "compatible_stack": [
+    "fantastic-tribble-main (17).zip",
+    "v119 Site Plotting Standalone",
+    "v120 DXF Auto Intake",
+    "v121 APEX Construction Platform",
+    "v122 DXF Hybrid Auto",
+    "v123 Storm-to-Fusion Research Chamber",
+    "v124 Full Design Animation Fix"
+  ],
+  "replace": ["index.html", "sw.js"],
+  "add": [
+    "terravex-universal-engineering-core-v125.js",
+    "terravex-universal-engineering-core-v125.css",
+    "engineering-source-registry-v125.json",
+    "INSTALL-UPGRADE-v125-BN.md",
+    "ROLLBACK-v125-BN.md",
+    "QA-REPORT-v125-BN.md",
+    "PATCH-MANIFEST-v125.json",
+    "QA/test-v125-core.cjs",
+    "QA/test-v125-static.cjs",
+    "QA/test-v125-preservation.cjs"
+  ],
+  "not_replaced": [
+    "app.js",
+    "engineering-solver-core.js",
+    "engineering-solver-worker.js",
+    "engineering-accuracy-verification.js",
+    "engineering-intelligence-verification-core-v112.js",
+    "engineering-structural-analysis-engine-v92.js",
+    "engineering-rcc-design-verification-v98.js",
+    "engineering-steel-design-verification-v97.js",
+    "engineering-foundation-geotechnical-v99.js",
+    "geotechnical-intelligence-core-v109.js",
+    "reinforcement-detail-studio.js",
+    "engineering-cad-geometry-engine.js",
+    "tabges-building-engine.js",
+    "terravex-apex-construction-platform-v121.js",
+    "storm-to-fusion-research-chamber-v123.js",
+    "site-plotting-animation-studio-v120.js"
+  ],
+  "new_runtime_assets": [
+    "terravex-universal-engineering-core-v125.js",
+    "terravex-universal-engineering-core-v125.css",
+    "engineering-source-registry-v125.json"
+  ],
+  "file_count": 12,
+  "notes": [
+    "The patch inserts a shared background-service card into the existing Engineering Studio; it does not create a new navigation panel.",
+    "Source registry stores official bibliographic metadata and links only; it does not redistribute copyrighted standards.",
+    "Local browser storage only; no server database, authentication, encrypted cloud sync or multi-device persistence.",
+    "No automatic construction approval or full discipline solver validation is provided."
+  ]
+}

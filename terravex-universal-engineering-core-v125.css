@@ -1,0 +1,54 @@
+/* TERRAVEX APEX v125 — shared engineering integrity card; additive styles only. */
+.tvx-v125-core{margin:14px 0 18px;padding:16px;border:1px solid rgba(70,153,190,.28);border-radius:16px;background:linear-gradient(145deg,rgba(8,24,42,.97),rgba(10,31,49,.95));color:#e8f2f9;box-shadow:0 12px 32px rgba(0,0,0,.16);font-size:13px}
+.tvx-v125-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+.tvx-v125-eyebrow{font-size:10px;letter-spacing:.13em;color:#79b7ce;font-weight:800;margin-bottom:5px}
+.tvx-v125-head h3{font-size:15px;line-height:1.35;margin:0;color:#f2f8fc;letter-spacing:.025em}
+.tvx-v125-head p{font-size:11px;line-height:1.5;color:#9fb5c5;margin:5px 0 0;max-width:900px}
+.tvx-v125-version{flex:none;border:1px solid rgba(74,190,157,.42);background:rgba(20,128,98,.16);color:#8ce2c3;border-radius:999px;padding:5px 9px;font-weight:800;font-size:10px;letter-spacing:.08em}
+.tvx-v125-status-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0 12px;color:#cbdce7;font-size:10px}
+.tvx-v125-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#d29b42;box-shadow:0 0 0 3px rgba(210,155,66,.13)}
+.tvx-v125-dot.ready{background:#39c99a;box-shadow:0 0 0 3px rgba(57,201,154,.13)}
+.tvx-v125-pill{padding:4px 7px;border-radius:999px;border:1px solid rgba(140,173,194,.22);background:rgba(119,156,180,.08);color:#a9c1d0;max-width:100%;overflow-wrap:anywhere}
+.tvx-v125-readiness{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.tvx-v125-metric{border:1px solid rgba(125,164,188,.19);background:rgba(142,177,198,.07);border-radius:10px;padding:9px;min-width:0}
+.tvx-v125-metric small{display:block;color:#82a9be;font-size:9px;letter-spacing:.1em;font-weight:800}
+.tvx-v125-metric b{display:block;margin:4px 0;color:#e8f5fb;font-size:12px;overflow-wrap:anywhere}
+.tvx-v125-metric span{display:block;color:#9bb3c3;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.tvx-v125-details{margin-top:8px;border:1px solid rgba(125,164,188,.2);border-radius:10px;background:rgba(7,18,31,.28);overflow:hidden}
+.tvx-v125-details>summary{cursor:pointer;list-style:none;padding:11px 13px;color:#dcebf3;font-size:11px;font-weight:800;letter-spacing:.04em}
+.tvx-v125-details>summary::-webkit-details-marker{display:none}
+.tvx-v125-details>summary:after{content:'＋';float:right;color:#7fb7ca;font-size:14px}
+.tvx-v125-details[open]>summary:after{content:'−'}
+.tvx-v125-details[open]>summary{border-bottom:1px solid rgba(125,164,188,.15)}
+.tvx-v125-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px}
+.tvx-v125-form.compact{border-top:1px solid rgba(125,164,188,.12);padding-top:13px;margin-top:12px}
+.tvx-v125-form label,.tvx-v125-tools label{display:flex;flex-direction:column;gap:5px;color:#b7ccda;font-size:10px;font-weight:700;min-width:0}
+.tvx-v125-form input,.tvx-v125-form select,.tvx-v125-tools select,.tvx-v125-source-tools input{width:100%;min-width:0;box-sizing:border-box;border:1px solid rgba(127,166,190,.28);border-radius:7px;background:#0a1b2a;color:#e8f2f8;padding:8px 9px;font:inherit;font-size:11px;outline:none}
+.tvx-v125-form input:focus,.tvx-v125-form select:focus,.tvx-v125-source-tools input:focus,.tvx-v125-tools select:focus{border-color:#59b8d2;box-shadow:0 0 0 2px rgba(89,184,210,.13)}
+.tvx-v125-form-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.tvx-v125-button{border:1px solid rgba(111,164,192,.35);border-radius:8px;background:rgba(104,148,177,.12);color:#dcebf4;padding:9px 11px;font-size:10px;font-weight:800;letter-spacing:.035em;cursor:pointer;min-height:34px}
+.tvx-v125-button.primary{background:linear-gradient(100deg,#126a72,#1c8e79);border-color:rgba(88,212,181,.4);color:#f4fffc}
+.tvx-v125-button:hover{filter:brightness(1.13)}
+.tvx-v125-note{grid-column:1/-1;margin:0;color:#87a3b7;font-size:10px;line-height:1.5}
+.tvx-v125-source-tools{padding:12px 12px 0}
+.tvx-v125-source-list{padding:8px 12px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tvx-v125-source{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border:1px solid rgba(117,158,184,.16);border-radius:8px;background:rgba(111,151,174,.055);padding:8px;min-width:0}
+.tvx-v125-source>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tvx-v125-source b{font-size:10px;color:#d8e8f2;line-height:1.4}
+.tvx-v125-source small,.tvx-v125-source span{font-size:9px;color:#91aabd;line-height:1.4;overflow-wrap:anywhere}
+.tvx-v125-source a{flex:none;color:#78d2d1;font-size:9px;text-decoration:none;white-space:nowrap}
+.tvx-v125-source a:hover{text-decoration:underline}
+.tvx-v125-tools{display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:12px}
+.tvx-v125-tools label{min-width:180px}
+.tvx-v125-preflight{margin:0 12px 12px;padding:10px;border:1px solid rgba(125,164,188,.16);border-radius:8px;background:rgba(117,154,177,.055);color:#b9ccd9;font-size:10px;line-height:1.5}
+.tvx-v125-findings{display:grid;gap:5px;margin:8px 0}
+.tvx-v125-findings>div{padding:6px 8px;border-radius:6px;background:rgba(125,164,188,.07)}
+.tvx-v125-findings .bad{border-left:3px solid #d77b79;color:#ffc0ba}
+.tvx-v125-findings .warn{border-left:3px solid #d8a24b;color:#f2d49a}
+.tvx-v125-findings .note{border-left:3px solid #6eabc7;color:#b9d5e4}
+.tvx-v125-action-message{padding:7px 9px;margin-bottom:8px;border-radius:6px;font-size:10px}
+.tvx-v125-action-message.success{background:rgba(45,164,124,.15);color:#94e4c4}
+.tvx-v125-action-message.warning{background:rgba(191,138,51,.15);color:#f0cd91}
+.tvx-v125-storage{margin-top:9px;color:#7998ac;font-size:9px;text-align:right}
+@media(max-width:900px){.tvx-v125-readiness{grid-template-columns:repeat(2,minmax(0,1fr))}.tvx-v125-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tvx-v125-core{padding:11px}.tvx-v125-head{gap:8px}.tvx-v125-head h3{font-size:13px}.tvx-v125-readiness{grid-template-columns:repeat(2,minmax(0,1fr))}.tvx-v125-form{grid-template-columns:1fr}.tvx-v125-source-list{grid-template-columns:1fr}.tvx-v125-tools{align-items:stretch}.tvx-v125-tools label{min-width:100%;}.tvx-v125-form-actions{align-items:stretch}.tvx-v125-button{flex:1}}

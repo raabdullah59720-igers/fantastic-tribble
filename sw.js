@@ -1,5 +1,5 @@
 /* TERRAVEX APEX v124 service worker · full-duration field plotting animation assets. */
-const CACHE_NAME = 'terravex-apex-shell-v124-full-plot-sequence';
+const CACHE_NAME = 'terravex-apex-shell-v125-universal-engineering-core';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -49,6 +49,9 @@ const REQUIRED_SHELL = [
   "./building-floor-coordination-v111.js",
   "./engineering-intelligence-verification-core-v112.js",
   "./engineering-intelligence-verification-core-v112.css",
+  "./terravex-universal-engineering-core-v125.js",
+  "./terravex-universal-engineering-core-v125.css",
+  "./engineering-source-registry-v125.json",
   "./engineering-knowledge-registry-v112.json",
   "./engineering-structural-analysis-engine-v92.js",
   "./engineering-structural-analysis-engine-v92.css",

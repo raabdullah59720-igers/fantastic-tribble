@@ -1,0 +1,431 @@
+{
+  "schemaVersion": "terravex-engineering-source-registry.v125",
+  "release": "125.0.0",
+  "reviewedAt": "2026-12-05",
+  "contentPolicy": {
+    "mode": "bibliographic-metadata-and-source-routing-only",
+    "fullStandardTextEmbedded": false,
+    "copyrightPolicy": "Do not copy or redistribute protected standards, manuals, handbooks or books. Store lawful metadata and link to authorized publisher/government sources.",
+    "authorityPolicy": "Publisher-current edition does not automatically mean adopted by the project's authority. Confirm jurisdiction, adoption, amendments, national annex and authority circulars for every project.",
+    "noAutomaticCodeCompliance": true,
+    "noAutomaticConstructionApproval": true
+  },
+  "dataQualityPolicy": {
+    "provenanceTags": [
+      "MEASURED",
+      "CERTIFIED",
+      "USER_ENTERED",
+      "DERIVED",
+      "ASSUMED",
+      "SIMULATED"
+    ],
+    "requiredMetadata": [
+      "sourceId",
+      "sourceTitle",
+      "editionOrDatasetPeriod",
+      "jurisdiction",
+      "revision",
+      "unit",
+      "recordedAt",
+      "reviewStatus"
+    ],
+    "sourceMetadataIsNotEvidence": true,
+    "regionalDataDoesNotReplaceSiteInvestigation": true,
+    "genericMaterialValuesDoNotProveSuppliedBatchCompliance": true
+  },
+  "sources": [
+    {
+      "id": "BD-BNBC-2020",
+      "category": "CODE",
+      "authority": "Government of Bangladesh · Ministry of Housing and Public Works",
+      "title": "Bangladesh National Building Code 2020 · official gazette metadata",
+      "edition": "BNBC 2020; project Part/Chapter/clause/amendments must be confirmed",
+      "jurisdiction": "Bangladesh",
+      "disciplines": [
+        "architecture",
+        "structural",
+        "rcc",
+        "steel",
+        "geotechnical",
+        "fire"
+      ],
+      "status": "OFFICIAL_GAZETTE_METADATA · PROJECT CLAUSE REVIEW REQUIRED",
+      "url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/39201",
+      "note": "Use the legally adopted official text. This registry does not reproduce code clauses."
+    },
+    {
+      "id": "ACI-318-25",
+      "category": "CODE",
+      "authority": "American Concrete Institute",
+      "title": "ACI CODE-318-25 · Building Code Requirements for Structural Concrete",
+      "edition": "2025",
+      "jurisdiction": "International · subject to project adoption",
+      "disciplines": [
+        "rcc",
+        "structural"
+      ],
+      "status": "PUBLISHER CURRENT EDITION · LICENSED TEXT REQUIRED",
+      "url": "https://www.concrete.org/topicsinconcrete/318buildingcodeportal.aspx",
+      "note": "Do not automatically govern a Bangladesh project; confirm AHJ adoption and compatibility."
+    },
+    {
+      "id": "AISC-360-22",
+      "category": "CODE",
+      "authority": "American Institute of Steel Construction",
+      "title": "ANSI/AISC 360-22 · Specification for Structural Steel Buildings",
+      "edition": "2022; errata issued September 2026 per publisher page",
+      "jurisdiction": "United States · subject to project adoption",
+      "disciplines": [
+        "steel",
+        "structural"
+      ],
+      "status": "PUBLISHER SPECIFICATION + ERRATA TRACKED · PROJECT ADOPTION REQUIRED",
+      "url": "https://www.aisc.org/aisc/publications/revisions-and-errata/",
+      "note": "Record the applicable errata and project-adopted edition."
+    },
+    {
+      "id": "ASCE-7-22",
+      "category": "CODE",
+      "authority": "American Society of Civil Engineers",
+      "title": "ASCE/SEI 7-22 · Minimum Design Loads and Associated Criteria",
+      "edition": "2022",
+      "jurisdiction": "United States · subject to project adoption",
+      "disciplines": [
+        "structural",
+        "loads"
+      ],
+      "status": "PUBLISHER CURRENT EDITION · PROJECT ADOPTION REQUIRED",
+      "url": "https://www.asce.org/publications-and-news/codes-and-standards/asce-sei-7-22",
+      "note": "Loads and combinations; local hazard parameters and code adoption must be separately established."
+    },
+    {
+      "id": "EUROCODE-2G",
+      "category": "CODE",
+      "authority": "European Commission Joint Research Centre / CEN",
+      "title": "Second-generation Eurocodes programme",
+      "edition": "National standards bodies availability by March 2026; publication deadline 30 September 2027; withdrawal deadline 30 March 2028",
+      "jurisdiction": "EU/EEA · National Annex required",
+      "disciplines": [
+        "structural",
+        "rcc",
+        "steel",
+        "geotechnical",
+        "loads"
+      ],
+      "status": "TRANSITION PERIOD · NATIONAL IMPLEMENTATION MUST BE CHECKED",
+      "url": "https://eurocodes.jrc.ec.europa.eu/second-generation-eurocodes",
+      "note": "Do not mix first/second generation parts without a documented coherent basis and National Annex."
+    },
+    {
+      "id": "NFPA-13-2025",
+      "category": "CODE",
+      "authority": "National Fire Protection Association",
+      "title": "NFPA 13 · Standard for the Installation of Sprinkler Systems",
+      "edition": "2025; check issued TIA/errata at design date",
+      "jurisdiction": "Subject to local adoption",
+      "disciplines": [
+        "fire",
+        "mep"
+      ],
+      "status": "PUBLISHER CURRENT EDITION · TIA/ERRATA REVIEW REQUIRED",
+      "url": "https://www.nfpa.org/codes-and-standards/nfpa-standard-development-process/13",
+      "note": "Licensed text required; confirm local fire authority adoption."
+    },
+    {
+      "id": "NFPA-20-2025",
+      "category": "CODE",
+      "authority": "National Fire Protection Association",
+      "title": "NFPA 20 · Standard for the Installation of Stationary Pumps for Fire Protection",
+      "edition": "2025; check issued TIA/errata at design date",
+      "jurisdiction": "Subject to local adoption",
+      "disciplines": [
+        "fire",
+        "mep"
+      ],
+      "status": "PUBLISHER CURRENT EDITION · TIA/ERRATA REVIEW REQUIRED",
+      "url": "https://www.nfpa.org/codes-and-standards/nfpa-13-standard-development/20",
+      "note": "Licensed text required; confirm local fire authority adoption."
+    },
+    {
+      "id": "ASHRAE-62.1-2025",
+      "category": "CODE",
+      "authority": "ASHRAE",
+      "title": "ANSI/ASHRAE Standard 62.1 · Ventilation and Acceptable Indoor Air Quality",
+      "edition": "2025",
+      "jurisdiction": "Subject to local adoption",
+      "disciplines": [
+        "mep",
+        "mechanical"
+      ],
+      "status": "PUBLISHER EDITION METADATA · LICENSED TEXT REQUIRED",
+      "url": "https://www.ashrae.org/technical-resources/bookstore/standards-62-1-62-2",
+      "note": "Ventilation standard; select other applicable HVAC/energy standards separately."
+    },
+    {
+      "id": "IFC-4.3.2.0",
+      "category": "BIM",
+      "authority": "buildingSMART International / ISO",
+      "title": "Industry Foundation Classes IFC 4.3.2.0 (IFC4X3_ADD2)",
+      "edition": "ISO 16739-1:2024",
+      "jurisdiction": "International openBIM exchange",
+      "disciplines": [
+        "bim",
+        "cad",
+        "architecture",
+        "structural",
+        "mep"
+      ],
+      "status": "OFFICIAL FINAL RELEASE",
+      "url": "https://standards.buildingsmart.org/IFC/RELEASE/IFC4_3/index.html",
+      "note": "IFC schema availability does not mean this application fully validates or tessellates every IFC model."
+    },
+    {
+      "id": "ISO-19650-1-2018",
+      "category": "BIM",
+      "authority": "International Organization for Standardization",
+      "title": "ISO 19650-1 · Information management using BIM — Concepts and principles",
+      "edition": "2018; verify currently adopted parts and amendments",
+      "jurisdiction": "International · licensed text may be required",
+      "disciplines": [
+        "bim",
+        "document-control"
+      ],
+      "status": "STANDARD METADATA · EDITION/AMENDMENT REVIEW REQUIRED",
+      "url": "https://www.iso.org/standard/68078.html",
+      "note": "Metadata only; confirm the project information protocol and applicable part."
+    },
+    {
+      "id": "PWD-SOR-2022-R2",
+      "category": "COST",
+      "authority": "Public Works Department · Government of Bangladesh",
+      "title": "PWD Schedule of Rates 2022 · Sixteenth Edition, Second Revised",
+      "edition": "Effective 22 January 2026; check subsequent corrigenda",
+      "jurisdiction": "Bangladesh · public works cost basis",
+      "disciplines": [
+        "quantity",
+        "cost",
+        "construction"
+      ],
+      "status": "OFFICIAL PUBLICATION · EFFECTIVE DATE RECORDED",
+      "url": "https://ss.pwd.gov.bd/document/sor/Final_SoR_2022%20_2nd_Revised.pdf",
+      "note": "Cost reference only; check location, VAT/tax, market quotations and later corrigenda."
+    },
+    {
+      "id": "BMD-CLIMATE",
+      "category": "DATA",
+      "authority": "Bangladesh Meteorological Department",
+      "title": "Bangladesh meteorological and climate data portal",
+      "edition": "Dataset period and station metadata required per download",
+      "jurisdiction": "Bangladesh",
+      "disciplines": [
+        "climate",
+        "loads",
+        "environment"
+      ],
+      "status": "OFFICIAL DATA PROVIDER · DATASET/GAUGE METADATA REQUIRED",
+      "url": "https://bmd.gov.bd/",
+      "note": "Do not infer site design wind/rain values from generic current weather or forecast feeds."
+    },
+    {
+      "id": "BWDB-HYDROLOGY",
+      "category": "DATA",
+      "authority": "Bangladesh Water Development Board",
+      "title": "BWDB hydrology and water data services",
+      "edition": "Record station, gauge, period, datum and quality flags per dataset",
+      "jurisdiction": "Bangladesh",
+      "disciplines": [
+        "hydrology",
+        "flood",
+        "geotechnical"
+      ],
+      "status": "OFFICIAL DATA PROVIDER · SITE/DATUM VALIDATION REQUIRED",
+      "url": "https://www.bwdb.gov.bd/",
+      "note": "Regional/station data is not automatically a site-specific flood or groundwater design level."
+    },
+    {
+      "id": "GSB-GEOLOGY",
+      "category": "DATA",
+      "authority": "Geological Survey of Bangladesh",
+      "title": "Geological and engineering geological mapping resources",
+      "edition": "Map scale, survey date and coverage required per dataset",
+      "jurisdiction": "Bangladesh",
+      "disciplines": [
+        "geotechnical",
+        "geology"
+      ],
+      "status": "OFFICIAL DATA PROVIDER · SITE INVESTIGATION STILL REQUIRED",
+      "url": "https://gsb.gov.bd/",
+      "note": "Regional geology does not replace boreholes, CPT/SPT and laboratory testing."
+    },
+    {
+      "id": "BSTI-MATERIALS",
+      "category": "DATA",
+      "authority": "Bangladesh Standards and Testing Institution",
+      "title": "Bangladesh standards and product testing reference",
+      "edition": "Specific BDS standard, edition and test certificate required",
+      "jurisdiction": "Bangladesh",
+      "disciplines": [
+        "materials",
+        "rcc",
+        "steel",
+        "construction"
+      ],
+      "status": "OFFICIAL STANDARDS BODY · PRODUCT TEST EVIDENCE REQUIRED",
+      "url": "https://bsti.gov.bd/",
+      "note": "Store exact applicable BDS standard and laboratory certificate reference; do not assume compliance."
+    },
+    {
+      "id": "HBRI-BUILDING",
+      "category": "DATA",
+      "authority": "Housing and Building Research Institute, Bangladesh",
+      "title": "Building research and technical publications",
+      "edition": "Publication title, version and date required per source",
+      "jurisdiction": "Bangladesh",
+      "disciplines": [
+        "architecture",
+        "construction",
+        "materials"
+      ],
+      "status": "OFFICIAL RESEARCH BODY · PUBLICATION-LEVEL CITATION REQUIRED",
+      "url": "https://hbri.gov.bd/",
+      "note": "Research guidance is not automatically a statutory code provision."
+    },
+    {
+      "id": "FHWA-GEC12",
+      "category": "GUIDANCE",
+      "authority": "Federal Highway Administration / National Highway Institute",
+      "title": "Geotechnical Engineering Circular No. 12 · Driven Pile Foundations",
+      "edition": "FHWA-NHI-16-009 / 16-010 / 16-064 · 2016",
+      "jurisdiction": "United States · technical guidance",
+      "disciplines": [
+        "geotechnical",
+        "foundation"
+      ],
+      "status": "OFFICIAL TECHNICAL GUIDANCE · NOT A LOCAL CODE SUBSTITUTE",
+      "url": "https://www.fhwa.dot.gov/engineering/geotech/",
+      "note": "Use as guidance only when adopted/approved in the project design basis."
+    },
+    {
+      "id": "PROJECT-SPECIFIED-OTHER",
+      "category": "CODE",
+      "authority": "Project authority / user-supplied governing document",
+      "title": "Project-specified code / standard reference (user-entered metadata)",
+      "edition": "Must be entered with exact edition, amendment and jurisdiction",
+      "jurisdiction": "Project-specific",
+      "disciplines": [
+        "architecture",
+        "structural",
+        "rcc",
+        "steel",
+        "geotechnical",
+        "mep",
+        "fire"
+      ],
+      "status": "USER-SUPPLIED REFERENCE · DOCUMENT REVIEW REQUIRED",
+      "url": "",
+      "note": "Use only when the authority has adopted another standard; attach the official document reference and written adoption basis."
+    },
+    {
+      "id": "NIST-CMS-UQ-2026",
+      "category": "VERIFICATION",
+      "authority": "National Institute of Standards and Technology",
+      "title": "Methods of Uncertainty Quantification in Computational Modeling and Simulation",
+      "edition": "Published 5 October 2026",
+      "jurisdiction": "International research reference",
+      "disciplines": [
+        "verification",
+        "simulation"
+      ],
+      "status": "RESEARCH PUBLICATION METADATA",
+      "url": "https://www.nist.gov/publications/methods-uncertainty-quantification-computational-modeling-and-simulation-harmonizing",
+      "note": "Supports risk-based VVUQ concepts; it is not a building design code."
+    }
+  ],
+  "calculationMethods": [
+    {
+      "id": "MATH-UNIT-CONVERSION",
+      "discipline": "shared",
+      "name": "Dimensional unit conversion",
+      "basis": "Explicit unit dimension and conversion factor",
+      "status": "CORE UTILITY BENCHMARKED",
+      "limitation": "Only listed units are supported; temperature offsets and coordinate reference transformations are excluded."
+    },
+    {
+      "id": "GEOM-RECT-AREA",
+      "discipline": "architecture",
+      "name": "Rectangular area",
+      "basis": "A = b × h",
+      "status": "CORE GEOMETRY SANITY ONLY",
+      "limitation": "Does not validate irregular or surveyed parcel geometry."
+    },
+    {
+      "id": "GEOM-PRISM-VOLUME",
+      "discipline": "architecture",
+      "name": "Prismatic volume",
+      "basis": "V = A × L",
+      "status": "CORE GEOMETRY SANITY ONLY",
+      "limitation": "Does not infer hidden geometry or material takeoff rules."
+    },
+    {
+      "id": "MECH-AXIAL-STRESS",
+      "discipline": "structural",
+      "name": "Average axial stress",
+      "basis": "σ = N / A",
+      "status": "BASIC MECHANICS RELATION",
+      "limitation": "Not a member resistance, stability, code capacity or design check."
+    },
+    {
+      "id": "STATICS-SUPPORT-REACTIONS",
+      "discipline": "structural",
+      "name": "Symmetric simply-supported point-load reactions",
+      "basis": "ΣF = 0 and ΣM = 0 for the stated idealised load case",
+      "status": "ANALYTICAL BENCHMARK CASE",
+      "limitation": "Not a general structural solver or real frame analysis."
+    },
+    {
+      "id": "STATICS-BEAM-MIDSPAN-MOMENT",
+      "discipline": "structural",
+      "name": "Simply-supported beam with central point load",
+      "basis": "Mmax = P × L / 4 for the idealised case",
+      "status": "ANALYTICAL BENCHMARK CASE",
+      "limitation": "Only the specific idealised case; no continuity, shear design, serviceability or code resistance."
+    },
+    {
+      "id": "MASS-VOLUME-DENSITY",
+      "discipline": "materials",
+      "name": "Mass from density and volume",
+      "basis": "m = ρ × V",
+      "status": "GENERIC PHYSICAL RELATION",
+      "limitation": "Material density must come from a traceable source or test."
+    },
+    {
+      "id": "HYDROSTATIC-PRESSURE",
+      "discipline": "geotechnical",
+      "name": "Hydrostatic pressure",
+      "basis": "u = γw × h",
+      "status": "GENERIC PHYSICAL RELATION",
+      "limitation": "Requires measured/design groundwater datum and applicable hydraulic boundary assumptions."
+    },
+    {
+      "id": "HEAT-TRANSFER-RESISTANCE",
+      "discipline": "mep",
+      "name": "One-dimensional steady thermal resistance network",
+      "basis": "q = ΔT / Rtotal",
+      "status": "BASIC BUILDING-PHYSICS RELATION",
+      "limitation": "Does not replace dynamic HVAC load, moisture or thermal-bridge analysis."
+    }
+  ],
+  "coordinateDataPolicy": {
+    "requiredForSurveyBasedModeling": [
+      "horizontalCRS",
+      "horizontalDatum",
+      "verticalDatum",
+      "projectOrigin",
+      "axisOrder",
+      "coordinateUnits",
+      "surveyReference"
+    ],
+    "transformationEngine": "NOT IMPLEMENTED IN v125",
+    "rule": "Record metadata and verify compatibility; never imply georeferencing or datum transformation until a validated transformation engine is installed and benchmarked."
+  }
+}
