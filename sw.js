@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v126 service worker · project-specific engineering evidence engine. */
-const CACHE_NAME = 'terravex-apex-shell-v126-project-engineering-evidence';
+/* TERRAVEX APEX v127 service worker · advanced engineering design basis and solver calibration bridge. */
+const CACHE_NAME = 'terravex-apex-shell-v127-advanced-engineering-input';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -54,6 +54,8 @@ const REQUIRED_SHELL = [
   "./engineering-source-registry-v125.json",
   "./terravex-project-engineering-evidence-v126.js",
   "./terravex-project-engineering-evidence-v126.css",
+  "./terravex-advanced-engineering-design-basis-v127.js",
+  "./terravex-advanced-engineering-design-basis-v127.css",
   "./engineering-evidence-schema-v126.json",
   "./engineering-knowledge-registry-v112.json",
   "./engineering-structural-analysis-engine-v92.js",

@@ -1,0 +1,87 @@
+{
+  "package": "TERRAVEX-ADVANCED-ENGINEERING-DESIGN-BASIS-SOLVER-CALIBRATION-UPGRADE-v127",
+  "version": "127.0.0",
+  "build_date": "2026-12-05",
+  "type": "patch-only",
+  "compatibility_baseline": [
+    "fantastic-tribble-main (17).zip",
+    "v119 Site Plotting Standalone",
+    "v120 DXF Auto Intake",
+    "v121 APEX Construction Platform",
+    "v122 DXF Hybrid Auto",
+    "v123 Storm-to-Fusion Research Chamber",
+    "v124 Full Design Animation Fix",
+    "v125 Universal Engineering Input, Intelligence & Verification Core",
+    "v126 Project-Specific Engineering Evidence Engine"
+  ],
+  "replace": [
+    "index.html",
+    "sw.js"
+  ],
+  "addRuntime": [
+    "terravex-advanced-engineering-design-basis-v127.js",
+    "terravex-advanced-engineering-design-basis-v127.css"
+  ],
+  "documentation": [
+    "INSTALL-UPGRADE-v127-BN.md",
+    "ROLLBACK-v127-BN.md",
+    "QA-REPORT-v127-BN.md"
+  ],
+  "qa": [
+    "QA/test-v127-core.cjs",
+    "QA/test-v127-static.cjs",
+    "QA/test-v127-preservation.cjs",
+    "SHA256SUMS-v127.txt"
+  ],
+  "features": [
+    "No new navigation page or sidebar item",
+    "Inline project-specific evidence capture in existing engineering workspaces",
+    "Project design criteria and structural load register capture",
+    "Site survey and geotechnical evidence capture",
+    "Material batch and QA/QC evidence capture",
+    "Climate/hazard, adjacent asset and utility evidence capture",
+    "Construction method and temporary works evidence capture",
+    "MEP/fire design condition and equipment reference capture",
+    "BIM/CAD schema, coordinates and model revision reference capture",
+    "QS measurement, rate schedule and quotation basis capture",
+    "Structural boundary/support/diaphragm/mass-source/load-path reference capture",
+    "Project input readiness dashboard combining v125 preflight and v126 evidence metadata status",
+    "Project-specific engineering input manifest JSON export",
+    "Solver benchmark comparison ledger with explicit same-unit absolute tolerance",
+    "Input change dependent-output stale marking via v125 API",
+    "Existing solver algorithms and coefficients are not modified",
+    "Eight inline project-specific evidence input groups in existing workspaces",
+    "Four structured technical registers for structural model assumptions, MEP, BIM/CAD and QS",
+    "Project-linked preflight dashboard and JSON input manifest",
+    "Solver benchmark comparison ledger; comparison only, no automatic calibration"
+  ],
+  "protectedNotReplaced": [
+    "app.js",
+    "engineering-solver-core.js",
+    "engineering-solver-worker.js",
+    "engineering-accuracy-verification.js",
+    "engineering-intelligence-verification-core-v112.js",
+    "engineering-structural-analysis-engine-v92.js",
+    "engineering-rcc-design-verification-v98.js",
+    "engineering-steel-design-verification-v97.js",
+    "engineering-foundation-geotechnical-v99.js",
+    "geotechnical-intelligence-core-v109.js",
+    "tabges-building-engine.js",
+    "tabges-advanced-workbench.js",
+    "engineering-cad-geometry-engine.js",
+    "site-plotting-animation-studio-v120.js",
+    "storm-to-fusion-research-chamber-v123.js",
+    "terravex-universal-engineering-core-v125.js",
+    "terravex-project-engineering-evidence-v126.js"
+  ],
+  "knownLimitations": [
+    "Input forms store references and structured user-entered metadata; they do not parse or authenticate original documents.",
+    "Readiness is input/evidence metadata review, not full solver validation or construction approval.",
+    "Benchmark comparison does not modify solver algorithms or automatically calibrate coefficients.",
+    "No underlying discipline solver coverage is expanded by this patch.",
+    "Storage uses inherited v125/v126 browser-local APIs; there is no server database or encrypted cloud sync.",
+    "Real browser acceptance, deployment verification and professional engineering validation remain required.",
+    "Older v125/v126 and some legacy solver test scripts have hard-coded historical release/cache references; see QA-REPORT-v127-BN.md.",
+    "Two pre-existing HTML references to engineering-computational-design-accuracy-core-v113.css/js are missing from the baseline chain."
+  ]
+}
