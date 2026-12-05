@@ -1,5 +1,5 @@
 /* TERRAVEX APEX v127 service worker · advanced engineering design basis and solver calibration bridge. */
-const CACHE_NAME = 'terravex-apex-shell-v127-advanced-engineering-input';
+const CACHE_NAME = 'terravex-apex-shell-v128-footprint-shape-library';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -24,6 +24,7 @@ const REQUIRED_SHELL = [
   "./thunderstorm-hero.webp",
   "./advanced-workbench.css",
   "./advanced-workbench.js",
+  "./footprint-geometry-library-v128.js",
   "./live3d-visual-style-studio-v114.js",
   "./live3d-visual-style-studio-v114.css",
   "./live3d-cursor-selection-v115.js",

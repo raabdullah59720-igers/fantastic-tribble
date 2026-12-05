@@ -9,7 +9,9 @@
   standard:{id:'STANDARD_TXT',label:'Standard clear lettering',canvasFamily:'Arial, Helvetica, sans-serif',cssFamily:'Arial, Helvetica, sans-serif',cadFont:'txt.shx',description:'Conventional high-legibility technical text for general notes and labels.'},
   monospaced:{id:'MONO_TECH',label:'Monospaced engineering schedules',canvasFamily:'Consolas, "Courier New", monospace',cssFamily:'Consolas, "Courier New", monospace',cadFont:'txt.shx',description:'Fixed-width lettering for schedules, tags, coordinates and numeric tables.'}
  };
- const SHAPES=[{id:'rectangle',label:'Rectangle',corners:4,simplicity:100,symmetry:82},{id:'square',label:'Square',corners:4,simplicity:98,symmetry:96},{id:'circle',label:'Circular',corners:0,simplicity:80,symmetry:100},{id:'triangle',label:'Regular triangle',corners:3,simplicity:58,symmetry:72},{id:'pentagon',label:'Regular pentagon',corners:5,simplicity:66,symmetry:82},{id:'octagon',label:'Regular octagon',corners:8,simplicity:75,symmetry:94}];
+ const BASE_SHAPES=[{id:'rectangle',label:'Rectangle',corners:4,simplicity:100,symmetry:82},{id:'square',label:'Square',corners:4,simplicity:98,symmetry:96},{id:'circle',label:'Circular',corners:0,simplicity:80,symmetry:100},{id:'triangle',label:'Regular triangle',corners:3,simplicity:58,symmetry:72},{id:'pentagon',label:'Regular pentagon',corners:5,simplicity:66,symmetry:82},{id:'octagon',label:'Regular octagon',corners:8,simplicity:75,symmetry:94}];
+ const SHAPE_LIBRARY=window.TERRAVEX_FOOTPRINT_GEOMETRY_V128||null;
+ const SHAPES=BASE_SHAPES.concat((SHAPE_LIBRARY?.catalog||[]).map(x=>({id:x.id,label:x.label,corners:x.group==='Curved'?0:SHAPE_LIBRARY.getUnitPoints(x.id).length,simplicity:x.simplicity,symmetry:x.symmetry})));
  let latest=null;
  const fmt=(x,d=1)=>Number.isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):'—';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,6 +23,8 @@
    const ar=shape==='square'?1:clamp(aspect||1.3,.5,2.5);x=Math.sqrt(A*ar);y=A/x;P=2*(x+y);points=[[-x/2,-y/2],[x/2,-y/2],[x/2,y/2],[-x/2,y/2]];
   }else if(shape==='circle'){
    const radius=Math.sqrt(A/Math.PI);P=2*Math.PI*radius;x=y=2*radius;points=Array.from({length:96},(_,i)=>{const t=2*Math.PI*i/96;return [radius*Math.cos(t),radius*Math.sin(t)];});
+  }else if(SHAPE_LIBRARY?.isExtended(shape)){
+   const g=SHAPE_LIBRARY.geometry(shape,A,aspect);points=g.points;P=g.perimeter;x=g.spanX;y=g.spanY;
   }else{
    const n=shape==='triangle'?3:shape==='pentagon'?5:8;const side=Math.sqrt(4*A*Math.tan(Math.PI/n)/n);P=n*side;const rotation=shape==='octagon'?Math.PI/8:shape==='triangle'?Math.PI/2:-Math.PI/2;points=Array.from({length:n},(_,i)=>{const t=rotation+2*Math.PI*i/n;return [side/(2*Math.sin(Math.PI/n))*Math.cos(t),side/(2*Math.sin(Math.PI/n))*Math.sin(t)];});
    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);x=Math.max(...xs)-Math.min(...xs);y=Math.max(...ys)-Math.min(...ys);

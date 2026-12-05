@@ -1,0 +1,49 @@
+{
+  "release": "TERRAVEX APEX v128 — Footprint Geometry VVIP Upgrade",
+  "package_type": "patch-only",
+  "base_release": "Cumulative TERRAVEX v127 app",
+  "scope": "03 · Plot / footprint geometry; shared geometry used by the architecture shape-comparison workflow",
+  "shape_options": {
+    "existing_shapes": 6,
+    "new_shapes": 36,
+    "none_option": 1,
+    "total_unique_options": 43
+  },
+  "replace": [
+    "index.html",
+    "sw.js",
+    "advanced-workbench.js",
+    "architecture-form-studio.js"
+  ],
+  "add": [
+    "footprint-geometry-library-v128.js"
+  ],
+  "preservation": [
+    "app.js",
+    "TABGES",
+    "Structural",
+    "RCC",
+    "Steel",
+    "Geotechnical",
+    "BIM",
+    "CAD",
+    "MEP",
+    "Fusion",
+    "Site Plotting and other existing modules are not in the replace list"
+  ],
+  "qa": {
+    "end_to_end_generations": "42/42 PASS",
+    "manual_dimension": "36/36 PASS",
+    "new_polygon_validity": "36/36 PASS",
+    "regular_polygon_equal_sides": "11/11 PASS",
+    "legacy_geometry_compatibility": "7/7 PASS",
+    "service_worker_assets": "140/140 present",
+    "browser_ui_and_desktop_cad": "not tested"
+  },
+  "limitations": [
+    "Single-contour boundary only",
+    "Interior holes and disconnected multi-part footprints are unsupported",
+    "Concave shape zoning remains schematic",
+    "Browser Chrome/Edge visual interaction and opening DXF in desktop CAD were not tested"
+  ]
+}
