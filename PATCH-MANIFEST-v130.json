@@ -1,0 +1,44 @@
+{
+  "product": "TERRAVEX APEX",
+  "upgrade": "Footprint Live 3D Monitor Shape Rendering Fix",
+  "version": "v130.0.0",
+  "baseline": "v129.0.1 with v128 footprint geometry library",
+  "package_type": "upgrade-patch-only",
+  "replacements": [
+    "index.html",
+    "sw.js",
+    "advanced-workbench.js"
+  ],
+  "additions": [
+    "footprint-render-geometry-v130.js"
+  ],
+  "dependency_copy_included": [
+    "footprint-geometry-library-v128.js"
+  ],
+  "preserved_dependencies_not_modified": [
+    "architecture-form-studio.js",
+    "building-floor-coordination-v111.js",
+    "live3d-interior-room-geometry-v129.js",
+    "live3d-interior-room-geometry-v129.css"
+  ],
+  "features": [
+    "ear-clipping tessellation for simple concave and convex polygons",
+    "live 3D ground, roof and floor plate fill correction",
+    "room/program polygon tessellation correction",
+    "3D DXF roof-cap tessellation consistency",
+    "footprint shape and tessellation status diagnostics",
+    "service-worker cache version and script cache busting"
+  ],
+  "tests": [
+    "QA/test-v128-footprint-engine.cjs",
+    "QA/test-v129-interior-room-geometry.cjs",
+    "QA/test-v130-footprint-live3d.cjs",
+    "QA/test-v130-live3d-renderer.cjs"
+  ],
+  "non_goals": [
+    "no structural solver changes",
+    "no new standalone panel",
+    "no support added for holes or disconnected multi-part footprints",
+    "no claim of actual AutoCAD, Revit or deployed-browser acceptance"
+  ]
+}

@@ -142,6 +142,20 @@
     function tri(a,b,c,color) {
       [a,b,c].forEach(function(p){mesh.push(p[0],p[1],p[2],color[0],color[1],color[2],color[3]);});
     }
+    function triangulate2D(poly) {
+      var api=window.TERRAVEX_FOOTPRINT_RENDER_GEOMETRY_V130;
+      if(!api||typeof api.triangulate!=='function')return {ok:false,vertices:[],triangles:[],reason:'v130 polygon tessellator is not loaded.'};
+      return api.triangulate(poly);
+    }
+    function fillPolygon2D(poly,z,color,tessellation) {
+      var tess=tessellation||triangulate2D(poly);
+      if(!tess||!tess.ok)return {ok:false,reason:tess&&tess.reason||'Polygon could not be tessellated.'};
+      tess.triangles.forEach(function(ix){
+        var a=tess.vertices[ix[0]],b=tess.vertices[ix[1]],c=tess.vertices[ix[2]];
+        tri([a[0],a[1],z],[b[0],b[1],z],[c[0],c[1],z],color);
+      });
+      return {ok:true,triangleCount:tess.triangles.length,area:tess.area,areaError:tess.areaError,method:tess.method};
+    }
     function quad(a,b,c,d,color) { tri(a,b,c,color); tri(a,c,d,color); }
     function line(a,b,color) { [a,b].forEach(function(p){lines.push(p[0],p[1],p[2],color[0],color[1],color[2],color[3]);}); }
     function polyLine(poly,z,color,close) {
@@ -305,8 +319,9 @@
       return kinds;
     }
     var clear=[0.17,0.72,0.86,0.16], plotLine=[0.18,0.73,0.85,0.52], grid=[0.16,0.43,0.56,0.19];
-    // Ground plane and site boundary.
-    for(var g=0;g<plot.length;g++) tri([0,0,-.08],[plot[g][0],plot[g][1],-.08],[plot[(g+1)%plot.length][0],plot[(g+1)%plot.length][1],-.08],clear);
+    // Ground plane and site boundary. Ear clipping is required for concave L/T/U/H/E/F/cross footprints.
+    var plotTessellation=triangulate2D(plot);
+    var plotFillStatus=fillPolygon2D(plot,-.08,clear,plotTessellation);
     polyLine(plot,-.055,plotLine,true);
     var halfX=sx*.55, halfY=sy*.55, gridN=12;
     for(var gi=0;gi<=gridN;gi++){
@@ -317,6 +332,7 @@
     // Main architectural massing: perimeter faces and roof.
     var low=footprint.map(function(p){return [p[0],p[1],0];});
     var high=footprint.map(function(p){return [p[0],p[1],h];});
+    var footprintTessellation=triangulate2D(footprint);
     var edgeInfo=[];
     for(var e=0;e<footprint.length;e++){
       var j=(e+1)%footprint.length, a=footprint[e], b=footprint[j];
@@ -347,9 +363,9 @@
       line(low[e],high[e],[0.62,0.94,0.98,0.88]);
       line(high[e],high[j],[0.67,0.96,1.0,0.92]);
     }
-    // Roof plane and perimeter trim.
-    for(var q=1;q<high.length-1;q++) tri(high[0],high[q],high[q+1],[0.22,0.68,0.80,0.90]);
-    polyLine(footprint,0,[0.53,0.91,0.96,0.75],true);
+    // Roof plane and perimeter trim. Never use a triangle fan for concave outlines.
+    var roofFillStatus=fillPolygon2D(footprint,h,[0.22,0.68,0.80,0.90],footprintTessellation);
+    polyLine(footprint,h,[0.53,0.91,0.96,0.75],true);
     // Corner datum ticks / vertical elevation reference.
     var ref=footprint[0];
     line([ref[0],ref[1],0],[ref[0],ref[1],h],[0.97,0.76,0.42,0.95]);
@@ -467,7 +483,15 @@
     // Floor plates are planar outline/surface proxies; they are not slab thickness, reinforcement or FEM elements.
     function appendVertex(arr,p,c){arr.push(p[0],p[1],p[2],c[0],c[1],c[2],c[3]);}
     function appendLine(arr,a,b,c){appendVertex(arr,a,c);appendVertex(arr,b,c);}
-    function makePlate(z,color){var out=[],center=[0,0,z];for(var fi=0;fi<footprint.length;fi++){var a=footprint[fi],b=footprint[(fi+1)%footprint.length];appendVertex(out,center,color);appendVertex(out,[a[0],a[1],z],color);appendVertex(out,[b[0],b[1],z],color);}return new Float32Array(out);}
+    function makePlate(z,color){
+      var out=[],tess=footprintTessellation;
+      if(!tess||!tess.ok)return new Float32Array(0);
+      tess.triangles.forEach(function(ix){
+        var a=tess.vertices[ix[0]],b=tess.vertices[ix[1]],c=tess.vertices[ix[2]];
+        appendVertex(out,[a[0],a[1],z],color);appendVertex(out,[b[0],b[1],z],color);appendVertex(out,[c[0],c[1],z],color);
+      });
+      return new Float32Array(out);
+    }
     function makeRing(z,color){var out=[];for(var ri=0;ri<footprint.length;ri++){var a=footprint[ri],b=footprint[(ri+1)%footprint.length];appendLine(out,[a[0],a[1],z],[b[0],b[1],z],color);}return new Float32Array(out);}
     function lineIntersections(axis,value){var hits=[];for(var ei=0;ei<footprint.length;ei++){var a=footprint[ei],b=footprint[(ei+1)%footprint.length],av=a[axis],bv=b[axis];if((av<=value&&bv>=value)||(bv<=value&&av>=value)){var den=bv-av;if(Math.abs(den)>1e-9){var t=(value-av)/den;hits.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}}hits=hits.filter(function(pt,i){return !hits.slice(0,i).some(function(q){return Math.hypot(q[0]-pt[0],q[1]-pt[1])<1e-7;});});return hits;}
     var floorPlateMeshes=[],floorOutlineLines=[],explodedFloorMeshes=[],explodedFloorLines=[],
@@ -478,12 +502,15 @@
       var outMesh=[],outLines=[];
       (polygons||[]).forEach(function(item){var poly=Array.isArray(item)?item:(item&&item.points)||[];if(!Array.isArray(poly)||poly.length<3)return;
         var pts=poly.map(function(p){return [finite(p&&p[0],NaN),finite(p&&p[1],NaN)];});if(pts.some(function(p){return !Number.isFinite(p[0])||!Number.isFinite(p[1]);}))return;
-        // The current planning polygons are convex clips of the selected footprint. A vertex-average
-        // centre is inside a convex polygon, so this fan is valid for this specific source geometry.
-        var center=[pts.reduce(function(v,p){return v+p[0];},0)/pts.length,pts.reduce(function(v,p){return v+p[1];},0)/pts.length,z];
+        // Use the same robust triangulator for room/program polygons. If geometry is invalid,
+        // keep its outline but omit the filled surface rather than drawing a misleading fan.
+        var tess=triangulate2D(pts);
+        if(tess&&tess.ok)tess.triangles.forEach(function(ix){
+          var a=tess.vertices[ix[0]],b=tess.vertices[ix[1]],c=tess.vertices[ix[2]];
+          [a,b,c].forEach(function(v){outMesh.push(v[0],v[1],z,fillColor[0],fillColor[1],fillColor[2],fillColor[3]);});
+        });
         for(var k=0;k<pts.length;k++){
           var a=[pts[k][0],pts[k][1],z],b=[pts[(k+1)%pts.length][0],pts[(k+1)%pts.length][1],z];
-          [center,a,b].forEach(function(v){outMesh.push(v[0],v[1],v[2],fillColor[0],fillColor[1],fillColor[2],fillColor[3]);});
           [a,b].forEach(function(v){outLines.push(v[0],v[1],v[2],lineColor[0],lineColor[1],lineColor[2],lineColor[3]);});
         }
       });
@@ -571,7 +598,7 @@
     function canonicalPolyList(list){return (list||[]).map(function(x){var p=Array.isArray(x)?x:(x&&x.points)||[];return p.map(function(v){return [Number(Number(v[0]).toFixed(6)),Number(Number(v[1]).toFixed(6))];});});}
     var recParts=selectedComponents.map(function(c){return [c&&c.id||'',c&&c.name||'',c&&c.group||'',c&&c.category||'',c&&c.code||''];});
     var revisionPayload={
-      schema:'TVX_MODEL_REVISION_129_INTERIOR_ROOM_GEOMETRY',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,
+      schema:'TVX_MODEL_REVISION_130_FOOTPRINT_LIVE3D_TESSELLATION',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,
       sitePoints:points.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),coverage:Number(coverage.toFixed(6)),
       floors:floors,floorHeightM:Number(floorH.toFixed(6)),heightM:Number(h.toFixed(6)),buildingUse:r.buildingUse||'',layoutStyle:r.layoutStyle||'',
       dimensionSource:r.autoAssumptions&&r.autoAssumptions.source||'UNSPECIFIED',components:recParts,
@@ -589,6 +616,10 @@
       sectionCutLines:new Float32Array(sectionCutLines),referenceGridLines:new Float32Array(referenceGridLines),
       buildingProfile:buildingProfile,buildingName:buildingName||'SECTION 01 BASE MASSING',staircaseType:stairType,staircaseName:stairName,windowType:windowType,windowName:windowName,
       geometrySignature:geometrySignature,modelRevision:modelRevision,sourceCreatedAt:String(r.createdAt||''),programLayoutAvailable:!!(planLayout&&planLayout.footprintPoints&&planLayout.footprintPoints.length===footprint.length),programZoneCount:planLayout&&planLayout.zones?planLayout.zones.length:0,
+      footprintShape:String(r.shape||r.modelGeometry||'rectangle'),footprintVertexCount:footprint.length,
+      footprintTessellationStatus:footprintTessellation&&footprintTessellation.ok?'PASS · '+footprintTessellation.triangles.length+' TRIANGLES · '+footprintTessellation.method:'OUTLINE ONLY · '+String(footprintTessellation&&footprintTessellation.reason||'Tessellator unavailable'),
+      plotTessellationStatus:plotFillStatus&&plotFillStatus.ok?'PASS · '+plotFillStatus.triangleCount+' TRIANGLES':'OUTLINE ONLY · '+String(plotFillStatus&&plotFillStatus.reason||'Tessellator unavailable'),
+      roofTessellationStatus:roofFillStatus&&roofFillStatus.ok?'PASS · '+roofFillStatus.triangleCount+' TRIANGLES':'OUTLINE ONLY · '+String(roofFillStatus&&roofFillStatus.reason||'Tessellator unavailable'),
       plotGeometrySpecified:r.plotGeometrySpecified!==false,dimensionSource:String(r.autoAssumptions&&r.autoAssumptions.source||'UNSPECIFIED'),
       geometryBasis:'SECTION 01 CURRENT PROJECT SNAPSHOT + PLAN-LAYOUT OVERLAY + SELECTED-COMPONENT SCHEMATIC · NOT CONSTRUCTION GEOMETRY',
       radius:Math.max(sx*.5,sy*.5,h*.52,5),target:[0,0,h*.43],floorHeight:floorH};
@@ -810,7 +841,7 @@
     state.renderCount++;state.lastRenderAt=new Date().toISOString();state.error='';
     stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v85-design-geometry';
     stage.style.display='block';stage.style.visibility='visible';stage.style.opacity='1';
-    status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
+    status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+String(state.model.footprintShape||'rectangle').toUpperCase()+' FOOTPRINT · '+state.model.footprintVertexCount+' VERTICES · '+(state.model.footprintTessellationStatus.indexOf('PASS')===0?'FOOTPRINT MESH PASS':'FOOTPRINT OUTLINE ONLY')+' · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
     draw();startLoop();
     try{window.dispatchEvent(new CustomEvent('tvx:live3d-ready',{detail:{engine:state.engine,floors:state.model.floors,height:state.model.height,roomGeometryAvailable:!!state.model.roomGeometryAvailable,roomGeometryStatus:state.model.roomGeometryStatus,roomFloorCount:(state.model.roomGeometryFloors||[]).length}}));}catch(_){}
     return true;
@@ -818,7 +849,7 @@
   var VIEW_MODES=['glass','solid','wire','xray','section-cut','exploded-floor','structural-grid','material-facade','foundation','engineering-analysis','construction-sequence','individual-floor','structural-frame','mep-coordination','reinforcement-detail','digital-twin'];
   function setMode(mode){state.mode=VIEW_MODES.indexOf(mode)>=0?mode:'glass';state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();var n=el('tvxLive3dModeBadge');if(n)n.textContent=state.mode.toUpperCase().replace(/-/g,' ')+' VIEW';draw();status('LIVE '+state.mode.toUpperCase().replace(/-/g,' ')+' · '+modeAvailability(state.mode));emitSelection();return state.mode;}
   function setFloorIndex(index){if(!state.model)return false;var n=Number(index);if(!Number.isFinite(n))return false;state.floorIndex=clamp(Math.round(n),0,state.model.floors);state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();draw();emitSelection();return state.floorIndex;}
-  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null};}
+  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,footprintShape:m.footprintShape,footprintVertexCount:m.footprintVertexCount,footprintTessellationStatus:m.footprintTessellationStatus,plotTessellationStatus:m.plotTessellationStatus,roofTessellationStatus:m.roofTessellationStatus,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null};}
   function setAutoRotate(value){state.autoRotate=!!value;if(state.autoRotate)startLoop();else stopLoop();}
   function reset(){state.yaw=-.78;state.pitch=.62;state.zoom=1;state.focusTarget=null;draw();}
   function pause(){state.entered=false;stopLoop();}
@@ -843,6 +874,8 @@
       autoRotate:state.autoRotate,inView:state.inView,error:state.error,
       renderCount:state.renderCount,lastRenderAt:state.lastRenderAt,
       floors:state.model&&state.model.floors,height:state.model&&state.model.height,
+      footprintShape:state.model&&state.model.footprintShape||null,footprintVertexCount:state.model&&state.model.footprintVertexCount||0,
+      footprintTessellationStatus:state.model&&state.model.footprintTessellationStatus||'NOT RENDERED',plotTessellationStatus:state.model&&state.model.plotTessellationStatus||'NOT RENDERED',roofTessellationStatus:state.model&&state.model.roofTessellationStatus||'NOT RENDERED',
       componentKinds:state.model&&state.model.componentKinds||[],selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null,measureArmed:state.measureArmed,modeAvailability:modeAvailability(state.mode),buildingProfile:state.model&&state.model.buildingProfile||null,
       buildingName:state.model&&state.model.buildingName||null,staircaseType:state.model&&state.model.staircaseType||null,
       staircaseName:state.model&&state.model.staircaseName||null,windowType:state.model&&state.model.windowType||null,
@@ -1615,7 +1648,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(r.plotGeometrySpecified!==false)out+=dxfEntityPolyline(r.sitePoints,0,'SITE');out+=dxfEntityPolyline(foot,0,r.plotGeometrySpecified===false?'CONCEPT_PROXY':'FOOTPRINT')+dxfEntityPolyline(foot,z,'MASSING');
   for(let k=1;k<r.floors;k++)out+=dxfEntityPolyline(foot,z*k/r.floors,'LEVELS');
   for(let i=0;i<foot.length;i++){const j=(i+1)%foot.length;out+=dxfFace([[foot[i][0],foot[i][1],0],[foot[j][0],foot[j][1],0],[foot[j][0],foot[j][1],z],[foot[i][0],foot[i][1],z]],'MASSING');}
-  for(let i=1;i<foot.length-1;i++)out+=dxfFace([[foot[0][0],foot[0][1],z],[foot[i][0],foot[i][1],z],[foot[i+1][0],foot[i+1][1],z]],'MASSING');
+  const roofTessellation=window.TERRAVEX_FOOTPRINT_RENDER_GEOMETRY_V130?.triangulate?.(foot);
+  if(roofTessellation?.ok){for(const triIndex of roofTessellation.triangles){const a=roofTessellation.vertices[triIndex[0]],b=roofTessellation.vertices[triIndex[1]],c=roofTessellation.vertices[triIndex[2]];out+=dxfFace([[a[0],a[1],z],[b[0],b[1],z],[c[0],c[1],z]],'MASSING');}}
+  else{out+=dxfText2d('ROOF CAP TRIANGULATION OMITTED · '+String(roofTessellation?.reason||'TESSELLATOR NOT AVAILABLE'),minX,maxY-1.8,.65,'NOTES');}
   // The 3D DXF carries the exact same schematic zoning model as the 2D plan and report.
   // These are labelled wireframe overlays, not walls, slabs, structural members or BIM solids.
   const layout3d=getPlanLayout(r),summary3d=floorPlanArrangementSummary(r,layout3d);

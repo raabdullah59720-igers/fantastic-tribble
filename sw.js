@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v129.0.1 service worker · interior room geometry preview/export. */
-const CACHE_NAME = 'terravex-apex-shell-v129-1-interior-room-geometry';
+/* TERRAVEX APEX v130.0.0 service worker · robust footprint live 3D tessellation. */
+const CACHE_NAME = 'terravex-apex-shell-v130-0-footprint-live3d-tessellation';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -23,6 +23,7 @@ const REQUIRED_SHELL = [
   "./device-cutaway.webp",
   "./thunderstorm-hero.webp",
   "./advanced-workbench.css",
+  "./footprint-render-geometry-v130.js",
   "./advanced-workbench.js",
   "./live3d-interior-room-geometry-v129.js",
   "./live3d-interior-room-geometry-v129.css",

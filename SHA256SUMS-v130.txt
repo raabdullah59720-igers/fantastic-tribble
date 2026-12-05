@@ -1,0 +1,13 @@
+3b9fd6ffc3b1e45c92cb61dfc6a2aab0476f10d208cd88f8ab498666944594e5  ./INSTALL-UPGRADE-v130-BN.md
+800a8aadd11f085afc664ed572c2c6c005ad07c6467de535dedaa986b3178f03  ./PATCH-MANIFEST-v130.json
+805538dc5c453fa17d11840dff5f27d8b57a8449abfe299af05ea3d6732b4fe0  ./QA-REPORT-v130-BN.md
+3437b83395afe1013a65a760405da5f5fae868fc8a2bd804a39b1521c9df55d0  ./QA/test-v128-footprint-engine.cjs
+82f67d04c4fd3e5a3db8b7fe150c4cc73a81293e60e8e1e85fa91bf64bfda631  ./QA/test-v129-interior-room-geometry.cjs
+c1a28294caebf3f4f34ad266bb4abcf45a23235404adc2639b24835ca71b7a3e  ./QA/test-v130-footprint-live3d.cjs
+ae419f70be75d7cbd84f599ab26b673279b3f959568df5148d96f6da68ee84f1  ./QA/test-v130-live3d-renderer.cjs
+fe0b53f6b9052010525a17923e731fe19f342c49ce99f5f48fa6e343cb78cbcf  ./ROLLBACK-v130-BN.md
+f59b97a6c260f082499921f29b260b06e2b46a581a639f9c87a87831867d163f  ./advanced-workbench.js
+e72e4e322d3e22707932cba726db98a9b74a536ec472a47bc00bd79dae2c6669  ./footprint-geometry-library-v128.js
+ce864608113a0a5d588b053fac63ddc0b52106f238df47307102a5445702d45b  ./footprint-render-geometry-v130.js
+8d613024300bd706c985b6da4ffa0b39327dc83f6bad710094bff5d3ebbd3f50  ./index.html
+dad7072995645d31dd5fab48336591197f0a6beee9bce789e7027032ac465c7e  ./sw.js
