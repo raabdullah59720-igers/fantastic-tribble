@@ -1,0 +1,18 @@
+TERRAVEX APEX v134 — UPGRADE PACKAGE FILE MANIFEST
+Package: TERRAVEX-36-SHAPE-DESIGN-STUDIO-UPGRADE-v134.zip
+Source: fantastic-tribble-main (20).zip
+File count: 13 regular files (under 99-file preference)
+
+01. index.html
+02. sw.js
+03. footprint-design-studio-v134.js
+04. footprint-design-studio-v134.css
+05. qa-footprint-design-studio-v134.cjs
+06. README-v134-BN.md
+07. INSTALL-UPGRADE-v134-BN.md
+08. ROLLBACK-v134-BN.md
+09. DEVILS-ADVOCATE-REPORT-v134-BN.md
+10. QA-REPORT-v134-BN.md
+11. PATCH-MANIFEST-v134.json
+12. SHA256SUMS-v134.txt
+13. FILE-MANIFEST-v134.txt

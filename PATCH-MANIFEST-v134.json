@@ -1,0 +1,82 @@
+{
+  "product": "TERRAVEX APEX",
+  "release": "v134.0.0",
+  "package_name": "TERRAVEX-36-SHAPE-DESIGN-STUDIO-UPGRADE-v134.zip",
+  "package_type": "upgrade-only overlay; not a standalone app",
+  "source_baseline": "fantastic-tribble-main (20).zip",
+  "source_basis": "Uploaded cumulative source included the v128-v133 footprint dependencies; separate v133 patch was not overlaid.",
+  "replaced_files": [
+    "index.html",
+    "sw.js"
+  ],
+  "added_runtime_files": [
+    "footprint-design-studio-v134.js",
+    "footprint-design-studio-v134.css"
+  ],
+  "added_support_files": [
+    "qa-footprint-design-studio-v134.cjs",
+    "README-v134-BN.md",
+    "INSTALL-UPGRADE-v134-BN.md",
+    "ROLLBACK-v134-BN.md",
+    "DEVILS-ADVOCATE-REPORT-v134-BN.md",
+    "QA-REPORT-v134-BN.md"
+  ],
+  "qa": {
+    "v134_assertions": 278,
+    "v133_assertions": 222,
+    "v132_monitor_regression": "43/43 PASS (2.5D fallback)",
+    "required_service_worker_assets": "147/147 present",
+    "native_gpu_pixel_acceptance": "NOT VERIFIED"
+  },
+  "known_baseline_gaps": [
+    "engineering-computational-design-accuracy-core-v113.js/.css are referenced in the supplied baseline but absent.",
+    "storm-to-fusion-research-chamber-v123.js/.css are referenced in the supplied baseline but absent; they are optional in the updated service worker cache."
+  ],
+  "limitations": [
+    "Single closed outer contour; no courtyard holes or disconnected multipart polygons.",
+    "Structural analysis remains NOT_RUN.",
+    "Native WebGL GPU pixels, deployed GitHub Pages/PWA and AutoCAD/Revit application acceptance were not tested."
+  ],
+  "files": {
+    "index.html": {
+      "sha256": "772e805b3496f08d5279fe62c89e58db3bdda49c329fa57d24cea5af83392eb0",
+      "size_bytes": 546679
+    },
+    "sw.js": {
+      "sha256": "d012c780910e8b93fad6bd84dad33e49d863975307241012706527e8cc64fbb3",
+      "size_bytes": 9737
+    },
+    "footprint-design-studio-v134.js": {
+      "sha256": "d0c7f9cdde34ea7d98c6bae43ccca443d2b46ea60760651ee310e4366262ccc2",
+      "size_bytes": 33628
+    },
+    "footprint-design-studio-v134.css": {
+      "sha256": "9db5cf079790f76a2dfd320c89a1242039bbf2b3a45b191ec80334fc0969e1f3",
+      "size_bytes": 4927
+    },
+    "qa-footprint-design-studio-v134.cjs": {
+      "sha256": "2841200b1ee2b6638e89ba8db7c165bd40b4b2c77a0f882bdf88ebb1883296e0",
+      "size_bytes": 5543
+    },
+    "README-v134-BN.md": {
+      "sha256": "a2c47ff72af7c66c74bb7f4ffb3f7652dda87649537ac5f8ad932dad576d2f0d",
+      "size_bytes": 2496
+    },
+    "INSTALL-UPGRADE-v134-BN.md": {
+      "sha256": "96cce7183168a0756dbd56bec4d514ea75c7746350da9ae38d8288126c707a0e",
+      "size_bytes": 3839
+    },
+    "ROLLBACK-v134-BN.md": {
+      "sha256": "9d2a69e3d8e1690ea3a98252048dccb602a9e6280f2db67d1f550e94ec285bc5",
+      "size_bytes": 996
+    },
+    "DEVILS-ADVOCATE-REPORT-v134-BN.md": {
+      "sha256": "bbd5385a7f9510e4de2d086e0ee26a42003611f3154f1889bf98e66fde16ed52",
+      "size_bytes": 2674
+    },
+    "QA-REPORT-v134-BN.md": {
+      "sha256": "5bcaaca89a709bfd13ff3286210bb4949c3c3f739302975c0e197d894d2e9ed6",
+      "size_bytes": 5050
+    }
+  }
+}

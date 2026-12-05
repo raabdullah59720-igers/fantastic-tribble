@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v130.0.0 service worker · robust footprint live 3D tessellation. */
-const CACHE_NAME = 'terravex-apex-shell-v133-0-footprint-engineering-analysis';
+/* TERRAVEX APEX v134.0.0 service worker · editable 36-shape footprint design studio. */
+const CACHE_NAME = 'terravex-apex-shell-v134-0-footprint-design-studio';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -26,6 +26,8 @@ const REQUIRED_SHELL = [
   "./footprint-render-geometry-v130.js",
   "./footprint-engineering-analysis-v133.js",
   "./footprint-engineering-analysis-v133.css",
+  "./footprint-design-studio-v134.js",
+  "./footprint-design-studio-v134.css",
   "./advanced-workbench.js",
   "./live3d-interior-room-geometry-v129.js",
   "./footprint-live3d-selection-bridge-v131.js",
@@ -43,8 +45,6 @@ const REQUIRED_SHELL = [
   "./site-plotting-animation-studio-v120.js",
   "./terravex-apex-construction-platform-v121.js",
   "./terravex-apex-construction-platform-v121.css",
-  "./storm-to-fusion-research-chamber-v123.js",
-  "./storm-to-fusion-research-chamber-v123.css",
   "./site-plotting-animation-studio-v120.css",
   "./site-plotting-animation-studio-v124.css",
   "./site-plotting-animation-studio-v119-webgl.js",
@@ -152,6 +152,8 @@ const REQUIRED_SHELL = [
   "./icon-512.png"
 ];
 const OPTIONAL_ASSETS = [
+  "./storm-to-fusion-research-chamber-v123.js",
+  "./storm-to-fusion-research-chamber-v123.css",
   "./sw.js",
   "./LEGAL/TERMS-OF-USE.md",
   "./LEGAL/PRIVACY-POLICY.md",
