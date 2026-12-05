@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v134.0.0 service worker · editable 36-shape footprint design studio. */
-const CACHE_NAME = 'terravex-apex-shell-v134-0-footprint-design-studio';
+/* TERRAVEX APEX v135.0.0 service worker · field construction documentation issue pack. */
+const CACHE_NAME = 'terravex-apex-shell-v135-0-field-construction-issue-pack';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -27,6 +27,8 @@ const REQUIRED_SHELL = [
   "./footprint-engineering-analysis-v133.js",
   "./footprint-engineering-analysis-v133.css",
   "./footprint-design-studio-v134.js",
+  "./field-construction-issue-v135.css",
+  "./field-construction-issue-v135.js",
   "./footprint-design-studio-v134.css",
   "./advanced-workbench.js",
   "./live3d-interior-room-geometry-v129.js",
