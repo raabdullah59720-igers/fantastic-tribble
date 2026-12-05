@@ -1,0 +1,75 @@
+{
+  "package": "TERRAVEX-PROJECT-SPECIFIC-ENGINEERING-EVIDENCE-UPGRADE-v126",
+  "version": "126.0.0",
+  "build_date": "2026-12-05",
+  "type": "patch-only",
+  "compatibility_baseline": [
+    "fantastic-tribble-main (17).zip",
+    "v119 Site Plotting Standalone",
+    "v120 DXF Auto Intake",
+    "v121 APEX Construction Platform",
+    "v122 DXF Hybrid Auto",
+    "v123 Storm-to-Fusion Research Chamber",
+    "v124 Full Design Animation Fix",
+    "v125 Universal Engineering Input, Intelligence & Verification Core"
+  ],
+  "replace": [
+    "index.html",
+    "sw.js"
+  ],
+  "add_runtime": [
+    "terravex-project-engineering-evidence-v126.js",
+    "terravex-project-engineering-evidence-v126.css",
+    "engineering-evidence-schema-v126.json"
+  ],
+  "add_documentation": [
+    "INSTALL-UPGRADE-v126-BN.md",
+    "ROLLBACK-v126-BN.md",
+    "QA-REPORT-v126-BN.md"
+  ],
+  "qa_files": [
+    "QA/test-v126-engine.js",
+    "QA/test-v126-register-conflict.cjs",
+    "QA/test-v126-static.cjs",
+    "QA/test-v126-preservation.cjs"
+  ],
+  "features": [
+    "10 project-specific evidence categories",
+    "7 provenance classes",
+    "category-specific structured JSON requirements",
+    "discipline evidence readiness checks",
+    "numeric observation conflict detection",
+    "duplicate document revision guard",
+    "dependency stale marking via v125 API",
+    "JSON evidence report export",
+    "advisory evidence gate on existing solver launch buttons",
+    "blank/null category templates; no sample values prefilled as project inputs",
+    "date, depth, design-life, factored-load and utility-depth confidence validation",
+    "optional user-supplied SHA-256 format field; hash is not computed by the application",
+    "no-project guard prevents cross-project evidence listing"
+  ],
+  "not_replaced": [
+    "app.js",
+    "engineering-solver-core.js",
+    "engineering-solver-worker.js",
+    "engineering-accuracy-verification.js",
+    "engineering-intelligence-verification-core-v112.js",
+    "engineering-structural-analysis-engine-v92.js",
+    "engineering-rcc-design-verification-v98.js",
+    "engineering-steel-design-verification-v97.js",
+    "engineering-foundation-geotechnical-v99.js",
+    "geotechnical-intelligence-core-v109.js",
+    "engineering-cad-geometry-engine.js",
+    "tabges-building-engine.js",
+    "terravex-apex-construction-platform-v121.js",
+    "storm-to-fusion-research-chamber-v123.js",
+    "site-plotting-animation-studio-v120.js",
+    "terravex-universal-engineering-core-v125.js"
+  ],
+  "limitations": [
+    "Metadata registration does not parse/authenticate source file content.",
+    "Issuer, laboratory and professional credentials are not authenticated.",
+    "Evidence readiness is not calculation validation or construction approval.",
+    "Records use v125 browser-local storage; no server database or encrypted cloud sync."
+  ]
+}

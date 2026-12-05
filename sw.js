@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v124 service worker · full-duration field plotting animation assets. */
-const CACHE_NAME = 'terravex-apex-shell-v125-universal-engineering-core';
+/* TERRAVEX APEX v126 service worker · project-specific engineering evidence engine. */
+const CACHE_NAME = 'terravex-apex-shell-v126-project-engineering-evidence';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -52,6 +52,9 @@ const REQUIRED_SHELL = [
   "./terravex-universal-engineering-core-v125.js",
   "./terravex-universal-engineering-core-v125.css",
   "./engineering-source-registry-v125.json",
+  "./terravex-project-engineering-evidence-v126.js",
+  "./terravex-project-engineering-evidence-v126.css",
+  "./engineering-evidence-schema-v126.json",
   "./engineering-knowledge-registry-v112.json",
   "./engineering-structural-analysis-engine-v92.js",
   "./engineering-structural-analysis-engine-v92.css",

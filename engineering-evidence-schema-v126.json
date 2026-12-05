@@ -1,0 +1,505 @@
+{
+  "schemaVersion": "terravex-engineering-evidence-schema.v126",
+  "version": "126.0.0",
+  "recordPolicy": "Project-specific evidence metadata and structured user-entered records; no automatic document authentication or professional approval.",
+  "provenanceClasses": [
+    "MEASURED",
+    "CERTIFIED",
+    "OFFICIAL",
+    "USER_ENTERED",
+    "DERIVED",
+    "ASSUMED",
+    "SIMULATED"
+  ],
+  "categories": [
+    {
+      "id": "survey_topography",
+      "title": "Site Survey & Topography",
+      "discipline": "Survey",
+      "dependency": "geometry",
+      "required": [
+        "surveyDate",
+        "surveyor",
+        "horizontalCRS",
+        "horizontalDatum",
+        "verticalDatum",
+        "benchmark",
+        "controlPointReference"
+      ],
+      "template": {
+        "surveyDate": "",
+        "surveyor": "",
+        "horizontalCRS": "",
+        "horizontalDatum": "",
+        "verticalDatum": "",
+        "benchmark": "",
+        "controlPointReference": "",
+        "instrument": "",
+        "surfaceModelReference": ""
+      },
+      "hint": "Topographic survey, control points, coordinate reference, benchmarks and surface model metadata.",
+      "disciplines": [
+        "architecture",
+        "structural",
+        "geotechnical",
+        "bim",
+        "construction"
+      ],
+      "evidenceTypes": [
+        "Topographic survey",
+        "Boundary survey",
+        "Setting-out control",
+        "As-built survey"
+      ],
+      "numeric": false
+    },
+    {
+      "id": "geotechnical_investigation",
+      "title": "Geotechnical & Geological Investigation",
+      "discipline": "Geotechnical",
+      "dependency": "geotechnical",
+      "required": [
+        "investigationId",
+        "boreholeId",
+        "depthM",
+        "testType",
+        "sampleId"
+      ],
+      "template": {
+        "investigationId": "",
+        "boreholeId": "",
+        "depthM": null,
+        "testType": "",
+        "sampleId": "",
+        "soilLayer": "",
+        "groundwaterLevelM": "",
+        "testMethod": "",
+        "labReportReference": "",
+        "coordinates": ""
+      },
+      "hint": "Borehole, depth, sample identity, SPT/CPT results, groundwater and laboratory evidence.",
+      "disciplines": [
+        "geotechnical",
+        "structural",
+        "quantity",
+        "construction"
+      ],
+      "evidenceTypes": [
+        "Borehole log",
+        "SPT record",
+        "CPT record",
+        "Soil laboratory report",
+        "Groundwater observation",
+        "Geological map"
+      ],
+      "numeric": true
+    },
+    {
+      "id": "building_design_criteria",
+      "title": "Building Design Criteria",
+      "discipline": "Architecture / Structural",
+      "dependency": "projectBasis",
+      "required": [
+        "buildingUse",
+        "designLifeYears",
+        "importanceCategory",
+        "structuralSystem",
+        "designBasisReference"
+      ],
+      "template": {
+        "buildingUse": "",
+        "designLifeYears": null,
+        "importanceCategory": "",
+        "structuralSystem": "",
+        "occupancyCategory": "",
+        "authority": "",
+        "designBasisReference": "",
+        "performanceCriteria": ""
+      },
+      "hint": "Project brief, occupancy, design life, importance, structural system and authority-approved design basis.",
+      "disciplines": [
+        "architecture",
+        "structural",
+        "rcc",
+        "steel",
+        "mep",
+        "fire",
+        "bim",
+        "quantity",
+        "construction"
+      ],
+      "evidenceTypes": [
+        "Project design brief",
+        "Design criteria report",
+        "Authority design-basis approval"
+      ],
+      "numeric": false
+    },
+    {
+      "id": "structural_load_register",
+      "title": "Structural Load Register",
+      "discipline": "Structural",
+      "dependency": "loads",
+      "required": [
+        "loadCase",
+        "loadType",
+        "loadSource",
+        "tributaryBasis",
+        "combinationReference",
+        "applicationLocation",
+        "factored"
+      ],
+      "template": {
+        "loadCase": "",
+        "loadType": "",
+        "loadSource": "",
+        "tributaryBasis": "",
+        "combinationReference": "",
+        "applicationLocation": "",
+        "direction": "",
+        "eccentricity": "",
+        "factored": ""
+      },
+      "hint": "Load cases and action values with source clause, spatial application, tributary basis and combinations.",
+      "disciplines": [
+        "structural",
+        "rcc",
+        "steel",
+        "geotechnical",
+        "quantity"
+      ],
+      "evidenceTypes": [
+        "Load schedule",
+        "Equipment load certificate",
+        "Wind study",
+        "Seismic design parameters",
+        "Load calculation note"
+      ],
+      "numeric": true
+    },
+    {
+      "id": "material_batch_test",
+      "title": "Material Batch & Test Certificates",
+      "discipline": "Materials / QA",
+      "dependency": "materials",
+      "required": [
+        "materialType",
+        "grade",
+        "batchLot",
+        "testMethod",
+        "laboratory",
+        "certificateNumber",
+        "testDate",
+        "specificationReference"
+      ],
+      "template": {
+        "materialType": "",
+        "grade": "",
+        "batchLot": "",
+        "testMethod": "",
+        "laboratory": "",
+        "certificateNumber": "",
+        "testDate": "",
+        "specificationReference": "",
+        "sampleLocation": ""
+      },
+      "hint": "Actual supplied material batch and test report. Generic database properties are not product-batch certification.",
+      "disciplines": [
+        "rcc",
+        "steel",
+        "structural",
+        "mep",
+        "fire",
+        "quantity",
+        "construction"
+      ],
+      "evidenceTypes": [
+        "Concrete cube/cylinder test",
+        "Rebar mill certificate",
+        "Steel test certificate",
+        "Aggregate test",
+        "Pipe/product certificate",
+        "Manufacturer datasheet"
+      ],
+      "numeric": true
+    },
+    {
+      "id": "climate_hazard",
+      "title": "Climate & Natural Hazard Records",
+      "discipline": "Climate / Hazard",
+      "dependency": "loads",
+      "required": [
+        "stationId",
+        "datasetId",
+        "observationPeriod",
+        "variable",
+        "source",
+        "qualityFlag",
+        "siteTransferMethod"
+      ],
+      "template": {
+        "stationId": "",
+        "datasetId": "",
+        "observationPeriod": "",
+        "variable": "",
+        "source": "",
+        "datum": "",
+        "qualityFlag": "",
+        "siteTransferMethod": ""
+      },
+      "hint": "Station, dataset period, datum, quality flags and site-transfer basis.",
+      "disciplines": [
+        "structural",
+        "geotechnical",
+        "mep",
+        "fire",
+        "construction"
+      ],
+      "evidenceTypes": [
+        "Wind climate dataset",
+        "Rainfall IDF data",
+        "Flood level record",
+        "Seismic hazard report",
+        "Temperature / exposure data"
+      ],
+      "numeric": true
+    },
+    {
+      "id": "adjacent_structure",
+      "title": "Adjacent Building & Structure Survey",
+      "discipline": "Survey / Construction",
+      "dependency": "geometry",
+      "required": [
+        "assetId",
+        "assetLocation",
+        "conditionSurveyDate",
+        "conditionClass",
+        "foundationInfoStatus",
+        "surveyor"
+      ],
+      "template": {
+        "assetId": "",
+        "assetLocation": "",
+        "conditionSurveyDate": "",
+        "conditionClass": "",
+        "foundationInfoStatus": "",
+        "foundationType": "",
+        "foundationDepthM": "",
+        "monitoringBaseline": "",
+        "surveyor": ""
+      },
+      "hint": "Neighbouring structure condition, location, foundation evidence and monitoring baseline.",
+      "disciplines": [
+        "structural",
+        "geotechnical",
+        "construction",
+        "survey"
+      ],
+      "evidenceTypes": [
+        "Adjacent structure condition survey",
+        "Crack survey",
+        "Pre-construction photographic survey",
+        "Movement monitoring baseline"
+      ],
+      "numeric": false
+    },
+    {
+      "id": "utility_infrastructure",
+      "title": "Underground & Above-ground Utility Records",
+      "discipline": "MEP / Survey",
+      "dependency": "mep",
+      "required": [
+        "utilityType",
+        "operator",
+        "locatedDate",
+        "horizontalCRS",
+        "alignmentReference",
+        "depthM",
+        "confidenceClass"
+      ],
+      "template": {
+        "utilityType": "",
+        "operator": "",
+        "locatedDate": "",
+        "horizontalCRS": "",
+        "verticalDatum": "",
+        "alignmentReference": "",
+        "depthM": "",
+        "confidenceClass": "",
+        "permitReference": ""
+      },
+      "hint": "Service owner, surveyed alignment, depth, confidence class, CRS and permit/clearance record.",
+      "disciplines": [
+        "mep",
+        "fire",
+        "geotechnical",
+        "construction",
+        "survey"
+      ],
+      "evidenceTypes": [
+        "Utility survey",
+        "Utility owner record",
+        "Cable/pipe locator report",
+        "Service clearance / permit"
+      ],
+      "numeric": false
+    },
+    {
+      "id": "construction_method",
+      "title": "Construction Method & Temporary Works",
+      "discipline": "Construction",
+      "dependency": "projectBasis",
+      "required": [
+        "activity",
+        "methodStatementId",
+        "revision",
+        "preparedBy",
+        "sequenceReference",
+        "holdPointRefs",
+        "temporaryWorksReference",
+        "riskAssessmentReference"
+      ],
+      "template": {
+        "activity": "",
+        "methodStatementId": "",
+        "revision": "",
+        "preparedBy": "",
+        "sequenceReference": "",
+        "holdPointRefs": "",
+        "temporaryWorksReference": "",
+        "plantConstraints": "",
+        "riskAssessmentReference": ""
+      },
+      "hint": "Activity method statement, sequence, temporary works evidence, hold points, plant constraints and risk references.",
+      "disciplines": [
+        "construction",
+        "structural",
+        "geotechnical",
+        "mep",
+        "fire"
+      ],
+      "evidenceTypes": [
+        "Method statement",
+        "Temporary works design",
+        "Lifting plan",
+        "JSA/JHA",
+        "Construction sequence plan"
+      ],
+      "numeric": false
+    },
+    {
+      "id": "quality_test_inspection",
+      "title": "Quality Test & Inspection Evidence",
+      "discipline": "QA/QC",
+      "dependency": "materials",
+      "required": [
+        "inspectionTestId",
+        "testType",
+        "locationOrMember",
+        "testMethod",
+        "acceptanceCriteria",
+        "result",
+        "inspectionDate",
+        "inspector",
+        "ncrReference",
+        "witnessStatus"
+      ],
+      "template": {
+        "inspectionTestId": "",
+        "testType": "",
+        "locationOrMember": "",
+        "testMethod": "",
+        "acceptanceCriteria": "",
+        "result": "",
+        "inspectionDate": "",
+        "inspector": "",
+        "ncrReference": "",
+        "witnessStatus": ""
+      },
+      "hint": "Inspection/test ID, location, method, acceptance criteria, actual measured result, inspector and NCR linkage.",
+      "disciplines": [
+        "construction",
+        "rcc",
+        "steel",
+        "geotechnical",
+        "mep",
+        "fire",
+        "quantity"
+      ],
+      "evidenceTypes": [
+        "WIR",
+        "MIR",
+        "Concrete test",
+        "Rebar test",
+        "Weld inspection",
+        "Bolt test",
+        "Pile load test",
+        "MEP pressure test",
+        "Fire commissioning test"
+      ],
+      "numeric": false
+    }
+  ],
+  "disciplineRequirements": {
+    "architecture": [
+      "survey_topography",
+      "building_design_criteria"
+    ],
+    "structural": [
+      "survey_topography",
+      "building_design_criteria",
+      "structural_load_register",
+      "material_batch_test",
+      "climate_hazard",
+      "adjacent_structure"
+    ],
+    "rcc": [
+      "building_design_criteria",
+      "structural_load_register",
+      "material_batch_test",
+      "climate_hazard"
+    ],
+    "steel": [
+      "building_design_criteria",
+      "structural_load_register",
+      "material_batch_test",
+      "climate_hazard"
+    ],
+    "geotechnical": [
+      "survey_topography",
+      "geotechnical_investigation",
+      "climate_hazard",
+      "adjacent_structure",
+      "utility_infrastructure"
+    ],
+    "mep": [
+      "building_design_criteria",
+      "utility_infrastructure",
+      "climate_hazard",
+      "material_batch_test"
+    ],
+    "fire": [
+      "building_design_criteria",
+      "utility_infrastructure",
+      "climate_hazard",
+      "material_batch_test"
+    ],
+    "bim": [
+      "survey_topography",
+      "building_design_criteria"
+    ],
+    "quantity": [
+      "building_design_criteria",
+      "material_batch_test",
+      "construction_method"
+    ],
+    "construction": [
+      "building_design_criteria",
+      "adjacent_structure",
+      "utility_infrastructure",
+      "construction_method",
+      "quality_test_inspection",
+      "material_batch_test"
+    ]
+  }
+}
