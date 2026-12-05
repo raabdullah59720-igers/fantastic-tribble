@@ -1,5 +1,5 @@
 /* TERRAVEX APEX v130.0.0 service worker · robust footprint live 3D tessellation. */
-const CACHE_NAME = 'terravex-apex-shell-v132-0-footprint-faithful-live3d-repair';
+const CACHE_NAME = 'terravex-apex-shell-v133-0-footprint-engineering-analysis';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -24,6 +24,8 @@ const REQUIRED_SHELL = [
   "./thunderstorm-hero.webp",
   "./advanced-workbench.css",
   "./footprint-render-geometry-v130.js",
+  "./footprint-engineering-analysis-v133.js",
+  "./footprint-engineering-analysis-v133.css",
   "./advanced-workbench.js",
   "./live3d-interior-room-geometry-v129.js",
   "./footprint-live3d-selection-bridge-v131.js",

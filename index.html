@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="tvx-release" content="v130.0.0-footprint-live3d-tessellation"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
+<meta name="tvx-release" content="v133.0.0-footprint-engineering-analysis"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
 <title>TERRAVEX APEX | Earth Intelligence</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="external-library-loader.css?v=54">
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
 <link rel="stylesheet" href="advanced-workbench.css?v=117.0.0">
+<link rel="stylesheet" href="footprint-engineering-analysis-v133.css?v=133.0.0">
 <link rel="stylesheet" href="live3d-visual-style-studio-v114.css?v=117.0.0">
 <link rel="stylesheet" href="live3d-cursor-selection-v115.css?v=117.0.0">
 <link rel="stylesheet" href="live3d-model-output-accuracy-v116.css?v=117.0.0">
@@ -1339,6 +1340,7 @@
       <div class="card eng-card">
         <div class="card-head"><div><h3>04 / FEASIBILITY FLAGS</h3><p class="tiny">Checks only the limits entered by the user; not a permit or safety certificate.</p></div><span class="badge" id="engFeasibilityBadge">AWAITING CALCULATION</span></div>
         <div id="engFeasibilityFlags" class="eng-flags"><div class="eng-flag neutral">Enter project assumptions and calculate a concept.</div></div>
+        <section class="eng-footprint-analysis-card" aria-live="polite" aria-label="Footprint engineering analysis"><div class="card-head"><div><h4>FOOTPRINT ENGINEERING ANALYSIS · v133</h4><p class="tiny">Geometric integrity and preliminary plan-form screening · not structural design certification.</p></div><span class="badge warn" id="engFootprintAnalysisBadge">AWAITING CALCULATION</span></div><div id="engFootprintAnalysisMetrics" class="eng-footprint-analysis"><div class="eng-footprint-metric"><small>Geometry</small><b>Awaiting input</b><span>Run Calculate concept</span></div></div><div id="engFootprintAnalysisFindings" class="eng-footprint-findings"></div><p class="eng-footprint-disclaimer">Structural torsional irregularity, diaphragm action, centre-of-rigidity/eccentricity, load path, member capacity, foundation response and code compliance are NOT calculated by this footprint screen. These require project-specific structural system data and a validated 3D analysis workflow.</p></section>
       </div>
       <div class="card eng-card">
         <div class="card-head"><div><h3>05 / NON-STRUCTURAL FINISH ALLOWANCES</h3><p class="tiny">Preliminary surface-area allowances only · m²</p></div><span class="badge sim">NOT A BOQ</span></div>
@@ -2294,7 +2296,8 @@
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
 <script src="footprint-geometry-library-v128.js?v=128.0.1" defer></script>
 <script src="footprint-render-geometry-v130.js?v=130.0.0" defer></script>
-<script src="advanced-workbench.js?v=132.0.0" defer></script>
+<script src="footprint-engineering-analysis-v133.js?v=133.0.0" defer></script>
+<script src="advanced-workbench.js?v=133.0.0" defer></script>
 <script src="engineering-depth-system.js?v=86" defer></script>
 <script src="site-assessment-report.js?v=86" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
@@ -2304,7 +2307,7 @@
 <script src="engineering-discipline-monitors.js?v=73.1" defer></script>
 <script src="engineering-solver-core.js?v=71" defer></script>
 <script src="legal-center.js?v=72" defer></script>
-<script src="architecture-form-studio.js?v=128.0.1" defer></script>
+<script src="architecture-form-studio.js?v=133.0.0" defer></script>
 <script src="pile-foundation-drawing-v106.js?v=108.0.0" defer></script>
 <script src="engineering-automation-orchestrator.js?v=74" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>

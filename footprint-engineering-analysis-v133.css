@@ -1,0 +1,19 @@
+/* TERRAVEX APEX v133 · footprint engineering analysis card */
+.eng-footprint-analysis-card{margin-top:12px;padding:14px;border:1px solid rgba(103,165,190,.25);border-radius:14px;background:linear-gradient(145deg,rgba(9,29,42,.9),rgba(8,22,34,.76));box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.eng-footprint-analysis-card .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eng-footprint-analysis-card .card-head h4{margin:0;color:#e0f2f7;font-size:13px;letter-spacing:.05em}
+.eng-footprint-analysis-card .card-head p{margin:5px 0 0;color:#9ab6c2;font-size:11px;line-height:1.45}
+.eng-footprint-analysis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.eng-footprint-metric{background:rgba(12,35,49,.72);border:1px solid rgba(103,165,190,.2);border-radius:10px;padding:10px;min-width:0}
+.eng-footprint-metric small{display:block;color:#91b7c7;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.eng-footprint-metric b{display:block;color:#e2f3f8;font-size:16px;margin-top:4px;overflow-wrap:anywhere}
+.eng-footprint-metric span{display:block;color:#a6c0cc;font-size:10px;margin-top:3px}
+.eng-footprint-findings{display:grid;gap:7px;margin-top:10px}
+.eng-footprint-finding{border-radius:8px;padding:9px 11px;border:1px solid rgba(130,170,190,.2);background:rgba(13,31,43,.55)}
+.eng-footprint-finding b{display:block;font-size:11px;color:#e5f2f6}
+.eng-footprint-finding span{display:block;font-size:11px;color:#acc3ce;margin-top:3px;line-height:1.45}
+.eng-footprint-finding.review{border-color:rgba(220,164,78,.42);background:rgba(99,63,19,.14)}
+.eng-footprint-finding.block{border-color:rgba(221,93,93,.45);background:rgba(105,30,35,.16)}
+.eng-footprint-disclaimer{margin:10px 0 0;padding:9px 11px;border-left:3px solid #d69b43;background:rgba(123,81,23,.12);color:#b9cbd2;font-size:11px;line-height:1.45}
+@media(max-width:900px){.eng-footprint-analysis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.eng-footprint-analysis{grid-template-columns:1fr 1fr}.eng-footprint-metric b{font-size:14px}}
