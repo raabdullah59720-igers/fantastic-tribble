@@ -1,0 +1,31 @@
+{
+  "name": "TERRAVEX Live 3D Footprint Shape Visibility Fix",
+  "version": "v132.0.0",
+  "base": "v131",
+  "package_type": "upgrade_patch_only",
+  "replace": ["index.html", "advanced-workbench.js", "sw.js"],
+  "add": [
+    "footprint-live3d-shape-visual-repair-v132.js",
+    "site-plotting-animation-studio-v119.css",
+    "terravex-advanced-engineering-design-basis-v127.js",
+    "terravex-advanced-engineering-design-basis-v127.css"
+  ],
+  "preserve": [
+    "footprint-geometry-library-v128.js",
+    "footprint-render-geometry-v130.js",
+    "footprint-live3d-selection-bridge-v131.js",
+    "live3d-interior-room-geometry-v129.js",
+    "building-floor-coordination-v111.js",
+    "app.js",
+    "TABGES", "Structural", "RCC", "Steel", "Geotechnical", "BIM", "BOQ/BBS", "MEP", "Fusion", "Site Plotting"
+  ],
+  "qa": {
+    "selector_options_tested": 43,
+    "selector_to_monitor_passed": 43,
+    "actual_event_path_samples": 6,
+    "service_worker_assets_present": 145,
+    "duplicate_html_ids": 0,
+    "webgl_device_acceptance": "NOT_TESTED",
+    "autocad_revit_acceptance": "NOT_TESTED"
+  }
+}

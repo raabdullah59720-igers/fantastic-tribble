@@ -110,6 +110,12 @@
       'e motion mobility hub':'mobility-hub','aquapure treatment complex':'water-treatment','civicone government complex':'civic-complex'
     };
     var buildingProfile=BUILDING_PROFILES[buildingKey]||'generic-building';
+    // v132: the Section 01 footprint is the governing envelope. Name-based building archetypes
+    // are bounding-box concept overlays; they would fill courtyards/notches or mask the selected
+    // L/U/H/C/E/F/cross/stepped polygon. Keep them only for the legacy rectangular/square modes.
+    var selectedFootprintId=String(r.shape||r.modelGeometry||'rectangle');
+    var footprintLibrary=window.TERRAVEX_FOOTPRINT_GEOMETRY_V128||null;
+    var footprintFaithfulMode=!!(footprintLibrary&&footprintLibrary.isExtended(selectedFootprintId));
     function matchWindowStyle(k){
       if(k.includes('panoramic'))return 'panoramic'; if(k.includes('floor to ceiling'))return 'floor-to-ceiling';
       if(k.includes('sliding'))return 'sliding'; if(k.includes('tilt and turn'))return 'tilt-turn';
@@ -420,7 +426,19 @@
         default: addBox(0,0,h*.50,sx*.52,sy*.52,h*.96,profileColor);break;
       }
     }
-    addBuildingProfile(buildingProfile);
+    if(!footprintFaithfulMode){
+      addBuildingProfile(buildingProfile);
+    }else{
+      // Footprint-faithful mode: do not add an independent rectangular profile block.
+      // The perimeter faces, triangulated roof/floor plates and selected-component overlays
+      // are already generated from the same exact Section 01 polygon.
+      buildingProfile='footprint-faithful';
+      for(var fpe=0;fpe<footprint.length;fpe++){
+        var fpa=footprint[fpe],fpb=footprint[(fpe+1)%footprint.length];
+        line([fpa[0],fpa[1],h+.035],[fpb[0],fpb[1],h+.035],[.98,.77,.39,1]);
+        line([fpa[0],fpa[1],0],[fpa[0],fpa[1],h],[.90,.78,.54,.98]);
+      }
+    }
     if(windowType==='skylight'){for(var sxw=-2;sxw<=2;sxw++)for(var syw=-2;syw<=2;syw++)addOrientedBox(sxw*sx*.14,syw*sy*.14,h+.12,sx*.12,sy*.12,.09,0,[.27,.76,.92,.82]);}
 
     // Add selected catalogue components as restrained schematic overlays while keeping
@@ -1121,7 +1139,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const profile=selectedProfile;
    return {shape,modelGeometry,plotGeometrySpecified,geometryProxy:plotGeometrySpecified?null:'NEUTRAL RECTANGULAR VISUAL PROXY ONLY · NOT A PLOT OR MEASURED FOOTPRINT',unit,areaUnit,dimA:Number(x.dimA),dimB:(shape==='rectangle'||(isExtendedFootprintGeometry(shape)&&!isSideFootprintGeometry(shape))||!plotGeometrySpecified)?Number(x.dimB):null,a,b,plotArea:area,perimeter,sitePoints,coverage,footprint,floors,floorHeight,height,gfa,far,farLimit,coverageLimit,heightLimit,glazingRatio:glazing,waste,facadeGross,finishes,flags,buildingUse:x.buildingUse||'residential',layoutStyle:Object.prototype.hasOwnProperty.call(LAYOUT_STYLE_META,x.layoutStyle)?x.layoutStyle:'auto',projectTitle:String(x.projectTitle||'Civilian Concept Project').trim().slice(0,90)||'Civilian Concept Project',latitude,longitude,autoAssumptions:x.autoAssumptions||null,profile,createdAt:new Date().toISOString()};
  }
- function collect(){const auto=applyAutoAssumptions();return {shape:input('engShape'),lengthUnit:input('engLengthUnit'),areaUnit:input('engAreaUnit'),dimA:input('engDimA'),dimB:input('engDimB'),floors:input('engFloors'),floorHeight:input('engFloorHeight'),coverage:input('engCoverage'),farLimit:input('engFarLimit'),coverageLimit:input('engCoverageLimit'),heightLimit:input('engHeightLimit'),glazingRatio:input('engGlazingRatio'),waste:input('engWaste'),buildingUse:input('engUse'),projectTitle:input('engProjectTitle'),layoutStyle:input('engLayoutStyle')||'auto',latitude:input('engLatitude'),longitude:input('engLongitude'),autoAssumptions:auto};}
+ function collect(){const auto=applyAutoAssumptions();const selected=String(input('engGeometry')||input('engShape')||'rectangle');const hidden=$('engShape');if(hidden)hidden.value=selected;return {shape:selected,lengthUnit:input('engLengthUnit'),areaUnit:input('engAreaUnit'),dimA:input('engDimA'),dimB:input('engDimB'),floors:input('engFloors'),floorHeight:input('engFloorHeight'),coverage:input('engCoverage'),farLimit:input('engFarLimit'),coverageLimit:input('engCoverageLimit'),heightLimit:input('engHeightLimit'),glazingRatio:input('engGlazingRatio'),waste:input('engWaste'),buildingUse:input('engUse'),projectTitle:input('engProjectTitle'),layoutStyle:input('engLayoutStyle')||'auto',latitude:input('engLatitude'),longitude:input('engLongitude'),autoAssumptions:auto};}
  function areaFormat(v,unit){const d=v/AREA[unit];return FMT(d,unit==='m2'||unit==='ft2'?1:4)+' '+AREA_LABEL[unit];}
  function set(id,value){const e=$(id);if(e)e.textContent=value;}
  function badge(id,label,kind){const e=$(id);if(e){e.textContent=label;e.className='badge '+(kind||'');}}
