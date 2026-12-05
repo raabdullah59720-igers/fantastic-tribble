@@ -1,0 +1,29 @@
+{
+  "name": "TERRAVEX Footprint Selection to LIVE 3D Monitor Sync Fix",
+  "version": "v131.0.0",
+  "type": "upgrade-only-patch",
+  "baseline": "TERRAVEX v130 with v128 footprint geometry and v129 interior geometry dependencies",
+  "runtimeChanges": {
+    "replace": ["index.html", "sw.js"],
+    "add": ["footprint-live3d-selection-bridge-v131.js"]
+  },
+  "dependencies": [
+    "footprint-geometry-library-v128.js",
+    "footprint-render-geometry-v130.js",
+    "advanced-workbench.js",
+    "live3d-interior-room-geometry-v129.js"
+  ],
+  "preservation": "No engineering solver, footprint library, tessellator, interior room module or other application panel source is replaced or deleted.",
+  "qa": {
+    "selectorToMonitorSync": "43/43 PASS in mocked DOM + Canvas2D fallback integration harness",
+    "legacyShapes": "6/6 PASS",
+    "newShapes": "36/36 PASS",
+    "noneOption": "1/1 PASS",
+    "v128Regression": "42/42 PASS",
+    "v129Regression": "9/9 PASS",
+    "v130GeometryRegression": "42/42 PASS",
+    "v130RendererModelBuildRegression": "42/42 PASS",
+    "nativeWebGLBrowserAcceptance": "NOT TESTED",
+    "AutoCADRevitAcceptance": "NOT TESTED"
+  }
+}
