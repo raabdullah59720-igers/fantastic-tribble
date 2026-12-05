@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="tvx-release" content="v128.0.0-footprint-geometry-vvip"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
+<meta name="tvx-release" content="v129.0.1-interior-room-geometry"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
 <title>TERRAVEX APEX | Earth Intelligence</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="external-library-loader.css?v=54">
@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="live3d-visual-style-studio-v114.css?v=117.0.0">
 <link rel="stylesheet" href="live3d-cursor-selection-v115.css?v=117.0.0">
 <link rel="stylesheet" href="live3d-model-output-accuracy-v116.css?v=117.0.0">
+<link rel="stylesheet" href="live3d-interior-room-geometry-v129.css?v=129.0.1">
 <link rel="stylesheet" href="terravex-final-release-assurance-v117.css?v=117.0.0">
 <link rel="stylesheet" href="site-plotting-animation-studio-v118.css?v=118.0.0">
 <link rel="stylesheet" href="site-plotting-animation-studio-v119.css?v=119.0.0">
@@ -1464,6 +1465,7 @@
           <option value="glass" selected>Legacy · Glass / Premium</option><option value="solid">01 · Solid Building Model</option><option value="wire">02 · Wireframe Model</option><option value="xray">03 · X-Ray / Open Building</option><option value="section-cut">04 · Section Cut</option><option value="exploded-floor">05 · Exploded Floor Model</option><option value="structural-grid">06 · Structural Grid Model</option><option value="material-facade">07 · Material &amp; Facade Model</option><option value="foundation">08 · Foundation Model</option><option value="engineering-analysis">09 · Engineering Analysis Model</option><option value="construction-sequence">10 · Construction Sequence Model</option><option value="individual-floor">11 · Individual Floor Model</option><option value="structural-frame">12 · Structural Frame Model</option><option value="mep-coordination">13 · MEP Coordination Model</option><option value="reinforcement-detail">14 · Reinforcement Detailing Model</option><option value="digital-twin">15 · Full Building Digital Twin Model</option></select><label id="engVisualFloorLabel" class="tvx-v114-floor-control" for="engVisualFloor">Floor / stage<select id="engVisualFloor" aria-label="Select floor or construction stage"><option value="0">Ground / Datum</option></select></label><label class="eng-toggle"><input id="engAutoRotate" type="checkbox" checked> Auto rotate</label><button class="btn small-button" id="engViewReset">Reset view</button></div>
         <div class="tvx-v114-style-export" id="tvxV114StyleExport" aria-label="Download selected visualization outputs"><div class="tvx-v114-style-status" id="engVisualStyleStatus" role="status" aria-live="polite">VISUAL STYLE ENGINE · WAITING FOR SECTION 01 MODEL</div><div class="tvx-v114-export-buttons"><button class="btn small-button" id="engStyleExport2D" type="button">↓ 2D DXF</button><button class="btn small-button" id="engStyleExport3D" type="button">↓ 3D DXF</button><button class="btn small-button" id="engStyleExportSvg" type="button">↓ 2D SVG</button><button class="btn primary small-button" id="engStyleExportReport" type="button">↓ Final Report · HTML / PDF</button></div><small>All exports use the current Section 01 model revision. Unsupported discipline geometry is explicitly marked unavailable, never fabricated. Reports are concept/review documents, not construction approvals.</small></div>
         <div id="engThreeModelStatus" class="eng-three-model-status tvx-live3d-status" aria-live="polite">INITIALISING LIVE 3D PROJECT MODEL · BASE SECTION 01 GEOMETRY</div>
+        <div id="tvxV129RoomInfo" class="tvx-v129-room-info" aria-live="polite"><div class="tvx-v129-room-head"><b class="tvx-v129-room-title">INTERIOR ROOM GEOMETRY</b><span class="tvx-v129-room-state">INITIALISING</span></div><div class="tvx-v129-room-summary">Waiting for current floor-by-floor room programme and live 3D model.</div></div>
         <div class="tvx-live3d-viewport" id="tvxLive3dViewport" aria-label="Persistent live 3D building concept viewport">
           <div id="engThreeModelStage" class="eng-three-model-stage tvx-live3d-stage" aria-label="Interactive native WebGL 3D building concept model; drag to orbit, mouse wheel to zoom"></div>
           <canvas id="engMassCanvas" width="1100" height="660" hidden aria-label="Live 2.5D fallback conceptual building massing with site outline and floor divisions"></canvas>
@@ -2291,7 +2293,7 @@
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
 <script src="footprint-geometry-library-v128.js?v=128.0.1" defer></script>
-<script src="advanced-workbench.js?v=128.0.1" defer></script>
+<script src="advanced-workbench.js?v=129.0.1" defer></script>
 <script src="engineering-depth-system.js?v=86" defer></script>
 <script src="site-assessment-report.js?v=86" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
@@ -2355,7 +2357,7 @@
 <script src="tabges-building-engine.js?v=105.0.0" defer></script>
 <script src="tabges-advanced-workbench.js?v=105.0.0" defer></script>
 <script src="building-floor-coordination-v110.js?v=110.0.0" defer></script>
-<script src="building-floor-coordination-v111.js?v=111.2.0" defer></script>
+<script src="building-floor-coordination-v111.js?v=129.0.1" defer></script>
 <script src="engineering-intelligence-verification-core-v112.js?v=112.0.0" defer></script>
 <script src="engineering-structural-analysis-engine-v92.js?v=92.0.0" defer></script>
 <script src="engineering-material-section-intelligence-v96.js?v=96.0.0" defer></script>
@@ -2374,4 +2376,5 @@
 <script src="terravex-universal-engineering-core-v125.js?v=125.0.0" defer></script>
 <script src="terravex-project-engineering-evidence-v126.js?v=126.0.0" defer></script>
 <script src="terravex-advanced-engineering-design-basis-v127.js?v=127.0.0" defer></script>
+<script src="live3d-interior-room-geometry-v129.js?v=129.0.1" defer></script>
 </body></html>

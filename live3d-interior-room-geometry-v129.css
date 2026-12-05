@@ -1,0 +1,12 @@
+/* TERRAVEX v129 · Interior room geometry legend and provenance panel */
+.tvx-v129-room-info{display:flex;flex-direction:column;gap:9px;margin:10px 0 12px;padding:12px 14px;border:1px solid rgba(104,194,218,.24);border-radius:13px;background:linear-gradient(135deg,rgba(9,35,52,.94),rgba(8,22,36,.92));color:#e5f4f8;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.tvx-v129-room-info[hidden]{display:none!important}
+.tvx-v129-room-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tvx-v129-room-title{font:700 11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.09em;color:#9ee5f0;text-transform:uppercase}
+.tvx-v129-room-state{font:700 10px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;color:#a9edc6;border:1px solid rgba(86,205,146,.3);border-radius:999px;padding:4px 8px;background:rgba(24,110,78,.16)}
+.tvx-v129-room-summary{font-size:12px;line-height:1.55;color:#d7e8ef}
+.tvx-v129-room-list{display:flex;gap:6px;flex-wrap:wrap}
+.tvx-v129-room-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 8px;border-radius:7px;border:1px solid rgba(118,182,204,.2);background:rgba(21,64,84,.42);font:600 10px/1.35 system-ui,sans-serif;color:#eaf7fb}
+.tvx-v129-room-chip small{font:500 9px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;color:#9dbbc8}
+.tvx-v129-room-caveat{font-size:10px;line-height:1.5;color:#edc88e;border-left:2px solid #d89b4b;padding-left:9px}
+@media(max-width:680px){.tvx-v129-room-info{padding:10px}.tvx-v129-room-chip{font-size:9px}}

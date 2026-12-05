@@ -81,6 +81,8 @@
     var h=Math.max(1, finite(r.height, finite(r.floors, 8)*finite(r.floorHeight, 3.3)));
     var floors=Math.max(1, Math.round(finite(r.floors, 8)));
     var floorH=h/floors;
+    var roomGeometryBundle=null;
+    try{var roomCoordinator=window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111;if(roomCoordinator&&typeof roomCoordinator.getRoomGeometryBundle==='function'){var roomCandidate=roomCoordinator.getRoomGeometryBundle();if(roomCandidate&&roomCandidate.modelReference===r&&roomCandidate.scheduleFresh===true&&Array.isArray(roomCandidate.floors)&&roomCandidate.floors.length===floors&&Array.isArray(roomCandidate.footprintPoints)&&roomCandidate.footprintPoints.length===footprint.length){var roomFootprintMatches=true;for(var rfp=0;rfp<footprint.length;rfp++){if(!roomCandidate.footprintPoints[rfp]||Math.hypot(Number(roomCandidate.footprintPoints[rfp][0])-footprint[rfp][0],Number(roomCandidate.footprintPoints[rfp][1])-footprint[rfp][1])>1e-4){roomFootprintMatches=false;break;}}if(roomFootprintMatches)roomGeometryBundle=roomCandidate;}}}catch(roomError){roomGeometryBundle=null;}
     // The source catalogue contains 32 building names, 20 staircase names and 20 window names.
     // Most entries are name-only records, so these are explicit schematic archetype generators,
     // not claimed reproductions of undocumented original drawings or construction details.
@@ -470,6 +472,7 @@
     function lineIntersections(axis,value){var hits=[];for(var ei=0;ei<footprint.length;ei++){var a=footprint[ei],b=footprint[(ei+1)%footprint.length],av=a[axis],bv=b[axis];if((av<=value&&bv>=value)||(bv<=value&&av>=value)){var den=bv-av;if(Math.abs(den)>1e-9){var t=(value-av)/den;hits.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}}hits=hits.filter(function(pt,i){return !hits.slice(0,i).some(function(q){return Math.hypot(q[0]-pt[0],q[1]-pt[1])<1e-7;});});return hits;}
     var floorPlateMeshes=[],floorOutlineLines=[],explodedFloorMeshes=[],explodedFloorLines=[],
         floorProgramMeshes=[],floorProgramLines=[],explodedProgramMeshes=[],explodedProgramLines=[],
+        roomGeometryFloors=[],roomInteriorMeshes=[],roomInteriorLines=[],explodedRoomInteriorMeshes=[],explodedRoomInteriorLines=[],
         sectionCutLines=[],referenceGridLines=[];
     function polygonMeshAndLines(polygons,z,fillColor,lineColor){
       var outMesh=[],outLines=[];
@@ -486,7 +489,7 @@
       });
       return {mesh:new Float32Array(outMesh),lines:new Float32Array(outLines)};
     }
-    function makeFloorProgram(z){
+    function makeFloorProgram(z,roomFloorIndex){
       if(!planLayout||!Array.isArray(planLayout.footprintPoints)||planLayout.footprintPoints.length!==footprint.length)return {mesh:new Float32Array(0),lines:new Float32Array(0)};
       // Check that plan and 3D footprint vertices match before placing 2D zone geometry in 3D.
       for(var pi=0;pi<footprint.length;pi++){var lp=planLayout.footprintPoints[pi];if(!lp||Math.hypot(Number(lp[0])-footprint[pi][0],Number(lp[1])-footprint[pi][1])>1e-4)return {mesh:new Float32Array(0),lines:new Float32Array(0)};}
@@ -498,7 +501,40 @@
       // Voids are outlined only. The current massing plate is not boolean-cut and must not be
       // misrepresented as a true atrium/slab opening.
       (planLayout.voids||[]).forEach(function(v){var pp=(v&&v.points)||[];if(pp.length>=3){var lineOnly=polygonMeshAndLines([{points:pp}],z+.008,[0,0,0,0],[1,.48,.32,1]);lineParts.push(lineOnly.lines);}});
-      return {mesh:concatFloatArrays(meshParts),lines:concatFloatArrays(lineParts)};
+      var roomMeshParts=[],roomLineParts=[],roomWallMesh=[],roomWallLines=[],roomFloorSummary=null;
+      var roomFloor=roomGeometryBundle&&roomGeometryBundle.floors?roomGeometryBundle.floors[roomFloorIndex]:null;
+      if(roomFloor&&roomFloor.program&&roomFloor.program.ready===true&&Array.isArray(roomFloor.program.cells)){
+        var roomCells=[],roomSegments=[],roomProgram=roomFloor.program;
+        function colorForRoom(name){var n=String(name||'').toLowerCase();if(/bath|wash|toilet|wc|shower/.test(n))return {fill:[.20,.61,.88,.30],line:[.40,.78,1,.98]};if(/corridor|circulation|lobby|lounge/.test(n))return {fill:[.82,.60,.20,.28],line:[1,.78,.37,.96]};if(/office|meeting|study|admin|reception/.test(n))return {fill:[.20,.72,.58,.30],line:[.42,.96,.78,.98]};if(/kitchen|pantry|service|utility/.test(n))return {fill:[.78,.44,.25,.30],line:[1,.67,.42,.98]};if(/unallocated/.test(n))return {fill:[.52,.57,.62,.16],line:[.71,.78,.82,.78]};return {fill:[.34,.61,.79,.25],line:[.62,.85,1,.96]};}
+        roomProgram.cells.forEach(function(cell){var frags=Array.isArray(cell.fragments)?cell.fragments:[];if(!frags.length)return;var cc=colorForRoom(cell.name),items=frags.map(function(poly){return {points:poly,label:cell.name};}),geom=polygonMeshAndLines(items,z+.075,cc.fill,cc.line);roomMeshParts.push(geom.mesh);roomLineParts.push(geom.lines);roomCells.push({name:String(cell.name||'ROOM'),areaM2:Number(cell.actualArea||cell.targetArea||0),targetAreaM2:Number(cell.targetArea||0),centroid:(cell.centroid||frags[0][0]).slice(),fragments:frags.map(function(poly){return poly.map(function(pt){return pt.slice();});})});});
+        function insidePoly(pt,poly){var inside=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[i],b=poly[j];if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1]+1e-30)+a[0]))inside=!inside;}return inside;}
+        function clippedSplitSegments(split){
+          // Match the shared partition geometry produced by the floor-coordination engine.
+          // Clip a footprint intersection to the split's recursive parent-cell bounds.
+          var axis=split.axis===0?0:1,other=axis===0?1:0,value=Number(split.value),lo=Number(split.minOther),hi=Number(split.maxOther),raw=[];
+          for(var i=0;i<footprint.length;i++){var a=footprint[i],b=footprint[(i+1)%footprint.length],av=a[axis],bv=b[axis];if((av<=value&&bv>value)||(bv<=value&&av>value)){var t=(value-av)/(bv-av);raw.push(a[other]+(b[other]-a[other])*t);}}
+          raw.sort(function(a,b){return a-b;});var uniq=[];raw.forEach(function(v){if(!uniq.length||Math.abs(v-uniq[uniq.length-1])>1e-6)uniq.push(v);});var out=[];
+          for(var k=0;k+1<uniq.length;k++){var a=Math.max(Math.min(uniq[k],uniq[k+1]),lo),b=Math.min(Math.max(uniq[k],uniq[k+1]),hi);if(b-a>1e-5){var mid=(a+b)/2,pt=axis===0?[value,mid]:[mid,value];if(insidePoly(pt,footprint))out.push(axis===0?[[value,a],[value,b]]:[[a,value],[b,value]]);}}
+          return out;
+        }
+        function pushRoomVertex(arr,p,c){arr.push(p[0],p[1],p[2],c[0],c[1],c[2],c[3]);}
+        function roomTri(arr,a,b,c,col){pushRoomVertex(arr,a,col);pushRoomVertex(arr,b,col);pushRoomVertex(arr,c,col);}
+        function roomQuad(arr,a,b,c,d,col){roomTri(arr,a,b,c,col);roomTri(arr,a,c,d,col);}
+        function roomLine(arr,a,b,col){pushRoomVertex(arr,a,col);pushRoomVertex(arr,b,col);}
+        var wallHeight=Math.max(.5,Math.min(2.7,floorH*.88)),wallThickness=.10,wallBase=z+.08,wallTop=wallBase+wallHeight,wallColor=[.76,.85,.91,.40],edgeColor=[.88,.96,1,.92];
+        (roomProgram.partitionSegments&&roomProgram.partitionSegments.length?roomProgram.partitionSegments:(roomProgram.splits||[]).flatMap(clippedSplitSegments)).forEach(function(seg){var a=seg[0],b=seg[1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.05)return;var nx=-dy/len*wallThickness/2,ny=dx/len*wallThickness/2;
+          var aL=[a[0]+nx,a[1]+ny,wallBase],bL=[b[0]+nx,b[1]+ny,wallBase],bT=[b[0]+nx,b[1]+ny,wallTop],aT=[a[0]+nx,a[1]+ny,wallTop];
+          var aR=[a[0]-nx,a[1]-ny,wallBase],bR=[b[0]-nx,b[1]-ny,wallBase],bRT=[b[0]-nx,b[1]-ny,wallTop],aRT=[a[0]-nx,a[1]-ny,wallTop];
+          roomQuad(roomWallMesh,aL,bL,bT,aT,wallColor);roomQuad(roomWallMesh,bR,aR,aRT,bRT,wallColor);roomQuad(roomWallMesh,aT,bT,bRT,aRT,wallColor);
+          [[aL,aT],[bL,bT],[aR,aRT],[bR,bRT],[aT,bT],[aRT,bRT]].forEach(function(pair){roomLine(roomWallLines,pair[0],pair[1],edgeColor);});
+          roomSegments.push({a:a.slice(),b:b.slice(),baseZ:wallBase,topZ:wallTop,thicknessM:wallThickness});
+        });
+        roomFloorSummary={floorIndex:roomFloorIndex,label:roomFloor.label,role:roomFloor.role,rooms:roomCells,segments:roomSegments,wallHeightM:wallHeight,wallThicknessM:wallThickness,areaClosureErrorM2:Number(roomProgram.closureError||0),status:'SCHEMATIC AREA-BALANCED ROOM PARTITIONS',basis:'Derived from fresh per-floor room names/areas; no approved architectural room coordinates were supplied.'};
+      }
+      if(roomWallMesh.length)roomMeshParts.push(new Float32Array(roomWallMesh));if(roomWallLines.length)roomLineParts.push(new Float32Array(roomWallLines));
+      var roomMesh=new Float32Array(roomMeshParts.reduce(function(n,a){return n+a.length;},0)),roomLines=new Float32Array(roomLineParts.reduce(function(n,a){return n+a.length;},0)),rmOffset=0,rlOffset=0;roomMeshParts.forEach(function(a){roomMesh.set(a,rmOffset);rmOffset+=a.length;});roomLineParts.forEach(function(a){roomLines.set(a,rlOffset);rlOffset+=a.length;});
+      meshParts.push(roomMesh);lineParts.push(roomLines);
+      return {mesh:concatFloatArrays(meshParts),lines:concatFloatArrays(lineParts),roomMesh:roomMesh,roomLines:roomLines,roomSummary:roomFloorSummary};
     }
     for(var level=0;level<=floors;level++){
       var trueZ=level*floorH,explodedZ=level*floorH*1.34;
@@ -506,9 +542,12 @@
       floorOutlineLines.push(makeRing(trueZ,[.78,.94,1,.98]));
       explodedFloorMeshes.push(makePlate(explodedZ,[.58,.77,.88,.96]));
       explodedFloorLines.push(makeRing(explodedZ,[.94,.80,.48,1]));
-      var fpv=makeFloorProgram(trueZ+.045),epv=makeFloorProgram(explodedZ+.045);
+      var fpv=makeFloorProgram(trueZ+.045,level),epv=makeFloorProgram(explodedZ+.045,level);
       floorProgramMeshes.push(fpv.mesh);floorProgramLines.push(fpv.lines);
       explodedProgramMeshes.push(epv.mesh);explodedProgramLines.push(epv.lines);
+      roomInteriorMeshes.push(fpv.roomMesh||new Float32Array(0));roomInteriorLines.push(fpv.roomLines||new Float32Array(0));
+      explodedRoomInteriorMeshes.push(epv.roomMesh||new Float32Array(0));explodedRoomInteriorLines.push(epv.roomLines||new Float32Array(0));
+      if(fpv.roomSummary)roomGeometryFloors.push(fpv.roomSummary);
     }
     // Conceptual centre-plane section indicator; this is not a boolean-clipped cutaway solid.
     var sectionHits=lineIntersections(1,0);if(sectionHits.length>=2){sectionHits.sort(function(a,b){return a[0]-b[0];});var shA=sectionHits[0],shB=sectionHits[sectionHits.length-1];
@@ -527,10 +566,12 @@
     for(var grLevel=1;grLevel<=floors;grLevel++)for(var gr=0;gr<baseReferenceGrid.length;gr+=14){
       appendLine(referenceGridLines,[baseReferenceGrid[gr],baseReferenceGrid[gr+1],grLevel*floorH],[baseReferenceGrid[gr+7],baseReferenceGrid[gr+8],grLevel*floorH],[.33,.88,.90,.94]);
     }
+    function appendTypedArray(dst,src){for(var ai=0;ai<src.length;ai++)dst.push(src[ai]);}
+    roomInteriorMeshes.forEach(function(a){appendTypedArray(mesh,a);});roomInteriorLines.forEach(function(a){appendTypedArray(lines,a);});
     function canonicalPolyList(list){return (list||[]).map(function(x){var p=Array.isArray(x)?x:(x&&x.points)||[];return p.map(function(v){return [Number(Number(v[0]).toFixed(6)),Number(Number(v[1]).toFixed(6))];});});}
     var recParts=selectedComponents.map(function(c){return [c&&c.id||'',c&&c.name||'',c&&c.group||'',c&&c.category||'',c&&c.code||''];});
     var revisionPayload={
-      schema:'TVX_MODEL_REVISION_116',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,
+      schema:'TVX_MODEL_REVISION_129_INTERIOR_ROOM_GEOMETRY',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,
       sitePoints:points.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),coverage:Number(coverage.toFixed(6)),
       floors:floors,floorHeightM:Number(floorH.toFixed(6)),heightM:Number(h.toFixed(6)),buildingUse:r.buildingUse||'',layoutStyle:r.layoutStyle||'',
       dimensionSource:r.autoAssumptions&&r.autoAssumptions.source||'UNSPECIFIED',components:recParts,
@@ -544,6 +585,7 @@
       analysisMesh:new Float32Array(0),mepMesh:new Float32Array(0),reinforcementMesh:new Float32Array(0),telemetryLinked:false,
       floorPlateMeshes:floorPlateMeshes,floorOutlineLines:floorOutlineLines,explodedFloorMeshes:explodedFloorMeshes,explodedFloorLines:explodedFloorLines,
       floorProgramMeshes:floorProgramMeshes,floorProgramLines:floorProgramLines,explodedProgramMeshes:explodedProgramMeshes,explodedProgramLines:explodedProgramLines,
+      roomInteriorMeshes:roomInteriorMeshes,roomInteriorLines:roomInteriorLines,explodedRoomInteriorMeshes:explodedRoomInteriorMeshes,explodedRoomInteriorLines:explodedRoomInteriorLines,roomGeometryFloors:roomGeometryFloors,roomGeometryAvailable:roomGeometryFloors.length>0,roomGeometryStatus:roomGeometryFloors.length?'SCHEMATIC INTERIOR ROOM GEOMETRY LOADED':'ROOM GEOMETRY HOLD · FRESH FLOOR PROGRAMME REQUIRED',
       sectionCutLines:new Float32Array(sectionCutLines),referenceGridLines:new Float32Array(referenceGridLines),
       buildingProfile:buildingProfile,buildingName:buildingName||'SECTION 01 BASE MASSING',staircaseType:stairType,staircaseName:stairName,windowType:windowType,windowName:windowName,
       geometrySignature:geometrySignature,modelRevision:modelRevision,sourceCreatedAt:String(r.createdAt||''),programLayoutAvailable:!!(planLayout&&planLayout.footprintPoints&&planLayout.footprintPoints.length===footprint.length),programZoneCount:planLayout&&planLayout.zones?planLayout.zones.length:0,
@@ -667,6 +709,12 @@
       if(mode==='structural-grid'&&m.referenceGridLines){ctx.strokeStyle='#55e1d3';ctx.setLineDash([5*dpr,4*dpr]);for(var rg=0;rg<m.referenceGridLines.length;rg+=14){var ra=project([m.referenceGridLines[rg],m.referenceGridLines[rg+1],m.referenceGridLines[rg+2]]),rb=project([m.referenceGridLines[rg+7],m.referenceGridLines[rg+8],m.referenceGridLines[rg+9]]);ctx.beginPath();ctx.moveTo(ra[0],ra[1]);ctx.lineTo(rb[0],rb[1]);ctx.stroke();}ctx.setLineDash([]);}
       if(mode==='section-cut'&&m.sectionCutLines){ctx.strokeStyle='#ffc26f';ctx.lineWidth=2*dpr;for(var sc=0;sc<m.sectionCutLines.length;sc+=14){var sa=project([m.sectionCutLines[sc],m.sectionCutLines[sc+1],m.sectionCutLines[sc+2]]),sb=project([m.sectionCutLines[sc+7],m.sectionCutLines[sc+8],m.sectionCutLines[sc+9]]);ctx.beginPath();ctx.moveTo(sa[0],sa[1]);ctx.lineTo(sb[0],sb[1]);ctx.stroke();}}
     }
+    if(Array.isArray(m.roomGeometryFloors)&&m.roomGeometryFloors.length){
+      var visibleRooms=m.roomGeometryFloors.filter(function(f){if(state.mode==='individual-floor')return f.floorIndex===state.floorIndex;if(state.mode==='construction-sequence')return f.floorIndex<=state.floorIndex;return true;});
+      visibleRooms.forEach(function(f){var z=f.floorIndex*m.floorHeight;ctx.strokeStyle='rgba(255,218,139,.92)';ctx.lineWidth=1.4*dpr;(f.segments||[]).forEach(function(seg){var a=project([seg.a[0],seg.a[1],z+.12]),b=project([seg.b[0],seg.b[1],z+.12]),at=project([seg.a[0],seg.a[1],z+(f.wallHeightM||2.4)]),bt=project([seg.b[0],seg.b[1],z+(f.wallHeightM||2.4)]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(bt[0],bt[1]);ctx.lineTo(at[0],at[1]);ctx.stroke();});
+        (f.rooms||[]).forEach(function(room){if(!room.centroid)return;var q=project([room.centroid[0],room.centroid[1],z+.16]);ctx.fillStyle='rgba(225,244,250,.96)';ctx.font='600 '+Math.max(8,9*dpr)+'px system-ui';ctx.fillText(String(room.name||'ROOM').slice(0,22),q[0]+3*dpr,q[1]-3*dpr);});
+      });
+    }
     if(state.selection){var sp=project(state.selection.point),sr=Math.max(5,7*dpr);ctx.strokeStyle='#ffc56f';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(sp[0],sp[1],sr,0,Math.PI*2);ctx.moveTo(sp[0]-sr*1.8,sp[1]);ctx.lineTo(sp[0]+sr*1.8,sp[1]);ctx.moveTo(sp[0],sp[1]-sr*1.8);ctx.lineTo(sp[0],sp[1]+sr*1.8);ctx.stroke();}if(state.measurement){var ma=project(state.measurement.from),mb=project(state.measurement.to);ctx.strokeStyle='#79efaa';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.moveTo(ma[0],ma[1]);ctx.lineTo(mb[0],mb[1]);ctx.stroke();}
     ctx.fillStyle='#d8f8ff';ctx.font='700 '+(15*dpr)+'px system-ui';ctx.fillText(m.floors+' STOREY CONCEPT',18*dpr,28*dpr);ctx.fillStyle='#83b9ca';ctx.font='600 '+(10*dpr)+'px ui-monospace,monospace';ctx.fillText(m.height.toFixed(2)+' m · SECTION 01 · '+String(mode).toUpperCase(),18*dpr,47*dpr);ctx.fillText('WEBGL UNAVAILABLE · 2.5D VISUAL FALLBACK',18*dpr,h-14*dpr);
   }
@@ -762,15 +810,15 @@
     state.renderCount++;state.lastRenderAt=new Date().toISOString();state.error='';
     stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v85-design-geometry';
     stage.style.display='block';stage.style.visibility='visible';stage.style.opacity='1';
-    status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
+    status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
     draw();startLoop();
-    try{window.dispatchEvent(new CustomEvent('tvx:live3d-ready',{detail:{engine:state.engine,floors:state.model.floors,height:state.model.height}}));}catch(_){}
+    try{window.dispatchEvent(new CustomEvent('tvx:live3d-ready',{detail:{engine:state.engine,floors:state.model.floors,height:state.model.height,roomGeometryAvailable:!!state.model.roomGeometryAvailable,roomGeometryStatus:state.model.roomGeometryStatus,roomFloorCount:(state.model.roomGeometryFloors||[]).length}}));}catch(_){}
     return true;
   }
   var VIEW_MODES=['glass','solid','wire','xray','section-cut','exploded-floor','structural-grid','material-facade','foundation','engineering-analysis','construction-sequence','individual-floor','structural-frame','mep-coordination','reinforcement-detail','digital-twin'];
   function setMode(mode){state.mode=VIEW_MODES.indexOf(mode)>=0?mode:'glass';state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();var n=el('tvxLive3dModeBadge');if(n)n.textContent=state.mode.toUpperCase().replace(/-/g,' ')+' VIEW';draw();status('LIVE '+state.mode.toUpperCase().replace(/-/g,' ')+' · '+modeAvailability(state.mode));emitSelection();return state.mode;}
   function setFloorIndex(index){if(!state.model)return false;var n=Number(index);if(!Number.isFinite(n))return false;state.floorIndex=clamp(Math.round(n),0,state.model.floors);state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();draw();emitSelection();return state.floorIndex;}
-  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null};}
+  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null};}
   function setAutoRotate(value){state.autoRotate=!!value;if(state.autoRotate)startLoop();else stopLoop();}
   function reset(){state.yaw=-.78;state.pitch=.62;state.zoom=1;state.focusTarget=null;draw();}
   function pause(){state.entered=false;stopLoop();}
@@ -803,7 +851,7 @@
     };
   }
 
-  window.TERRAVEX_LIVE_3D_MONITOR={version:'v85-design-geometry-v116-model-output-assurance',render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,getViewGeometry:getViewGeometry,setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
+  window.TERRAVEX_LIVE_3D_MONITOR={version:'v85-design-geometry-v116-model-output-assurance',render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
   window.addEventListener('terravex:design-catalog-selected',function(event){
     try{var detail=event&&event.detail||{},studio=window.TERRAVEX_ENGINEERING_STUDIO,result=studio&&studio.getLatest?studio.getLatest():null;
       if(!result&&studio&&studio.calculate)result=studio.calculate();
@@ -1596,8 +1644,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
 
  function download(name,data,type){try{const blob=new Blob([data],{type});if(typeof navigator!=='undefined'&&navigator.msSaveBlob){navigator.msSaveBlob(blob,name);return true;}if(typeof URL==='undefined'||typeof URL.createObjectURL!=='function')throw new Error('This browser does not support direct file downloads. Try a current Chrome, Edge or Firefox browser.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return true;}catch(e){const m=$('engInputMessage');if(m)m.textContent='Export failed: '+String(e.message||e);badge('engReportBadge','EXPORT FAILED','warn');return false;}}
- function exportDxf(){const r=calculate();if(!r)return false;const ok=download('terravex-3d-concept-massing-AutoCAD2007-R12-not-for-construction.dxf',buildDxf(r),'application/dxf');if(ok)set('engInputMessage','3D conceptual massing DXF exported in metres.');return ok;}
- function exportPlanDxf(){const r=calculate();if(!r)return false;const ok=download('terravex-2d-custom-floor-plan-AutoCAD2007-R12-not-for-construction.dxf',buildPlanDxf(r),'application/dxf');if(ok)set('engInputMessage','2D conceptual floor-plan DXF exported in metres. legacy R12 / AC1009 DXF for AutoCAD 2007; selected geometry and typology-specific zones are clipped to the footprint. Drawing units are metres. Concept only.');return ok;}
+ function exportDxf(){const r=calculate();if(!r)return false;try{const fc=window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111,out=fc&&fc.buildMainBuildingDXF?fc.buildMainBuildingDXF():null;if(out&&out.content){const ok=download('TERRAVEX-MAIN-BUILDING-INTERIOR-ROOMS-3D-AUTODESK-v129-R12.dxf',out.content,'application/dxf');if(ok)set('engInputMessage','3D Autodesk-compatible concept package exported with per-floor room zones, schematic interior partitions and room labels. Verify architectural set-out; this is not a construction drawing.');return ok;}}catch(e){set('engInputMessage','Room-aware 3D DXF export held: '+String(e.message||e));return false;}const ok=download('terravex-3d-concept-massing-AutoCAD2007-R12-not-for-construction.dxf',buildDxf(r),'application/dxf');if(ok)set('engInputMessage','Legacy 3D conceptual massing DXF exported. Current room-aware exporter was unavailable.');return ok;}
+ function exportPlanDxf(){const r=calculate();if(!r)return false;try{const fc=window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111,out=fc&&fc.buildAllFloorPlansDXF?fc.buildAllFloorPlansDXF():null;if(out&&out.content){const ok=download('TERRAVEX-ALL-FLOOR-PLANS-WITH-ROOM-ZONES-v129-R12.dxf',out.content,'application/dxf');if(ok)set('engInputMessage','2D Autodesk-compatible floor-plan package exported with room-zone boundaries, labels and schematic partition lines. Verify approved architecture before construction.');return ok;}}catch(e){set('engInputMessage','Room-aware 2D DXF export held: '+String(e.message||e));return false;}const ok=download('terravex-2d-custom-floor-plan-AutoCAD2007-R12-not-for-construction.dxf',buildPlanDxf(r),'application/dxf');if(ok)set('engInputMessage','Legacy 2D conceptual floor-plan DXF exported; room-aware exporter was unavailable.');return ok;}
  function csvEscape(s){return '"'+String(s).replace(/"/g,'""')+'"';}
  function exportCsv(){const r=calculate();if(!r)return false;const rows=[['Item','Basis','Quantity','Unit','Classification'],...r.finishes.map(f=>[f.name,f.basis,FMT(f.qty,3),'m2','Non-structural preliminary allowance'])];const ok=download('terravex-non-structural-finish-allowance.csv','\ufeff'+rows.map(row=>row.map(csvEscape).join(',')).join('\r\n'),'text/csv;charset=utf-8');if(ok)set('engInputMessage','Preliminary non-structural finish allowance CSV exported.');return ok;}
  function exportJson(){const r=calculate();if(!r)return false;const report=reportData(r);const ok=download('terravex-engineering-complete-concept-report.json',JSON.stringify(report,null,2),'application/json');if(ok)set('engInputMessage','Complete concept scenario JSON exported.');return ok;}

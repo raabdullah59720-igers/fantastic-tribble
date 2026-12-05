@@ -1,0 +1,79 @@
+{
+  "product": "TERRAVEX APEX",
+  "upgrade": "Interior Room Geometry / Live 3D Massing / Autodesk DXF VVIP upgrade",
+  "version": "v129.0.1",
+  "baseline": "v128 cumulative application baseline",
+  "package_type": "upgrade_patch_only_not_full_application",
+  "replace": [
+    "index.html",
+    "sw.js",
+    "advanced-workbench.js",
+    "building-floor-coordination-v111.js"
+  ],
+  "add": [
+    "live3d-interior-room-geometry-v129.js",
+    "live3d-interior-room-geometry-v129.css"
+  ],
+  "qa": [
+    "QA/test-v129-interior-room-geometry.cjs"
+  ],
+  "existing_files_deleted": [],
+  "notes": [
+    "Room geometry is deterministic area-balanced schematic zoning derived from room names and areas; not approved architectural wall coordinates.",
+    "Door/window openings are omitted without explicit coordinates.",
+    "AutoCAD-compatible DXF contains POLYLINE, LINE, TEXT and 3DFACE entities; native Revit BIM walls are not generated.",
+    "Internal courtyard/atrium holes fail closed until hole-aware partitioning is available."
+  ],
+  "files": [
+    {
+      "path": "INSTALL-UPGRADE-v129-BN.md",
+      "bytes": 3705,
+      "sha256": "8c3f41d15a3aab58d2619feb84f61f6b2c2398fb59ba34d8895ce6690e9dac54"
+    },
+    {
+      "path": "QA/test-v129-interior-room-geometry.cjs",
+      "bytes": 7500,
+      "sha256": "6f6f78fc7aeb54ba122ab74f0be9fc57d9fcb6adfd084b5c8f6c1c57fba3d493"
+    },
+    {
+      "path": "QA-REPORT-v129-BN.md",
+      "bytes": 4946,
+      "sha256": "07d851dd7e54cd3b40cac2b4ea5a11f1fc2147388e0ec3dd543c721306ae500d"
+    },
+    {
+      "path": "ROLLBACK-v129-BN.md",
+      "bytes": 640,
+      "sha256": "ad952459a0cd0f89f16903d2229b48fd0d1b705632326b2aa8fd076ceaeb6571"
+    },
+    {
+      "path": "advanced-workbench.js",
+      "bytes": 716881,
+      "sha256": "ac9ee6e7021c856b2958d0a4b62b159bb5b4a54a542e2dc03efaa90592bd9b41"
+    },
+    {
+      "path": "building-floor-coordination-v111.js",
+      "bytes": 60405,
+      "sha256": "1dda86335ba5017fe0a8063b0ada546e371cd8bf80813e8422b2a9763c259c7c"
+    },
+    {
+      "path": "index.html",
+      "bytes": 545120,
+      "sha256": "d3a56cbc22d71d3662e649018dc172cc25512814a5f77d2b02d8de6d9ecf3454"
+    },
+    {
+      "path": "live3d-interior-room-geometry-v129.css",
+      "bytes": 1556,
+      "sha256": "b3e9b2658cc68ce8628c0ebe3261127049352582730b6034c62f4427ced8bdc2"
+    },
+    {
+      "path": "live3d-interior-room-geometry-v129.js",
+      "bytes": 4720,
+      "sha256": "2654598791e167e9021c5d4b2c5ee2a21d842b34c2a6fb7a8faa3c9ff79a9529"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 9418,
+      "sha256": "cb81a297bb70de9622563c671f036989ebe04e75cddc33ef989a76f2da66e0de"
+    }
+  ]
+}
