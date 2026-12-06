@@ -1,0 +1,28 @@
+{
+  "release": "TERRAVEX-ENGINEERING-DESIGN-REPAIR-UPGRADE-v140",
+  "upgrade_only": true,
+  "source_baseline": "fantastic-tribble-main (21).zip",
+  "target_state": "source baseline (21) with v139 patch installed",
+  "application_root_files_to_replace": [
+    "index.html",
+    "sw.js",
+    "advanced-workbench.js",
+    "architecture-form-studio.js",
+    "building-floor-coordination-v111.js",
+    "footprint-geometry-library-v128.js",
+    "footprint-design-studio-v134.js"
+  ],
+  "new_application_runtime_dependencies": [],
+  "total_geometry_choices_in_selector": 43,
+  "geometry_shapes": 42,
+  "architecture_form_unique_candidates": 42,
+  "primary_fixes": [
+    "R12/metric DXF payload validation and 2D/3D fallback",
+    "visible 3DFACE slab/facade/roof shell",
+    "square/circle geometric invariants",
+    "architecture form deduplication and millimetre DXF viewport",
+    "footprint studio output validation",
+    "v137 concept sync event"
+  ],
+  "scope_limit": "CAD/export and footprint/concept integration; no engineering certification"
+}
