@@ -1,0 +1,55 @@
+{
+  "package": "TERRAVEX Engineering Panel Reliability Upgrade",
+  "release": "v145.0.0",
+  "package_type": "patch-only replacement files; not a full application archive",
+  "source_baseline": "fantastic-tribble-main (22).zip",
+  "patch_file_count": 3,
+  "patch_files": [
+    "PATCH/advanced-workbench.js",
+    "PATCH/index.html",
+    "PATCH/sw.js"
+  ],
+  "install": "Copy the contents of PATCH/ into the existing repository root and replace same-named files. Retain every other file.",
+  "confirmed_fixes": [
+    "PWA shell checker no longer hard-codes the obsolete v118 cache name",
+    "PWA required/optional shell assets are parsed from the deployed service worker",
+    "Engineering Reset refreshes geometry labels, disabled dimension state and layout description",
+    "App release and workbench cache-busting references bumped to v145"
+  ],
+  "preservation": "No existing UI panel, application module, output API, or feature was intentionally removed, renamed, or replaced.",
+  "known_missing_optional_assets": [
+    "engineering-computational-design-accuracy-core-v113.js",
+    "engineering-computational-design-accuracy-core-v113.css",
+    "storm-to-fusion-research-chamber-v123.js",
+    "storm-to-fusion-research-chamber-v123.css",
+    "design-output-fidelity-v136.js",
+    "design-output-fidelity-v136.css"
+  ],
+  "verification": {
+    "root_javascript_node_check": "PASS",
+    "html_ids": {
+      "total": 2091,
+      "unique": 2091,
+      "duplicates": 0
+    },
+    "service_worker_required_shell": {
+      "count": 155,
+      "missing_in_source_zip": 0
+    },
+    "manual_input_output_pack": "PASS",
+    "field_package_runtime": "PASS",
+    "unified_model_and_dxf": "PASS",
+    "footprint_visual_fidelity": "PASS",
+    "ui_event_path": "PASS",
+    "concept_catalog_render": "PASS: 128 view cases, zero concept failures",
+    "model_output_accuracy": "PASS with the app-shipped v130 tessellator supplied to the test fixture",
+    "pwa_cache_audit": "PASS in simulated GitHub Pages subpath test",
+    "live_github_pages_deployment": "NOT TESTED",
+    "chromium_visual_smoke": "BLOCKED by environment"
+  },
+  "sha256": {
+    "advanced-workbench.js": "983e819d814e43fa9f9f07ec7f8e1b83ae3d6b942ec0511bb2e63f42b42863f7",
+    "index.html": "30d6c9ad03134cd3d8a381a462d37a7261ee533b297e16c797fe23eece6896de",
+    "sw.js": "17112abb94bb18f0f4f0bdb65fa5880b28a3c711bee8e174e7f97a49c1dac245"
+  }
+}
