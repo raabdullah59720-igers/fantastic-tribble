@@ -1,0 +1,32 @@
+{
+  "product": "TERRAVEX APEX",
+  "upgrade": "v142",
+  "package": "UNIFIED-ENGINEERING-MODEL-AND-CAD-EXPORT",
+  "sourceBaseline": "fantastic-tribble-main (21).zip",
+  "cumulative": ["v139 CAD/footprint repair", "v140 companion geometry and CAD modules", "v141 Section 01 / Output Pack reliability", "v142 unified project model and CAD pipeline"],
+  "installationMode": "replace listed files in repository root; preserve all other files",
+  "rootReplacements": [
+    "advanced-workbench.js",
+    "index.html",
+    "sw.js",
+    "footprint-geometry-library-v128.js",
+    "footprint-design-studio-v134.js",
+    "building-floor-coordination-v111.js",
+    "architecture-form-studio.js"
+  ],
+  "runtimeDependenciesAdded": [],
+  "cad": {
+    "format": "AutoCAD R12 / AC1009 DXF",
+    "engineeringUnits": "metres ($INSUNITS=6)",
+    "threeDimensionalEntities": "3DFACE faceted massing shell",
+    "nativeSolidOrBim": false
+  },
+  "validation": {
+    "footprintChoices": 43,
+    "concepts": 32,
+    "conceptViews": 128,
+    "generatedDxfFilesAudited": 90,
+    "parserAuditErrors": 0,
+    "dxfAuditTool": "ezdxf 1.4.4"
+  }
+}

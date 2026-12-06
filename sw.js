@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v137.1.0 service worker · footprint-contained concept geometry and final state reconciliation. */
-const CACHE_NAME = 'terravex-apex-shell-v138-0-engineering-output-command-center';
+/* TERRAVEX APEX v142.0.0 service worker · unified engineering model / canonical CAD. */
+const CACHE_NAME = 'terravex-apex-shell-v142-0-unified-engineering-model-cad';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -29,8 +29,6 @@ const REQUIRED_SHELL = [
   "./footprint-design-studio-v134.js",
   "./field-construction-issue-v135.css",
   "./field-construction-issue-v135.js",
-  "./design-output-fidelity-v136.css",
-  "./design-output-fidelity-v136.js",
   "./footprint-concept-integration-v137.js",
   "./engineering-output-command-center-v138.js",
   "./engineering-output-command-center-v138.css",
@@ -160,6 +158,10 @@ const REQUIRED_SHELL = [
   "./icon-512.png"
 ];
 const OPTIONAL_ASSETS = [
+  "./design-output-fidelity-v136.js",
+  "./design-output-fidelity-v136.css",
+  "./engineering-computational-design-accuracy-core-v113.js",
+  "./engineering-computational-design-accuracy-core-v113.css",
   "./storm-to-fusion-research-chamber-v123.js",
   "./storm-to-fusion-research-chamber-v123.css",
   "./sw.js",

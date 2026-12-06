@@ -1,0 +1,34 @@
+TERRAVEX APEX — UNIFIED ENGINEERING MODEL UPGRADE v142
+Patch-only package. The user must keep all other repository assets.
+
+PATCH/ (copy these 7 files to repository root, replacing same-named files)
+  advanced-workbench.js
+  index.html
+  sw.js
+  footprint-geometry-library-v128.js
+  footprint-design-studio-v134.js
+  building-floor-coordination-v111.js
+  architecture-form-studio.js
+
+DOCS/
+  README-v142-BN.md
+  INSTALL-UPGRADE-v142-BN.md
+  QA-REPORT-v142-BN.md
+  DEVILS-ADVOCATE-v142-BN.md
+  SOURCE-INSPECTION-v142-BN.md
+  ROLLBACK-v142-BN.md
+
+QA/
+  test-unified-model-and-dxf-v142.cjs
+  test-concept-catalog-render-v142.cjs
+  test-manual-input-outputpack-v142.cjs
+  test-companion-modules-v142.cjs
+  test-footprint-analysis-compat-v142.cjs
+  test-footprint-studio-compat-v142.cjs
+  audit-generated-dxf-v142.py
+  SAMPLE-CAD-OUTPUTS/TERRAVEX-EXAMPLE-SECTION01-2D-PLAN-R12-METRES-v142.dxf
+  SAMPLE-CAD-OUTPUTS/TERRAVEX-EXAMPLE-SECTION01-3D-MASSING-R12-METRES-v142.dxf
+
+Root replacements: 7
+No new runtime dependencies.
+Do not upload the DOCS/ or QA/ folders into the application root as runtime files.

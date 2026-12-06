@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  const RELEASE = 'v111.3.1-room-geometry-v129';
+  const RELEASE = 'v111.4.0-engineering-cad-v140';
   const $ = (id) => document.getElementById(id);
   const finite = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
   const clamp = (v, min, max) => Math.max(min, Math.min(max, finite(v, min)));
@@ -230,7 +230,7 @@
     const pts=ext.length?ext:[[0,0,0],[1,1,1]],xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),zs=pts.map(p=>p[2]||0);
     const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
     const span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys),Math.max(...zs)-Math.min(...zs),1),height=finite(view.height,span*1.45),dir=view.direction||[1,-1,1.15];
-    return '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSBASE\n10\n0\n20\n0\n30\n0\n9\n$EXTMIN\n10\n'+fmt(Math.min(...xs))+'\n20\n'+fmt(Math.min(...ys))+'\n30\n'+fmt(Math.min(...zs))+'\n9\n$EXTMAX\n10\n'+fmt(Math.max(...xs))+'\n20\n'+fmt(Math.max(...ys))+'\n30\n'+fmt(Math.max(...zs))+'\n9\n$LUNITS\n70\n2\n9\n$LUPREC\n70\n3\n9\n$GRIDMODE\n70\n0\n9\n$SNAPMODE\n70\n0\n9\n$VIEWCTR\n10\n'+fmt(cx)+'\n20\n'+fmt(cy)+'\n9\n$VIEWDIR\n10\n'+fmt(dir[0])+'\n20\n'+fmt(dir[1])+'\n30\n'+fmt(dir[2])+'\n9\n$VIEWSIZE\n40\n'+fmt(height)+'\n0\nENDSEC\n';
+    return '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n6\n9\n$MEASUREMENT\n70\n1\n9\n$INSBASE\n10\n0\n20\n0\n30\n0\n9\n$EXTMIN\n10\n'+fmt(Math.min(...xs))+'\n20\n'+fmt(Math.min(...ys))+'\n30\n'+fmt(Math.min(...zs))+'\n9\n$EXTMAX\n10\n'+fmt(Math.max(...xs))+'\n20\n'+fmt(Math.max(...ys))+'\n30\n'+fmt(Math.max(...zs))+'\n9\n$LUNITS\n70\n2\n9\n$LUPREC\n70\n3\n9\n$GRIDMODE\n70\n0\n9\n$SNAPMODE\n70\n0\n9\n$VIEWCTR\n10\n'+fmt(cx)+'\n20\n'+fmt(cy)+'\n9\n$VIEWDIR\n10\n'+fmt(dir[0])+'\n20\n'+fmt(dir[1])+'\n30\n'+fmt(dir[2])+'\n9\n$VIEWSIZE\n40\n'+fmt(height)+'\n0\nENDSEC\n';
   }
   function dxfTables(layers,view={}){
     const unique=[...new Map(layers.map(x=>[x.name,x])).values()],pts=view.extents||[[0,0,0],[1,1,1]],xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),zs=pts.map(p=>p[2]||0),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
@@ -288,7 +288,8 @@
     if(!rows.length)entities.push(text3('ROOM SCHEDULE NOT AVAILABLE · LEVEL PLATE ONLY',[x,y-.4,z+.08],.15,pre));
     ext.push([x+Math.max(4,(s.layout.fMaxX-s.layout.fMinX)*.3),y- Math.max(1,rows.length*.38),z]);
   }
-  function download(name,content){const blob=new Blob([content],{type:'application/dxf;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return true;}
+  function validateDxfContent(content,kind){const t=String(content||'');if(t.length<120||!/^0\s*\nSECTION\s*\n2\s*\nHEADER/m.test(t)||!/^9\s*\n\$ACADVER\s*\n1\s*\nAC1009/m.test(t)||!/^9\s*\n\$INSUNITS\s*\n70\s*\n6/m.test(t)||!/^0\s*\nSECTION\s*\n2\s*\nENTITIES/m.test(t)||!/^0\s*\nEOF\s*$/m.test(t)||/(?:^|\n)(?:NaN|Infinity|-Infinity)(?:\n|$)/.test(t))return false;return kind==='3d'?(t.match(/^0\n3DFACE\n/gm)||[]).length>0:/^0\n(?:LINE|POLYLINE|LWPOLYLINE|TEXT|MTEXT)\n/m.test(t);}
+  function download(name,content){try{if(!validateDxfContent(content,name.toLowerCase().includes('2d')||name.toLowerCase().includes('plan')?'2d':'3d'))throw new Error('DXF payload failed R12 / metric / geometry validation.');const blob=new Blob([content],{type:'application/dxf;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return true;}catch(e){status('DXF DOWNLOAD HELD · '+String(e.message||e),'error');return false;}}
   function catalogEntityRecords(s){
     if(typeof legacy.buildDxf!=='function')return {records:[],layers:[]};
     let source='';try{source=legacy.buildDxf(s.model)||'';}catch(_){return {records:[],layers:[]};}
@@ -303,7 +304,7 @@
     return {records,layers:[...layers].map(name=>({name,color:6}))};
   }
   function baseLayers(s, catalogLayers=[]) {
-    const layers=[{name:'0',color:7},{name:'NOTES',color:1},{name:'LEVEL_DIMS',color:2},{name:'LEVEL_TAGS',color:2},{name:'FACADE_SHELL',color:8,flags:1},{name:'CATALOG_BASE',color:6},...catalogLayers];
+    const layers=[{name:'0',color:7},{name:'NOTES',color:1},{name:'LEVEL_DIMS',color:2},{name:'LEVEL_TAGS',color:2},{name:'FACADE_SHELL',color:8,flags:0},{name:'ROOF_SHELL',color:7,flags:0},{name:'CATALOG_BASE',color:6},...catalogLayers];
     s.floors.forEach(f=>{const n='F'+String(f.index).padStart(2,'0')+'_';layers.push(
       {name:n+'SLAB',color:4},{name:n+'PERIM',color:4},{name:n+'PLAN_ZONE',color:3},{name:n+'PLAN_ZONE_TXT',color:3},
       {name:n+'CORE_ZONE',color:6},{name:n+'CORE_ZONE_TXT',color:6},{name:n+'CORRIDOR_ZONE',color:4},{name:n+'CORRIDOR_ZONE_TXT',color:4},
@@ -350,7 +351,7 @@
     return {ready:true,rooms:roomCount,walls:wallCount,areaClosureM2:p.closureError||0,status:p.status,wallHeightM:wallH,wallThicknessM:thick};
   }
   function build3D(s, options={}) {
-    const explode=!!options.explode,gap=explode?s.explodeGap:0,includeFacade=options.includeFacade??false;
+    const explode=!!options.explode,gap=explode?s.explodeGap:0,includeFacade=options.includeFacade??true;
     const cat=catalogEntityRecords(s),layers=baseLayers(s,cat.layers),entities=[],ext=[],L=s.layout,poly=L.footprintPoints;
     s.floors.forEach(f=>{const pre='F'+String(f.index).padStart(2,'0')+'_';layers.push({name:pre+'ROOM_ZONE',color:4},{name:pre+'ROOM_LABEL',color:2},{name:pre+'ROOM_WALL',color:6},{name:pre+'ROOM_PARTITION',color:3});});
     const holes=s.holes,baseY=L.fMinY-Math.max(1,(L.fMaxY-L.fMinY)*.14),baseX=L.fMinX-Math.max(1,(L.fMaxX-L.fMinX)*.14);
@@ -358,9 +359,10 @@
       const p=makeFloorProgram(s,f),i=f.index,pre='F'+String(i).padStart(2,'0')+'_',z=f.elevationM+(explode?i*gap:0),zTop=z+s.floorHeight;
       // The floor plate and all internal plan overlays come from the actual Section 01 layout polygons.
       // Room schedule areas generate explicitly schematic area-balanced partition geometry; approved wall coordinates are not inferred.
-      const tris=holes.length?[]:triangulate(poly);
+      const tris=triangulate(poly);
       if(tris.length)tris.forEach(t=>entities.push(face([t[0][0],t[0][1],z],[t[1][0],t[1][1],z],[t[2][0],t[2][1],z],[t[2][0],t[2][1],z],pre+'SLAB')));
-      else entities.push(text3('SLAB FILL HELD · INTERNAL VOID / INVALID FOOTPRINT REQUIRES VERIFIED HOLE-AWARE GEOMETRY',[L.fMinX,L.fMaxY+.35,z+.08],.18,pre+'DATUM'));
+      else entities.push(text3('SLAB SURFACE NOT GENERATED · FOOTPRINT TRIANGULATION FAILED',[L.fMinX,L.fMaxY+.35,z+.08],.18,pre+'DATUM'));
+      if(holes.length)entities.push(text3('VOID / ATRIUM / COURT ARE OVERLAY BOUNDARIES ONLY · NOT BOOLEAN-CUT THROUGH THE CONCEPT SLAB',[L.fMinX,L.fMaxY+.08,z+.08],.14,pre+'DATUM'));
       entities.push(poly3(poly.map(q=>[q[0],q[1],z]),pre+'PERIM',true));
       addSourceLayoutGeometry(L,i,z,entities,ext);
       const roomGeom=appendRoomProgramme3D(s,f,z,entities,ext,pre);
@@ -384,9 +386,9 @@
       ext.push(...poly.map(q=>[q[0],q[1],z]),[dx+3,dy,zTop]);
     });
     const totalActual=s.floors.length*s.floorHeight,viewZ=s.floors.length?s.floors[s.floors.length-1].elevationM+(explode?(s.floors.length-1)*gap:0)+s.floorHeight/2:0;
-    entities.push(text3('TERRAVEX v111.3 · MAIN AUTODESK MODEL · ALL FLOORS VISIBLE · GLASS / OPAQUE SHELL OFF',[L.fMinX,L.fMaxY+3,viewZ],.34,'NOTES'));
+    entities.push(text3('TERRAVEX v140 · MAIN AUTODESK MODEL · 3D FACE SHELL + ROOF CAP · METRIC',[L.fMinX,L.fMaxY+3,viewZ],.34,'NOTES'));
     entities.push(text3(`FLOORS ${s.floors.length} · ACTUAL TOTAL HEIGHT ${fmt(totalActual,3)}m · ${explode?'EXPLODED DISPLAY FOR LEVEL INSPECTION':'ASSEMBLED AT TRUE Z LEVELS'}`,[L.fMinX,L.fMaxY+2.3,viewZ],.22,'NOTES'));
-    entities.push(text3('INTERIOR ZONES / CORE / CORRIDOR / VOIDS ARE FROM SECTION 01 CONCEPT LAYOUT POLYGONS',[L.fMinX,L.fMaxY+1.6,viewZ],.19,'NOTES'));
+    entities.push(text3('INTERIOR ZONES / CORE / CORRIDOR / VOID OVERLAYS ARE FROM SECTION 01 CONCEPT LAYOUT POLYGONS',[L.fMinX,L.fMaxY+1.6,viewZ],.19,'NOTES'));
     entities.push(text3('INTERIOR ROOM ZONES / PARTITIONS ARE AREA-BALANCED SCHEMATIC SETOUT · VERIFY ARCHITECTURAL COORDINATES',[L.fMinX,L.fMaxY+.9,viewZ],.19,'NOTES'));
     entities.push(text3('NO DOOR / WINDOW OPENINGS ARE GENERATED WITHOUT EXPLICIT COORDINATE INPUTS',[L.fMinX,L.fMaxY+.3,viewZ],.17,'NOTES'));
     entities.push(text3('REFERENCE GRID = EQUAL-SPACING FROM FOOTPRINT EXTENTS · NOT VERIFIED COLUMN CENTRE-LINES',[L.fMinX,L.fMaxY+.2,viewZ],.19,'NOTES'));
@@ -397,11 +399,17 @@
         for(let j=0;j<poly.length;j++){const a=poly[j],b=poly[(j+1)%poly.length];entities.push(face([a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1],'FACADE_SHELL'));}
       }
     }
+    if(includeFacade&&s.floors.length){
+      const last=s.floors[s.floors.length-1],roofZ=last.elevationM+(explode?(last.index||0)*gap:0)+s.floorHeight;
+      const roofTriangles=triangulate(poly);
+      roofTriangles.forEach(t=>entities.push(face([t[0][0],t[0][1],roofZ],[t[1][0],t[1][1],roofZ],[t[2][0],t[2][1],roofZ],[t[2][0],t[2][1],roofZ],'ROOF_SHELL')));
+      poly.forEach(q=>ext.push([q[0],q[1],roofZ]));
+    }
     entities.push(...cat.records);
     const extTop=Math.max(...ext.map(p=>p[2]||0));ext.push([L.fMinX,L.fMaxY+4,extTop+1],[L.fMaxX+Math.max(8,(L.fMaxX-L.fMinX)*.55),L.fMinY-3,extTop+1]);
     const view={extents:ext,height:Math.max(L.fMaxX-L.fMinX,L.fMaxY-L.fMinY,extTop+2)*1.8,direction:[1,-1,1.1]};
     const content=dxfHeader(ext,view)+dxfTables(layers,view)+'0\nSECTION\n2\nENTITIES\n'+entities.join('')+'0\nENDSEC\n0\nEOF\n';
-    return {content,floors:s.floors.length,roomProgramFresh:s.scheduleFresh,facadeIncluded:includeFacade,explode,roomGeometryType:'SCHEMATIC_AREA_BALANCED_ROOM_PARTITIONS',catalogEntities:cat.records.length,notes:['Main output contains every floor at actual level elevation plus a graphic explode offset; each level is individually layered.','Room zones and partition walls are generated from current per-floor room names and area schedules using deterministic area-balanced treemap cuts; identical clipped partition segments are shared by preview and both DXF exporters.','Room geometry is schematic area-based coordination geometry, not architect-approved room coordinates or construction wall set-out.','Door and window openings are not generated unless their explicit spatial coordinates are available.','Perimeter side lengths are computed from actual current footprint vertices; reference grid spacing remains explicitly marked REF.','An assembled alternative keeps storeys at their actual Z elevations.','No member sizes, reinforcement or structural FEM results are fabricated.']};
+    return {content,floors:s.floors.length,roomProgramFresh:s.scheduleFresh,facadeIncluded:includeFacade,explode,roomGeometryType:'SCHEMATIC_AREA_BALANCED_ROOM_PARTITIONS',catalogEntities:cat.records.length,notes:['Main output contains every floor at actual level elevation plus a graphic explode offset; each level is individually layered.','Room zones and partition walls are generated from current per-floor room names and area schedules using deterministic area-balanced treemap cuts; identical clipped partition segments are shared by preview and both DXF exporters.','Room geometry is schematic area-based coordination geometry, not architect-approved room coordinates or construction wall set-out.','Door and window openings are not generated unless their explicit spatial coordinates are available.','Perimeter side lengths are computed from actual current footprint vertices; reference grid spacing remains explicitly marked REF.','An assembled alternative keeps storeys at their actual Z elevations.','Court / atrium / internal void outlines are overlays only and are NOT boolean-cut through the concept slab or shell.','3D slab, façade and roof faces are schematic massing surfaces; confirm openings and actual slab boundaries from approved architectural geometry.','No member sizes, reinforcement or structural FEM results are fabricated.']};
   }
   function build2DAll(s) {
     const L=s.layout,poly=L.footprintPoints,width=L.fMaxX-L.fMinX,height=L.fMaxY-L.fMinY,spacing=Math.max(12,width*.65),ext=[],entities=[],layers=[{name:'NOTES',color:1},{name:'SHEET_TITLE',color:2},{name:'ROOF_DATUM',color:8}];
@@ -439,10 +447,10 @@
     ext.push([L.fMinX,L.fMaxY+5,0],[maxX,L.fMinY-3,0]);
     const view={extents:ext,height:Math.max(width,height)*1.3,direction:[0,0,1]};return {content:dxfHeader(ext,view)+dxfTables(layers,view)+'0\nSECTION\n2\nENTITIES\n'+entities.join('')+'0\nENDSEC\n0\nEOF\n',floors:s.floors.length,roomProgramFresh:s.scheduleFresh};
   }
-  function export3D() { try {const s=getSnapshot(),out=build3D(s,{explode:true,includeFacade:false});download(`TERRAVEX-MAIN-AUTODESK-ALL-FLOORS-EXPLODED-GLASS-FREE-v111-2-R12.dxf`,out.content);status(`MAIN AUTODESK MODEL EXPORTED · ${out.floors} separately visible floors · isometric initial view · glass OFF · ${out.catalogEntities} catalogue entities`,'ready');return true;} catch(e){status('MAIN 3D EXPORT BLOCKED · '+e.message,'error');return false;} }
-  function exportAssembled3D() { try {const s=getSnapshot(),out=build3D(s,{explode:false,includeFacade:false});download(`TERRAVEX-ASSEMBLED-BUILDING-TRUE-STOREY-ELEVATIONS-v111-2-R12.dxf`,out.content);status(`ASSEMBLED 3D DXF EXPORTED · ${out.floors} floors at actual Z elevations · glass OFF`,'ready');return true;} catch(e){status('ASSEMBLED 3D EXPORT BLOCKED · '+e.message,'error');return false;} }
-  function exportExploded() { try {const s=getSnapshot(),out=build3D(s,{explode:true});download(`TERRAVEX-EXPLODED-FLOOR-BY-FLOOR-COORDINATION-v111-2-R12.dxf`,out.content);status(`EXPLODED 3D DXF EXPORTED · ${out.floors} floors · graphic Z offset ${fmt(s.explodeGap)}m`,'ready');return true;} catch(e){status('EXPLODED EXPORT BLOCKED · '+e.message,'error');return false;} }
-  function export2D() { try {const s=getSnapshot(),out=build2DAll(s);download(`TERRAVEX-ALL-FLOOR-PLANS-SECTION01-GEOMETRY-v111-2-R12.dxf`,out.content);status(`ALL FLOOR PLANS EXPORTED · ${out.floors} independent level plans · metres`,'ready');return true;} catch(e){status('FLOOR PLAN EXPORT BLOCKED · '+e.message,'error');return false;} }
+  function export3D() {let s;try{s=getSnapshot();const out=build3D(s,{explode:true,includeFacade:true});if(!validateDxfContent(out.content,'3d'))throw new Error('Main 3D DXF did not contain a valid R12 header / metric units / 3DFACE shell.');if(!download('TERRAVEX-MAIN-AUTODESK-ALL-FLOORS-EXPLODED-v140-R12.dxf',out.content))return false;status(`MAIN AUTODESK MODEL EXPORTED · ${out.floors} floors · ${out.catalogEntities} catalogue entities · visible 3D faces + roof cap · voids are overlays only`,'ready');return true;}catch(e){try{s=s||getSnapshot();const fallback=legacy.buildDxf?.(s.model);if(validateDxfContent(fallback,'3d')&&download('TERRAVEX-LEGACY-3D-MASSING-FALLBACK-v140-R12.dxf',fallback)){status('ROOM-AWARE 3D EXPORT UNAVAILABLE · validated legacy 3D fallback downloaded · '+e.message,'warn');return true;}}catch(_){}status('MAIN 3D EXPORT BLOCKED · '+e.message,'error');return false;}}
+  function exportAssembled3D() {let s;try{s=getSnapshot();const out=build3D(s,{explode:false,includeFacade:true});if(!validateDxfContent(out.content,'3d'))throw new Error('Assembled 3D DXF failed R12 / metric / 3DFACE validation.');if(!download('TERRAVEX-ASSEMBLED-BUILDING-TRUE-STOREY-ELEVATIONS-v140-R12.dxf',out.content))return false;status(`ASSEMBLED 3D DXF EXPORTED · ${out.floors} floors at actual Z elevations · visible 3D faces + roof cap`,'ready');return true;}catch(e){try{s=s||getSnapshot();const fallback=legacy.buildDxf?.(s.model);if(validateDxfContent(fallback,'3d')&&download('TERRAVEX-ASSEMBLED-LEGACY-3D-FALLBACK-v140-R12.dxf',fallback)){status('ASSEMBLED ROOM-AWARE EXPORT UNAVAILABLE · validated legacy 3D fallback downloaded · '+e.message,'warn');return true;}}catch(_){}status('ASSEMBLED 3D EXPORT BLOCKED · '+e.message,'error');return false;}}
+  function exportExploded() { try {const s=getSnapshot(),out=build3D(s,{explode:true});if(!download(`TERRAVEX-EXPLODED-FLOOR-BY-FLOOR-COORDINATION-v111-2-R12.dxf`,out.content))return false;status(`EXPLODED 3D DXF EXPORTED · ${out.floors} floors · graphic Z offset ${fmt(s.explodeGap)}m`,'ready');return true;} catch(e){status('EXPLODED EXPORT BLOCKED · '+e.message,'error');return false;} }
+  function export2D() {let s;try{s=getSnapshot();const out=build2DAll(s);if(!validateDxfContent(out.content,'2d'))throw new Error('2D floor-plan DXF failed R12 / metric / entity validation.');if(!download('TERRAVEX-ALL-FLOOR-PLANS-SECTION01-GEOMETRY-v140-R12.dxf',out.content))return false;status(`ALL FLOOR PLANS EXPORTED · ${out.floors} independent level plans · metric DXF validated`,'ready');return true;}catch(e){try{s=s||getSnapshot();const fallback=legacy.buildPlanDxf?.(s.model);if(validateDxfContent(fallback,'2d')&&download('TERRAVEX-LEGACY-2D-FLOOR-PLAN-FALLBACK-v140-R12.dxf',fallback)){status('ROOM-AWARE 2D EXPORT UNAVAILABLE · validated legacy 2D fallback downloaded · '+e.message,'warn');return true;}}catch(_){}status('FLOOR PLAN EXPORT BLOCKED · '+e.message,'error');return false;}}
   function status(message,state='info'){const el=$('tvxFCStatus');if(el){el.textContent=message;el.dataset.state=state;}}
   function previewSvg(s) {
     const L=s.layout,f=s.floors[s.selectedFloor],W=1100,H=700,pad=100,bw=L.fMaxX-L.fMinX,bh=L.fMaxY-L.fMinY,scale=Math.min((W-2*pad)/Math.max(.1,bw),(H-2*pad)/Math.max(.1,bh)),ox=pad+(W-2*pad-bw*scale)/2,oy=H-pad-(H-2*pad-bh*scale)/2,proj=q=>[ox+(q[0]-L.fMinX)*scale,oy-(q[1]-L.fMinY)*scale],path=pts=>pts.map((q,i)=>(i?'L':'M')+fmt(proj(q)[0],1)+','+fmt(proj(q)[1],1)).join(' ')+' Z',c=layoutCollections(L),parts=[];
@@ -501,7 +509,7 @@
     window.addEventListener('resize',()=>{try{renderPanel();}catch(_){}});
     const out=$('tvxPdfCatalogOutputs');if(out&&typeof MutationObserver!=='undefined'){observer=new MutationObserver(()=>injectOutputPack());observer.observe(out,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});injectOutputPack();}
   }
-  function exportSelected2D(){try{const s=getSnapshot(),one={...s,floors:[s.floors[s.selectedFloor]]};const out=build2DAll(one);download(`TERRAVEX-${safeFile(s.model.projectTitle)}-${safeFile(s.floors[s.selectedFloor].label)}-FLOOR-PLAN-v111-2-R12.dxf`,out.content);status('SELECTED FLOOR PLAN EXPORTED · CURRENT ROOM PROGRAMME / METRES','ready');return true;}catch(e){status('SELECTED FLOOR EXPORT BLOCKED · '+e.message,'error');return false;}}
+  function exportSelected2D(){try{const s=getSnapshot(),one={...s,floors:[s.floors[s.selectedFloor]]};const out=build2DAll(one);if(!download(`TERRAVEX-${safeFile(s.model.projectTitle)}-${safeFile(s.floors[s.selectedFloor].label)}-FLOOR-PLAN-v111-2-R12.dxf`,out.content))return false;status('SELECTED FLOOR PLAN EXPORTED · CURRENT ROOM PROGRAMME / METRES','ready');return true;}catch(e){status('SELECTED FLOOR EXPORT BLOCKED · '+e.message,'error');return false;}}
   function onReady() {
     try {
       injectPanelControls();bindUI();
@@ -509,7 +517,7 @@
       renderPanel();injectOutputPack();
     } catch(e) { console.warn('TERRAVEX v111 integration is waiting for the current building model:',e); }
   }
-  function programmaticallyExport3D(){const s=getSnapshot();return build3D(s,{explode:true,includeFacade:false});}
+  function programmaticallyExport3D(){const s=getSnapshot();return build3D(s,{explode:true,includeFacade:true});}
   function programmaticallyExport2D(){const s=getSnapshot();return build2DAll(s);}
   // Existing main-design / dock exports now route to the floor-aware files.
   engine.exportCatalogMassingDXF = function(){return export3D();};
@@ -517,7 +525,7 @@
   engine.buildMainBuildingAllFloorsDXF = programmaticallyExport3D;
   engine.buildAllFloorPlansDXF = programmaticallyExport2D;
   function getRoomGeometryBundle(){const s=getSnapshot();return {release:'v111-room-bundle-v129',modelReference:s.model,sourceCreatedAt:String(s.model?.createdAt||''),footprintPoints:s.layout.footprintPoints.map(p=>p.slice()),floorHeightM:s.floorHeight,scheduleFresh:s.scheduleFresh,floors:s.floors.map(f=>({index:f.index,label:f.label,role:f.role,rooms:f.rooms.map(r=>({...r})),program:makeFloorProgram(s,f)}))};}
-  const publicApi={release:RELEASE,getSnapshot,floorAudit:()=>floorAudit(getSnapshot()),makeFloorProgram:(i)=>{const s=getSnapshot();return makeFloorProgram(s,s.floors[i]);},getRoomGeometryBundle,buildMainBuildingDXF:programmaticallyExport3D,buildAssembledBuildingDXF:()=>{const s=getSnapshot();return build3D(s,{explode:false,includeFacade:false});},buildAllFloorPlansDXF:programmaticallyExport2D,exportMainBuildingDXF:export3D,exportAssembledBuildingDXF:exportAssembled3D,exportAllFloorPlansDXF:export2D,exportExplodedFloorDXF:exportExploded,legacyExports:legacy,status:()=>({release:RELEASE,loaded:true,panelMounted:!!$('tvxBuildingFloorCoordinationV110'),outputPackMounted:!!$('tvxMainFloorAutodeskPackV111')})};
+  const publicApi={release:RELEASE,getSnapshot,floorAudit:()=>floorAudit(getSnapshot()),makeFloorProgram:(i)=>{const s=getSnapshot();return makeFloorProgram(s,s.floors[i]);},getRoomGeometryBundle,buildMainBuildingDXF:programmaticallyExport3D,buildAssembledBuildingDXF:()=>{const s=getSnapshot();return build3D(s,{explode:false,includeFacade:true});},buildAllFloorPlansDXF:programmaticallyExport2D,exportMainBuildingDXF:export3D,exportAssembledBuildingDXF:exportAssembled3D,exportAllFloorPlansDXF:export2D,exportExplodedFloorDXF:exportExploded,legacyExports:legacy,status:()=>({release:RELEASE,loaded:true,panelMounted:!!$('tvxBuildingFloorCoordinationV110'),outputPackMounted:!!$('tvxMainFloorAutodeskPackV111')})};
   window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111=publicApi;
   window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V110_V111=publicApi;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',onReady,{once:true});else onReady();

@@ -5,6 +5,12 @@
  'use strict';
  const TAU=Math.PI*2;
  const META=[
+  ['rectangle','Rectangle','Basic',null,98,98],
+  ['square','Square','Basic',null,99,99],
+  ['circle','Circular','Basic',null,99,99],
+  ['triangle','Triangular · regular','Basic',null,96,96],
+  ['pentagon','Pentagonal · regular','Basic',null,95,95],
+  ['octagon','Octagonal · regular','Basic',null,97,97],
   ['ellipse','Ellipse / oval','Curved',null,78,96],
   ['hexagon','Hexagon','Regular polygons',null,76,96],
   ['heptagon','Heptagon','Regular polygons',null,70,90],
@@ -81,6 +87,11 @@
   arrowhead:[[0,.20],[.65,.20],[.65,0],[1,.50],[.65,1],[.65,.80],[0,.80]]
  };
  function build(shape){
+  if(shape==='rectangle'||shape==='square')return [[0,0],[1,0],[1,1],[0,1]];
+  if(shape==='circle')return normalize(Array.from({length:96},(_,i)=>[.5+.5*Math.cos(TAU*i/96),.5+.5*Math.sin(TAU*i/96)]));
+  if(shape==='triangle')return regular(3,-Math.PI/2);
+  if(shape==='pentagon')return regular(5,-Math.PI/2);
+  if(shape==='octagon')return regular(8,-Math.PI/8);
   if(shape==='ellipse')return normalize(Array.from({length:96},(_,i)=>[.5+.5*Math.cos(TAU*i/96),.5+.5*Math.sin(TAU*i/96)]));
   const sides={hexagon:6,heptagon:7,nonagon:9,decagon:10,dodecagon:12,pentadecagon:15,hexadecagon:16,octadecagon:18,icosagon:20,'24-gon':24,'30-gon':30};
   if(sides[shape])return regular(sides[shape],shape==='hexagon'||shape==='decagon'||shape==='dodecagon'||shape==='hexadecagon'||shape==='octadecagon'||shape==='icosagon'||shape==='24-gon'||shape==='30-gon'?Math.PI/sides[shape]:-Math.PI/2);
@@ -99,14 +110,14 @@
  function getUnitPoints(shape){if(!CACHE.has(shape))CACHE.set(shape,build(shape));return CACHE.get(shape).map(p=>[p[0],p[1]]);}
  const CATALOG=META.map(([id,label,group,safeAxis,simplicity,symmetry])=>({id,label,group,safeAxis,simplicity,symmetry}));
  const EXTENDED_IDS=CATALOG.map(x=>x.id);
- const SIDE_IDS=new Set(['hexagon','heptagon','nonagon','decagon','dodecagon','pentadecagon','hexadecagon','octadecagon','icosagon','24-gon','30-gon']);
+ const SIDE_IDS=new Set(['square','triangle','pentagon','octagon','hexagon','heptagon','nonagon','decagon','dodecagon','pentadecagon','hexadecagon','octadecagon','icosagon','24-gon','30-gon']);
  function isExtended(shape){return CACHE.has(shape)||EXTENDED_IDS.includes(shape);}
  function isSideGeometry(shape){return SIDE_IDS.has(shape);}
  function areaFactor(shape){return polygonArea(getUnitPoints(shape));}
  function geometryFromSide(shape,side){const pts=getUnitPoints(shape),factor=polygonArea(pts);if(!SIDE_IDS.has(shape))throw new Error('A regular-polygon side length is not defined for this footprint.');if(!(Number.isFinite(side)&&side>0))throw new Error('Enter a positive regular-polygon side length.');const baseSide=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]),scale=side/baseSide,scaled=pts.map(p=>[(p[0]-.5)*scale,(p[1]-.5)*scale]),xs=scaled.map(p=>p[0]),ys=scaled.map(p=>p[1]);return {points:scaled,area:factor*scale*scale,perimeter:perimeter(pts)*scale,spanX:Math.max(...xs)-Math.min(...xs),spanY:Math.max(...ys)-Math.min(...ys),areaFactor:factor,sideLength:side,dimensionMode:'side'};}
- function geometry(shape,area,aspect=1.3){const pts=getUnitPoints(shape),factor=polygonArea(pts);if(!(Number.isFinite(area)&&area>0&&factor>0))throw new Error('A positive area and supported footprint shape are required.');if(SIDE_IDS.has(shape)){const baseSide=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]),scale=Math.sqrt(area/factor),sideLength=baseSide*scale,scaled=pts.map(p=>[(p[0]-.5)*scale,(p[1]-.5)*scale]),xs=scaled.map(p=>p[0]),ys=scaled.map(p=>p[1]);return {points:scaled,area,perimeter:perimeter(pts)*scale,spanX:Math.max(...xs)-Math.min(...xs),spanY:Math.max(...ys)-Math.min(...ys),areaFactor:factor,sideLength,dimensionMode:'side'};}const ar=Math.max(.25,Math.min(4,Number(aspect)||1.3)),width=Math.sqrt(area*ar/factor),height=area/(factor*width),scaled=pts.map(p=>[(p[0]-.5)*width,(p[1]-.5)*height]);return {points:scaled,area,perimeter:perimeter(scaled),spanX:width,spanY:height,areaFactor:factor,dimensionMode:'extents'};}
- function validate(shape){const p=getUnitPoints(shape);if(p.length<3||p.length>128)throw new Error('Footprint vertex count is outside the supported range.');const area=polygonArea(p),per=perimeter(p),xs=p.map(x=>x[0]),ys=p.map(x=>x[1]),bounds=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];if(!(area>1e-5&&area<1&&per>0&&Number.isFinite(per)))throw new Error('Footprint geometry has invalid area or perimeter.');return {id:shape,vertices:p.length,areaFactor:area,unitPerimeter:per,bounds,safeAxis:CATALOG.find(x=>x.id===shape)?.safeAxis||null,dimensionMode:SIDE_IDS.has(shape)?'side':'extents'};}
- const api={version:'v128.0.1',catalog:CATALOG,ids:EXTENDED_IDS,isExtended,isSideGeometry,getUnitPoints,areaFactor,geometry,geometryFromSide,validate,polygonArea,perimeter};
+ function geometry(shape,area,aspect=1.3){const pts=getUnitPoints(shape),factor=polygonArea(pts);if(!(Number.isFinite(area)&&area>0&&factor>0))throw new Error('A positive area and supported footprint shape are required.');if(shape==='circle'){const scale=Math.sqrt(area/factor),scaled=pts.map(p=>[(p[0]-.5)*scale,(p[1]-.5)*scale]),xs=scaled.map(p=>p[0]),ys=scaled.map(p=>p[1]);return {points:scaled,area,perimeter:perimeter(scaled),spanX:Math.max(...xs)-Math.min(...xs),spanY:Math.max(...ys)-Math.min(...ys),areaFactor:factor,diameter:scale,dimensionMode:'diameter'};}if(SIDE_IDS.has(shape)){const baseSide=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]),scale=Math.sqrt(area/factor),sideLength=baseSide*scale,scaled=pts.map(p=>[(p[0]-.5)*scale,(p[1]-.5)*scale]),xs=scaled.map(p=>p[0]),ys=scaled.map(p=>p[1]);return {points:scaled,area,perimeter:perimeter(pts)*scale,spanX:Math.max(...xs)-Math.min(...xs),spanY:Math.max(...ys)-Math.min(...ys),areaFactor:factor,sideLength,dimensionMode:'side'};}const ar=Math.max(.25,Math.min(4,Number(aspect)||1.3)),width=Math.sqrt(area*ar/factor),height=area/(factor*width),scaled=pts.map(p=>[(p[0]-.5)*width,(p[1]-.5)*height]);return {points:scaled,area,perimeter:perimeter(scaled),spanX:width,spanY:height,areaFactor:factor,dimensionMode:'extents'};}
+ function validate(shape){const p=getUnitPoints(shape);if(p.length<3||p.length>128)throw new Error('Footprint vertex count is outside the supported range.');const area=polygonArea(p),per=perimeter(p),xs=p.map(x=>x[0]),ys=p.map(x=>x[1]),bounds=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];if(!(area>1e-5&&area<=1+1e-9&&per>0&&Number.isFinite(per)))throw new Error('Footprint geometry has invalid area or perimeter.');return {id:shape,vertices:p.length,areaFactor:area,unitPerimeter:per,bounds,safeAxis:CATALOG.find(x=>x.id===shape)?.safeAxis||null,dimensionMode:shape==='circle'?'diameter':SIDE_IDS.has(shape)?'side':'extents'};}
+ const api={version:'v128.0.2+v140-shape-constraints',catalog:CATALOG,ids:EXTENDED_IDS,isExtended,isSideGeometry,getUnitPoints,areaFactor,geometry,geometryFromSide,validate,polygonArea,perimeter};
  root.TERRAVEX_FOOTPRINT_GEOMETRY_V128=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

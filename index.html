@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="tvx-release" content="v137.1.0-footprint-concept-fit"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
+<meta name="tvx-release" content="v142.0.0-unified-engineering-model-cad"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
 <title>TERRAVEX APEX | Earth Intelligence</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="external-library-loader.css?v=54">
@@ -1227,7 +1227,7 @@
             <optgroup label="Additional regular polygons"><option value="hexagon">Hexagon</option><option value="heptagon">Heptagon</option><option value="nonagon">Nonagon</option><option value="decagon">Decagon</option><option value="dodecagon">Dodecagon</option><option value="pentadecagon">15-sided polygon</option><option value="hexadecagon">16-sided polygon</option><option value="octadecagon">18-sided polygon</option><option value="icosagon">20-sided polygon</option><option value="24-gon">24-sided polygon</option><option value="30-gon">30-sided polygon</option></optgroup>
             <optgroup label="Architectural & multi-wing footprints"><option value="l-shape">L-shaped</option><option value="t-shape">T-shaped</option><option value="u-shape">U-shaped</option><option value="h-shape">H-shaped</option><option value="c-shape">C-shaped</option><option value="e-shape">E-shaped</option><option value="f-shape">F-shaped</option><option value="i-shape">I-shaped</option><option value="cross-shape">Cross / plus-shaped</option><option value="stepped-rectangle">Stepped rectangle</option><option value="offset-l">Offset L / corner wing</option><option value="double-wing">Double-wing / H-wing</option></optgroup>
             <option value="none">None · no plot / footprint geometry</option>
-          </select><small id="engGeometryHelp" class="eng-layout-hint">36 additional shapes are available. Regular polygons use equal-side geometry and a side-length input; other added shapes use overall X × Y extents. Each is a single closed boundary; interior courtyard holes and multi-part footprints are not supported. Concave shapes use shape-safe band zoning. Outputs remain conceptual until survey and design verification.</small></div><div class="field eng-primary-input"><label for="engLayoutStyle">04 · 2D floor-plan arrangement</label><select id="engLayoutStyle"><option value="auto">Auto by infrastructure type</option><optgroup label="Core & corridor patterns"><option value="central-core">Central service core</option><option value="linear">Linear / wing arrangement</option><option value="double-loaded">Double-loaded corridor</option><option value="single-loaded">Single-loaded corridor</option><option value="split-wing">Split-wing / dual-side core</option></optgroup><optgroup label="Courtyard & daylight patterns"><option value="courtyard">Courtyard perimeter</option><option value="atrium">Central atrium</option><option value="u-courtyard">U-shaped courtyard</option><option value="l-courtyard">L-shaped courtyard / wing</option><option value="biophilic-spine">Biophilic daylight spine</option></optgroup><optgroup label="Future-ready & campus patterns"><option value="radial">Radial / hub-and-spoke</option><option value="cluster">Cluster / neighbourhood</option><option value="modular-grid">Modular grid / flexible bays</option><option value="podium-tower">Podium-and-tower / mixed-use</option><option value="campus-pavilion">Campus / pavilion clusters</option></optgroup></select><small class="eng-layout-hint" id="engLayoutDescription" aria-live="polite">Auto-selects a planning pattern from the selected civilian building type. This is schematic functional zoning, not a room-by-room or code-compliant floor plan.</small></div>
+          </select><small id="engGeometryHelp" class="eng-layout-hint">42 supported footprint shapes are available (plus None). Regular polygons use equal-side geometry and a side-length input; other added shapes use overall X × Y extents. Each is a single closed boundary; interior courtyard holes and multi-part footprints are not supported. Concave shapes use shape-safe band zoning. Outputs remain conceptual until survey and design verification.</small></div><div class="field eng-primary-input"><label for="engLayoutStyle">04 · 2D floor-plan arrangement</label><select id="engLayoutStyle"><option value="auto">Auto by infrastructure type</option><optgroup label="Core & corridor patterns"><option value="central-core">Central service core</option><option value="linear">Linear / wing arrangement</option><option value="double-loaded">Double-loaded corridor</option><option value="single-loaded">Single-loaded corridor</option><option value="split-wing">Split-wing / dual-side core</option></optgroup><optgroup label="Courtyard & daylight patterns"><option value="courtyard">Courtyard perimeter</option><option value="atrium">Central atrium</option><option value="u-courtyard">U-shaped courtyard</option><option value="l-courtyard">L-shaped courtyard / wing</option><option value="biophilic-spine">Biophilic daylight spine</option></optgroup><optgroup label="Future-ready & campus patterns"><option value="radial">Radial / hub-and-spoke</option><option value="cluster">Cluster / neighbourhood</option><option value="modular-grid">Modular grid / flexible bays</option><option value="podium-tower">Podium-and-tower / mixed-use</option><option value="campus-pavilion">Campus / pavilion clusters</option></optgroup></select><small class="eng-layout-hint" id="engLayoutDescription" aria-live="polite">Auto-selects a planning pattern from the selected civilian building type. This is schematic functional zoning, not a room-by-room or code-compliant floor plan.</small></div>
         </div>
         <div class="eng-safe-typology-note"><b>SAFE INFRASTRUCTURE SCOPE</b><span>Military-base, weapons, force-protection and combat-operational designs are not supported. Choose <strong>Civil protection & emergency logistics campus</strong> for public emergency coordination, community shelter, first-aid, training and relief logistics.</span></div>
         <div class="eng-auto-assumptions" id="engAutoSummary" role="status" aria-live="polite"><b>AUTO-DESIGN ASSUMPTIONS</b><span>Choose storeys and a civilian building type. Terravex will estimate a conceptual plot, footprint, floor plate, height and planning area.</span></div>
@@ -2323,10 +2323,10 @@
 <script src="bangladesh-observatory.js?v=54" defer></script>
 <script src="geolocation-live.js?v=54" defer></script>
 <script src="lightning-nowcast-lab.js?v=53" defer></script>
-<script src="footprint-geometry-library-v128.js?v=128.0.1" defer></script>
+<script src="footprint-geometry-library-v128.js?v=142.0.0" defer></script>
 <script src="footprint-render-geometry-v130.js?v=130.0.0" defer></script>
 <script src="footprint-engineering-analysis-v133.js?v=133.0.0" defer></script>
-<script src="advanced-workbench.js?v=137.1.0" defer></script>
+<script src="advanced-workbench.js?v=142.0.0" defer></script>
 <script src="engineering-depth-system.js?v=86" defer></script>
 <script src="site-assessment-report.js?v=86" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
@@ -2336,7 +2336,7 @@
 <script src="engineering-discipline-monitors.js?v=73.1" defer></script>
 <script src="engineering-solver-core.js?v=71" defer></script>
 <script src="legal-center.js?v=72" defer></script>
-<script src="architecture-form-studio.js?v=133.0.0" defer></script>
+<script src="architecture-form-studio.js?v=142.0.0" defer></script>
 <script src="pile-foundation-drawing-v106.js?v=108.0.0" defer></script>
 <script src="engineering-automation-orchestrator.js?v=74" defer></script>
 <script src="hazard-intelligence.js?v=54" defer></script>
@@ -2388,9 +2388,9 @@
 <script src="engineering-project-component-studio.js?v=86" defer></script>
 <script src="engineering-intelligence-framework.js?v=86" defer></script>
 <script src="tabges-building-engine.js?v=105.0.0" defer></script>
-<script src="tabges-advanced-workbench.js?v=105.0.0" defer></script>
+<script src="tabges-advanced-workbench.js?v=140.0.0" defer></script>
 <script src="building-floor-coordination-v110.js?v=110.0.0" defer></script>
-<script src="building-floor-coordination-v111.js?v=129.0.1" defer></script>
+<script src="building-floor-coordination-v111.js?v=142.0.0" defer></script>
 <script src="engineering-intelligence-verification-core-v112.js?v=112.0.0" defer></script>
 <script src="engineering-structural-analysis-engine-v92.js?v=92.0.0" defer></script>
 <script src="engineering-material-section-intelligence-v96.js?v=96.0.0" defer></script>
@@ -2412,7 +2412,7 @@
 <script src="live3d-interior-room-geometry-v129.js?v=129.0.1" defer></script>
 <script src="footprint-live3d-selection-bridge-v131.js?v=131.0.0" defer></script>
 <script src="footprint-live3d-shape-visual-repair-v132.js?v=132.0.0" defer></script>
-<script src="footprint-design-studio-v134.js?v=134.0.0" defer></script>
+<script src="footprint-design-studio-v134.js?v=142.0.0" defer></script>
 <script src="field-construction-issue-v135.js?v=135.0.0" defer></script>
 <script src="design-output-fidelity-v136.js?v=136.0.0" defer></script>
 <script src="footprint-concept-integration-v137.js?v=137.1.0" defer></script>
