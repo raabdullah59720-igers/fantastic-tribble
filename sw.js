@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v142.0.0 service worker · unified engineering model / canonical CAD. */
-const CACHE_NAME = 'terravex-apex-shell-v142-0-unified-engineering-model-cad';
+/* TERRAVEX APEX v143.0.0 service worker · one-click field delivery / master CAD. */
+const CACHE_NAME = 'terravex-apex-shell-v143-0-one-click-field-delivery-master-cad';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -31,6 +31,8 @@ const REQUIRED_SHELL = [
   "./field-construction-issue-v135.js",
   "./footprint-concept-integration-v137.js",
   "./engineering-output-command-center-v138.js",
+  "./engineering-output-command-center-v143.js",
+  "./engineering-field-delivery-v143.css",
   "./engineering-output-command-center-v138.css",
   "./engineering-output-zip-worker-v138.js",
   "./footprint-design-studio-v134.css",

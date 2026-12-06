@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="tvx-release" content="v142.0.0-unified-engineering-model-cad"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
+<meta name="tvx-release" content="v143.0.0-one-click-field-delivery-master-cad"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
 <title>TERRAVEX APEX | Earth Intelligence</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="external-library-loader.css?v=54">
@@ -83,6 +83,7 @@
 <link rel="stylesheet" href="terravex-apex-construction-platform-v121.css?v=122.0.0">
 <link rel="stylesheet" href="storm-to-fusion-research-chamber-v123.css?v=123.0.0">
 <link rel="stylesheet" href="engineering-output-command-center-v138.css?v=138.0.0">
+<link rel="stylesheet" href="engineering-field-delivery-v143.css?v=143.0.0">
 </head>
 <body><div id="tvxPasswordGate" role="dialog" aria-modal="true" aria-labelledby="tvxGateTitle"><div class="tvx-gate-card"><div class="tvx-gate-brand"><div class="tvx-gate-logo">TVX</div><div><b>TERRAVEX APEX</b><small>EARTH INTELLIGENCE / PRIVATE DEVICE LOCK</small></div></div><div class="tvx-gate-eyebrow">DEVICE ACCESS CONTROL</div><h1 id="tvxGateTitle">Preparing secure app lock…</h1><p id="tvxGateSubtitle">Your password will be stored as a cryptographic verifier on this browser only.</p><form id="tvxGateForm" autocomplete="on"><div class="tvx-gate-field"><label for="tvxGatePassword">App password</label><input id="tvxGatePassword" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required autofocus></div><div class="tvx-gate-field" id="tvxGateConfirmWrap"><label for="tvxGateConfirm">Confirm password</label><input id="tvxGateConfirm" name="confirmPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password"></div><label class="tvx-gate-show"><input id="tvxGateShowPassword" type="checkbox"> Show password</label><p id="tvxGateMessage" role="status" aria-live="polite">Preparing password lock…</p><button class="tvx-gate-submit" id="tvxGateSubmit" type="submit">Continue</button><button class="tvx-gate-secondary" id="tvxGateClearForm" type="button">Clear input fields</button></form><div class="tvx-gate-warning"><b>Important security note</b>This device lock remembers only a salted password hash, not the password itself. Because this is a static GitHub Pages app, it does not protect public source files or data endpoints from a determined visitor. Use server-side authentication / an identity access gateway for true website-wide privacy.</div></div></div><div class="shell">
 <aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark">◉</div><div><strong>TERRAVEX</strong><small>APEX / EARTH INTELLIGENCE</small></div></div>
@@ -1192,16 +1193,16 @@
 
   <section class="tvx-engineering-output-center" id="tvxEngineeringOutputCommandCenter" aria-labelledby="tvxOutTitle">
     <div class="tvx-out-head">
-      <div><div class="tvx-out-eyebrow">ENGINEERING SECTOR / CONTROLLED OUTPUT PIPELINE · v138</div><h3 id="tvxOutTitle">ENGINEERING OUTPUT COMMAND CENTER</h3><p>Generate a revision-consistent package from the current Section 01 model and the outputs already exposed by the Engineering, floor-coordination, catalog, review and reinforcement modules. Existing solvers are not silently rerun; missing disciplines remain listed as open items.</p></div>
+      <div><div class="tvx-out-eyebrow">ENGINEERING SECTOR / ONE-CLICK FIELD DELIVERY · v143</div><h3 id="tvxOutTitle">ENGINEERING OUTPUT COMMAND CENTER</h3><p>One controlled download creates a field-delivery ZIP from one current Section 01 revision: one combined 2D plan + 3D massing master DXF, plus all available reports, schedules, design catalogue, coordination and discipline evidence. Existing solver jobs are not silently rerun; stale, missing or unverified outputs stay clearly identified in the gap register.</p></div>
       <span class="tvx-out-tag">MODEL-FINGERPRINTED · OFFLINE ZIP</span>
     </div>
     <div class="tvx-out-body">
       <div class="tvx-out-actions">
-        <button class="btn tvx-out-primary" type="button" id="tvxOutGenerateStandard">Generate Standard Output ZIP</button>
-        <button class="btn tvx-out-advanced" type="button" id="tvxOutGenerateAdvanced">Generate Advanced Output ZIP</button>
+        <button class="btn tvx-out-primary tvx-out-field-delivery" type="button" id="tvxOutGenerateFieldDelivery">↓ DOWNLOAD COMPLETE FIELD PACKAGE · MASTER CAD + FULL AVAILABLE ANALYSIS</button>
         <button class="btn" type="button" id="tvxOutRunPreflight">Check Output Readiness</button>
         <button class="btn" type="button" id="tvxOutCancel" disabled>Cancel Generation</button>
-        <p class="tvx-out-hint"><b>Standard:</b> Section 01 CAD, report, dimensions and finish allowances. <b>Advanced:</b> adds available catalog composition, floor coordination, saved solver/evidence snapshots and linked reinforcement outputs. ZIP/CRC assembly runs in a Web Worker when supported; existing CAD builders are staged one at a time. The same model revision can reuse its cached ZIP; input or design changes invalidate it. Resource guard: 24 MB per item / 80 MB per ZIP.</p>
+        <p class="tvx-out-hint"><b>ONE PRIMARY DOWNLOAD:</b> Extract the ZIP and open <code>01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf</code>. The 2D plan is on the left and 3D massing is on the right, inside one drawing. The ZIP also preserves all source-available reports, schedules, selected design evidence, room/floor coordination and specialist CAD in separate folders. Missing or unverified discipline outputs are listed in <code>OUTPUT-GAP-REGISTER.csv</code>; they are not fabricated. ZIP assembly uses a Web Worker when available. Each download gets a unique revision + timestamp filename; existing project inputs and files are not overwritten. Resource guard: 24 MB per item / 80 MB per ZIP.</p>
+        <p class="tvx-out-cad-note"><b>AutoCAD / Autodesk:</b> Desktop AutoCAD can open the master DXF. Autodesk Viewer supports DXF. AutoCAD Web requires DWG for editing; open the DXF in desktop AutoCAD and use <code>SAVEAS</code> → DWG, or use Autodesk Viewer to view the DXF online.</p>
       </div>
       <div class="tvx-out-progress-wrap">
         <div class="tvx-out-progress-top"><b id="tvxOutProgressLabel">Ready for preflight</b><span>Staged generation</span></div>
@@ -2416,5 +2417,5 @@
 <script src="field-construction-issue-v135.js?v=135.0.0" defer></script>
 <script src="design-output-fidelity-v136.js?v=136.0.0" defer></script>
 <script src="footprint-concept-integration-v137.js?v=137.1.0" defer></script>
-<script src="engineering-output-command-center-v138.js?v=138.0.0" defer></script>
+<script src="engineering-output-command-center-v143.js?v=143.0.0" defer></script>
 </body></html>

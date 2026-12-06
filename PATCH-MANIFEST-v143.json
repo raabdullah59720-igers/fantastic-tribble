@@ -1,0 +1,55 @@
+{
+  "package": "TERRAVEX APEX One-Click Field Delivery & Master CAD Upgrade",
+  "release": "v143.0.0",
+  "package_type": "cumulative upgrade-only patch; not a full application archive",
+  "source_baseline": "fantastic-tribble-main (21).zip",
+  "includes_prior_cumulative_updates": [
+    "v142 unified engineering model / footprint reliability companion updates"
+  ],
+  "application_file_count": 9,
+  "application_files": [
+    "PATCH/advanced-workbench.js",
+    "PATCH/architecture-form-studio.js",
+    "PATCH/building-floor-coordination-v111.js",
+    "PATCH/engineering-field-delivery-v143.css",
+    "PATCH/engineering-output-command-center-v143.js",
+    "PATCH/footprint-design-studio-v134.js",
+    "PATCH/footprint-geometry-library-v128.js",
+    "PATCH/index.html",
+    "PATCH/sw.js"
+  ],
+  "new_runtime_assets": [
+    "engineering-output-command-center-v143.js",
+    "engineering-field-delivery-v143.css"
+  ],
+  "primary_ui_action": {
+    "id": "tvxOutGenerateFieldDelivery",
+    "label": "DOWNLOAD COMPLETE FIELD PACKAGE · MASTER CAD + FULL AVAILABLE ANALYSIS"
+  },
+  "primary_cad_path": "01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf",
+  "primary_cad_format": {
+    "dxf_version": "AC1009/R12",
+    "units": "metres ($INSUNITS=6)",
+    "entities": [
+      "LINE",
+      "POLYLINE",
+      "TEXT",
+      "3DFACE"
+    ],
+    "layout": "2D plan left; 3D massing right; P2D_ and M3D_ layer families"
+  },
+  "specialist_cad": "When existing APIs return validated source outputs, discipline/floor/reinforcement CAD remains grouped under 08-SPECIALIST-REFERENCE-CAD inside the ZIP.",
+  "no_overwrite": {
+    "project_storage": "v143 exporter introduces no localStorage/IndexedDB persistent write",
+    "downloads": "timestamp + sequence included in ZIP filename",
+    "extraction": "ZIP contains a unique fingerprint/timestamp/sequence root folder"
+  },
+  "required_existing_runtime_files_to_preserve": [
+    "engineering-output-zip-worker-v138.js",
+    "engineering-output-command-center-v138.css"
+  ],
+  "installation": "Copy PATCH contents to repository root; replace same-named files; retain all other modules.",
+  "autodesk_boundary": "Autodesk Viewer supports DXF. AutoCAD Web DXF is view-only; DWG conversion via desktop AutoCAD SAVEAS is required for editing.",
+  "engineering_boundary": "Source-derived available outputs only. Missing/unverified items go in OUTPUT-GAP-REGISTER.csv. Not for construction or professional certification.",
+  "package_file_count": 25
+}

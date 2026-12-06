@@ -1,0 +1,35 @@
+/* TERRAVEX APEX v143 — single primary CAD / field-package action */
+#tvxOutGenerateFieldDelivery {
+  display:block;
+  width:100%;
+  min-height:54px;
+  padding:14px 18px;
+  font-weight:800;
+  letter-spacing:.02em;
+  white-space:normal;
+  line-height:1.35;
+}
+#tvxEngineeringOutputCommandCenter .tvx-out-cad-note {
+  margin:10px 0 0;
+  padding:11px 13px;
+  border:1px solid rgba(102,164,190,.28);
+  border-radius:10px;
+  background:rgba(35,104,135,.09);
+  color:var(--text-secondary, #a9bfcc);
+  font-size:.86rem;
+  line-height:1.55;
+}
+#tvxEngineeringOutputCommandCenter .tvx-out-hint code,
+#tvxEngineeringOutputCommandCenter .tvx-out-cad-note code { overflow-wrap:anywhere; }
+/* Hide duplicate general Section 01 / catalog CAD DXF buttons. Keep specialist rebar/foundation tools and non-CAD reports. */
+#engQuickExportPlanDxf,#engQuickExportDxf,
+#tvxDockExportMassingDxf,#tvxDockExportPlanDxf,
+#engStyleExport2D,#engStyleExport3D,
+#engExportPlanDxf,#engExportDxf,
+#tvxPdfCatalogExportPlanDxf,#tvxPdfCatalogExportMassingDxf,#tvxMansionDxf,#tvxEngExportSheet {
+  display:none !important;
+}
+.eng-export-grid > div:has(>#engExportPlanDxf),
+.eng-export-grid > div:has(>#engExportDxf) { display:none !important; }
+#tvxEngineeringOutputCommandCenter[data-busy="true"] #tvxOutGenerateFieldDelivery { opacity:.72; cursor:wait; }
+@media(max-width:720px){#tvxOutGenerateFieldDelivery{font-size:.88rem;padding:13px 12px;}}

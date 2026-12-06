@@ -1,0 +1,28 @@
+TERRAVEX APEX v143 FILE MANIFEST
+Source baseline: fantastic-tribble-main (21).zip
+Application files: 9
+Total package files (including manifests/checksums): 25
+
+DOCS/AUTODESK-DXF-DWG-COMPATIBILITY-v143-BN.md	2307 bytes
+DOCS/DEVILS-ADVOCATE-v143-BN.md	2625 bytes
+DOCS/INSTALL-UPGRADE-v143-BN.md	3860 bytes
+DOCS/QA-REPORT-v143-BN.md	2482 bytes
+DOCS/ROLLBACK-v143-BN.md	1575 bytes
+PATCH/advanced-workbench.js	761130 bytes
+PATCH/architecture-form-studio.js	196284 bytes
+PATCH/building-floor-coordination-v111.js	63508 bytes
+PATCH/engineering-field-delivery-v143.css	1412 bytes
+PATCH/engineering-output-command-center-v143.js	77132 bytes
+PATCH/footprint-design-studio-v134.js	34886 bytes
+PATCH/footprint-geometry-library-v128.js	12093 bytes
+PATCH/index.html	550355 bytes
+PATCH/sw.js	10309 bytes
+PATCH-MANIFEST-v143.json	2487 bytes
+QA/README-QA-BN.md	1501 bytes
+QA/SAMPLE-OUTPUTS/EXAMPLE-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES-v143.dxf	58375 bytes
+QA/SAMPLE-OUTPUTS/TERRAVEX-EXAMPLE-SECTION01-2D-PLAN-R12-METRES-v142.dxf	17626 bytes
+QA/SAMPLE-OUTPUTS/TERRAVEX-EXAMPLE-SECTION01-3D-MASSING-R12-METRES-v142.dxf	158090 bytes
+QA/audit-master-cad-v143.py	1484 bytes
+QA/test-field-package-runtime-v143.cjs	7321 bytes
+QA/test-master-cad-v143.cjs	5607 bytes
+README-v143-BN.md	3399 bytes
