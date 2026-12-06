@@ -1,0 +1,58 @@
+{
+  "package": "TERRAVEX-SECTION01-OUTPUTPACK-RELIABILITY-UPGRADE-v141",
+  "release": "v141.0.0-section01-outputpack-reliability",
+  "source_baseline": "fantastic-tribble-main (21).zip",
+  "package_type": "upgrade-only patch; not a full application archive",
+  "scope": [
+    "01 / PROJECT TYPE & STOREY INPUT",
+    "SELECT ANY DESIGN → GENERATE OUTPUT PACK"
+  ],
+  "application_files": [
+    {
+      "path": "PATCH/advanced-workbench.js",
+      "bytes": 752074,
+      "sha256": "2ef6829ddb5ab3a7c475b5bd18c712779aae4fa857247f03bf1489593c7c1201",
+      "action": "replace repository-root file"
+    },
+    {
+      "path": "PATCH/index.html",
+      "bytes": 549720,
+      "sha256": "849e11e0739847d5a97fd6cc10296298871c9c5c8af0f7b8aafb64b867732d6c",
+      "action": "replace repository-root file"
+    },
+    {
+      "path": "PATCH/sw.js",
+      "bytes": 10088,
+      "sha256": "46e71a1b25e6249aa13df41734ea4304fdc0c8d165b7ece8fabaa7f3a53fbd22",
+      "action": "replace repository-root file"
+    }
+  ],
+  "runtime_dependencies_added": [],
+  "tests": [
+    {
+      "file": "QA/test-engineering-section-static-v141.cjs",
+      "result": "40/40 PASS"
+    },
+    {
+      "file": "QA/test-engineering-section-status-v141.cjs",
+      "result": "20/20 PASS"
+    },
+    {
+      "file": "Existing test-v132-ui-event-path.cjs",
+      "result": "6/6 PASS with patched advanced-workbench.js"
+    },
+    {
+      "file": "Existing test-v132-footprint-visual-fidelity.cjs",
+      "result": "43/43 PASS with patched advanced-workbench.js"
+    },
+    {
+      "file": "Existing test-engineering-ai-workbench.cjs",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "No live GitHub Pages deployment or production browser session was executed.",
+    "No claim of complete application bug-free status or engineering certification.",
+    "Native WebGL/GPU not verified; v132 regressions reported 2.5d-fallback."
+  ]
+}

@@ -1,0 +1,15 @@
+TERRAVEX v141 PACKAGE FILE MANIFEST
+Total files (excluding this manifest): 14
+DOCS/DEVILS-ADVOCATE-v141-BN.md (3,400 bytes)
+DOCS/INSTALL-UPGRADE-v141-BN.md (5,093 bytes)
+DOCS/QA-REPORT-v141-BN.md (2,418 bytes)
+DOCS/ROLLBACK-v141-BN.md (573 bytes)
+DOCS/SOURCE-INSPECTION-v141-BN.md (1,739 bytes)
+PATCH/advanced-workbench.js (752,074 bytes)
+PATCH/index.html (549,720 bytes)
+PATCH/sw.js (10,088 bytes)
+PATCH-MANIFEST-v141.json (1,902 bytes)
+QA/test-engineering-section-static-v141.cjs (5,154 bytes)
+QA/test-engineering-section-status-v141.cjs (4,657 bytes)
+README-v141-BN.md (2,571 bytes)
+SHA256SUMS-v141.txt (1,129 bytes)
