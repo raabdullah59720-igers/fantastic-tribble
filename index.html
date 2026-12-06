@@ -82,6 +82,7 @@
 <link rel="stylesheet" href="engineering-computational-design-accuracy-core-v113.css?v=113.0.0">
 <link rel="stylesheet" href="terravex-apex-construction-platform-v121.css?v=122.0.0">
 <link rel="stylesheet" href="storm-to-fusion-research-chamber-v123.css?v=123.0.0">
+<link rel="stylesheet" href="engineering-output-command-center-v138.css?v=138.0.0">
 </head>
 <body><div id="tvxPasswordGate" role="dialog" aria-modal="true" aria-labelledby="tvxGateTitle"><div class="tvx-gate-card"><div class="tvx-gate-brand"><div class="tvx-gate-logo">TVX</div><div><b>TERRAVEX APEX</b><small>EARTH INTELLIGENCE / PRIVATE DEVICE LOCK</small></div></div><div class="tvx-gate-eyebrow">DEVICE ACCESS CONTROL</div><h1 id="tvxGateTitle">Preparing secure app lock…</h1><p id="tvxGateSubtitle">Your password will be stored as a cryptographic verifier on this browser only.</p><form id="tvxGateForm" autocomplete="on"><div class="tvx-gate-field"><label for="tvxGatePassword">App password</label><input id="tvxGatePassword" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required autofocus></div><div class="tvx-gate-field" id="tvxGateConfirmWrap"><label for="tvxGateConfirm">Confirm password</label><input id="tvxGateConfirm" name="confirmPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password"></div><label class="tvx-gate-show"><input id="tvxGateShowPassword" type="checkbox"> Show password</label><p id="tvxGateMessage" role="status" aria-live="polite">Preparing password lock…</p><button class="tvx-gate-submit" id="tvxGateSubmit" type="submit">Continue</button><button class="tvx-gate-secondary" id="tvxGateClearForm" type="button">Clear input fields</button></form><div class="tvx-gate-warning"><b>Important security note</b>This device lock remembers only a salted password hash, not the password itself. Because this is a static GitHub Pages app, it does not protect public source files or data endpoints from a determined visitor. Use server-side authentication / an identity access gateway for true website-wide privacy.</div></div></div><div class="shell">
 <aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark">◉</div><div><strong>TERRAVEX</strong><small>APEX / EARTH INTELLIGENCE</small></div></div>
@@ -1187,6 +1188,31 @@
     <div class="eng-report-assumptions" id="engReportAssumptions"><b>CALCULATION BASIS</b><span>Project assumptions, unit conversions, geometry formulae and limitations will appear here.</span></div>
     <div class="eng-report-program" id="engReportProgram"><b>AUTO-GENERATED CONCEPT PROGRAM</b><span>Functional zoning and engineering review notes will appear after calculation.</span></div>
     <div class="eng-report-downloads"><div><b>DOWNLOAD CURRENT DESIGN & REPORT</b><span>Exports are generated from the latest successful calculation. DXF and SVG are conceptual geometry; HTML report can be printed or saved as PDF from the browser.</span></div><div class="eng-report-download-buttons"><button class="btn primary" id="engQuickExportPlanDxf" type="button">↓ 2D AutoCAD floor plan</button><button class="btn" id="engQuickExportDxf" type="button">↓ 3D massing DXF</button><button class="btn" id="engQuickExportSvg" type="button">↓ Plan SVG</button><button class="btn" id="engQuickExportHtml" type="button">↓ Full HTML report</button><button class="btn" id="engQuickExportCsv" type="button">↓ Finish CSV</button><button class="btn" id="engQuickExportJson" type="button">↓ Scenario JSON</button></div></div>
+  </section>
+
+  <section class="tvx-engineering-output-center" id="tvxEngineeringOutputCommandCenter" aria-labelledby="tvxOutTitle">
+    <div class="tvx-out-head">
+      <div><div class="tvx-out-eyebrow">ENGINEERING SECTOR / CONTROLLED OUTPUT PIPELINE · v138</div><h3 id="tvxOutTitle">ENGINEERING OUTPUT COMMAND CENTER</h3><p>Generate a revision-consistent package from the current Section 01 model and the outputs already exposed by the Engineering, floor-coordination, catalog, review and reinforcement modules. Existing solvers are not silently rerun; missing disciplines remain listed as open items.</p></div>
+      <span class="tvx-out-tag">MODEL-FINGERPRINTED · OFFLINE ZIP</span>
+    </div>
+    <div class="tvx-out-body">
+      <div class="tvx-out-actions">
+        <button class="btn tvx-out-primary" type="button" id="tvxOutGenerateStandard">Generate Standard Output ZIP</button>
+        <button class="btn tvx-out-advanced" type="button" id="tvxOutGenerateAdvanced">Generate Advanced Output ZIP</button>
+        <button class="btn" type="button" id="tvxOutRunPreflight">Check Output Readiness</button>
+        <button class="btn" type="button" id="tvxOutCancel" disabled>Cancel Generation</button>
+        <p class="tvx-out-hint"><b>Standard:</b> Section 01 CAD, report, dimensions and finish allowances. <b>Advanced:</b> adds available catalog composition, floor coordination, saved solver/evidence snapshots and linked reinforcement outputs. ZIP/CRC assembly runs in a Web Worker when supported; existing CAD builders are staged one at a time. The same model revision can reuse its cached ZIP; input or design changes invalidate it. Resource guard: 24 MB per item / 80 MB per ZIP.</p>
+      </div>
+      <div class="tvx-out-progress-wrap">
+        <div class="tvx-out-progress-top"><b id="tvxOutProgressLabel">Ready for preflight</b><span>Staged generation</span></div>
+        <progress class="tvx-out-progress" id="tvxOutProgress" max="100" value="0">0%</progress>
+        <div id="tvxOutStatus" role="status" aria-live="polite">Calculate Section 01 first, then check output readiness.</div>
+        <div id="tvxOutSummary">No output ZIP generated in this session.</div>
+      </div>
+    </div>
+    <div class="tvx-out-preflight" id="tvxOutPreflight" aria-live="polite">
+      <div class="tvx-out-check warn"><b>CHECK</b><span>Waiting for preflight</span><small>Existing module availability and current model status will appear here.</small></div>
+    </div>
   </section>
   <div class="eng-layout">
     <div class="eng-input-column">
@@ -2390,4 +2416,5 @@
 <script src="field-construction-issue-v135.js?v=135.0.0" defer></script>
 <script src="design-output-fidelity-v136.js?v=136.0.0" defer></script>
 <script src="footprint-concept-integration-v137.js?v=137.1.0" defer></script>
+<script src="engineering-output-command-center-v138.js?v=138.0.0" defer></script>
 </body></html>

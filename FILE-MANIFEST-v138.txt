@@ -1,0 +1,18 @@
+TERRAVEX v138 PATCH FILE MANIFEST
+Files: 15
+
+DEVILS-ADVOCATE-REPORT-v138-BN.md	7870 bytes
+INSTALL-UPGRADE-v138-BN.md	4829 bytes
+PATCH-MANIFEST-v138.json	2114 bytes
+QA/test-output-command-center-v138.cjs	8257 bytes
+QA/test-v138-static-patch.cjs	2734 bytes
+QA/test-zip-worker-v138.cjs	1288 bytes
+QA-REPORT-v138-BN.md	4423 bytes
+README-v138-BN.md	6652 bytes
+ROLLBACK-v138-BN.md	1064 bytes
+SHA256SUMS-v138.txt	1306 bytes
+engineering-output-command-center-v138.css	3597 bytes
+engineering-output-command-center-v138.js	54849 bytes
+engineering-output-zip-worker-v138.js	3218 bytes
+index.html	549688 bytes
+sw.js	10120 bytes

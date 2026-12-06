@@ -1,0 +1,53 @@
+{
+  "product": "TERRAVEX APEX",
+  "release": "v138.0.0",
+  "upgradeName": "Engineering Output Command Center",
+  "buildDate": "2026-12-06",
+  "packageType": "upgrade-only patch",
+  "sourceBaseline": "fantastic-tribble-main (20).zip",
+  "integrationBaseline": "v137.1 index.html and sw.js with v134-v137.1 runtime overlays installed",
+  "requires": ["v134", "v135", "v136", "v137.1", "original source baseline"],
+  "replaceFiles": ["index.html", "sw.js"],
+  "addFiles": [
+    "engineering-output-command-center-v138.js",
+    "engineering-output-command-center-v138.css",
+    "engineering-output-zip-worker-v138.js"
+  ],
+  "documentation": [
+    "README-v138-BN.md",
+    "INSTALL-UPGRADE-v138-BN.md",
+    "DEVILS-ADVOCATE-REPORT-v138-BN.md",
+    "QA-REPORT-v138-BN.md",
+    "ROLLBACK-v138-BN.md"
+  ],
+  "qaScripts": [
+    "QA/test-output-command-center-v138.cjs",
+    "QA/test-zip-worker-v138.cjs",
+    "QA/test-v138-static-patch.cjs"
+  ],
+  "generation": {
+    "modes": ["standard", "advanced"],
+    "usesExistingEngineeringApis": true,
+    "automaticallyRerunsSolvers": false,
+    "stagedBuilderCallsWithUiYield": true,
+    "zipAssemblyWorker": "engineering-output-zip-worker-v138.js",
+    "fallback": "asynchronous main-thread CRC and ZIP builder",
+    "sameFingerprintInMemoryCache": true,
+    "staleRevisionCheck": true,
+    "perArtifactLimitBytes": 25165824,
+    "totalZipLimitBytes": 83886080
+  },
+  "validationStatus": {
+    "newOutputHarness": "PASS - 20 assertions",
+    "staticPatchHarness": "PASS - 11 assertions",
+    "zipWorkerHarness": "PASS",
+    "v137StateCoordinator": "PASS - 26/26",
+    "v137FootprintConceptBinding": "PASS - 1048/1048 in 2.5D fallback harness",
+    "v132FootprintVisualFidelity": "PASS - 43/43 in 2.5D fallback harness",
+    "v132UiEventPath": "PASS - 6/6 in 2.5D fallback harness",
+    "engineeringDepthSystem": "PASS - 32 assertions",
+    "boqBbsDocs": "PASS - 15/15",
+    "nativeGpuAndLiveDeployment": "NOT VERIFIED"
+  },
+  "classification": "engineering output aggregation and packaging enhancement; not a design engine certification or approved-for-construction release"
+}

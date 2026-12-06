@@ -1,5 +1,5 @@
 /* TERRAVEX APEX v137.1.0 service worker · footprint-contained concept geometry and final state reconciliation. */
-const CACHE_NAME = 'terravex-apex-shell-v137-1-footprint-contained-concept-fit';
+const CACHE_NAME = 'terravex-apex-shell-v138-0-engineering-output-command-center';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -32,6 +32,9 @@ const REQUIRED_SHELL = [
   "./design-output-fidelity-v136.css",
   "./design-output-fidelity-v136.js",
   "./footprint-concept-integration-v137.js",
+  "./engineering-output-command-center-v138.js",
+  "./engineering-output-command-center-v138.css",
+  "./engineering-output-zip-worker-v138.js",
   "./footprint-design-studio-v134.css",
   "./advanced-workbench.js",
   "./live3d-interior-room-geometry-v129.js",
