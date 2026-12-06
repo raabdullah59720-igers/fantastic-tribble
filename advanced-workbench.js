@@ -5,13 +5,13 @@
  */
 (function () {
   'use strict';
-  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v85-design-geometry') return;
+  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v85-design-geometry-v144-stable') return;
 
   var state = {
     stage: null, canvas: null, gl: null, ctx2d: null, program: null,
     meshBuffer: null, lineBuffer: null, meshCount: 0, lineCount: 0,
-    model: null, mode: 'glass', floorIndex: 0, activeMesh: null, activeLines: null, sourceActiveMesh: null, sourceActiveLines: null, activeRecord: null, autoRotate: true, running: false,
-    inView: true, entered: false, raf: 0, resizeObserver: null,
+    model: null, mode: 'glass', floorIndex: 0, activeMesh: null, activeLines: null, sourceActiveMesh: null, sourceActiveLines: null, activeRecord: null, autoRotate: false, running: false, renderKey: '',
+    inView: true, entered: false, raf: 0, resizeRaf: 0, resizeObserver: null,
     resizeHandler: null, visibilityHandler: null, intersectionObserver: null,
     yaw: -0.78, pitch: 0.62, zoom: 1, drag: null, lastFrame: 0,
     selection: null, measureArmed: false, measureStartPoint: null, measurement: null, focusTarget: null,
@@ -737,13 +737,25 @@
   function upload(gl,buffer,data) { gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); }
   function bindBuffer(gl,buffer,loc){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(loc.color);gl.vertexAttribPointer(loc.color,4,gl.FLOAT,false,28,12);}
   function resize() {
-    if(!state.canvas||!state.stage)return;
-    var rect=state.stage.getBoundingClientRect(),w=Math.max(320,Math.round(rect.width||state.stage.clientWidth||440)),h=Math.max(250,Math.round(rect.height||state.stage.clientHeight||310));
-    var dpr=Math.min(window.devicePixelRatio||1,1.6),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
-    if(state.canvas.width!==pw||state.canvas.height!==ph){state.canvas.width=pw;state.canvas.height=ph;}
+    if(!state.canvas||!state.stage||!state.stage.isConnected)return false;
+    var rect=state.stage.getBoundingClientRect();
+    // A hidden/transitioning dock must not be forced to an artificial 320x250 canvas.
+    var w=Math.round(rect.width||0),h=Math.round(rect.height||0);
+    if(w<160||h<120)return false;
+    var dpr=Math.min(window.devicePixelRatio||1,1.35),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+    if(state.canvas.width===pw&&state.canvas.height===ph)return false;
+    state.canvas.width=pw;state.canvas.height=ph;
     state.width=pw;state.height=ph;
     if(state.gl)state.gl.viewport(0,0,pw,ph);
-    draw();
+    return true;
+  }
+  function scheduleResize(){
+    if(state.resizeRaf)return;
+    state.resizeRaf=requestAnimationFrame(function(){
+      state.resizeRaf=0;
+      if(!state.canvas||!state.stage||document.hidden)return;
+      if(resize())draw();
+    });
   }
   function cameraMatrix() {
     var m=state.model, radius=m?m.radius:20, target=state.focusTarget|| (m?m.target:[0,0,4]);
@@ -841,7 +853,7 @@
   function draw() { if(state.gl)drawGL();else drawFallback(); }
   function stopLoop(){if(state.raf){cancelAnimationFrame(state.raf);state.raf=0;}state.lastFrame=0;state.running=false;}
   function canAnimate(){return state.autoRotate&&state.entered&&state.inView&&!document.hidden&&!!state.model;}
-  function startLoop(){if(state.running||!canAnimate())return;state.running=true;var frame=function(now){if(!canAnimate()){stopLoop();return;}if(!state.lastFrame||now-state.lastFrame>30){state.lastFrame=now;if(!state.drag)state.yaw+=.0016;draw();}state.raf=requestAnimationFrame(frame);};state.raf=requestAnimationFrame(frame);}
+  function startLoop(){if(state.running||!canAnimate())return;state.running=true;var frame=function(now){if(!canAnimate()){stopLoop();return;}if(!state.lastFrame||now-state.lastFrame>=50){state.lastFrame=now;if(!state.drag)state.yaw+=.0016;draw();}state.raf=requestAnimationFrame(frame);};state.raf=requestAnimationFrame(frame);}
   function bindControls(canvas) {
     if(canvas.dataset.tvxV83Controls==='1')return;canvas.dataset.tvxV83Controls='1';canvas.tabIndex=0;canvas.style.cursor='crosshair';
     canvas.setAttribute('aria-label','Interactive live 3D building model. Click a surface to select, drag to orbit, scroll to zoom, double-click to reset.');
@@ -886,11 +898,11 @@
       if(!state.ctx2d)throw error;
     }
     bindControls(state.canvas);
-    if(!state.resizeObserver&&typeof ResizeObserver!=='undefined'){state.resizeObserver=new ResizeObserver(resize);state.resizeObserver.observe(stage);}
-    if(!state.resizeHandler){state.resizeHandler=resize;window.addEventListener('resize',state.resizeHandler,{passive:true});}
-    if(!state.visibilityHandler){state.visibilityHandler=function(){if(document.hidden)stopLoop();else startLoop();};document.addEventListener('visibilitychange',state.visibilityHandler);}
-    if(!state.intersectionObserver&&typeof IntersectionObserver!=='undefined'){state.intersectionObserver=new IntersectionObserver(function(entries){var entry=entries[entries.length-1];state.inView=!!(entry&&entry.isIntersecting);if(state.inView)startLoop();else stopLoop();},{threshold:.01});state.intersectionObserver.observe(stage);}
-    resize();
+    if(!state.resizeObserver&&typeof ResizeObserver!=='undefined'){state.resizeObserver=new ResizeObserver(scheduleResize);state.resizeObserver.observe(stage);}
+    if(!state.resizeHandler){state.resizeHandler=scheduleResize;window.addEventListener('resize',state.resizeHandler,{passive:true});}
+    if(!state.visibilityHandler){state.visibilityHandler=function(){if(document.hidden)stopLoop();else{scheduleResize();if(state.model)draw();startLoop();}};document.addEventListener('visibilitychange',state.visibilityHandler);}
+    if(!state.intersectionObserver&&typeof IntersectionObserver!=='undefined'){state.intersectionObserver=new IntersectionObserver(function(entries){var entry=entries[entries.length-1];state.inView=!!(entry&&entry.isIntersecting);if(state.inView){scheduleResize();startLoop();}else stopLoop();},{threshold:.01});state.intersectionObserver.observe(stage);}
+    scheduleResize();
   }
   function concatFloatArrays(arrays){var total=0;arrays.forEach(function(a){if(a&&a.length)total+=a.length;});var out=new Float32Array(total),offset=0;arrays.forEach(function(a){if(a&&a.length){out.set(a,offset);offset+=a.length;}});return out;}
   function applyViewBuffers(){
@@ -919,17 +931,27 @@
     return true;
   }
   function buildBuffers() { if(!state.model)return;applyViewBuffers(); }
+  function renderSignature(result,rec){
+    try{return JSON.stringify([result,rec||null],function(key,value){return ['createdAt','updatedAt','renderedAt','lastRenderAt','timestamp'].indexOf(key)>=0?undefined:value;});}
+    catch(_){return [result&&result.geometrySignature,result&&result.modelRevision,result&&result.floors,result&&result.height,result&&result.shape,rec&&rec.id,rec&&rec.name].join('|');}
+  }
   function render(result, rec) {
     if(!result)return false;
     var stage=el('engThreeModelStage');if(!stage)return false;
+    var activeRec=rec||state.activeRecord||window.TERRAVEX_ACTIVE_CATALOG_DESIGN||null;
+    var nextKey=renderSignature(result,activeRec);
     stage.hidden=false;stage.removeAttribute('hidden');
     var oldCanvas=el('engMassCanvas');if(oldCanvas)oldCanvas.hidden=true;
     if(!state.canvas||!state.canvas.isConnected||state.canvas.parentNode!==stage)ensureCanvas(stage);
+    stage.style.display='block';stage.style.visibility='visible';stage.style.opacity='1';
+    // Same input + same selected catalog record: update labels/size only; do not rebuild WebGL buffers.
+    if(state.model&&state.renderKey===nextKey&&state.canvas&&state.canvas.isConnected&&state.canvas.parentNode===stage){
+      state.activeRecord=activeRec;hud(result,activeRec);scheduleResize();startLoop();return true;
+    }
     state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;state.focusTarget=null;
-    state.activeRecord=rec||null;state.model=makeGeometry(result,rec);buildBuffers();resize();hud(result,rec);
+    state.activeRecord=activeRec;state.model=makeGeometry(result,activeRec);state.renderKey=nextKey;buildBuffers();resize();hud(result,activeRec);
     state.renderCount++;state.lastRenderAt=new Date().toISOString();state.error='';
     stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v85-design-geometry';
-    stage.style.display='block';stage.style.visibility='visible';stage.style.opacity='1';
     status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+String(state.model.footprintShape||'rectangle').toUpperCase()+' FOOTPRINT · '+state.model.footprintVertexCount+' VERTICES · '+(state.model.footprintTessellationStatus.indexOf('PASS')===0?'FOOTPRINT MESH PASS':'FOOTPRINT OUTLINE ONLY')+' · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
     draw();startLoop();
     try{window.dispatchEvent(new CustomEvent('tvx:live3d-ready',{detail:{engine:state.engine,floors:state.model.floors,height:state.model.height,roomGeometryAvailable:!!state.model.roomGeometryAvailable,roomGeometryStatus:state.model.roomGeometryStatus,roomFloorCount:(state.model.roomGeometryFloors||[]).length}}));}catch(_){}
@@ -942,7 +964,8 @@
   function setAutoRotate(value){state.autoRotate=!!value;if(state.autoRotate)startLoop();else stopLoop();}
   function reset(){state.yaw=-.78;state.pitch=.62;state.zoom=1;state.focusTarget=null;draw();}
   function pause(){state.entered=false;stopLoop();}
-  function resume(){state.entered=true;draw();startLoop();}
+  function resume(){state.entered=true;scheduleResize();if(state.model)draw();startLoop();}
+  function requestResize(){scheduleResize();return true;}
   function refresh(){
     var studio=window.TERRAVEX_ENGINEERING_STUDIO;
     var result=studio&&studio.getLatest?studio.getLatest():null;
@@ -961,7 +984,7 @@
       stageWidth:rect?Math.round(rect.width):0,stageHeight:rect?Math.round(rect.height):0,
       canvasConnected:!!(canvas&&canvas.isConnected),canvasWidth:canvas&&canvas.width||0,canvasHeight:canvas&&canvas.height||0,
       autoRotate:state.autoRotate,inView:state.inView,error:state.error,
-      renderCount:state.renderCount,lastRenderAt:state.lastRenderAt,
+      renderCount:state.renderCount,lastRenderAt:state.lastRenderAt,renderKeyPresent:!!state.renderKey,resizePending:!!state.resizeRaf,
       floors:state.model&&state.model.floors,height:state.model&&state.model.height,
       footprintShape:state.model&&state.model.footprintShape||null,footprintVertexCount:state.model&&state.model.footprintVertexCount||0,footprintEngineeringStatus:state.model&&state.model.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',structuralAnalysisStatus:state.model&&state.model.footprintEngineeringAnalysis?.structuralAnalysisStatus||'NOT_RUN',
       footprintTessellationStatus:state.model&&state.model.footprintTessellationStatus||'NOT RENDERED',plotTessellationStatus:state.model&&state.model.plotTessellationStatus||'NOT RENDERED',roofTessellationStatus:state.model&&state.model.roofTessellationStatus||'NOT RENDERED',
@@ -973,7 +996,7 @@
     };
   }
 
-  window.TERRAVEX_LIVE_3D_MONITOR={version:'v85-design-geometry-v116-model-output-assurance',render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
+  window.TERRAVEX_LIVE_3D_MONITOR={version:'v85-design-geometry-v144-stable',render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
   window.addEventListener('terravex:design-catalog-selected',function(event){
     try{var detail=event&&event.detail||{},studio=window.TERRAVEX_ENGINEERING_STUDIO,result=studio&&studio.getLatest?studio.getLatest():null;
       if(!result&&studio&&studio.calculate)result=studio.calculate();
@@ -983,7 +1006,7 @@
       }
     }catch(e){state.error=String(e&&e.message||e);status('DESIGN REBUILD ERROR · '+state.error);}
   });
-  window.addEventListener('tvx:live3d-force-resize',function(){try{resize();draw();}catch(e){state.error=String(e&&e.message||e);}});
+  window.addEventListener('tvx:live3d-force-resize',function(){try{scheduleResize();}catch(e){state.error=String(e&&e.message||e);}});
 })();
 
 
@@ -1075,7 +1098,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const AREA={m2:1,ft2:0.09290304,acre:4046.8564224,ha:10000,decimal:40.468564224,km2:1000000};
  const AREA_LABEL={m2:'m²',ft2:'ft²',acre:'ac',ha:'ha',decimal:'decimal',km2:'km²'};
  const FMT=(n,d=2)=>Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d}):'—';
- let latest=null,raf=0,angle=0,lastFrame=0,entered=false,earthEntities=[],calcTimer=0;
+ let latest=null,raf=0,angle=0,lastFrame=0,entered=false,enterRepaintRaf=0,earthEntities=[],calcTimer=0;
  let catalog3d={renderer:null,scene:null,camera:null,group:null,raf:0,drag:null,resizeObserver:null,resizeHandler:null,visibilityObserver:null,visibilityHandler:null,inViewport:true,lastFrameAt:0,modelKey:'',pixelRatio:0,lastRenderMode:null,width:0,height:0,instanceCount:0,buildMs:0,zoom:1,failed:false};let catalog3dRequestVersion=0;let catalogThreeLoadPromise=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function input(id){const e=$(id);return e?e.value:'';}
@@ -1675,10 +1698,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function dxfSafeText(s){return String(s||'').normalize('NFKD').replace(/[^\x20-\x7E]/g,' ').replace(/[\r\n]+/g,' ').replace(/[^A-Za-z0-9 _.,()/%:+-]/g,'').slice(0,150);}
  function dxfPolyline2d(points,layer,closed=true){let out='0\nPOLYLINE\n8\n'+layer+'\n66\n1\n70\n'+(closed?1:0)+'\n10\n0\n20\n0\n30\n0\n';for(const pt of points)out+='0\nVERTEX\n8\n'+layer+'\n10\n'+pstr(pt[0])+'\n20\n'+pstr(pt[1])+'\n30\n0\n70\n0\n';return out+'0\nSEQEND\n8\n'+layer+'\n';}
  function dxfLine2d(a,b,layer){return '0\nLINE\n8\n'+layer+'\n10\n'+pstr(a[0])+'\n20\n'+pstr(a[1])+'\n30\n0\n11\n'+pstr(b[0])+'\n21\n'+pstr(b[1])+'\n31\n0\n';}
- function dxfText2d(text,x,y,height,layer='TEXT'){const raw=window.TERRAVEX_ARCHITECTURE_FORM?.getTypography?.()?.id||'STANDARD_TXT',st=['TECH_SIMPLEX','ARCH_ROMAN','STANDARD_TXT','MONO_TECH'].includes(raw)?raw:'STANDARD_TXT';return '0\nTEXT\n8\n'+layer+'\n7\n'+st+'\n10\n'+pstr(x)+'\n20\n'+pstr(y)+'\n30\n0\n40\n'+pstr(height)+'\n1\n'+dxfSafeText(text)+'\n';}
- function dxfText3d(text,x,y,z,height,layer='DIMENSIONS'){const raw=window.TERRAVEX_ARCHITECTURE_FORM?.getTypography?.()?.id||'STANDARD_TXT',st=['TECH_SIMPLEX','ARCH_ROMAN','STANDARD_TXT','MONO_TECH'].includes(raw)?raw:'STANDARD_TXT';return '0\nTEXT\n8\n'+layer+'\n7\n'+st+'\n10\n'+pstr(x)+'\n20\n'+pstr(y)+'\n30\n'+pstr(z)+'\n40\n'+pstr(height)+'\n1\n'+dxfSafeText(text)+'\n';}
+ function dxfAnnotationScale(){const span=Math.max(Number(latest?.a)||0,Number(latest?.b)||0,Number(latest?.plotWidth)||0,Number(latest?.plotDepth)||0,20);return Math.max(.16,Math.min(.26,span*.0045));}
+ function dxfResolvedTextHeight(requested){const base=dxfAnnotationScale(),h=Number(requested)||.7;if(h>=1.15)return base*1.34;if(h>=.8)return base;if(h>=.65)return base*.80;return base*.68;}
+ function dxfText2d(text,x,y,height,layer='TEXT',centered=false){const h=dxfResolvedTextHeight(height),align=centered?'72\n1\n73\n2\n11\n'+pstr(x)+'\n21\n'+pstr(y)+'\n31\n0\n':'';return '0\nTEXT\n8\n'+layer+'\n7\nSTANDARD_TXT\n10\n'+pstr(x)+'\n20\n'+pstr(y)+'\n30\n0\n40\n'+pstr(h)+'\n41\n0.90\n'+align+'1\n'+dxfSafeText(text)+'\n';}
+ function dxfText3d(text,x,y,z,height,layer='DIMENSIONS'){const h=dxfResolvedTextHeight(height);return '0\nTEXT\n8\n'+layer+'\n7\nSTANDARD_TXT\n10\n'+pstr(x)+'\n20\n'+pstr(y)+'\n30\n'+pstr(z)+'\n40\n'+pstr(h)+'\n41\n0.90\n1\n'+dxfSafeText(text)+'\n';}
+ function dxfWrapLabel(text,maxChars){const words=dxfSafeText(text).split(/\s+/).filter(Boolean),lines=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(next.length>maxChars&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);return lines;}
+ function dxfCenteredLabel(text,x,y,requestedHeight,layer,maxChars=22){const h=dxfResolvedTextHeight(requestedHeight),lines=dxfWrapLabel(text,maxChars),gap=h*1.42,firstY=y+((lines.length-1)*gap*.5);return lines.map((line,i)=>dxfText2d(line,x,firstY-i*gap,requestedHeight,layer,true)).join('');}
  function dxfR12Header(minX,minY,maxX,maxY,minZ=0,maxZ=0,is3d=false){const cx=(minX+maxX)/2,cy=(minY+maxY)/2,cz=(minZ+maxZ)/2,spanXY=Math.max(maxX-minX,maxY-minY,1),viewH=Math.max(1,Math.max(spanXY,is3d?(maxZ-minZ)*1.45:0)*1.38),dir=is3d?[0.577350,-0.577350,0.577350]:[0,0,1];window.__tvxDxfViewport={cx,cy,cz,h:viewH,dir,is3d};const st='STANDARD_TXT';return '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n6\n9\n$MEASUREMENT\n70\n1\n9\n$INSBASE\n10\n0\n20\n0\n30\n0\n9\n$EXTMIN\n10\n'+pstr(minX)+'\n20\n'+pstr(minY)+'\n30\n'+pstr(minZ)+'\n9\n$EXTMAX\n10\n'+pstr(maxX)+'\n20\n'+pstr(maxY)+'\n30\n'+pstr(maxZ)+'\n9\n$LUNITS\n70\n2\n9\n$LUPREC\n70\n4\n9\n$TEXTSTYLE\n7\n'+st+'\n9\n$CLAYER\n8\n0\n9\n$CELTYPE\n6\nCONTINUOUS\n0\nENDSEC\n';}
- function dxfR12LayerTable(layers){const v=window.__tvxDxfViewport||{cx:0,cy:0,cz:0,h:100,dir:[0,0,1]};let out='0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nVPORT\n70\n1\n0\nVPORT\n2\n*Active\n70\n0\n10\n0\n20\n0\n11\n1\n21\n1\n12\n'+pstr(v.cx)+'\n22\n'+pstr(v.cy)+'\n13\n0\n23\n0\n14\n0.5\n24\n0.5\n15\n0.5\n25\n0.5\n16\n'+pstr(v.dir[0])+'\n26\n'+pstr(v.dir[1])+'\n36\n'+pstr(v.dir[2])+'\n17\n'+pstr(v.cx)+'\n27\n'+pstr(v.cy)+'\n37\n'+pstr(v.cz)+'\n40\n'+pstr(v.h)+'\n41\n1.33\n42\n50\n43\n0\n44\n0\n50\n0\n51\n0\n71\n0\n72\n1000\n73\n1\n74\n3\n75\n0\n76\n0\n77\n0\n78\n0\n0\nENDTAB\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n'+layers.length+'\n';for(const [name,color] of layers)out+='0\nLAYER\n2\n'+name+'\n70\n0\n62\n'+color+'\n6\nCONTINUOUS\n';out+='0\nENDTAB\n0\nTABLE\n2\nSTYLE\n70\n4\n';const styles=[['TECH_SIMPLEX','simplex.shx'],['ARCH_ROMAN','romans.shx'],['STANDARD_TXT','txt.shx'],['MONO_TECH','txt.shx']];for(const [name,font] of styles)out+='0\nSTYLE\n2\n'+name+'\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n2.5\n3\n'+font+'\n4\n\n';out+='0\nENDTAB\n0\nENDSEC\n';return out;}
+ function dxfR12LayerTable(layers){const v=window.__tvxDxfViewport||{cx:0,cy:0,cz:0,h:100,dir:[0,0,1]};let out='0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nVPORT\n70\n1\n0\nVPORT\n2\n*Active\n70\n0\n10\n0\n20\n0\n11\n1\n21\n1\n12\n'+pstr(v.cx)+'\n22\n'+pstr(v.cy)+'\n13\n0\n23\n0\n14\n0.5\n24\n0.5\n15\n0.5\n25\n0.5\n16\n'+pstr(v.dir[0])+'\n26\n'+pstr(v.dir[1])+'\n36\n'+pstr(v.dir[2])+'\n17\n'+pstr(v.cx)+'\n27\n'+pstr(v.cy)+'\n37\n'+pstr(v.cz)+'\n40\n'+pstr(v.h)+'\n41\n1.33\n42\n50\n43\n0\n44\n0\n50\n0\n51\n0\n71\n0\n72\n1000\n73\n1\n74\n3\n75\n0\n76\n0\n77\n0\n78\n0\n0\nENDTAB\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n'+layers.length+'\n';for(const [name,color] of layers)out+='0\nLAYER\n2\n'+name+'\n70\n0\n62\n'+color+'\n6\nCONTINUOUS\n';out+='0\nENDTAB\n';const styles=[['STANDARD_TXT','txt.shx']];out+='0\nTABLE\n2\nSTYLE\n70\n'+styles.length+'\n';for(const [name,font] of styles)out+='0\nSTYLE\n2\n'+name+'\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n2.5\n3\n'+font+'\n4\n\n';out+='0\nENDTAB\n0\nENDSEC\n';return out;}
  function dxfR12Blocks(){return '0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n8\n0\n2\n$Model_Space\n70\n0\n10\n0\n20\n0\n30\n0\n3\n$Model_Space\n1\n\n0\nENDBLK\n8\n0\n0\nBLOCK\n8\n0\n2\n$Paper_Space\n70\n0\n10\n0\n20\n0\n30\n0\n3\n$Paper_Space\n1\n\n0\nENDBLK\n8\n0\n0\nENDSEC\n';}
  function buildCatalogPlanEntities(r,L){const rec=activeCatalogDesign();if(!rec)return '';const model=catalogPlanFeatures(L),name=dxfSafeText(rec.name);let out=dxfText2d('APPLIED CATALOG DESIGN: '+name,L.minX,L.maxY+2,.95,'NOTES');for(const f of model.features){if(f.type==='column'){const h=.28;out+=dxfLine2d([f.x-h,f.y-h],[f.x+h,f.y+h],'CATALOG_GRID')+dxfLine2d([f.x-h,f.y+h],[f.x+h,f.y-h],'CATALOG_GRID');}else if(f.type==='window'){out+=dxfLine2d(f.a,f.b,'CATALOG_OPENINGS');if(['sliding','double-glazed','acoustic-insulated'].includes(f.style)){const m=[(f.a[0]+f.b[0])/2,(f.a[1]+f.b[1])/2];out+=dxfLine2d(m,[m[0]+f.outward[0]*.18,m[1]+f.outward[1]*.18],'CATALOG_OPENINGS');}if(f.style==='louvered'){for(let q=1;q<=4;q++){const off=q*.10,la=[f.a[0]-f.outward[0]*off,f.a[1]-f.outward[1]*off],lb=[f.b[0]-f.outward[0]*off,f.b[1]-f.outward[1]*off];if(catalogPlanSegmentInside(L.footprintPoints,la,lb))out+=dxfLine2d(la,lb,'CATALOG_OPENINGS');}}if(f.style==='bay'||f.style==='bow'){const mx=(f.a[0]+f.b[0])/2,off=f.style==='bay'?.24:.36,apex=[mx-f.outward[0]*off,(f.a[1]+f.b[1])/2-f.outward[1]*off];if(catalogPlanSegmentInside(L.footprintPoints,f.a,apex)&&catalogPlanSegmentInside(L.footprintPoints,apex,f.b))out+=dxfPolyline2d([f.a,apex,f.b],'CATALOG_OPENINGS',false);}}else if(f.type==='stair'){for(const path of (f.paths||[]))if(path.length>1)out+=dxfPolyline2d(path,'CATALOG_STAIR',false);for(const c of (f.circles||[])){const pts=[];for(let i=0;i<32;i++){const a=Math.PI*2*i/32;pts.push([c.x+Math.cos(a)*c.r,c.y+Math.sin(a)*c.r]);}out+=dxfPolyline2d(pts,'CATALOG_STAIR',true);}}else if(f.type==='stair-support'){out+=dxfLine2d([f.x,f.y+f.h],[f.x+f.w,f.y],'CATALOG_STAIR_SUPPORT')+dxfLine2d([f.x,f.y+f.h*.82],[f.x+f.w,f.y+f.h*.18],'CATALOG_STAIR_SUPPORT');}else if(f.type==='roof'){out+=dxfPolyline2d([[f.x,f.y],[f.x+f.w,f.y],[f.x+f.w,f.y+f.h],[f.x,f.y+f.h]],'CATALOG_ROOF');for(let i=1;i<5;i++){const x=f.x+f.w*i/5;out+=dxfLine2d([x,f.y],[x,f.y+f.h],'CATALOG_ROOF');}}else if(f.type==='foundation'){out+=dxfPolyline2d([[f.x,f.y],[f.x+f.w,f.y],[f.x+f.w,f.y+f.h],[f.x,f.y+f.h]],'CATALOG_FOUNDATION');}else if(f.type==='boundary'){out+=dxfPolyline2d(f.points||[],f.boundaryKind==='roof'?'CATALOG_ROOF':'CATALOG_FOUNDATION',true);}else if(f.type==='retaining'){out+=dxfLine2d(f.a,f.b,'CATALOG_RETAINING');}else if(f.type==='balcony'){out+=dxfLine2d(f.a,f.b,'CATALOG_BALCONY');}else if(f.type==='door'){out+=dxfText2d('ENTRY',f.x,f.y,.7,'CATALOG_DOOR');}else if(f.type==='interior'){out+=dxfLine2d([f.x1,f.y1],[f.x2,f.y2],'CATALOG_INTERIOR')+dxfLine2d([f.x3,f.y3],[f.x4,f.y4],'CATALOG_INTERIOR');}else if(['core','site','systems'].includes(f.type)){const layer=f.type==='core'?'CATALOG_CORE':f.type==='site'?'CATALOG_SITE':'CATALOG_SYSTEMS';out+=dxfPolyline2d([[f.x,f.y],[f.x+f.w,f.y],[f.x+f.w,f.y+f.h],[f.x,f.y+f.h]],layer);}}
   if(model.omitted?.length)model.omitted.forEach((msg,i)=>{out+=dxfText2d('FIT WARNING: '+msg,L.minX,L.minY-8-i*.8,.58,'NOTES');});out+=dxfText2d('CATALOG OVERLAY IS A VISUAL COORDINATION SCHEMATIC; NO STRUCTURAL MEMBER DESIGN OR CODE CHECK IS IMPLIED',L.minX,L.minY-8-(model.omitted?.length||0)*.8,.7,'NOTES');return out;}
@@ -1712,12 +1739,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function buildPlanDxf(r){
   const unified=getUnifiedProjectModel(r);if(!unified.valid)throw new Error('Unified project geometry is invalid: '+unified.errors.join(' '));const L=unified.layout,designMeasures=activeCatalogDesign()?catalogMeasurementSchedule(activeCatalogDesign(),r).designRows.slice(0,18):[],layers=[['0',7],['ASSUMED_SITE',8],['FOOTPRINT',4],['CONCEPT_PROXY',8],['ZONE_A',3],['ZONE_B',5],['CORE',6],['CIRCULATION',4],['DIMENSIONS',7],['TEXT',7],['NOTES',1],['CATALOG_GRID',1],['CATALOG_OPENINGS',5],['CATALOG_STAIR',2],['CATALOG_STAIR_SUPPORT',6],['CATALOG_ROOF',3],['CATALOG_FOUNDATION',6],['CATALOG_BALCONY',4],['CATALOG_DOOR',2],['CATALOG_INTERIOR',5],['CATALOG_SITE',3],['CATALOG_CORE',6],['CATALOG_SYSTEMS',1],['CATALOG_RETAINING',6],['VOID',8],['GREEN',3],['GRID',8],['CORE_ZONE',6],['CORRIDOR_ZONE',4],['PAVILION',5]],minX=L.minX-12,minY=L.minY-13,maxX=L.maxX+14,maxY=L.maxY+Math.max(18,18+designMeasures.length*1.15+L.zones.length*.8);let out=dxfR12Header(minX,minY,maxX,maxY)+dxfR12LayerTable(layers)+dxfR12Blocks()+'0\nSECTION\n2\nENTITIES\n';
   if(L.plotGeometrySpecified)out+=dxfPolyline2d(L.siteBoundaryPoints,'ASSUMED_SITE');out+=dxfPolyline2d(L.footprintPoints,L.plotGeometrySpecified?'FOOTPRINT':'CONCEPT_PROXY');
-  L.zones.forEach((z,i)=>{const layer=z.role==='CORE'?'CORE':z.role==='PAVILION'?'PAVILION':i===0?'ZONE_A':'ZONE_B';out+=dxfPolyline2d(z.points,layer)+dxfText2d(z.label+' · '+(L.plotGeometrySpecified?FMT(z.area,1)+' m2':'PROXY ONLY · AREA NOT ASSESSED'),z.centroid[0],z.centroid[1],Math.max(.55,Math.min(1.0,L.w*.014)),'TEXT');});
-  (L.corridorPolygons||[]).forEach(z=>out+=dxfPolyline2d(z.points,'CORRIDOR_ZONE')+dxfText2d(z.label,z.centroid[0],z.centroid[1],Math.max(.5,Math.min(.9,L.w*.012)),'TEXT'));
-  (L.greenPolygons||[]).forEach(z=>out+=dxfPolyline2d(z.points,'GREEN')+dxfText2d(z.label,z.centroid[0],z.centroid[1],Math.max(.5,Math.min(.9,L.w*.012)),'TEXT'));
-  (L.voids||[]).forEach(z=>out+=dxfPolyline2d(z.points,'VOID')+dxfText2d(z.label,z.centroid[0],z.centroid[1],Math.max(.5,Math.min(.9,L.w*.012)),'VOID'));
+  L.zones.forEach((z,i)=>{const layer=z.role==='CORE'?'CORE':z.role==='PAVILION'?'PAVILION':i===0?'ZONE_A':'ZONE_B';const label=z.label+' '+(L.plotGeometrySpecified?FMT(z.area,1)+' m2':'PROXY ONLY AREA NOT ASSESSED');out+=dxfPolyline2d(z.points,layer)+dxfCenteredLabel(label,z.centroid[0],z.centroid[1],Math.max(.55,Math.min(1.0,L.w*.014)),'TEXT',22);});
+  (L.corridorPolygons||[]).forEach(z=>out+=dxfPolyline2d(z.points,'CORRIDOR_ZONE')+dxfCenteredLabel(z.label,z.centroid[0],z.centroid[1],Math.max(.5,Math.min(.9,L.w*.012)),'TEXT',18));
+  (L.greenPolygons||[]).forEach(z=>out+=dxfPolyline2d(z.points,'GREEN')+dxfCenteredLabel(z.label,z.centroid[0],z.centroid[1],Math.max(.5,Math.min(.9,L.w*.012)),'TEXT',18));
+  (L.voids||[]).forEach(z=>out+=dxfPolyline2d(z.points,'VOID')+dxfCenteredLabel(z.label,z.centroid[0],z.centroid[1],Math.max(.5,Math.min(.9,L.w*.012)),'VOID',18));
   (L.voidOpenings||[]).forEach(z=>out+=dxfPolyline2d(z.points,'VOID'));
-  (L.corePolygons||[]).forEach(z=>out+=dxfPolyline2d(z.points,'CORE_ZONE')+dxfText2d(z.label,z.centroid[0],z.centroid[1],Math.max(.5,Math.min(.9,L.w*.012)),'CORE_ZONE'));
+  (L.corePolygons||[]).forEach(z=>out+=dxfPolyline2d(z.points,'CORE_ZONE')+dxfCenteredLabel(z.label,z.centroid[0],z.centroid[1],Math.max(.5,Math.min(.9,L.w*.012)),'CORE_ZONE',18));
   (L.gridLines||[]).forEach(pair=>out+=dxfLine2d(pair[0],pair[1],'GRID'));
   for(const pair of L.corridors)out+=dxfLine2d(pair[0],pair[1],'CIRCULATION');
   const dimY=L.minY-4,dimX=L.minX-4,footDimY=L.fMinY-2,footDimX=L.fMinX-2,plotBasis=String(r.autoAssumptions?.source||'').startsWith('USER-ENTERED')?'USER INPUT':'AUTO-ASSUMED';
@@ -1855,7 +1882,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function plotMassingOnEarth(r,lat,lon){const mod=window.TERRAVEX_EARTH_COMMAND,C=mod?.getCesium?.(),v=mod?.getViewer?.();if(!C||!v||!v.entities)throw new Error('The existing Cesium 3D Earth viewer is not ready. Open Live 3D Earth once, then retry.');if(Math.max(r.a||0,r.b||0)>20000)throw new Error('The shared-globe parcel overlay is limited to local concept plots up to 20 km across; use a surveyed GIS polygon for regional projects.');clearEarthMassing();const cosLat=Math.max(.15,Math.cos(lat*Math.PI/180)),toGeo=pt=>[lon+(pt[0]/(111320*cosLat)),lat+(pt[1]/110540)];const unified=getUnifiedProjectModel(r);if(!unified.valid)throw new Error('Unified project geometry is invalid.');const plot=unified.geometry.siteBoundary.map(toGeo),foot=unified.geometry.buildingFootprint.map(toGeo);const closed=pts=>pts.concat([pts[0]]);const entityStyle=C.Color?.fromCssColorString?C.Color.fromCssColorString('#55d8f4'):C.Color.CYAN;if(r.plotGeometrySpecified!==false){const siteLine=closed(plot).flatMap(pt=>pt);const sitePositions=C.Cartesian3.fromDegreesArray(siteLine);const siteEntity=v.entities.add({name:'TERRAVEX concept parcel boundary (schematic)',polyline:{positions:sitePositions,width:2,material:entityStyle.withAlpha(.85),clampToGround:true}});earthEntities.push(siteEntity);}const footprintPositions=C.Cartesian3.fromDegreesArray(foot.flatMap(pt=>pt));const groundHeight=v.scene?.globe?.getHeight?.(C.Cartographic.fromDegrees(lon,lat))||0;const building=v.entities.add({name:r.plotGeometrySpecified===false?'TERRAVEX neutral concept proxy massing · no plot boundary':'TERRAVEX conceptual building massing — NOT FOR CONSTRUCTION',polygon:{hierarchy:footprintPositions,height:groundHeight,extrudedHeight:groundHeight+r.height,material:entityStyle.withAlpha(.28),outline:true,outlineColor:entityStyle.withAlpha(.95)}});earthEntities.push(building);if(r.floors<=100){for(let k=1;k<r.floors;k++){const z=groundHeight+k*r.floorHeight,level=closed(foot).map(pt=>C.Cartesian3.fromDegrees(pt[0],pt[1],z));const levelEntity=v.entities.add({name:'Concept floor level '+(k+1)+' (visual only)',polyline:{positions:level,width:1,material:entityStyle.withAlpha(.40)}});earthEntities.push(levelEntity);}}const siteDiagonal=Math.hypot(r.a||0,r.b||0);const cameraHeight=Math.min(100000,Math.max(1800,siteDiagonal*2.2+r.height*2.5));v.camera.flyTo({destination:C.Cartesian3.fromDegrees(lon,lat,cameraHeight),duration:1.6});v.scene?.requestRender?.();return earthEntities.length;}
  async function openSiteInEarth(){const r=calculate();if(!r)return;const lat=Number(input('engLatitude')),lon=Number(input('engLongitude'));if(input('engLatitude')===''||input('engLongitude')===''||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){const m=$('engInputMessage');if(m)m.textContent='Enter valid site latitude and longitude first. Coordinates must come from a survey or a user-authorized source; the app does not verify plot boundaries.';return;}document.querySelector('.nav button[data-page=\"earthcommand\"]')?.click();const m=$('engInputMessage');if(m)m.textContent='Opening the shared 3D Earth and preparing the conceptual building overlay…';for(let attempt=0;attempt<32;attempt++){const mod=window.TERRAVEX_EARTH_COMMAND,C=mod?.getCesium?.(),v=mod?.getViewer?.();if(C&&v&&v.entities){try{const n=plotMassingOnEarth(r,lat,lon);if(m)m.textContent='Concept massing plotted on the existing Cesium 3D Earth ('+n+' visual entities). Plot geometry is schematic and coordinates are user-supplied; it is not a surveyed or structural design.';return;}catch(e){if(m)m.textContent=e.message;return;}}await new Promise(resolve=>setTimeout(resolve,250));}if(m)m.textContent='The shared 3D Earth did not become ready. Check the Cesium script/network status, open Live 3D Earth once, then retry.';}
 
- function enter(){entered=true;updateShapeInputs();window.TERRAVEX_LIVE_3D_MONITOR?.resume?.();if(!latest)calculate();const repaint=()=>{if(!entered)return;if(latest){renderInteractiveCatalog3D(latest);drawFloorPlan(latest);renderReport(latest);window.dispatchEvent(new Event('tvx:live3d-force-resize'));}};requestAnimationFrame(()=>requestAnimationFrame(repaint));}
+ function enter(){const wasEntered=entered;entered=true;updateShapeInputs();window.TERRAVEX_LIVE_3D_MONITOR?.resume?.();if(!latest)calculate();if(enterRepaintRaf)cancelAnimationFrame(enterRepaintRaf);enterRepaintRaf=requestAnimationFrame(()=>{enterRepaintRaf=0;if(!entered)return;if(!wasEntered&&latest){drawFloorPlan(latest);renderReport(latest);}window.TERRAVEX_LIVE_3D_MONITOR?.requestResize?.();});}
  function leave(){entered=false;window.TERRAVEX_LIVE_3D_MONITOR?.pause?.();if(raf){cancelAnimationFrame(raf);raf=0;}stopCatalogThreeAutoRotate();}
  function queueCalculation(){if(calcTimer)clearTimeout(calcTimer);set('engLiveState','CALCULATING FROM INPUTS');badge('engFeasibilityBadge','UPDATING SCENARIO','sim');calcTimer=setTimeout(()=>{calcTimer=0;calculate()},180);}
  function updateLayoutDescription(){const host=$('engLayoutDescription');if(!host)return;const requested=input('engLayoutStyle')||'auto',use=input('engUse')||'residential',effective=resolveLayoutStyle(requested,use),meta=LAYOUT_STYLE_META[effective]||LAYOUT_STYLE_META['central-core'];host.textContent=(requested==='auto'?'AUTO SELECTED · ':'SELECTED · ')+meta.label+'. '+meta.description+' Schematic zones only; room fit, egress, structure and MEP are not calculated.';}
@@ -5405,7 +5432,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // Preserve 03C in its original Section 03 column.
   if(rebarCard && originalColumn && rebarCard.parentElement!==originalColumn)originalColumn.appendChild(rebarCard);
   const kpiSlot=$('tvxProjectKpiDockSlot');if(kpiSlot){kpiSlot.replaceChildren();kpiSlot.hidden=true;}
-  const refreshPreview=()=>{try{window.dispatchEvent(new Event('resize'));window.TERRAVEX_ENGINEERING_STUDIO?.enter?.();}catch(_){}};
+  const refreshPreview=()=>{try{const monitor=window.TERRAVEX_LIVE_3D_MONITOR;if(monitor){monitor.resume?.();monitor.requestResize?.();}else window.dispatchEvent(new Event('tvx:live3d-force-resize'));}catch(_){}};
   requestAnimationFrame(()=>requestAnimationFrame(refreshPreview));
   if(!document.documentElement.dataset.tvxSidePreviewNavBound){
     document.documentElement.dataset.tvxSidePreviewNavBound='1';
