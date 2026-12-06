@@ -1,0 +1,22 @@
+Runtime files (apply to repository root)
+- index.html — v137.1 release identity and integration script order; preserves v134/v135/v136 references.
+- sw.js — new cache identity and required-shell entry for the v137 coordinator.
+- advanced-workbench.js — latest footprint-conforming concept profile + safe 2D plan overlay / DXF boundary logic.
+- footprint-concept-integration-v137.js — added final selection-state coordinator.
+
+QA files (not deployed to the website)
+- QA/test-v137-footprint-concept-binding.cjs
+- QA/test-v137-state-coordinator.cjs
+- QA/test-v132-footprint-visual-fidelity.cjs
+- QA/test-v132-ui-event-path.cjs
+- QA/qa-footprint-engineering-v133.cjs
+
+Documentation
+- README-v137.1-BN.md
+- INSTALL-UPGRADE-v137.1-BN.md
+- QA-REPORT-v137.1-BN.md
+- DEVILS-ADVOCATE-REPORT-v137.1-BN.md
+- ROLLBACK-v137.1-BN.md
+- PATCH-MANIFEST-v137.1.json
+- FILE-MANIFEST-v137.1.txt
+- SHA256SUMS-v137.1.txt

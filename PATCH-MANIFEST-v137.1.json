@@ -1,0 +1,25 @@
+{
+  "package": "TERRAVEX-FOOTPRINT-CONCEPT-OVERLAY-SYNC-UPGRADE-v137.1",
+  "release": "v137.1.0",
+  "type": "overlay-upgrade-only",
+  "sourceBaseline": "fantastic-tribble-main (20).zip",
+  "requiresInstalledUpgrades": ["v134", "v135", "v136"],
+  "runtimeReplace": ["index.html", "sw.js", "advanced-workbench.js"],
+  "runtimeAdd": ["footprint-concept-integration-v137.js"],
+  "preserveExistingFiles": true,
+  "scope": [
+    "footprint selection state synchronization",
+    "building concept to current footprint geometry binding",
+    "concave-footprint-safe 2D plan placement",
+    "polygon-boundary roof/foundation plan and DXF output",
+    "selection mismatch fail-closed HOLD status"
+  ],
+  "doesNotCertify": [
+    "native GPU pixel rendering",
+    "live deployment",
+    "structural adequacy or FEM",
+    "geotechnical design",
+    "MEP/fire code compliance",
+    "construction approval"
+  ]
+}
