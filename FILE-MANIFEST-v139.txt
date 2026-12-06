@@ -1,0 +1,12 @@
+DEVILS-ADVOCATE-v139-BN.md
+INSTALL-UPGRADE-v139-BN.md
+PATCH/advanced-workbench.js
+PATCH/building-floor-coordination-v111.js
+PATCH/footprint-design-studio-v134.js
+PATCH/footprint-geometry-library-v128.js
+PATCH/index.html
+PATCH/sw.js
+PATCH-MANIFEST-v139.json
+QA/test-v139.cjs
+QA-REPORT-v139-BN.md
+README-v139-BN.md

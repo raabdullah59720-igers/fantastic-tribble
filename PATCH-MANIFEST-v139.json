@@ -1,0 +1,20 @@
+{
+  "release": "TERRAVEX APEX v139",
+  "baseline": "fantastic-tribble-main (21).zip",
+  "type": "upgrade-only patch",
+  "patch_file_count": 6,
+  "total_package_files": 14,
+  "shape_choices": "42 actual geometries + None (43 selector choices)",
+  "validated": [
+    "42/42 geometry tests",
+    "primary DXF header/VPORT function execution",
+    "modified JavaScript syntax",
+    "2,092 HTML IDs with no duplicates",
+    "ZIP integrity"
+  ],
+  "not_validated": [
+    "native AutoCAD/Autodesk desktop launch",
+    "live GitHub Pages deployment",
+    "user-specific project design review"
+  ]
+}
