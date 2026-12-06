@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v145.0.0 service worker · one-click field delivery / master CAD. */
-const CACHE_NAME = 'terravex-apex-shell-v145-0-engineering-panel-reliability-pwa-audit';
+/* TERRAVEX APEX v147.0.0 service worker · one-click field delivery / master CAD. */
+const CACHE_NAME = 'terravex-apex-shell-v147-0-engineering-live-output-centre';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",

@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v85-design-geometry-v144-stable') return;
+  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v146-safe-inset-footprint') return;
 
   var state = {
     stage: null, canvas: null, gl: null, ctx2d: null, program: null,
@@ -21,6 +21,144 @@
   function el(id) { return document.getElementById(id); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function finite(v, fallback) { v = Number(v); return Number.isFinite(v) ? v : fallback; }
+
+  /* v146: one validated inward-offset footprint builder shared by live 3D, 2D plan,
+     catalogue 3D and export geometry. Invalid/collapsed offsets fail closed. */
+  function buildFootprintGeometry(rawPoints, requestedCoverage) {
+    var api=window.TERRAVEX_FOOTPRINT_RENDER_GEOMETRY_V130;
+    if(!api||typeof api.triangulate!=='function')throw new Error('Footprint geometry validation is unavailable: v130 tessellator is not loaded.');
+    if(!Array.isArray(rawPoints)||rawPoints.length<3)throw new Error('Footprint geometry requires at least three source vertices.');
+    var input=rawPoints.map(function(p,i){
+      if(!Array.isArray(p)||p.length<2||!Number.isFinite(Number(p[0]))||!Number.isFinite(Number(p[1])))throw new Error('Footprint contains a missing or non-finite coordinate at vertex '+(i+1)+'.');
+      return [Number(p[0]),Number(p[1])];
+    });
+    var clean=[];
+    input.forEach(function(p){if(!clean.length||Math.hypot(p[0]-clean[clean.length-1][0],p[1]-clean[clean.length-1][1])>1e-9)clean.push(p);});
+    if(clean.length>3&&Math.hypot(clean[0][0]-clean[clean.length-1][0],clean[0][1]-clean[clean.length-1][1])<=1e-9)clean.pop();
+    if(clean.length<3)throw new Error('Footprint collapsed after duplicate-vertex cleanup.');
+    var originalTess=api.triangulate(clean);
+    if(!originalTess.ok)throw new Error('Footprint boundary rejected: '+originalTess.reason);
+    var site=originalTess.vertices.map(function(p){return p.slice();});
+    var xs=site.map(function(p){return p[0];}),ys=site.map(function(p){return p[1];});
+    var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+    var centreX=(minX+maxX)/2,centreY=(minY+maxY)/2,span=Math.max(maxX-minX,maxY-minY,1);
+    site=site.map(function(p){return [p[0]-centreX,p[1]-centreY];});
+    var coverage=clamp(finite(requestedCoverage,55),1,100),originalArea=originalTess.area,targetArea=originalArea*coverage/100;
+    var cross2=function(a,b){return a[0]*b[1]-a[1]*b[0];};
+    var sub2=function(a,b){return [a[0]-b[0],a[1]-b[1]];};
+    var dot2=function(a,b){return a[0]*b[0]+a[1]*b[1];};
+    var area2=function(poly){var z=0;for(var i=0;i<poly.length;i++){var a=poly[i],b=poly[(i+1)%poly.length];z+=a[0]*b[1]-b[0]*a[1];}return z/2;};
+    var coordTol=span*1e-9,crossTol=span*span*1e-10;
+    function pointInPoly(pt,poly){
+      var inside=false;
+      for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+        var a=poly[j],b=poly[i],ab=sub2(b,a),ap=sub2(pt,a),cr=cross2(ab,ap);
+        if(Math.abs(cr)<=crossTol&&pt[0]>=Math.min(a[0],b[0])-coordTol&&pt[0]<=Math.max(a[0],b[0])+coordTol&&pt[1]>=Math.min(a[1],b[1])-coordTol&&pt[1]<=Math.max(a[1],b[1])+coordTol)return true;
+        if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/((b[1]-a[1])||1e-30)+a[0]))inside=!inside;
+      }
+      return inside;
+    }
+    function segmentInside(a,b,poly){
+      if(!pointInPoly(a,poly)||!pointInPoly(b,poly))return false;
+      var r=sub2(b,a),rr=dot2(r,r);if(rr<=coordTol*coordTol)return true;
+      var ts=[0,1];
+      for(var i=0;i<poly.length;i++){
+        var c=poly[i],d=poly[(i+1)%poly.length],edge=sub2(d,c),q=sub2(c,a),den=cross2(r,edge);
+        if(Math.abs(den)<=crossTol){
+          if(Math.abs(cross2(q,r))<=crossTol){var t0=dot2(sub2(c,a),r)/rr,t1=dot2(sub2(d,a),r)/rr;if(t0>=-coordTol&&t0<=1+coordTol)ts.push(clamp(t0,0,1));if(t1>=-coordTol&&t1<=1+coordTol)ts.push(clamp(t1,0,1));}
+          continue;
+        }
+        var t=cross2(q,edge)/den,u=cross2(q,r)/den;
+        if(t>=-coordTol&&t<=1+coordTol&&u>=-coordTol&&u<=1+coordTol)ts.push(clamp(t,0,1));
+      }
+      ts.sort(function(a,b){return a-b;});
+      for(var k=0;k<ts.length-1;k++)if(ts[k+1]-ts[k]>coordTol){var mid=(ts[k]+ts[k+1])/2;if(!pointInPoly([a[0]+r[0]*mid,a[1]+r[1]*mid],poly))return false;}
+      return true;
+    }
+    function insetAt(distance){
+      if(distance<=coordTol)return {points:site.map(function(p){return p.slice();}),area:originalArea};
+      var out=[],n=site.length;
+      for(var i=0;i<n;i++){
+        var prev=site[(i+n-1)%n],cur=site[i],next=site[(i+1)%n],e0=sub2(cur,prev),e1=sub2(next,cur),l0=Math.hypot(e0[0],e0[1]),l1=Math.hypot(e1[0],e1[1]);
+        if(l0<=coordTol||l1<=coordTol)return null;
+        var n0=[-e0[1]/l0,e0[0]/l0],n1=[-e1[1]/l1,e1[0]/l1];
+        var p0=[prev[0]+n0[0]*distance,prev[1]+n0[1]*distance],p1=[cur[0]+n0[0]*distance,cur[1]+n0[1]*distance];
+        var q0=[cur[0]+n1[0]*distance,cur[1]+n1[1]*distance],q1=[next[0]+n1[0]*distance,next[1]+n1[1]*distance];
+        var r=sub2(p1,p0),v=sub2(q1,q0),den=cross2(r,v),delta=sub2(q0,p0),point;
+        if(Math.abs(den)>crossTol){var t=cross2(delta,v)/den;point=[p0[0]+r[0]*t,p0[1]+r[1]*t];}
+        else{
+          var bx=n0[0]+n1[0],by=n0[1]+n1[1],bl=Math.hypot(bx,by);if(bl<=1e-8)return null;
+          var ux=bx/bl,uy=by/bl,projection=ux*n0[0]+uy*n0[1];if(projection<=1e-8)return null;
+          point=[cur[0]+ux*distance/projection,cur[1]+uy*distance/projection];
+        }
+        if(!Number.isFinite(point[0])||!Number.isFinite(point[1])||Math.hypot(point[0]-cur[0],point[1]-cur[1])>distance*40+coordTol)return null;
+        out.push(point);
+      }
+      /* Reject an offset that has crossed the polygon's medial collapse and flipped through its centre. */
+      if(area2(out)*area2(site)<=crossTol)return null;
+      var test=api.triangulate(out);if(!test.ok)return null;
+      var candidate=test.vertices.map(function(p){return p.slice();});
+      if(candidate.some(function(p){return !pointInPoly(p,site);}))return null;
+      for(var j=0;j<candidate.length;j++)if(!segmentInside(candidate[j],candidate[(j+1)%candidate.length],site))return null;
+      if(test.area>originalArea+Math.max(.01,originalArea*1e-8))return null;
+      return {points:candidate,area:test.area};
+    }
+    var best={points:site.map(function(p){return p.slice();}),area:originalArea},distance=0;
+    if(coverage<100-1e-9){
+      var lo=0,hi=span*2+1;
+      for(var iter=0;iter<72;iter++){
+        var mid=(lo+hi)/2,candidate=insetAt(mid);
+        if(candidate&&candidate.area>=targetArea){lo=mid;if(targetArea<=0||candidate.area-targetArea<best.area-targetArea){best=candidate;distance=mid;}}
+        else hi=mid;
+      }
+    }
+    var relativeError=Math.abs(best.area-targetArea)/Math.max(targetArea,1e-9),method='VALIDATED PARALLEL INSET · AREA-MATCHED';
+    /* A parallel offset may collapse or split on acute/concave contours. Try shape-preserving
+       homothetic insets about several verified interior centres before failing closed. */
+    if(relativeError>.0025&&coverage<100-1e-9){
+      function polygonCentroid(poly){var a=0,cx=0,cy=0;for(var ci=0;ci<poly.length;ci++){var p=poly[ci],q=poly[(ci+1)%poly.length],cr=p[0]*q[1]-q[0]*p[1];a+=cr;cx+=(p[0]+q[0])*cr;cy+=(p[1]+q[1])*cr;}return Math.abs(a)>crossTol?[cx/(3*a),cy/(3*a)]:[poly.reduce(function(v,p){return v+p[0];},0)/poly.length,poly.reduce(function(v,p){return v+p[1];},0)/poly.length];}
+      var centres=[polygonCentroid(site),[(minX+maxX)/2-centreX,(minY+maxY)/2-centreY],[0,0],site.reduce(function(v,p){return [v[0]+p[0]/site.length,v[1]+p[1]/site.length];},[0,0])];
+      // For star-shaped concave sites, compute the polygon kernel (the set of points
+      // visible from every boundary edge). A kernel centroid is a reliable scale centre
+      // for valid low-coverage homothetic footprints on L-like plans.
+      function clipKernel(poly,a,b,orientation){
+        if(!poly.length)return [];
+        var edge=sub2(b,a),out=[];
+        function side(p){return orientation*cross2(edge,sub2(p,a));}
+        for(var ki=0;ki<poly.length;ki++){
+          var p0=poly[ki],p1=poly[(ki+1)%poly.length],s0=side(p0),s1=side(p1),in0=s0>=-crossTol,in1=s1>=-crossTol;
+          if(in0&&in1)out.push(p1);
+          else if(in0&&!in1){var t=s0/(s0-s1);out.push([p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t]);}
+          else if(!in0&&in1){var t=s0/(s0-s1);out.push([p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t]);out.push(p1);}
+        }
+        return out;
+      }
+      var orient=area2(site)>=0?1:-1,kernelBox=[[minX-centreX-span*2,minY-centreY-span*2],[maxX-centreX+span*2,minY-centreY-span*2],[maxX-centreX+span*2,maxY-centreY+span*2],[minX-centreX-span*2,maxY-centreY+span*2]],kernel=kernelBox;
+      for(var ke=0;ke<site.length&&kernel.length;ke++)kernel=clipKernel(kernel,site[ke],site[(ke+1)%site.length],orient);
+      if(kernel.length>=3){var kernelArea=Math.abs(area2(kernel));if(kernelArea>crossTol){var kc=polygonCentroid(kernel);if(pointInPoly(kc,site))centres.unshift(kc);kernel.forEach(function(p){if(pointInPoly(p,site))centres.push(p);});}}
+      (originalTess.triangles||[]).forEach(function(t){if(t&&t.length===3){var a=site[t[0]],b=site[t[1]],c=site[t[2]];centres.push([(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3]);}});
+      centres.sort(function(a,b){return (pointInPoly(b,site)?1:0)-(pointInPoly(a,site)?1:0);});
+      var scale=Math.sqrt(coverage/100),homothetic=null;
+      for(var ci=0;ci<centres.length;ci++){
+        var centre=centres[ci];if(!pointInPoly(centre,site))continue;
+        var candidatePoints=site.map(function(p){return [centre[0]+(p[0]-centre[0])*scale,centre[1]+(p[1]-centre[1])*scale];});
+        if(area2(candidatePoints)*area2(site)<=crossTol)continue;
+        var candidateTess=api.triangulate(candidatePoints);if(!candidateTess.ok)continue;
+        var candidate=candidateTess.vertices.map(function(p){return p.slice();});
+        if(candidate.some(function(p){return !pointInPoly(p,site);}))continue;
+        var contained=true;for(var cj=0;cj<candidate.length;cj++)if(!segmentInside(candidate[cj],candidate[(cj+1)%candidate.length],site)){contained=false;break;}
+        if(!contained)continue;
+        var candidateError=Math.abs(candidateTess.area-targetArea)/Math.max(targetArea,1e-9);
+        if(candidateError<=.0025){homothetic={points:candidate,area:candidateTess.area};break;}
+      }
+      if(homothetic){best=homothetic;distance=0;relativeError=Math.abs(best.area-targetArea)/Math.max(targetArea,1e-9);method='VALIDATED HOMOTHETIC INSET · AREA-MATCHED';}
+    }
+    if(relativeError>.0025)throw new Error('Requested '+coverage.toFixed(2)+'% site coverage cannot be represented by one fully contained, non-self-intersecting footprint for this boundary. Increase coverage or revise the plot geometry.');
+    var finalTess=api.triangulate(best.points);
+    if(!finalTess.ok)throw new Error('Inset footprint failed final triangulation: '+finalTess.reason);
+    for(var ei=0;ei<finalTess.vertices.length;ei++)if(!segmentInside(finalTess.vertices[ei],finalTess.vertices[(ei+1)%finalTess.vertices.length],site))throw new Error('Inset footprint boundary failed full-segment containment validation.');
+    return {ok:true,siteBoundaryPoints:site.map(function(p){return p.slice();}),footprintPoints:finalTess.vertices.map(function(p){return p.slice();}),coverageTarget:coverage,coverageActual:100*finalTess.area/originalArea,siteArea:originalArea,footprintArea:finalTess.area,targetFootprintArea:targetArea,insetDistanceM:distance,method:coverage>=100-1e-9?'SOURCE BOUNDARY · 100%':method,areaRelativeError:relativeError,centre:[centreX,centreY],sourceVertexCount:input.length,normalisedVertexCount:site.length};
+  }
   function status(text) {
     var node = el('engThreeModelStatus');
     if (node) node.textContent = text;
@@ -68,15 +206,14 @@
 
   function makeGeometry(r, rec) {
     var raw = Array.isArray(r.sitePoints) ? r.sitePoints : [];
-    var points = raw.map(function (p) { return [finite(p && p[0], NaN), finite(p && p[1], NaN)]; })
-      .filter(function (p) { return Number.isFinite(p[0]) && Number.isFinite(p[1]); });
-    if (points.length < 3) throw new Error('Section 01 geometry does not contain a valid site polygon.');
-    var xs=points.map(function(p){return p[0];}), ys=points.map(function(p){return p[1];});
-    var minX=Math.min.apply(null,xs), maxX=Math.max.apply(null,xs), minY=Math.min.apply(null,ys), maxY=Math.max.apply(null,ys);
-    var cx=(minX+maxX)/2, cy=(minY+maxY)/2, sx=Math.max(maxX-minX, 1), sy=Math.max(maxY-minY, 1);
-    var coverage=clamp(finite(r.coverage, 55), 1, 100), footprintScale=Math.sqrt(coverage/100);
-    var plot=points.map(function(p){return [p[0]-cx,p[1]-cy];});
-    var footprint=plot.map(function(p){return [p[0]*footprintScale,p[1]*footprintScale];});
+    var footprintBuild=buildFootprintGeometry(raw,r.coverage);
+    var points=raw.map(function(p){return [Number(p[0]),Number(p[1])];});
+    var plot=footprintBuild.siteBoundaryPoints.map(function(p){return p.slice();});
+    var footprint=footprintBuild.footprintPoints.map(function(p){return p.slice();});
+    var coverage=footprintBuild.coverageTarget;
+    var xs=plot.map(function(p){return p[0];}),ys=plot.map(function(p){return p[1];});
+    var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+    var cx=0,cy=0,sx=Math.max(maxX-minX,1),sy=Math.max(maxY-minY,1);
     var planLayout=null;try{var planStudio=window.TERRAVEX_ENGINEERING_STUDIO;planLayout=planStudio&&typeof planStudio.getPlanLayout==='function'?planStudio.getPlanLayout(r):null;}catch(_){planLayout=null;}
     var h=Math.max(1, finite(r.height, finite(r.floors, 8)*finite(r.floorHeight, 3.3)));
     var floors=Math.max(1, Math.round(finite(r.floors, 8)));
@@ -144,8 +281,11 @@
     var signedArea=0;
     for(var i=0;i<footprint.length;i++){var a=footprint[i],b=footprint[(i+1)%footprint.length];signedArea+=a[0]*b[1]-b[0]*a[1];}
     var ccw=signedArea>=0;
-    var mesh=[], lines=[];
+    var mesh=[], lines=[], geometryClipBoundary=null, clippedOverlayTriangles=0, clippedOverlayLines=0;
+    function pointInPolygonBoundary(pt,poly){var inside=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[j],b=poly[i],cross=(b[0]-a[0])*(pt[1]-a[1])-(b[1]-a[1])*(pt[0]-a[0]);if(Math.abs(cross)<1e-7&&pt[0]>=Math.min(a[0],b[0])-1e-7&&pt[0]<=Math.max(a[0],b[0])+1e-7&&pt[1]>=Math.min(a[1],b[1])-1e-7&&pt[1]<=Math.max(a[1],b[1])+1e-7)return true;if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/((b[1]-a[1])||1e-30)+a[0]))inside=!inside;}return inside;}
+    function segmentInsidePolygonBoundary(a,b,poly){if(!pointInPolygonBoundary(a,poly)||!pointInPolygonBoundary(b,poly))return false;var dx=b[0]-a[0],dy=b[1]-a[1],rr=dx*dx+dy*dy;if(rr<1e-16)return true;var ts=[0,1],tol=1e-9;for(var i=0;i<poly.length;i++){var c=poly[i],d=poly[(i+1)%poly.length],ex=d[0]-c[0],ey=d[1]-c[1],qx=c[0]-a[0],qy=c[1]-a[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-10){if(Math.abs(qx*dy-qy*dx)<1e-9){var t0=(qx*dx+qy*dy)/rr,t1=((d[0]-a[0])*dx+(d[1]-a[1])*dy)/rr;if(t0>=-tol&&t0<=1+tol)ts.push(Math.max(0,Math.min(1,t0)));if(t1>=-tol&&t1<=1+tol)ts.push(Math.max(0,Math.min(1,t1)));}continue;}var t=(qx*ey-qy*ex)/den,u=(qx*dy-qy*dx)/den;if(t>=-tol&&t<=1+tol&&u>=-tol&&u<=1+tol)ts.push(Math.max(0,Math.min(1,t)));}ts.sort(function(a,b){return a-b;});for(var k=0;k<ts.length-1;k++){var mid=(ts[k]+ts[k+1])/2;if(ts[k+1]-ts[k]>tol&&!pointInPolygonBoundary([a[0]+dx*mid,a[1]+dy*mid],poly))return false;}return true;}
     function tri(a,b,c,color) {
+      if(geometryClipBoundary){var pp=[a,b,c];if(pp.some(function(p){return !pointInPolygonBoundary(p,geometryClipBoundary);})||!segmentInsidePolygonBoundary([a[0],a[1]],[b[0],b[1]],geometryClipBoundary)||!segmentInsidePolygonBoundary([b[0],b[1]],[c[0],c[1]],geometryClipBoundary)||!segmentInsidePolygonBoundary([c[0],c[1]],[a[0],a[1]],geometryClipBoundary)){clippedOverlayTriangles++;return;}}
       [a,b,c].forEach(function(p){mesh.push(p[0],p[1],p[2],color[0],color[1],color[2],color[3]);});
     }
     function triangulate2D(poly) {
@@ -163,7 +303,7 @@
       return {ok:true,triangleCount:tess.triangles.length,area:tess.area,areaError:tess.areaError,method:tess.method};
     }
     function quad(a,b,c,d,color) { tri(a,b,c,color); tri(a,c,d,color); }
-    function line(a,b,color) { [a,b].forEach(function(p){lines.push(p[0],p[1],p[2],color[0],color[1],color[2],color[3]);}); }
+    function line(a,b,color) { if(geometryClipBoundary&&!segmentInsidePolygonBoundary([a[0],a[1]],[b[0],b[1]],geometryClipBoundary)){clippedOverlayLines++;return;}[a,b].forEach(function(p){lines.push(p[0],p[1],p[2],color[0],color[1],color[2],color[3]);}); }
     function polyLine(poly,z,color,close) {
       for(var k=0;k<poly.length-(close?0:1);k++) {
         var a=poly[k],b=poly[(k+1)%poly.length]; line([a[0],a[1],z],[b[0],b[1],z],color);
@@ -332,8 +472,8 @@
     var halfX=sx*.55, halfY=sy*.55, gridN=12;
     for(var gi=0;gi<=gridN;gi++){
       var gx=-halfX+2*halfX*gi/gridN, gy=-halfY+2*halfY*gi/gridN;
-      line([gx,-halfY,-.10],[gx,halfY,-.10],grid);
-      line([-halfX,gy,-.10],[halfX,gy,-.10],grid);
+      lineSegmentsInPolygon(0,gx,plot).forEach(function(seg){line([seg[0][0],seg[0][1],-.10],[seg[1][0],seg[1][1],-.10],grid);});
+      lineSegmentsInPolygon(1,gy,plot).forEach(function(seg){line([seg[0][0],seg[0][1],-.10],[seg[1][0],seg[1][1],-.10],grid);});
     }
     // Main architectural massing: perimeter faces and roof.
     var low=footprint.map(function(p){return [p[0],p[1],0];});
@@ -376,11 +516,9 @@
     var ref=footprint[0];
     line([ref[0],ref[1],0],[ref[0],ref[1],h],[0.97,0.76,0.42,0.95]);
     line([ref[0]-.35,ref[1],h],[ref[0]+.35,ref[1],h],[0.97,0.76,0.42,0.95]);
-    // Small entry podium.
-    var bx=footprint.reduce(function(s,p){return s+p[0];},0)/footprint.length;
-    var by=footprint.reduce(function(s,p){return s+p[1];},0)/footprint.length;
-    var podium=Math.max(.7,Math.min(sx,sy)*.09), pz=Math.max(.35,Math.min(floorH*.45,1.8));
-    quad([bx-podium,by-podium,0],[bx+podium,by-podium,0],[bx+podium,by-podium,pz],[bx-podium,by-podium,pz],[0.75,0.54,0.30,0.9]);
+    // The old entry podium used the arithmetic mean of footprint vertices. That
+    // point can lie outside a concave L/U/E/F boundary (for example, in a U-notch).
+    // The podium is now placed only after an interior triangle has been validated.
 
     // 32 name-based building concepts receive distinct, bounded schematic massing signatures.
     // Their catalogue source records are name-only; exact source drawings/dimensions are not supplied.
@@ -439,14 +577,32 @@
       }
       return inside;
     }
-    function segmentInsideFootprint(a,b){for(var si=1;si<8;si++){var t=si/8;if(!pointInFootprint2D([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]))return false;}return true;}
+    function segmentInsidePolygon(a,b,poly){if(!pointInPolygonBoundary(a,poly)||!pointInPolygonBoundary(b,poly))return false;var dx=b[0]-a[0],dy=b[1]-a[1],rr=dx*dx+dy*dy;if(rr<1e-16)return true;var ts=[0,1],tol=1e-9;for(var i=0;i<poly.length;i++){var c=poly[i],d=poly[(i+1)%poly.length],ex=d[0]-c[0],ey=d[1]-c[1],qx=c[0]-a[0],qy=c[1]-a[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-10){if(Math.abs(qx*dy-qy*dx)<1e-9){var t0=(qx*dx+qy*dy)/rr,t1=((d[0]-a[0])*dx+(d[1]-a[1])*dy)/rr;if(t0>=-tol&&t0<=1+tol)ts.push(Math.max(0,Math.min(1,t0)));if(t1>=-tol&&t1<=1+tol)ts.push(Math.max(0,Math.min(1,t1)));}continue;}var t=(qx*ey-qy*ex)/den,u=(qx*dy-qy*dx)/den;if(t>=-tol&&t<=1+tol&&u>=-tol&&u<=1+tol)ts.push(Math.max(0,Math.min(1,t)));}ts.sort(function(a,b){return a-b;});for(var k=0;k<ts.length-1;k++){var mid=(ts[k]+ts[k+1])/2;if(ts[k+1]-ts[k]>tol&&!pointInPolygonBoundary([a[0]+dx*mid,a[1]+dy*mid],poly))return false;}return true;}
+    function segmentInsideFootprint(a,b){return segmentInsidePolygon(a,b,footprint);}
+    function safeRectangle(cx0,cy0,w,d,poly){var q=[[cx0-w/2,cy0-d/2],[cx0+w/2,cy0-d/2],[cx0+w/2,cy0+d/2],[cx0-w/2,cy0+d/2]];return q.every(function(p){return pointInPolygonBoundary(p,poly);})&&q.every(function(p,i){return segmentInsidePolygon(p,q[(i+1)%4],poly);});}
+    function addSafeBox(x,y,z,w,d,depth,color,poly){var bound=poly||footprint;if(!safeRectangle(x,y,w,d,bound))return false;addBox(x,y,z,w,d,depth,color);return true;}
+    function addSafeOrientedBox(x,y,z,w,d,depth,angle,color,poly){var c=Math.cos(angle),sn=Math.sin(angle),q=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(function(v){return [x+c*v[0]-sn*v[1],y+sn*v[0]+c*v[1]];}),bound=poly||footprint;if(!q.every(function(p){return pointInPolygonBoundary(p,bound);})||!q.every(function(p,i){return segmentInsidePolygon(p,q[(i+1)%4],bound);}))return false;addOrientedBox(x,y,z,w,d,depth,angle,color);return true;}
+    function addFootprintPrism(z0,z1,color){if(!(z1>z0)||!footprintTessellation||!footprintTessellation.ok)return false;fillPolygon2D(footprint,z0,color,footprintTessellation);fillPolygon2D(footprint,z1,color,footprintTessellation);for(var i=0;i<footprint.length;i++){var a=footprint[i],b=footprint[(i+1)%footprint.length];quad([a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1],color);}return true;}
+    function addInteriorSupportBoxes(z,w,d,depth,color,maxCount){var made=0,used=[];for(var i=0;i<interiorCandidates.length&&made<(maxCount||9);i++){var c=interiorCandidates[i].center;if(used.some(function(p){return Math.hypot(p[0]-c[0],p[1]-c[1])<Math.max(w,d)*1.8;}))continue;if(addSafeBox(c[0],c[1],z,w,d,depth,color)){used.push(c);made++;}}return made;}
     var interiorCandidates=[];
     if(footprintTessellation&&footprintTessellation.ok){
       footprintTessellation.triangles.forEach(function(t){var a=footprintTessellation.vertices[t[0]],b=footprintTessellation.vertices[t[1]],c=footprintTessellation.vertices[t[2]],area=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))*.5,center=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3];if(area>1e-7&&pointInFootprint2D(center))interiorCandidates.push({center:center,area:area,triangle:[a,b,c]});});
       interiorCandidates.sort(function(a,b){return b.area-a.area;});
     }
-    var safeCenter=interiorCandidates.length?interiorCandidates[0].center:[bx,by];
+    var safeCenter=interiorCandidates.length?interiorCandidates[0].center:footprint[0];
     if(!pointInFootprint2D(safeCenter))safeCenter=footprint[0];
+    var podiumFitStatus='OMITTED · NO VERIFIED INTERIOR PODIUM ENVELOPE';
+    var podiumSize=Math.max(.7,Math.min(sx,sy)*.18),podiumDepth=Math.max(.65,podiumSize*.64),podiumHeight=Math.max(.35,Math.min(floorH*.45,1.8));
+    // Try the largest clear interior regions first, shrinking the pad when a concave
+    // boundary leaves insufficient room. Exact edge tests prevent notch bridging.
+    for(var pdi=0;pdi<interiorCandidates.length;pdi++){
+      var podiumCenter=interiorCandidates[pdi].center,pw=podiumSize,pd=podiumDepth;
+      for(var pda=0;pda<10;pda++){
+        if(addSafeBox(podiumCenter[0],podiumCenter[1],podiumHeight/2,pw,pd,podiumHeight,[.75,.54,.30,.9])){podiumFitStatus='PASS · INTERIOR PODIUM FULLY CONTAINED';break;}
+        pw*=.72;pd*=.72;
+      }
+      if(podiumFitStatus.indexOf('PASS')===0)break;
+    }
     function addSafeRing(scale,z,color){
       for(var ci=0;ci<interiorCandidates.length;ci++){
         var center=interiorCandidates[ci].center,ring=footprint.map(function(pt){return [center[0]+(pt[0]-center[0])*scale,center[1]+(pt[1]-center[1])*scale];}),valid=ring.every(pointInFootprint2D);
@@ -472,14 +628,16 @@
       var made=0;for(var fl=1;fl<=floors;fl+=frequency||2){var z=fl*floorH;if(z>=h-.01)continue;edgeInfo.forEach(function(edge){addFacadeQuad(edge,.04,.96,z,z+Math.max(.07,Math.min(.16,floorH*.055)),-.035,color);made++;});}return made;
     }
     function addConformingRoofTrusses(color){
-      var made=0;edgeInfo.forEach(function(edge){for(var k=0;k<=3;k++){var t=(k+.5)/4,p=addFacadePoint(edge,t,h*.98,-.025);line(p,[safeCenter[0],safeCenter[1],h*1.035],color);made++;}});return made;
+      var made=0;edgeInfo.forEach(function(edge){for(var k=0;k<=3;k++){var t=(k+.5)/4,p=addFacadePoint(edge,t,h*.98,-.025);if(segmentInsideFootprint(p,[safeCenter[0],safeCenter[1]])){line(p,[safeCenter[0],safeCenter[1],h*1.035],color);made++;}}});return made;
     }
     function addConformingCore(color){
       for(var ci=0;ci<Math.min(interiorCandidates.length,8);ci++)if(addSafeModule(interiorCandidates[ci],Math.max(1,Math.round(floors*.52)),color,ci===0?.62:.38))return true;
       return false;
     }
     if(!footprintFaithfulMode){
+      geometryClipBoundary=footprint;
       addBuildingProfile(buildingProfile);
+      geometryClipBoundary=null;
     }else{
       // v137: the selected Section 01 polygon remains the ONLY footprint boundary.
       // Rebuild the selected catalogue archetype as clipped/contained facade, terrace,
@@ -510,7 +668,7 @@
         line([fpa[0],fpa[1],0],[fpa[0],fpa[1],h],[.90,.78,.54,.98]);
       }
     }
-    if(windowType==='skylight'){for(var sxw=-2;sxw<=2;sxw++)for(var syw=-2;syw<=2;syw++)addOrientedBox(sxw*sx*.14,syw*sy*.14,h+.12,sx*.12,sy*.12,.09,0,[.27,.76,.92,.82]);}
+    if(windowType==='skylight'){for(var sxw=-2;sxw<=2;sxw++)for(var syw=-2;syw<=2;syw++)addSafeOrientedBox(sxw*sx*.14,syw*sy*.14,h+.12,sx*.12,sy*.12,.09,0,[.27,.76,.92,.82]);}
 
     // Add selected catalogue components as restrained schematic overlays while keeping
     // Section 01 as the governing live massing envelope.
@@ -520,8 +678,8 @@
     // Capture only explicitly selected concept components; never infer a foundation/frame from massing.
     var foundationMeshStart=mesh.length,foundationLineStart=lines.length;
     if(has('foundation')){
-      addBox(0,0,-.42,sx*footprintScale*.96,sy*footprintScale*.96,.42,[.49,.58,.66,.96]);
-      for(var pi=-1;pi<=1;pi++)for(var pj=-1;pj<=1;pj++)addBox(pi*sx*.22,pj*sy*.22,-1.35,.34,.34,1.45,[.43,.55,.65,.95]);
+      addFootprintPrism(-.63,-.21,[.49,.58,.66,.96]);
+      addInteriorSupportBoxes(-1.10,.30,.30,1.20,[.43,.55,.65,.95],9);
     }
     var foundationMesh=new Float32Array(mesh.slice(foundationMeshStart)),foundationLines=new Float32Array(lines.slice(foundationLineStart));
     var structuralMeshStart=mesh.length,structuralLineStart=lines.length;
@@ -529,7 +687,7 @@
       var gx=Math.max(2,Math.min(4,Math.ceil(sx/8))),gy=Math.max(2,Math.min(4,Math.ceil(sy/8)));
       for(var ix=1;ix<=gx;ix++)for(var iy=1;iy<=gy;iy++){
         var px=-sx*.42+sx*.84*ix/(gx+1),py=-sy*.42+sy*.84*iy/(gy+1);
-        addBox(px,py,h/2,.22,.22,h,[.91,.58,.28,.96]);
+        addSafeBox(px,py,h/2,.22,.22,h,[.91,.58,.28,.96]);
       }
       if(has('beam')||has('frame')||has('structural'))for(var fl=1;fl<=floors;fl++){
         var zz=fl*floorH;
@@ -540,33 +698,35 @@
       }
     }
     var structuralMesh=new Float32Array(mesh.slice(structuralMeshStart)),structuralLines=new Float32Array(lines.slice(structuralLineStart));
+    var stairFitStatus='NOT_SELECTED';
     if(has('stair')||has('stair-support')){
-      var stairFloors=Math.max(1,Math.min(floors,10));
-      for(var sf=0;sf<stairFloors;sf++)addStairGeometry(stairType,sf*floorH,floorH,sx,sy);
-      if(has('stair-support')){line([-sx*.15,-sy*.22,.1],[sx*.15,-sy*.22,h*.72],[.96,.79,.52,.98]);line([-sx*.15,-sy*.05,.1],[sx*.15,-sy*.05,h*.72],[.96,.79,.52,.98]);}
+      var stairFloors=Math.max(1,Math.min(floors,10)),stairWidth=Math.max(1.1,Math.min(sx*.26,sy*.26,2.4)),stairRun=Math.max(3.2,Math.min(sy*.58,7.8)),stairBoxW=Math.max(stairWidth*2.35,Math.min(stairRun*.58,4.8)),stairBoxD=Math.max(stairRun*1.08,stairWidth*2.1);
+      if(safeRectangle(0,0,stairBoxW,stairBoxD,footprint)){for(var sf=0;sf<stairFloors;sf++)addStairGeometry(stairType,sf*floorH,floorH,sx,sy);stairFitStatus='PASS · CENTRED STAIR ENVELOPE INSIDE FOOTPRINT';}
+      else stairFitStatus='OMITTED · NO VERIFIED CENTRED STAIR ENVELOPE INSIDE THIS FOOTPRINT';
+      if(has('stair-support')){if(segmentInsideFootprint([-sx*.15,-sy*.22],[sx*.15,-sy*.22]))line([-sx*.15,-sy*.22,.1],[sx*.15,-sy*.22,h*.72],[.96,.79,.52,.98]);if(segmentInsideFootprint([-sx*.15,-sy*.05],[sx*.15,-sy*.05]))line([-sx*.15,-sy*.05,.1],[sx*.15,-sy*.05,h*.72],[.96,.79,.52,.98]);}
     }
     if(has('roof')){
-      addBox(0,0,h+.22,sx*footprintScale*1.02,sy*footprintScale*1.02,.20,[.18,.55,.68,.92]);
-      for(var rx=-1;rx<=1;rx++)for(var ry=-1;ry<=1;ry++)addBox(rx*sx*.22,ry*sy*.22,h+.38,sx*.12,sy*.10,.09,[.79,.73,.52,.98]);
+      addFootprintPrism(h+.12,h+.32,[.18,.55,.68,.92]);
+      addInteriorSupportBoxes(h+.42,.30,.24,.09,[.79,.73,.52,.98],9);
     }
     if(has('balcony')){
-      for(var bf=1;bf<=floors;bf++)addOrientedBox(edgeMidX+edge.nx*span*.07,edgeMidY+edge.ny*span*.07,bf*floorH*.92,edge.len*.46,span*.12,.16,edge.angle,[.39,.67,.76,.96]);
+      for(var bf=1;bf<=floors;bf++)addSafeOrientedBox(edgeMidX+edge.nx*span*.07,edgeMidY+edge.ny*span*.07,bf*floorH*.92,edge.len*.46,span*.12,.16,edge.angle,[.39,.67,.76,.96],plot);
     }
     if(has('door')){
       var doorZ=Math.min(floorH*.82,2.4),doorW=Math.min(edge.len*.18,2.2),doorX=edgeMidX+edge.nx*.025,doorY=edgeMidY+edge.ny*.025;
       line([doorX-doorW/2,doorY,0],[doorX-doorW/2,doorY,doorZ],[.98,.78,.46,1]);line([doorX+doorW/2,doorY,0],[doorX+doorW/2,doorY,doorZ],[.98,.78,.46,1]);line([doorX-doorW/2,doorY,doorZ],[doorX+doorW/2,doorY,doorZ],[.98,.78,.46,1]);
     }
     if(has('interior')){
-      for(var inf=0;inf<floors;inf++){var iz=inf*floorH+.1;line([-sx*.22,-sy*.22,iz],[sx*.22,-sy*.22,iz],[.78,.85,.9,.88]);line([0,-sy*.22,iz],[0,sy*.22,iz],[.78,.85,.9,.88]);}
+      for(var inf=0;inf<floors;inf++){var iz=inf*floorH+.1;if(segmentInsideFootprint([-sx*.22,-sy*.22],[sx*.22,-sy*.22]))line([-sx*.22,-sy*.22,iz],[sx*.22,-sy*.22,iz],[.78,.85,.9,.88]);if(segmentInsideFootprint([0,-sy*.22],[0,sy*.22]))line([0,-sy*.22,iz],[0,sy*.22,iz],[.78,.85,.9,.88]);}
     }
-    if(has('core'))addBox(0,0,h/2,sx*.18,sy*.18,h*.98,[.32,.48,.65,.92]);
-    if(has('systems'))for(var hv=0;hv<3;hv++)addBox((hv-1)*sx*.15,0,h+.48,sx*.10,sy*.12,.78,[.76,.62,.39,.98]);
+    if(has('core'))addSafeBox(0,0,h/2,sx*.18,sy*.18,h*.98,[.32,.48,.65,.92]);
+    if(has('systems'))for(var hv=0;hv<3;hv++)addSafeBox((hv-1)*sx*.15,0,h+.48,sx*.10,sy*.12,.78,[.76,.62,.39,.98]);
     if(has('site')){
-      addBox(sx*.43,-sy*.32,.08,sx*.22,sy*.17,.12,[.18,.48,.61,.96]);
-      for(var tr=0;tr<3;tr++)addBox(-sx*.44+tr*sx*.12,-sy*.43,.48,.34,.34,.84,[.23,.47,.37,.95]);
+      addSafeBox(sx*.43,-sy*.32,.08,sx*.22,sy*.17,.12,[.18,.48,.61,.96],plot);
+      for(var tr=0;tr<3;tr++)addSafeBox(-sx*.44+tr*sx*.12,-sy*.43,.48,.34,.34,.84,[.23,.47,.37,.95],plot);
     }
     if(has('retaining')){
-      var wallH=Math.min(h*.15,2.6);addOrientedBox(edgeMidX,edgeMidY,.16,edge.len,.42,wallH,edge.angle,[.57,.51,.43,.97]);
+      var wallH=Math.min(h*.15,2.6);addSafeOrientedBox(edgeMidX,edgeMidY,.16,edge.len,.42,wallH,edge.angle,[.57,.51,.43,.97],plot);
     }
     // View-only geometry is derived from the same current Section 01 footprint and storey schedule.
     // Floor plates are planar outline/surface proxies; they are not slab thickness, reinforcement or FEM elements.
@@ -582,22 +742,45 @@
       return new Float32Array(out);
     }
     function makeRing(z,color){var out=[];for(var ri=0;ri<footprint.length;ri++){var a=footprint[ri],b=footprint[(ri+1)%footprint.length];appendLine(out,[a[0],a[1],z],[b[0],b[1],z],color);}return new Float32Array(out);}
-    function lineIntersections(axis,value){var hits=[];for(var ei=0;ei<footprint.length;ei++){var a=footprint[ei],b=footprint[(ei+1)%footprint.length],av=a[axis],bv=b[axis];if((av<=value&&bv>=value)||(bv<=value&&av>=value)){var den=bv-av;if(Math.abs(den)>1e-9){var t=(value-av)/den;hits.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}}hits=hits.filter(function(pt,i){return !hits.slice(0,i).some(function(q){return Math.hypot(q[0]-pt[0],q[1]-pt[1])<1e-7;});});return hits;}
+    function lineSegmentsInPolygon(axis,value,poly){
+      var hits=[];
+      for(var ei=0;ei<poly.length;ei++){
+        var a=poly[ei],b=poly[(ei+1)%poly.length],av=a[axis],bv=b[axis],den=bv-av;
+        if(Math.abs(av-value)<1e-8)hits.push(a.slice());
+        if(Math.abs(den)>1e-10){var t=(value-av)/den;if(t>1e-9&&t<1-1e-9)hits.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}
+        if(Math.abs(bv-value)<1e-8)hits.push(b.slice());
+      }
+      var other=axis===0?1:0;hits.sort(function(a,b){return a[other]-b[other];});
+      hits=hits.filter(function(pt,i){return !hits.slice(0,i).some(function(q){return Math.hypot(q[0]-pt[0],q[1]-pt[1])<1e-7;});});
+      var segments=[];
+      for(var hi=0;hi+1<hits.length;hi++){
+        var a=hits[hi],b=hits[hi+1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+        if(pointInPolygonBoundary(mid,poly)&&segmentInsidePolygonBoundary(a,b,poly))segments.push([a.slice(),b.slice()]);
+      }
+      return segments;
+    }
     var floorPlateMeshes=[],floorOutlineLines=[],explodedFloorMeshes=[],explodedFloorLines=[],
         floorProgramMeshes=[],floorProgramLines=[],explodedProgramMeshes=[],explodedProgramLines=[],
         roomGeometryFloors=[],roomInteriorMeshes=[],roomInteriorLines=[],explodedRoomInteriorMeshes=[],explodedRoomInteriorLines=[],
         sectionCutLines=[],referenceGridLines=[];
+    var rejectedProgramPolygons=0,rejectedRoomWallSegments=0;
     function polygonMeshAndLines(polygons,z,fillColor,lineColor){
       var outMesh=[],outLines=[];
       (polygons||[]).forEach(function(item){var poly=Array.isArray(item)?item:(item&&item.points)||[];if(!Array.isArray(poly)||poly.length<3)return;
-        var pts=poly.map(function(p){return [finite(p&&p[0],NaN),finite(p&&p[1],NaN)];});if(pts.some(function(p){return !Number.isFinite(p[0])||!Number.isFinite(p[1]);}))return;
-        // Use the same robust triangulator for room/program polygons. If geometry is invalid,
-        // keep its outline but omit the filled surface rather than drawing a misleading fan.
+        var pts=poly.map(function(p){return [finite(p&&p[0],NaN),finite(p&&p[1],NaN)];});if(pts.some(function(p){return !Number.isFinite(p[0])||!Number.isFinite(p[1]);})){rejectedProgramPolygons++;return;}
+        // Room/program fragments are untrusted overlays: every vertex and complete edge
+        // must remain inside the active footprint, including concave notches and re-entrants.
+        var contained=pts.every(pointInFootprint2D)&&pts.every(function(p,i){return segmentInsideFootprint(p,pts[(i+1)%pts.length]);});
+        if(!contained){rejectedProgramPolygons++;return;}
         var tess=triangulate2D(pts);
-        if(tess&&tess.ok)tess.triangles.forEach(function(ix){
-          var a=tess.vertices[ix[0]],b=tess.vertices[ix[1]],c=tess.vertices[ix[2]];
-          [a,b,c].forEach(function(v){outMesh.push(v[0],v[1],z,fillColor[0],fillColor[1],fillColor[2],fillColor[3]);});
+        if(!tess||!tess.ok){rejectedProgramPolygons++;return;}
+        var trianglesAccepted=0;
+        tess.triangles.forEach(function(ix){
+          var a=tess.vertices[ix[0]],b=tess.vertices[ix[1]],c=tess.vertices[ix[2]],centroid=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3];
+          if(!pointInFootprint2D(a)||!pointInFootprint2D(b)||!pointInFootprint2D(c)||!pointInFootprint2D(centroid)||!segmentInsideFootprint(a,b)||!segmentInsideFootprint(b,c)||!segmentInsideFootprint(c,a)){rejectedProgramPolygons++;return;}
+          [a,b,c].forEach(function(v){outMesh.push(v[0],v[1],z,fillColor[0],fillColor[1],fillColor[2],fillColor[3]);});trianglesAccepted++;
         });
+        if(!trianglesAccepted){rejectedProgramPolygons++;return;}
         for(var k=0;k<pts.length;k++){
           var a=[pts[k][0],pts[k][1],z],b=[pts[(k+1)%pts.length][0],pts[(k+1)%pts.length][1],z];
           [a,b].forEach(function(v){outLines.push(v[0],v[1],v[2],lineColor[0],lineColor[1],lineColor[2],lineColor[3]);});
@@ -638,9 +821,11 @@
         function roomQuad(arr,a,b,c,d,col){roomTri(arr,a,b,c,col);roomTri(arr,a,c,d,col);}
         function roomLine(arr,a,b,col){pushRoomVertex(arr,a,col);pushRoomVertex(arr,b,col);}
         var wallHeight=Math.max(.5,Math.min(2.7,floorH*.88)),wallThickness=.10,wallBase=z+.08,wallTop=wallBase+wallHeight,wallColor=[.76,.85,.91,.40],edgeColor=[.88,.96,1,.92];
-        (roomProgram.partitionSegments&&roomProgram.partitionSegments.length?roomProgram.partitionSegments:(roomProgram.splits||[]).flatMap(clippedSplitSegments)).forEach(function(seg){var a=seg[0],b=seg[1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.05)return;var nx=-dy/len*wallThickness/2,ny=dx/len*wallThickness/2;
-          var aL=[a[0]+nx,a[1]+ny,wallBase],bL=[b[0]+nx,b[1]+ny,wallBase],bT=[b[0]+nx,b[1]+ny,wallTop],aT=[a[0]+nx,a[1]+ny,wallTop];
-          var aR=[a[0]-nx,a[1]-ny,wallBase],bR=[b[0]-nx,b[1]-ny,wallBase],bRT=[b[0]-nx,b[1]-ny,wallTop],aRT=[a[0]-nx,a[1]-ny,wallTop];
+        (roomProgram.partitionSegments&&roomProgram.partitionSegments.length?roomProgram.partitionSegments:(roomProgram.splits||[]).flatMap(clippedSplitSegments)).forEach(function(seg){var a=seg[0],b=seg[1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.05)return;if(!segmentInsideFootprint(a,b)){rejectedRoomWallSegments++;return;}var nx=-dy/len*wallThickness/2,ny=dx/len*wallThickness/2;
+          var wallPlan=[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]];
+          if(!wallPlan.every(pointInFootprint2D)||!wallPlan.every(function(p,i){return segmentInsideFootprint(p,wallPlan[(i+1)%wallPlan.length]);})){rejectedRoomWallSegments++;return;}
+          var aL=[wallPlan[0][0],wallPlan[0][1],wallBase],bL=[wallPlan[1][0],wallPlan[1][1],wallBase],bT=[wallPlan[1][0],wallPlan[1][1],wallTop],aT=[wallPlan[0][0],wallPlan[0][1],wallTop];
+          var aR=[wallPlan[3][0],wallPlan[3][1],wallBase],bR=[wallPlan[2][0],wallPlan[2][1],wallBase],bRT=[wallPlan[2][0],wallPlan[2][1],wallTop],aRT=[wallPlan[3][0],wallPlan[3][1],wallTop];
           roomQuad(roomWallMesh,aL,bL,bT,aT,wallColor);roomQuad(roomWallMesh,bR,aR,aRT,bRT,wallColor);roomQuad(roomWallMesh,aT,bT,bRT,aRT,wallColor);
           [[aL,aT],[bL,bT],[aR,aRT],[bR,bRT],[aT,bT],[aRT,bRT]].forEach(function(pair){roomLine(roomWallLines,pair[0],pair[1],edgeColor);});
           roomSegments.push({a:a.slice(),b:b.slice(),baseZ:wallBase,topZ:wallTop,thicknessM:wallThickness});
@@ -666,15 +851,17 @@
       if(fpv.roomSummary)roomGeometryFloors.push(fpv.roomSummary);
     }
     // Conceptual centre-plane section indicator; this is not a boolean-clipped cutaway solid.
-    var sectionHits=lineIntersections(1,0);if(sectionHits.length>=2){sectionHits.sort(function(a,b){return a[0]-b[0];});var shA=sectionHits[0],shB=sectionHits[sectionHits.length-1];
-      for(var sl=0;sl<=floors;sl++)appendLine(sectionCutLines,[shA[0],0,sl*floorH],[shB[0],0,sl*floorH],[1,.70,.25,1]);
-      appendLine(sectionCutLines,[shA[0],0,0],[shA[0],0,h],[1,.70,.25,1]);appendLine(sectionCutLines,[shB[0],0,0],[shB[0],0,h],[1,.70,.25,1]);
-    }
-    // Equal-spacing reference grid only. Not surveyed axes or structural column centre-lines.
+    var sectionSegments=lineSegmentsInPolygon(1,0,footprint);
+    sectionSegments.forEach(function(seg){var shA=seg[0],shB=seg[1];
+      for(var sl=0;sl<=floors;sl++)appendLine(sectionCutLines,[shA[0],shA[1],sl*floorH],[shB[0],shB[1],sl*floorH],[1,.70,.25,1]);
+      appendLine(sectionCutLines,[shA[0],shA[1],0],[shA[0],shA[1],h],[1,.70,.25,1]);appendLine(sectionCutLines,[shB[0],shB[1],0],[shB[0],shB[1],h],[1,.70,.25,1]);
+    });
+    // Equal-spacing reference guides are split into connected intervals. They never
+    // bridge a concave notch, courtyard void or disconnected slice of the footprint.
     for(var gi=1;gi<5;gi++){
-      var gx=minX+(maxX-minX)*gi/5,gy=minY+(maxY-minY)*gi/5,vHits=lineIntersections(0,gx),hHits=lineIntersections(1,gy);
-      if(vHits.length>=2){vHits.sort(function(a,b){return a[1]-b[1];});appendLine(referenceGridLines,[gx,vHits[0][1],0],[gx,vHits[vHits.length-1][1],0],[.33,.88,.90,.94]);}
-      if(hHits.length>=2){hHits.sort(function(a,b){return a[0]-b[0];});appendLine(referenceGridLines,[hHits[0][0],gy,0],[hHits[hHits.length-1][0],gy,0],[.33,.88,.90,.94]);}
+      var gx=minX+(maxX-minX)*gi/5,gy=minY+(maxY-minY)*gi/5;
+      lineSegmentsInPolygon(0,gx,footprint).forEach(function(seg){appendLine(referenceGridLines,[seg[0][0],seg[0][1],0],[seg[1][0],seg[1][1],0],[.33,.88,.90,.94]);});
+      lineSegmentsInPolygon(1,gy,footprint).forEach(function(seg){appendLine(referenceGridLines,[seg[0][0],seg[0][1],0],[seg[1][0],seg[1][1],0],[.33,.88,.90,.94]);});
     }
     // Repeat the same clearly-labelled equal-spacing reference guide at each actual storey datum.
     // These are visual coordination guides only, not surveyed structural axes or column centre-lines.
@@ -687,8 +874,8 @@
     function canonicalPolyList(list){return (list||[]).map(function(x){var p=Array.isArray(x)?x:(x&&x.points)||[];return p.map(function(v){return [Number(Number(v[0]).toFixed(6)),Number(Number(v[1]).toFixed(6))];});});}
     var recParts=selectedComponents.map(function(c){return [c&&c.id||'',c&&c.name||'',c&&c.group||'',c&&c.category||'',c&&c.code||''];});
     var revisionPayload={
-      schema:'TVX_MODEL_REVISION_133_FOOTPRINT_ENGINEERING_ANALYSIS',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,footprintEngineeringFingerprint:r.footprintEngineeringAnalysis?.geometryFingerprint||'',footprintEngineeringStatus:r.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',
-      sitePoints:points.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),coverage:Number(coverage.toFixed(6)),
+      schema:'TVX_MODEL_REVISION_146_VALIDATED_INSET_FOOTPRINT',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,footprintEngineeringFingerprint:r.footprintEngineeringAnalysis?.geometryFingerprint||'',footprintEngineeringStatus:r.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',
+      sitePoints:points.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),generatedFootprint:footprint.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),coverage:Number(coverage.toFixed(6)),footprintCoverageActual:Number(footprintBuild.coverageActual.toFixed(6)),insetDistanceM:Number(footprintBuild.insetDistanceM.toFixed(6)),
       floors:floors,floorHeightM:Number(floorH.toFixed(6)),heightM:Number(h.toFixed(6)),buildingUse:r.buildingUse||'',layoutStyle:r.layoutStyle||'',
       dimensionSource:r.autoAssumptions&&r.autoAssumptions.source||'UNSPECIFIED',components:recParts,
       profile:{buildingProfile:buildingProfile,appliedBuildingProfile:appliedBuildingProfile,conformingProfileStatus:conformingProfileStatus,stairType:stairType,stairName:stairName,windowType:windowType,windowName:windowName},
@@ -706,6 +893,7 @@
       buildingProfile:buildingProfile,appliedBuildingProfile:appliedBuildingProfile,buildingConceptApplied:!!buildingName,conformingProfileStatus:conformingProfileStatus,buildingName:buildingName||'SECTION 01 BASE MASSING',staircaseType:stairType,staircaseName:stairName,windowType:windowType,windowName:windowName,
       geometrySignature:geometrySignature,modelRevision:modelRevision,sourceCreatedAt:String(r.createdAt||''),programLayoutAvailable:!!(planLayout&&planLayout.footprintPoints&&planLayout.footprintPoints.length===footprint.length),programZoneCount:planLayout&&planLayout.zones?planLayout.zones.length:0,
       footprintShape:String(r.shape||r.modelGeometry||'rectangle'),footprintVertexCount:footprint.length,footprintEngineeringAnalysis:r.footprintEngineeringAnalysis||null,
+      footprintGeometryValidation:'PASS · '+footprintBuild.method,stairFitStatus:stairFitStatus,podiumFitStatus:podiumFitStatus,clippedOverlayTriangles:clippedOverlayTriangles,clippedOverlayLines:clippedOverlayLines,rejectedProgramPolygons:rejectedProgramPolygons,rejectedRoomWallSegments:rejectedRoomWallSegments,footprintCoverageTarget:footprintBuild.coverageTarget,footprintCoverageActual:footprintBuild.coverageActual,footprintAreaM2:footprintBuild.footprintArea,footprintTargetAreaM2:footprintBuild.targetFootprintArea,footprintInsetDistanceM:footprintBuild.insetDistanceM,footprintInsetAreaError:footprintBuild.areaRelativeError,
       footprintTessellationStatus:footprintTessellation&&footprintTessellation.ok?'PASS · '+footprintTessellation.triangles.length+' TRIANGLES · '+footprintTessellation.method:'OUTLINE ONLY · '+String(footprintTessellation&&footprintTessellation.reason||'Tessellator unavailable'),
       plotTessellationStatus:plotFillStatus&&plotFillStatus.ok?'PASS · '+plotFillStatus.triangleCount+' TRIANGLES':'OUTLINE ONLY · '+String(plotFillStatus&&plotFillStatus.reason||'Tessellator unavailable'),
       roofTessellationStatus:roofFillStatus&&roofFillStatus.ok?'PASS · '+roofFillStatus.triangleCount+' TRIANGLES':'OUTLINE ONLY · '+String(roofFillStatus&&roofFillStatus.reason||'Tessellator unavailable'),
@@ -951,8 +1139,8 @@
     state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;state.focusTarget=null;
     state.activeRecord=activeRec;state.model=makeGeometry(result,activeRec);state.renderKey=nextKey;buildBuffers();resize();hud(result,activeRec);
     state.renderCount++;state.lastRenderAt=new Date().toISOString();state.error='';
-    stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v85-design-geometry';
-    status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+String(state.model.footprintShape||'rectangle').toUpperCase()+' FOOTPRINT · '+state.model.footprintVertexCount+' VERTICES · '+(state.model.footprintTessellationStatus.indexOf('PASS')===0?'FOOTPRINT MESH PASS':'FOOTPRINT OUTLINE ONLY')+' · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
+    stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v146-safe-inset-footprint';
+    status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+String(state.model.footprintShape||'rectangle').toUpperCase()+' FOOTPRINT · '+state.model.footprintVertexCount+' VERTICES · '+state.model.footprintGeometryValidation+' · '+(state.model.footprintTessellationStatus.indexOf('PASS')===0?'FOOTPRINT MESH PASS':'FOOTPRINT OUTLINE ONLY')+' · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
     draw();startLoop();
     try{window.dispatchEvent(new CustomEvent('tvx:live3d-ready',{detail:{engine:state.engine,floors:state.model.floors,height:state.model.height,roomGeometryAvailable:!!state.model.roomGeometryAvailable,roomGeometryStatus:state.model.roomGeometryStatus,roomFloorCount:(state.model.roomGeometryFloors||[]).length}}));}catch(_){}
     return true;
@@ -960,7 +1148,7 @@
   var VIEW_MODES=['glass','solid','wire','xray','section-cut','exploded-floor','structural-grid','material-facade','foundation','engineering-analysis','construction-sequence','individual-floor','structural-frame','mep-coordination','reinforcement-detail','digital-twin'];
   function setMode(mode){state.mode=VIEW_MODES.indexOf(mode)>=0?mode:'glass';state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();var n=el('tvxLive3dModeBadge');if(n)n.textContent=state.mode.toUpperCase().replace(/-/g,' ')+' VIEW';draw();status('LIVE '+state.mode.toUpperCase().replace(/-/g,' ')+' · '+modeAvailability(state.mode));emitSelection();return state.mode;}
   function setFloorIndex(index){if(!state.model)return false;var n=Number(index);if(!Number.isFinite(n))return false;state.floorIndex=clamp(Math.round(n),0,state.model.floors);state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();draw();emitSelection();return state.floorIndex;}
-  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,footprintShape:m.footprintShape,footprintVertexCount:m.footprintVertexCount,footprintTessellationStatus:m.footprintTessellationStatus,footprintEngineeringAnalysis:m.footprintEngineeringAnalysis||null,plotTessellationStatus:m.plotTessellationStatus,roofTessellationStatus:m.roofTessellationStatus,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,appliedBuildingProfile:m.appliedBuildingProfile||m.buildingProfile,buildingConceptApplied:!!m.buildingConceptApplied,conformingProfileStatus:m.conformingProfileStatus||'NOT REPORTED',buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null};}
+  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,footprintShape:m.footprintShape,footprintVertexCount:m.footprintVertexCount,footprintGeometryValidation:m.footprintGeometryValidation,stairFitStatus:m.stairFitStatus||'NOT REPORTED',podiumFitStatus:m.podiumFitStatus||'NOT REPORTED',clippedOverlayTriangles:m.clippedOverlayTriangles||0,clippedOverlayLines:m.clippedOverlayLines||0,rejectedProgramPolygons:m.rejectedProgramPolygons||0,rejectedRoomWallSegments:m.rejectedRoomWallSegments||0,footprintCoverageTarget:m.footprintCoverageTarget,footprintCoverageActual:m.footprintCoverageActual,footprintAreaM2:m.footprintAreaM2,footprintTargetAreaM2:m.footprintTargetAreaM2,footprintInsetDistanceM:m.footprintInsetDistanceM,footprintInsetAreaError:m.footprintInsetAreaError,footprintTessellationStatus:m.footprintTessellationStatus,footprintEngineeringAnalysis:m.footprintEngineeringAnalysis||null,plotTessellationStatus:m.plotTessellationStatus,roofTessellationStatus:m.roofTessellationStatus,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,appliedBuildingProfile:m.appliedBuildingProfile||m.buildingProfile,buildingConceptApplied:!!m.buildingConceptApplied,conformingProfileStatus:m.conformingProfileStatus||'NOT REPORTED',buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null};}
   function setAutoRotate(value){state.autoRotate=!!value;if(state.autoRotate)startLoop();else stopLoop();}
   function reset(){state.yaw=-.78;state.pitch=.62;state.zoom=1;state.focusTarget=null;draw();}
   function pause(){state.entered=false;stopLoop();}
@@ -978,7 +1166,7 @@
     var stage=el('engThreeModelStage'),canvas=state.canvas,rect=null;
     try{rect=stage&&stage.getBoundingClientRect?stage.getBoundingClientRect():null;}catch(_){}
     return {
-      version:'v85-design-geometry',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
+      version:'v146-safe-inset-footprint',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
       stageFound:!!stage,stageConnected:!!(stage&&stage.isConnected),
       stageVisible:!!(stage&&!stage.hidden&&rect&&rect.width>0&&rect.height>0),
       stageWidth:rect?Math.round(rect.width):0,stageHeight:rect?Math.round(rect.height):0,
@@ -986,7 +1174,7 @@
       autoRotate:state.autoRotate,inView:state.inView,error:state.error,
       renderCount:state.renderCount,lastRenderAt:state.lastRenderAt,renderKeyPresent:!!state.renderKey,resizePending:!!state.resizeRaf,
       floors:state.model&&state.model.floors,height:state.model&&state.model.height,
-      footprintShape:state.model&&state.model.footprintShape||null,footprintVertexCount:state.model&&state.model.footprintVertexCount||0,footprintEngineeringStatus:state.model&&state.model.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',structuralAnalysisStatus:state.model&&state.model.footprintEngineeringAnalysis?.structuralAnalysisStatus||'NOT_RUN',
+      footprintShape:state.model&&state.model.footprintShape||null,footprintVertexCount:state.model&&state.model.footprintVertexCount||0,footprintGeometryValidation:state.model&&state.model.footprintGeometryValidation||'NOT_ASSESSED',stairFitStatus:state.model&&state.model.stairFitStatus||'NOT_REPORTED',podiumFitStatus:state.model&&state.model.podiumFitStatus||'NOT_REPORTED',clippedOverlayTriangles:state.model&&state.model.clippedOverlayTriangles||0,clippedOverlayLines:state.model&&state.model.clippedOverlayLines||0,rejectedProgramPolygons:state.model&&state.model.rejectedProgramPolygons||0,rejectedRoomWallSegments:state.model&&state.model.rejectedRoomWallSegments||0,footprintCoverageTarget:state.model&&state.model.footprintCoverageTarget||null,footprintCoverageActual:state.model&&state.model.footprintCoverageActual||null,footprintAreaM2:state.model&&state.model.footprintAreaM2||null,footprintTargetAreaM2:state.model&&state.model.footprintTargetAreaM2||null,footprintInsetDistanceM:state.model&&state.model.footprintInsetDistanceM||null,footprintEngineeringStatus:state.model&&state.model.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',structuralAnalysisStatus:state.model&&state.model.footprintEngineeringAnalysis?.structuralAnalysisStatus||'NOT_RUN',
       footprintTessellationStatus:state.model&&state.model.footprintTessellationStatus||'NOT RENDERED',plotTessellationStatus:state.model&&state.model.plotTessellationStatus||'NOT RENDERED',roofTessellationStatus:state.model&&state.model.roofTessellationStatus||'NOT RENDERED',
       componentKinds:state.model&&state.model.componentKinds||[],selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null,measureArmed:state.measureArmed,modeAvailability:modeAvailability(state.mode),buildingProfile:state.model&&state.model.buildingProfile||null,appliedBuildingProfile:state.model&&state.model.appliedBuildingProfile||null,buildingConceptApplied:!!(state.model&&state.model.buildingConceptApplied),conformingProfileStatus:state.model&&state.model.conformingProfileStatus||'NOT REPORTED',
       buildingName:state.model&&state.model.buildingName||null,staircaseType:state.model&&state.model.staircaseType||null,
@@ -996,7 +1184,7 @@
     };
   }
 
-  window.TERRAVEX_LIVE_3D_MONITOR={version:'v85-design-geometry-v144-stable',render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
+  window.TERRAVEX_LIVE_3D_MONITOR={version:'v146-safe-inset-footprint',buildFootprintGeometry:buildFootprintGeometry,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
   window.addEventListener('terravex:design-catalog-selected',function(event){
     try{var detail=event&&event.detail||{},studio=window.TERRAVEX_ENGINEERING_STUDIO,result=studio&&studio.getLatest?studio.getLatest():null;
       if(!result&&studio&&studio.calculate)result=studio.calculate();
@@ -1281,7 +1469,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    for(const [v,n] of [[farLimit,'FAR'],[coverageLimit,'coverage limit'],[heightLimit,'height limit']])if(v!==null&&(!Number.isFinite(v)||v<=0))throw new Error(n+' must be blank or a positive value.');
    const areaUnit=x.areaUnit||'m2';if(!AREA[areaUnit])throw new Error('Unsupported area unit.');
    const latRaw=x.latitude??'',lonRaw=x.longitude??'';let latitude=null,longitude=null;if(latRaw!==''||lonRaw!==''){if(latRaw===''||lonRaw==='')throw new Error('Enter both site latitude and longitude, or leave both blank.');latitude=Number(latRaw);longitude=Number(lonRaw);if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)throw new Error('Site coordinates must be valid decimal degrees (latitude ±90°, longitude ±180°).');}
-   const facadeGross=perimeter*Math.sqrt(coverage/100)*height;
+   const facadeFootprint=window.TERRAVEX_LIVE_3D_MONITOR.buildFootprintGeometry(sitePoints,coverage),facadePerimeter=facadeFootprint.footprintPoints.reduce((sum,p,i)=>sum+Math.hypot(facadeFootprint.footprintPoints[(i+1)%facadeFootprint.footprintPoints.length][0]-p[0],facadeFootprint.footprintPoints[(i+1)%facadeFootprint.footprintPoints.length][1]-p[1]),0),facadeGross=facadePerimeter*height;
    const multiplier=1+waste/100;
    const finishes=[
      {name:'Floor finish (tile / stone / equivalent)',basis:'Gross floor area × finish allowance',qty:gfa*multiplier},
@@ -1424,7 +1612,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function catalogThreeCanAnimate(){const stage=$('engThreeModelStage');if(!stage||stage.hidden||!stage.isConnected||typeof document!=='undefined'&&document.hidden||!catalog3d.inViewport)return false;if(typeof IntersectionObserver==='undefined'){const r=stage.getBoundingClientRect?.();if(r&&(r.bottom<=0||r.top>window.innerHeight))return false;}return true;}
  function disposeThreeObjectGroup(group){if(!group)return;group.traverse?.(o=>{if(o.geometry)o.geometry.dispose?.();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{for(const v of Object.values(m))if(v&&v.isTexture)v.dispose?.();m.dispose?.();});}});group.parent?.remove?.(group);}
  function applyThreeRenderStyle(mode=input('engRenderMode')||'glass'){const group=catalog3d.group;if(!group)return;group.traverse?.(o=>{if(!o.userData?.tvxBuildingShell||!o.material)return;const m=o.material;m.wireframe=mode==='wire';m.transparent=mode==='glass'||mode==='wire';m.opacity=mode==='solid'?1:mode==='wire'?.24:.56;m.needsUpdate=true;});catalog3d.lastRenderMode=mode;if(catalog3d.renderer&&catalog3d.scene&&catalog3d.camera)catalog3d.renderer.render(catalog3d.scene,catalog3d.camera);}
- function resetCatalogThreeView(){if(!catalog3d.camera||!latest)return false;const r=latest,scale=Math.sqrt(r.coverage/100),pts=r.sitePoints.map(p=>[p[0]*scale,p[1]*scale]),span=Math.max(Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))-Math.min(...pts.map(p=>p[1])),10),spanAll=Math.max(span,r.height,15);if(catalog3d.group)catalog3d.group.rotation.set(0,0,0);catalog3d.camera.up.set(0,0,1);catalog3d.camera.position.set(spanAll*1.55,-spanAll*1.9,Math.max(r.height*1.2,spanAll*1.1));catalog3d.camera.lookAt(0,0,r.height*.44);catalog3d.camera.updateProjectionMatrix();catalog3d.renderer?.render(catalog3d.scene,catalog3d.camera);return true;}
+ function resetCatalogThreeView(){if(!catalog3d.camera||!latest)return false;const r=latest,footprint=window.TERRAVEX_LIVE_3D_MONITOR.buildFootprintGeometry(r.sitePoints,r.coverage),pts=footprint.footprintPoints,span=Math.max(Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))-Math.min(...pts.map(p=>p[1])),10),spanAll=Math.max(span,r.height,15);if(catalog3d.group)catalog3d.group.rotation.set(0,0,0);catalog3d.camera.up.set(0,0,1);catalog3d.camera.position.set(spanAll*1.55,-spanAll*1.9,Math.max(r.height*1.2,spanAll*1.1));catalog3d.camera.lookAt(0,0,r.height*.44);catalog3d.camera.updateProjectionMatrix();catalog3d.renderer?.render(catalog3d.scene,catalog3d.camera);return true;}
  function stopCatalogThreeAutoRotate(){if(catalog3d.raf){cancelAnimationFrame(catalog3d.raf);catalog3d.raf=0;}catalog3d.lastFrameAt=0;}
  function startCatalogThreeAutoRotate(){if(catalog3d.raf||!catalog3d.renderer||!catalog3d.group||!$('engAutoRotate')?.checked||!catalogThreeCanAnimate())return;const step=1000/30,tick=now=>{if(!catalog3d.renderer||!catalog3d.group||!$('engAutoRotate')?.checked||!catalogThreeCanAnimate()){catalog3d.raf=0;catalog3d.lastFrameAt=0;return;}if(!catalog3d.lastFrameAt||now-catalog3d.lastFrameAt>=step-1){const dt=catalog3d.lastFrameAt?Math.min(50,now-catalog3d.lastFrameAt):step;catalog3d.lastFrameAt=now;if(!catalog3d.drag)catalog3d.group.rotation.z+=dt*.00009;catalog3d.renderer.render(catalog3d.scene,catalog3d.camera);}catalog3d.raf=requestAnimationFrame(tick);};catalog3d.raf=requestAnimationFrame(tick);}
 
@@ -1437,7 +1625,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(reused){disposeThreeObjectGroup(catalog3d.group);if(renderer.domElement.parentNode!==stage)stage.replaceChildren(renderer.domElement);const cap=Number(r.floors)>=60?1:Number(r.floors)>=30?1.15:1.35,pixelRatio=Math.min(window.devicePixelRatio||1,cap);const ratioChanged=catalog3d.pixelRatio!==pixelRatio;if(ratioChanged){catalog3d.pixelRatio=pixelRatio;renderer.setPixelRatio(pixelRatio);}if(ratioChanged||catalog3d.width!==W||catalog3d.height!==H){renderer.setSize(W,H,false);catalog3d.width=W;catalog3d.height=H;}camera.aspect=W/H;camera.updateProjectionMatrix();}
   else{stage.replaceChildren();renderer=new T.WebGLRenderer({antialias:Number(r.floors)<60,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});const cap=Number(r.floors)>=60?1:Number(r.floors)>=30?1.15:1.35;catalog3d.pixelRatio=Math.min(window.devicePixelRatio||1,cap);renderer.setPixelRatio(catalog3d.pixelRatio);renderer.setSize(W,H,false);catalog3d.width=W;catalog3d.height=H;renderer.domElement.setAttribute('aria-label','Interactive conceptual building model based on current Section 01 project type and storey inputs');renderer.domElement.className='tvx-section01-three-canvas';stage.appendChild(renderer.domElement);scene=new T.Scene();scene.background=new T.Color(0x061624);camera=new T.PerspectiveCamera(43,W/H,.1,10000);scene.add(new T.HemisphereLight(0xb9e8ff,0x172331,1.8));const sun=new T.DirectionalLight(0xffffff,2.1);sun.position.set(-1.5,-2.2,4);scene.add(sun);const fill=new T.DirectionalLight(0x45b6f2,.75);fill.position.set(3,2,1.5);scene.add(fill);catalog3d.renderer=renderer;catalog3d.scene=scene;catalog3d.camera=camera;}
   const group=new T.Group();scene.add(group);catalog3d.group=group;
-  const scale=Math.sqrt(r.coverage/100),raw=r.sitePoints.map(p=>[p[0]*scale,p[1]*scale]),minX=Math.min(...raw.map(p=>p[0])),maxX=Math.max(...raw.map(p=>p[0])),minY=Math.min(...raw.map(p=>p[1])),maxY=Math.max(...raw.map(p=>p[1])),cx=(minX+maxX)/2,cy=(minY+maxY)/2,foot=raw.map(p=>[p[0]-cx,p[1]-cy]),height=r.height,floorH=height/Math.max(1,r.floors),shape=new T.Shape();foot.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));shape.closePath();
+  const footprintBuild=window.TERRAVEX_LIVE_3D_MONITOR.buildFootprintGeometry(r.sitePoints,r.coverage),foot=footprintBuild.footprintPoints.map(p=>p.slice()),siteBoundary=footprintBuild.siteBoundaryPoints,minX=Math.min(...foot.map(p=>p[0])),maxX=Math.max(...foot.map(p=>p[0])),minY=Math.min(...foot.map(p=>p[1])),maxY=Math.max(...foot.map(p=>p[1])),cx=0,cy=0,height=r.height,floorH=height/Math.max(1,r.floors),shape=new T.Shape();foot.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));shape.closePath();
   const solid=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,steps:1}),new T.MeshStandardMaterial({color:0x378aa6,roughness:.48,metalness:.12,transparent:true,opacity:.56,side:T.DoubleSide}));solid.userData.tvxBuildingShell=true;group.add(solid);
   const ground=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color:0x102d40,roughness:.9,side:T.DoubleSide}));ground.position.z=-.06;group.add(ground);
   const outlinePts=foot.map(p=>[p[0],p[1],0]);outlinePts.push(outlinePts[0]);addThreeLine(T,group,outlinePts,0xe9b36b);const topPts=foot.map(p=>[p[0],p[1],height]);topPts.push(topPts[0]);addThreeLine(T,group,topPts,0x83f1ff);
@@ -1450,7 +1638,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    addThreeSegments(T,group,openingSegments,0xc5f2ff);
   }
   const gridX=Math.max(2,Math.min(5,Math.ceil((maxX-minX)/7))),gridY=Math.max(2,Math.min(5,Math.ceil((maxY-minY)/7)));
-  if(['frame','column','beam','slab','foundation','structural'].some(hasKind)){const columns=[];for(let ix=1;ix<=gridX;ix++)for(let iy=1;iy<=gridY;iy++){const x=minX+(maxX-minX)*ix/(gridX+1)-cx,y=minY+(maxY-minY)*iy/(gridY+1)-cy;if(pointInPolygon2D([x+cx,y+cy],raw))columns.push({x,y,z:height/2,sx:.28,sy:.28,sz:height});}addThreeBoxInstances(T,group,columns,0xf0ac62,.95);}
+  if(['frame','column','beam','slab','foundation','structural'].some(hasKind)){const columns=[];for(let ix=1;ix<=gridX;ix++)for(let iy=1;iy<=gridY;iy++){const x=minX+(maxX-minX)*ix/(gridX+1)-cx,y=minY+(maxY-minY)*iy/(gridY+1)-cy;if(pointInPolygon2D([x,y],foot))columns.push({x,y,z:height/2,sx:.28,sy:.28,sz:height});}addThreeBoxInstances(T,group,columns,0xf0ac62,.95);}
   if(hasKind('frame')){const braces=[];for(let i=0;i<foot.length;i++){const a=foot[i],b=foot[(i+1)%foot.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]),bay=Math.max(1,Math.min(5,Math.floor(d/7)));for(let j=0;j<bay;j++){const t=j/bay,u=(j+1)/bay,A=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,0],B=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,height],C=[B[0],B[1],0],D=[A[0],A[1],height];braces.push([A,B],[C,D]);}}addThreeSegments(T,group,braces,0xf5b35e);}
   if(hasKind('stair')||hasKind('stair-support')){const sx=(maxX-minX)*.22,sy=(maxY-minY)*.16,steps=[];for(let f=0;f<r.floors;f++)for(let i=0;i<12;i++){const x=-sx/2+i*sx/12,y=-sy/2+i*sy/12,z=f*floorH+i*floorH/12;steps.push({x,y,z:z+floorH*.08,sx:sx/12,sy:sy*.52,sz:.16});}addThreeBoxInstances(T,group,steps,0xf1b86a);}
   if(hasKind('stair-support')){const sx=(maxX-minX)*.22,sy=(maxY-minY)*.16,supports=[];for(let f=0;f<r.floors;f++){const z0=f*floorH,z1=(f+1)*floorH;supports.push([[-sx/2,-sy/2,z0],[-sx/2,sy/2,z1]],[[sx/2,-sy/2,z0],[sx/2,sy/2,z1]],[[ -sx/2,sy/2,z1],[sx/2,sy/2,z1]]);}addThreeSegments(T,group,supports,0xb8d4e0);}
@@ -1554,17 +1742,21 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function polygonCentroid(points){if(!points.length)return[0,0];let a=0,cx=0,cy=0;for(let i=0;i<points.length;i++){const p=points[i],q=points[(i+1)%points.length],cross=p[0]*q[1]-q[0]*p[1];a+=cross;cx+=(p[0]+q[0])*cross;cy+=(p[1]+q[1])*cross;}if(Math.abs(a)<1e-8)return[points.reduce((v,p)=>v+p[0],0)/points.length,points.reduce((v,p)=>v+p[1],0)/points.length];return[cx/(3*a),cy/(3*a)];}
  function xCutForArea(poly,minX,maxX,target){const total=polygonArea(poly);let lo=minX,hi=maxX;for(let i=0;i<48;i++){const mid=(lo+hi)/2,area=polygonArea(clipPolygonBox(poly,minX,mid,-1e9,1e9));if(area<target)lo=mid;else hi=mid;}return(lo+hi)/2;}
  function yCutForArea(poly,minY,maxY,target){const total=polygonArea(poly);let lo=minY,hi=maxY;for(let i=0;i<48;i++){const mid=(lo+hi)/2,area=polygonArea(clipPolygonBox(poly,-1e9,1e9,minY,mid));if(area<target)lo=mid;else hi=mid;}return(lo+hi)/2;}
- /* v46 geometry-clipped zoning keeps every generated functional zone inside the selected polygon footprint. */
- function scalePolygon(points,factor,origin=null){const c=origin||polygonCentroid(points);return points.map(p=>[c[0]+(p[0]-c[0])*factor,c[1]+(p[1]-c[1])*factor]);}
- function lineAcrossPolygon(poly,axis,value){const hits=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],av=a[axis],bv=b[axis];if((av<=value&&bv>=value)||(bv<=value&&av>=value)){if(Math.abs(bv-av)>1e-9){const t=(value-av)/(bv-av),pt=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];hits.push(pt);}}}if(hits.length<2)return null;hits.sort((a,b)=>axis===0?a[1]-b[1]:a[0]-b[0]);return [hits[0],hits[hits.length-1]];}
+ /* v146: zoning polygons and core/void offsets must remain a single, fully contained contour. */
+ function planPointInside(pt,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[j],b=poly[i],cr=(b[0]-a[0])*(pt[1]-a[1])-(b[1]-a[1])*(pt[0]-a[0]);if(Math.abs(cr)<1e-7&&pt[0]>=Math.min(a[0],b[0])-1e-7&&pt[0]<=Math.max(a[0],b[0])+1e-7&&pt[1]>=Math.min(a[1],b[1])-1e-7&&pt[1]<=Math.max(a[1],b[1])+1e-7)return true;if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/((b[1]-a[1])||1e-30)+a[0]))inside=!inside;}return inside;}
+ function planSegmentInside(a,b,poly){if(!planPointInside(a,poly)||!planPointInside(b,poly))return false;const dx=b[0]-a[0],dy=b[1]-a[1],rr=dx*dx+dy*dy;if(rr<1e-16)return true;const ts=[0,1],tol=1e-9;for(let i=0;i<poly.length;i++){const c=poly[i],d=poly[(i+1)%poly.length],ex=d[0]-c[0],ey=d[1]-c[1],qx=c[0]-a[0],qy=c[1]-a[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-10){if(Math.abs(qx*dy-qy*dx)<1e-9){const t0=(qx*dx+qy*dy)/rr,t1=((d[0]-a[0])*dx+(d[1]-a[1])*dy)/rr;if(t0>=-tol&&t0<=1+tol)ts.push(Math.max(0,Math.min(1,t0)));if(t1>=-tol&&t1<=1+tol)ts.push(Math.max(0,Math.min(1,t1)));}continue;}const t=(qx*ey-qy*ex)/den,u=(qx*dy-qy*dx)/den;if(t>=-tol&&t<=1+tol&&u>=-tol&&u<=1+tol)ts.push(Math.max(0,Math.min(1,t)));}ts.sort((a,b)=>a-b);for(let k=0;k<ts.length-1;k++){const mid=(ts[k]+ts[k+1])/2;if(ts[k+1]-ts[k]>tol&&!planPointInside([a[0]+dx*mid,a[1]+dy*mid],poly))return false;}return true;}
+ function scalePolygon(points,factor,origin=null){
+  const api=window.TERRAVEX_FOOTPRINT_RENDER_GEOMETRY_V130;if(!api?.triangulate||!Array.isArray(points)||points.length<3||!(factor>0&&factor<1))return[];const base=api.triangulate(points);if(!base.ok)return[];const poly=base.vertices,centroid=polygonCentroid(poly),avg=poly.reduce((v,p)=>[v[0]+p[0]/poly.length,v[1]+p[1]/poly.length],[0,0]),xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),centres=[origin,centroid,[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2],avg];(base.triangles||[]).forEach(t=>{const a=poly[t[0]],b=poly[t[1]],c=poly[t[2]];centres.push([(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3]);});for(const c of centres){if(!c||!Number.isFinite(c[0])||!Number.isFinite(c[1])||!planPointInside(c,poly))continue;const candidate=poly.map(p=>[c[0]+(p[0]-c[0])*factor,c[1]+(p[1]-c[1])*factor]),t=api.triangulate(candidate);if(!t.ok)continue;const q=t.vertices;if(q.some(p=>!planPointInside(p,poly)))continue;let safe=true;for(let i=0;i<q.length;i++)if(!planSegmentInside(q[i],q[(i+1)%q.length],poly)){safe=false;break;}if(safe)return q.map(p=>p.slice());}return[];
+ }
+ function lineAcrossPolygon(poly,axis,value){const hits=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],av=a[axis],bv=b[axis];if((av<=value&&bv>=value)||(bv<=value&&av>=value)){if(Math.abs(bv-av)>1e-9){const t=(value-av)/(bv-av),pt=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];hits.push(pt);}}}if(hits.length<2)return null;hits.sort((a,b)=>axis===0?a[1]-b[1]:a[0]-b[0]);const segment=[hits[0],hits[hits.length-1]];return planSegmentInside(segment[0],segment[1],poly)?segment:null;}
  function getPlanLayout(r){
-  const sitePoints=r.sitePoints,rawMinX=Math.min(...sitePoints.map(p=>p[0])),rawMaxX=Math.max(...sitePoints.map(p=>p[0])),rawMinY=Math.min(...sitePoints.map(p=>p[1])),rawMaxY=Math.max(...sitePoints.map(p=>p[1])),centreX=(rawMinX+rawMaxX)/2,centreY=(rawMinY+rawMaxY)/2,siteBoundaryPoints=sitePoints.map(p=>[p[0]-centreX,p[1]-centreY]),minX=Math.min(...siteBoundaryPoints.map(p=>p[0])),maxX=Math.max(...siteBoundaryPoints.map(p=>p[0])),minY=Math.min(...siteBoundaryPoints.map(p=>p[1])),maxY=Math.max(...siteBoundaryPoints.map(p=>p[1]));
-  const plotW=Math.max(1,maxX-minX),plotH=Math.max(1,maxY-minY),scale=Math.sqrt(r.coverage/100),footprintPoints=siteBoundaryPoints.map(p=>[p[0]*scale,p[1]*scale]);
+  const sitePoints=r.sitePoints,footprintBuild=window.TERRAVEX_LIVE_3D_MONITOR?.buildFootprintGeometry?.(sitePoints,r.coverage);if(!footprintBuild?.ok)throw new Error('Shared footprint validation is unavailable.');const siteBoundaryPoints=footprintBuild.siteBoundaryPoints.map(p=>p.slice()),footprintPoints=footprintBuild.footprintPoints.map(p=>p.slice()),minX=Math.min(...siteBoundaryPoints.map(p=>p[0])),maxX=Math.max(...siteBoundaryPoints.map(p=>p[0])),minY=Math.min(...siteBoundaryPoints.map(p=>p[1])),maxY=Math.max(...siteBoundaryPoints.map(p=>p[1]));
+  const plotW=Math.max(1,maxX-minX),plotH=Math.max(1,maxY-minY);
   const fMinX=Math.min(...footprintPoints.map(p=>p[0])),fMaxX=Math.max(...footprintPoints.map(p=>p[0])),fMinY=Math.min(...footprintPoints.map(p=>p[1])),fMaxY=Math.max(...footprintPoints.map(p=>p[1]));
   const p=r.profile||ARCH_PROFILES.residential,raw=(p.zones||ARCH_PROFILES.residential.zones).slice(0,3),requestedStyle=r.layoutStyle||'auto',resolvedStyle=resolveLayoutStyle(requestedStyle,r.buildingUse),shapeMeta=FOOTPRINT_GEOMETRY_V128?.catalog?.find(x=>x.id===r.shape)||null,style=shapeMeta?.safeAxis==='x'?'shape-safe-x-bands':shapeMeta?.safeAxis==='y'?'shape-safe-y-bands':resolvedStyle,meta=style==='shape-safe-x-bands'?{label:'Shape-safe vertical bands',description:'Concave footprint processed with vertical band zoning to preserve single-contour geometry.'}:style==='shape-safe-y-bands'?{label:'Shape-safe horizontal bands',description:'Concave footprint processed with horizontal band zoning to preserve single-contour geometry.'}:(LAYOUT_STYLE_META[style]||LAYOUT_STYLE_META['central-core']),zones=[],corridors=[],corridorPolygons=[],voids=[],voidOpenings=[],corePolygons=[],greenPolygons=[],gridLines=[],pavilions=[];
   const fw=fMaxX-fMinX,fh=fMaxY-fMinY,cx=(fMinX+fMaxX)/2,cy=(fMinY+fMaxY)/2,footArea=polygonArea(footprintPoints);
   const zone=(pts,label,role='ZONE')=>{if(pts&&pts.length>=3){const area=polygonArea(pts);if(area>Math.max(.01,footArea*.00005))zones.push({points:pts,label,area,centroid:polygonCentroid(pts),role});}};
-  const box=(x0,x1,y0,y1)=>clipPolygonBox(footprintPoints,x0,x1,y0,y1);
+  const box=(x0,x1,y0,y1)=>{const candidate=clipPolygonBox(footprintPoints,x0,x1,y0,y1),api=window.TERRAVEX_FOOTPRINT_RENDER_GEOMETRY_V130;if(candidate.length<3||!api?.triangulate)return[];const tess=api.triangulate(candidate);if(!tess.ok)return[];const pts=tess.vertices;if(pts.some(p=>!planPointInside(p,footprintPoints)))return[];for(let i=0;i<pts.length;i++)if(!planSegmentInside(pts[i],pts[(i+1)%pts.length],footprintPoints))return[];return pts.map(p=>p.slice());};
   const xBands=(items)=>{let x0=fMinX;items.forEach((z,i)=>{const target=footArea*items.slice(0,i+1).reduce((v,x)=>v+x.share,0)/items.reduce((v,x)=>v+x.share,0),next=i===items.length-1?fMaxX:xCutForArea(footprintPoints,fMinX,fMaxX,target);zone(box(x0,next,fMinY-1,fMaxY+1),z.name,(z.name.toLowerCase().includes('core')||z.name.toLowerCase().includes('service'))?'CORE':'ZONE');x0=next;});};
   const yBands=(items)=>{let y0=fMinY;items.forEach((z,i)=>{const target=footArea*items.slice(0,i+1).reduce((v,x)=>v+x.share,0)/items.reduce((v,x)=>v+x.share,0),next=i===items.length-1?fMaxY:yCutForArea(footprintPoints,fMinY,fMaxY,target);zone(box(fMinX-1,fMaxX+1,y0,next),z.name,(z.name.toLowerCase().includes('core')||z.name.toLowerCase().includes('service'))?'CORE':'ZONE');y0=next;});};
   const centralCore=()=>{const pts=box(cx-fw*.105,cx+fw*.105,cy-fh*.14,cy+fh*.14);if(pts.length>=3)corePolygons.push({points:pts,label:'CENTRAL SERVICE CORE',area:polygonArea(pts),centroid:polygonCentroid(pts)});};
@@ -1586,14 +1778,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const cp=box(fMinX,fMaxX,fMinY,fMinY+fh*.13);if(cp.length>=3)corridorPolygons.push({points:cp,label:'SINGLE-LOADED ACCESS CORRIDOR',area:polygonArea(cp),centroid:polygonCentroid(cp)});
    const line=lineAcrossPolygon(footprintPoints,1,fMinY+fh*.13);if(line)corridors.push(line);
   }else if(['courtyard','atrium'].includes(style)){
-   xBands([raw[0],raw[2],raw[1]]);const v=scalePolygon(footprintPoints,style==='atrium'?.23:.37);voids.push({points:v,label:style==='atrium'?'CENTRAL ATRIUM VOID':'OPEN-TO-SKY COURTYARD',area:polygonArea(v),centroid:polygonCentroid(v),kind:style});
-   const c=polygonCentroid(v);for(const pt of [footprintPoints[0],footprintPoints[Math.floor(footprintPoints.length/4)],footprintPoints[Math.floor(footprintPoints.length/2)],footprintPoints[Math.floor(footprintPoints.length*3/4)]])corridors.push([c,pt]);
+   xBands([raw[0],raw[2],raw[1]]);const v=scalePolygon(footprintPoints,style==='atrium'?.23:.37);if(v.length>=3)voids.push({points:v,label:style==='atrium'?'CENTRAL ATRIUM VOID':'OPEN-TO-SKY COURTYARD',area:polygonArea(v),centroid:polygonCentroid(v),kind:style});
+   const c=polygonCentroid(v);for(const pt of [footprintPoints[0],footprintPoints[Math.floor(footprintPoints.length/4)],footprintPoints[Math.floor(footprintPoints.length/2)],footprintPoints[Math.floor(footprintPoints.length*3/4)]])if(planSegmentInside(c,pt,footprintPoints))corridors.push([c,pt]);
   }else if(style==='u-courtyard'){
    xBands([raw[0],raw[2],raw[1]]);const v=box(cx-fw*.31,cx+fw*.31,cy-fh*.30,cy+fh*.30);if(v.length>=3)voids.push({points:v,label:'U-SHAPED COURT',area:polygonArea(v),centroid:polygonCentroid(v),kind:'u-courtyard'});const op=box(cx-fw*.12,cx+fw*.12,fMinY,cy-fh*.29);if(op.length>=3)voidOpenings.push({points:op,label:'COURT OPENING',area:polygonArea(op),centroid:polygonCentroid(op)});const ln=lineAcrossPolygon(footprintPoints,1,cy-fh*.29);if(ln)corridors.push(ln);
   }else if(style==='l-courtyard'){
    zone(box(fMinX,fMinX+fw*.57,fMinY,fMaxY),raw[0].name+' · PRIMARY WING');zone(box(fMinX+fw*.57,fMaxX,fMinY,fMinY+fh*.58),raw[1].name+' · SECONDARY WING');const v=box(fMinX+fw*.57,fMaxX,fMinY+fh*.58,fMaxY);if(v.length>=3)voids.push({points:v,label:'L-SHAPED OPEN COURT',area:polygonArea(v),centroid:polygonCentroid(v),kind:'l-courtyard'});const ln=lineAcrossPolygon(footprintPoints,0,fMinX+fw*.57);if(ln)corridors.push(ln);
   }else if(style==='radial'){
-   xBands([raw[0],raw[1],raw[2]]);const pts=scalePolygon(footprintPoints,.23);corePolygons.push({points:pts,label:'CENTRAL HUB / CORE',area:polygonArea(pts),centroid:polygonCentroid(pts)});const c=polygonCentroid(pts);footprintPoints.forEach(pt=>corridors.push([c,pt]));
+   xBands([raw[0],raw[1],raw[2]]);const pts=scalePolygon(footprintPoints,.23);if(pts.length>=3){corePolygons.push({points:pts,label:'CENTRAL HUB / CORE',area:polygonArea(pts),centroid:polygonCentroid(pts)});const c=polygonCentroid(pts);footprintPoints.forEach(pt=>{if(planSegmentInside(c,pt,footprintPoints))corridors.push([c,pt]);});}
   }else if(style==='split-wing'){
    zone(box(fMinX,cx-fw*.09,fMinY,fMaxY),raw[0].name+' · WEST WING');zone(box(cx+fw*.09,fMaxX,fMinY,fMaxY),raw[1].name+' · EAST WING');const cp=box(cx-fw*.09,cx+fw*.09,fMinY,fMaxY);if(cp.length>=3)corridorPolygons.push({points:cp,label:'CENTRAL CIRCULATION / CORE SPINE',area:polygonArea(cp),centroid:polygonCentroid(cp)});centralCore();
   }else if(style==='cluster'||style==='campus-pavilion'){
@@ -1603,7 +1795,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }else if(style==='modular-grid'){
    const nx=3,ny=3;for(let ix=0;ix<nx;ix++)for(let iy=0;iy<ny;iy++){const pts=box(fMinX+fw*ix/nx,fMinX+fw*(ix+1)/nx,fMinY+fh*iy/ny,fMinY+fh*(iy+1)/ny);if(pts.length>=3)zone(pts,'FLEXIBLE MODULAR BAY '+(iy*nx+ix+1),'BAY');}addGrid(nx,ny);centralCore();
   }else if(style==='podium-tower'){
-   xBands([raw[0],raw[1],raw[2]]);const pts=scalePolygon(footprintPoints,.34);corePolygons.push({points:pts,label:'TOWER / CORE ZONE',area:polygonArea(pts),centroid:polygonCentroid(pts)});const c=polygonCentroid(pts);footprintPoints.forEach(pt=>corridors.push([c,pt]));
+   xBands([raw[0],raw[1],raw[2]]);const pts=scalePolygon(footprintPoints,.34);if(pts.length>=3){corePolygons.push({points:pts,label:'TOWER / CORE ZONE',area:polygonArea(pts),centroid:polygonCentroid(pts)});const c=polygonCentroid(pts);footprintPoints.forEach(pt=>{if(planSegmentInside(c,pt,footprintPoints))corridors.push([c,pt]);});}
   }else if(style==='biophilic-spine'){
    zone(box(fMinX,cx-fw*.08,fMinY,fMaxY),raw[0].name+' · DAYLIGHT WING');zone(box(cx+fw*.08,fMaxX,fMinY,fMaxY),raw[1].name+' · DAYLIGHT WING');addSpine('y',.16);const ln=lineAcrossPolygon(footprintPoints,0,cx);if(ln)corridors.push(ln);
   }else{
@@ -1611,9 +1803,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   if(!zones.length){xBands([raw[0],raw[2],raw[1]]);}
   const w=fMaxX-fMinX,h=fMaxY-fMinY,layoutWarnings=['Zones and circulation are schematic planning geometry, not room-by-room architecture or measured net usable areas.','The current building programme still consists of broad functional zones; no detailed room schedule, room-by-room dimensions or occupancy allocation is generated.','The same representative floor arrangement is repeated on every storey; basement, podium transition, tower floors, mezzanine, refuge floor and roof plan variations are not generated.','No door swings, window set-out, stair dimensions, lift sizing, accessible route, occupant load, travel distance or fire egress compliance is calculated.','No structural grid, member sizing, reinforcement, MEP routing or construction tolerance is inferred from these arrangement patterns.','The 3D massing remains a solid footprint extrusion; court / atrium overlays are not cut through the 3D massing volume.','All plot and footprint coordinates retain the source model status: auto-assumed or user-entered and not independently survey-verified.'];
+  if(['courtyard','atrium'].includes(style)&&!voids.length)layoutWarnings.push('Courtyard / atrium inset outline was omitted because a fully contained single-contour inset could not be validated for this footprint.');
+  if(style==='radial'&&!corePolygons.length||style==='podium-tower'&&!corePolygons.length)layoutWarnings.push('Central core / tower inset outline was omitted because a fully contained single-contour inset could not be validated for this footprint.');
   if(style==='shape-safe-x-bands'||style==='shape-safe-y-bands')layoutWarnings.push('This concave footprint uses shape-safe one-axis zoning to avoid disconnected polygon clipping. The selected arrangement is shown as a simplified band layout; manually develop and review room, core, egress and circulation geometry.');
   if(['u-courtyard','l-courtyard'].includes(style)&&!['rectangle','square'].includes(r.shape))layoutWarnings.push('The selected open-court pattern is clipped to the current polygonal footprint; review the opening and usable court geometry manually.');
-  return {minX,maxX,minY,maxY,plotW,plotH,sitePoints,siteBoundaryPoints,footprintPoints,fMinX,fMaxX,fMinY,fMaxY,x:fMinX,y:fMinY,w,h,zones,corridors,corridorPolygons,voids,voidOpenings,corePolygons,greenPolygons,gridLines,pavilions,profile:p,requestedStyle,style,layoutLabel:requestedStyle==='auto'?'AUTO · '+meta.label:meta.label,layoutDescription:meta.description,layoutWarnings,plotGeometrySpecified:r.plotGeometrySpecified!==false};
+  return {minX,maxX,minY,maxY,plotW,plotH,sitePoints,siteBoundaryPoints,footprintPoints,footprintGeometry:{method:footprintBuild.method,coverageTarget:footprintBuild.coverageTarget,coverageActual:footprintBuild.coverageActual,areaM2:footprintBuild.footprintArea,targetAreaM2:footprintBuild.targetFootprintArea,insetDistanceM:footprintBuild.insetDistanceM,areaRelativeError:footprintBuild.areaRelativeError},fMinX,fMaxX,fMinY,fMaxY,x:fMinX,y:fMinY,w,h,zones,corridors,corridorPolygons,voids,voidOpenings,corePolygons,greenPolygons,gridLines,pavilions,profile:p,requestedStyle,style,layoutLabel:requestedStyle==='auto'?'AUTO · '+meta.label:meta.label,layoutDescription:meta.description,layoutWarnings,plotGeometrySpecified:r.plotGeometrySpecified!==false};
  }
  /* v142: one authoritative geometry snapshot feeds plan, massing, live views and CAD. */
  function getUnifiedProjectModel(r=latest){
@@ -1959,7 +2153,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function init(){if(!$('page-engineering'))return;updateLayoutDescription();['engFloors','engUse','engGeometry','engLayoutStyle'].forEach(id=>$(id)?.addEventListener('input',()=>{updateLayoutDescription();queueCalculation();}));['engUse','engGeometry','engLayoutStyle'].forEach(id=>$(id)?.addEventListener('change',()=>{updateLayoutDescription();updateShapeInputs();queueCalculation();}));$('tvxManualDimensionsEnabled')?.addEventListener('change',()=>{try{applyAutoAssumptions();queueCalculation();}catch(e){set('engInputMessage',String(e.message||e));}});['tvxManualDimA','tvxManualDimB','tvxManualFloorHeight','tvxManualCoverage'].forEach(id=>{const el=$(id);el?.addEventListener('input',queueCalculation);el?.addEventListener('change',()=>{if($('tvxManualDimensionsEnabled')?.checked){try{applyAutoAssumptions();}catch(e){set('engInputMessage',String(e.message||e));}}queueCalculation();});});$('engUseEarthContext')?.addEventListener('click',()=>useEarthViewCentre().catch(e=>set('engSatelliteStatus','SITE CONTEXT FAILED · '+String(e.message||e))));$('engRenderMode')?.addEventListener('change',()=>{const runtime=window.TERRAVEX_LIVE_3D_MONITOR;if(runtime)runtime.setMode(input('engRenderMode')||'glass');else if(latest)drawMassing(latest);});$('engAutoRotate')?.addEventListener('change',()=>{const runtime=window.TERRAVEX_LIVE_3D_MONITOR;if(runtime)runtime.setAutoRotate(!!$('engAutoRotate').checked);else if(latest)drawMassing(latest,!!$('engAutoRotate').checked);});$('engViewReset')?.addEventListener('click',()=>{angle=0;const runtime=window.TERRAVEX_LIVE_3D_MONITOR;if(runtime)runtime.reset();else if(latest)drawMassing(latest);});$('engCalculate')?.addEventListener('click',calculate);$('engGeometry')?.addEventListener('change',updateShapeInputs);$('engRunScenario')?.addEventListener('click',calculate);$('engReset')?.addEventListener('click',()=>{if($('tvxManualDimensionsEnabled'))$('tvxManualDimensionsEnabled').checked=false;if($('engFloors'))$('engFloors').value='8';if($('engUse'))$('engUse').value='residential';if($('engGeometry'))$('engGeometry').value='rectangle';if($('engLayoutStyle'))$('engLayoutStyle').value='auto';updateLayoutDescription();updateShapeInputs();if($('engLatitude'))$('engLatitude').value='';if($('engLongitude'))$('engLongitude').value='';satelliteContext=null;const preview=$('engSatellitePreview');if(preview){preview.replaceChildren();preview.hidden=true;}set('engSatelliteStatus','SITE NOT SELECTED · GENERIC LAND ASSUMPTIONS ONLY');calculate()});$('engExportPlanDxf')?.addEventListener('click',exportPlanDxf);$('engQuickExportPlanDxf')?.addEventListener('click',exportPlanDxf);$('engExportDxf')?.addEventListener('click',exportDxf);$('engQuickExportDxf')?.addEventListener('click',exportDxf);$('engExportCsv')?.addEventListener('click',exportCsv);$('engQuickExportCsv')?.addEventListener('click',exportCsv);$('engExportJson')?.addEventListener('click',exportJson);$('engQuickExportJson')?.addEventListener('click',exportJson);$('engExportReport')?.addEventListener('click',exportHtml);$('engQuickExportHtml')?.addEventListener('click',exportHtml);$('engQuickExportSvg')?.addEventListener('click',exportSvg);$('engOpenEarth')?.addEventListener('click',openSiteInEarth);$('engClearEarth')?.addEventListener('click',clearEarthMassing);$('engGenerateReport')?.addEventListener('click',()=>{$('engReportMonitor')?.scrollIntoView({behavior:'smooth',block:'start'});if(latest)renderReport(latest);});calculate();}
  function exportCatalogPlanDXF(){const r=calculate();if(!r)return false;const payload=buildPlanDxf(r);if(!validateDxfPayload(payload,'2d')){set('engInputMessage','2D DXF export blocked: unified plan payload did not pass DXF preflight.');return false;}return download('terravex-'+(activeCatalogDesign()?.id||'base')+'-applied-building-plan-R12-not-for-construction.dxf',payload,'application/dxf');}
  function exportCatalogMassingDXF(){const r=calculate();if(!r)return false;const payload=buildDxf(r);if(!validateDxfPayload(payload,'3d')){set('engInputMessage','3D DXF export blocked: unified massing payload did not pass DXF preflight.');return false;}return download('terravex-'+(activeCatalogDesign()?.id||'base')+'-applied-building-3d-massing-R12-not-for-construction.dxf',payload,'application/dxf');}
- window.TERRAVEX_ENGINEERING_STUDIO={enter,leave,calculate,calculateScenario,buildDxf,buildPlanDxf,buildSvg,buildHtmlReport,reportData,safetyReview,designProgram,makeAutoAssumptions,getPlanLayout,getUnifiedProjectModel,getUnifiedModelStatus,getFloorPlanArrangementSummary:floorPlanArrangementSummary,getCatalogMeasurementSchedule:catalogMeasurementSchedule,getCatalogDimensionSummary:dimensionSummarySvg,drawFloorPlan,drawMassing,exportCatalogPlanDXF,exportCatalogMassingDXF,plotMassingOnEarth,clearEarthMassing,useEarthViewCentre,setSiteAssessmentContext:(report)=>{satelliteContext=Object.assign({},satelliteContext||{},{siteAssessment:report||null,siteAssessmentStatus:report?.status||'CLEARED'});if(latest)renderReport(latest);return satelliteContext;},clearSiteAssessmentContext:()=>{if(satelliteContext){const next={...satelliteContext};delete next.siteAssessment;delete next.siteAssessmentStatus;satelliteContext=Object.keys(next).length?next:null;}if(latest)renderReport(latest);return satelliteContext;},getLatest:()=>latest,getSatelliteContext:()=>satelliteContext,getLive3DStatus:()=>window.TERRAVEX_LIVE_3D_MONITOR?.getStatus?.()||{version:'v85-design-geometry',loaded:false}};
+ window.TERRAVEX_ENGINEERING_STUDIO={enter,leave,calculate,calculateScenario,buildDxf,buildPlanDxf,buildSvg,buildHtmlReport,reportData,safetyReview,designProgram,makeAutoAssumptions,getPlanLayout,getUnifiedProjectModel,getUnifiedModelStatus,getFloorPlanArrangementSummary:floorPlanArrangementSummary,getCatalogMeasurementSchedule:catalogMeasurementSchedule,getCatalogDimensionSummary:dimensionSummarySvg,drawFloorPlan,drawMassing,exportCatalogPlanDXF,exportCatalogMassingDXF,plotMassingOnEarth,clearEarthMassing,useEarthViewCentre,setSiteAssessmentContext:(report)=>{satelliteContext=Object.assign({},satelliteContext||{},{siteAssessment:report||null,siteAssessmentStatus:report?.status||'CLEARED'});if(latest)renderReport(latest);return satelliteContext;},clearSiteAssessmentContext:()=>{if(satelliteContext){const next={...satelliteContext};delete next.siteAssessment;delete next.siteAssessmentStatus;satelliteContext=Object.keys(next).length?next:null;}if(latest)renderReport(latest);return satelliteContext;},getLatest:()=>latest,getSatelliteContext:()=>satelliteContext,getLive3DStatus:()=>window.TERRAVEX_LIVE_3D_MONITOR?.getStatus?.()||{version:'v146-safe-inset-footprint',loaded:false}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 
@@ -5488,16 +5682,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const plan=$('engPlanCanvas'),planCard=plan?.closest('.eng-plan-card');
   const rebarCard=$('tvxRebarMonitor');
   const originalColumn=rebarCard?.parentElement || visualCard?.parentElement || planCard?.parentElement;
-  const slot=$('tvxDesignViewerDockSlot'),dock=$('tvxDesignOutputDock');
+  const slot=$('tvxDesignViewerDockSlot'),dock=$('tvxEngineeringLiveOutputCentre');
   const layout=$('tvxPdfDesignCatalog')?.querySelector('.tvx-pdf-cat-layout');
+  const workflow=$('tvxEngineeringOutputWorkflowSlot');
+  const generateRow=$('tvxPdfCatalogSelectionState')?.closest('.tvx-pdf-cat-generate-row');
+  const basketPanel=$('tvxPdfCompositionBasket')?.closest('.tvx-composition-panel');
+  const applyNote=$('tvxPdfCatalogApplyNote');
   if(slot && visualCard && planCard && dock && layout){
     slot.hidden=false;slot.removeAttribute('hidden');slot.removeAttribute('aria-hidden');
     slot.classList.add('tvx-side-preview-stack');
     if(visualCard.parentElement!==slot)slot.appendChild(visualCard);
     if(planCard.parentElement!==slot)slot.appendChild(planCard);
-    slot.dataset.layout='v77-original-static-side-dock';layout.classList.add('tvx-v77-static-side');
-    dock.classList.add('tvx-monitor-side-panel','tvx-dock-visible');
-    dock.dataset.previewReady='true';dock.dataset.mountSource=dock.dataset.mountSource||'deferred-runtime-verification';
+    slot.dataset.layout='v147-engineering-live-output-centre';layout.classList.add('tvx-v77-static-side');
+    dock.classList.add('tvx-monitor-side-panel','tvx-dock-visible','tvx-live-output-centre-mounted');
+    dock.dataset.previewReady='true';dock.dataset.mountSource='v147-same-node-live-output-centre';
+    if(workflow){
+      if(generateRow && generateRow.parentElement!==workflow)workflow.appendChild(generateRow);
+      if(basketPanel && basketPanel.parentElement!==workflow)workflow.appendChild(basketPanel);
+      if(applyNote && applyNote.parentElement!==workflow)workflow.appendChild(applyNote);
+      workflow.dataset.workflowMounted=(!!generateRow && !!basketPanel && !!applyNote && generateRow.parentElement===workflow && basketPanel.parentElement===workflow && applyNote.parentElement===workflow)?'true':'partial';
+    }
   }
   // Preserve 03C in its original Section 03 column.
   if(rebarCard && originalColumn && rebarCard.parentElement!==originalColumn)originalColumn.appendChild(rebarCard);
@@ -5508,7 +5712,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     document.documentElement.dataset.tvxSidePreviewNavBound='1';
     document.addEventListener('click',e=>{const launch=e.target.closest('[data-page="engineering"],[data-goto="engineering"]');if(launch)requestAnimationFrame(()=>requestAnimationFrame(refreshPreview));});
   }
-  return !!(slot && visualCard && planCard && dock && visualCard.parentElement===slot && planCard.parentElement===slot);
+  return !!(slot && visualCard && planCard && dock && workflow && workflow.dataset.workflowMounted==='true' && visualCard.parentElement===slot && planCard.parentElement===slot);
  }
  function updateOutputDock(rec){
   const name=$('tvxDockSelectedDesign'),ctx=$('tvxDockProjectContext'),state=$('tvxPdfCatalogSelectionState'),gen=$('tvxPdfCatalogGeneratePack');
@@ -5518,7 +5722,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(name)name.textContent=has?(rec.components?.length?`${rec.components.length} DESIGN COMPONENTS · ${rec.name}`:rec.name):'Awaiting composed design';
   if(ctx)ctx.textContent=has?`${fv.buildingUse||'Project type not supplied'} · ${fv.storeys||'—'} storeys · ${fv.geometry||'Geometry not supplied'}`:'Project / storeys not yet applied';
   if(state){state.textContent=has?`Applied composition: ${appliedCount} design components across ${rec.categoryCount||appliedCount} category slots · ${modelState.ready?'MODEL CURRENT':modelState.reason}`:`${items.length} category choices staged · generate to apply them together · ${modelState.ready?'MODEL CURRENT':modelState.reason}`;state.dataset.section01Ready=modelState.ready?'true':'false';}
-  const dock=$('tvxDesignOutputDock');if(dock)dock.classList.toggle('tvx-dock-active',has);
+  const dock=$('tvxEngineeringLiveOutputCentre');if(dock)dock.classList.toggle('tvx-dock-active',has);
   if(gen){gen.disabled=!items.length||generationInProgress;gen.textContent=generationInProgress?'Validating / applying…':items.length?`Generate Output Pack · ${items.length} category choices`:'Generate Output Pack';}
   [plan,mass,report].forEach(b=>{if(b)b.disabled=!has||!modelState.ready;});
  }
@@ -5536,11 +5740,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   bind('tvxDockExportMassingDxf',()=>window.TERRAVEX_ENGINEERING_STUDIO?.exportCatalogMassingDXF?.());
   bind('tvxDockExportFullReport',()=>exportHtmlReport());
   const gen=$('tvxPdfCatalogGeneratePack');if(gen&&!gen.dataset.tvxBound){gen.dataset.tvxBound='1';gen.addEventListener('click',()=>generateComposition({generatedFromDock:true}));}
-  const dock=$('tvxDesignOutputDock'),expand=$('tvxDockExpand'),collapse=$('tvxDockCollapse');
-  const setExpanded=(on)=>{const el=$('tvxDesignOutputDock'),b=$('tvxDockExpand'),mini=$('tvxDockCollapse');if(!el||!b)return;if(on){el.classList.remove('tvx-dock-collapsed');if(mini){mini.setAttribute('aria-expanded','true');mini.textContent='Minimise';}}el.classList.toggle('tvx-dock-expanded',!!on);el.setAttribute('aria-modal',on?'true':'false');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Restore monitor':'Expand monitor';if(on){if(el.dataset.tvxPriorBodyOverflow===undefined)el.dataset.tvxPriorBodyOverflow=document.body.style.overflow||'';document.body.style.overflow='hidden';}else if(el.dataset.tvxPriorBodyOverflow!==undefined){document.body.style.overflow=el.dataset.tvxPriorBodyOverflow;delete el.dataset.tvxPriorBodyOverflow;}};
+  const dock=$('tvxEngineeringLiveOutputCentre'),expand=$('tvxDockExpand'),collapse=$('tvxDockCollapse');
+  const setExpanded=(on)=>{const el=$('tvxEngineeringLiveOutputCentre'),b=$('tvxDockExpand'),mini=$('tvxDockCollapse');if(!el||!b)return;if(on){el.classList.remove('tvx-dock-collapsed');if(mini){mini.setAttribute('aria-expanded','true');mini.textContent='Minimise centre';}}el.classList.toggle('tvx-dock-expanded',!!on);el.setAttribute('aria-modal',on?'true':'false');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Restore centre':'Expand centre';if(on){if(el.dataset.tvxPriorBodyOverflow===undefined)el.dataset.tvxPriorBodyOverflow=document.body.style.overflow||'';document.body.style.overflow='hidden';}else if(el.dataset.tvxPriorBodyOverflow!==undefined){document.body.style.overflow=el.dataset.tvxPriorBodyOverflow;delete el.dataset.tvxPriorBodyOverflow;}};
   if(expand&&!expand.dataset.tvxBound){expand.dataset.tvxBound='1';expand.addEventListener('click',()=>setExpanded(!dock?.classList.contains('tvx-dock-expanded')));}
-  if(collapse&&!collapse.dataset.tvxBound){collapse.dataset.tvxBound='1';collapse.addEventListener('click',()=>{const el=$('tvxDesignOutputDock');if(!el)return;if(el.classList.contains('tvx-dock-expanded'))setExpanded(false);const is=el.classList.toggle('tvx-dock-collapsed');collapse.setAttribute('aria-expanded',is?'false':'true');collapse.textContent=is?'Show monitor':'Minimise';});}
-  if(!document.documentElement.dataset.tvxDockEscapeBound){document.documentElement.dataset.tvxDockEscapeBound='1';document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=$('tvxDesignOutputDock');if(el?.classList.contains('tvx-dock-expanded'))setExpanded(false);}});}
+  if(collapse&&!collapse.dataset.tvxBound){collapse.dataset.tvxBound='1';collapse.addEventListener('click',()=>{const el=$('tvxEngineeringLiveOutputCentre');if(!el)return;if(el.classList.contains('tvx-dock-expanded'))setExpanded(false);const is=el.classList.toggle('tvx-dock-collapsed');collapse.setAttribute('aria-expanded',is?'false':'true');collapse.textContent=is?'Show centre':'Minimise centre';});}
+  if(!document.documentElement.dataset.tvxDockEscapeBound){document.documentElement.dataset.tvxDockEscapeBound='1';document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=$('tvxEngineeringLiveOutputCentre');if(el?.classList.contains('tvx-dock-expanded'))setExpanded(false);}});}
  }
  function bindReportRegister(out){
   if(!out||out.dataset.tvxReportBound)return;out.dataset.tvxReportBound='1';
@@ -5568,8 +5772,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const measurements=window.TERRAVEX_ENGINEERING_STUDIO?.getCatalogMeasurementSchedule?.(rec)||{available:false,projectRows:[],designRows:[],levels:[],sourceBasis:'Section 01 dimension service unavailable.'},measureTable=(list)=>list.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.value)}</td><td>${esc(x.unit||'')}</td><td>${esc(x.basis)}</td><td>${esc(x.status)}</td></tr>`).join(''),levelTable=measurements.levels.map(x=>`<tr><td>${esc(x.level)}</td><td>${fmtValue(x.elevationM,'m')}</td><td>${x.intervalM==='—'?'—':fmtValue(x.intervalM,'m')}</td></tr>`).join('');
   const reinforcementCAD=window.TERRAVEX_REINFORCEMENT_STUDIO?.getCadOutputsForDesign?.(rec)||null;const measurementHtml=measurements.available?`<section class="tvx-cat-measurement-register"><h5>DIMENSIONED DESIGN OUTPUT · PROJECT / APPLIED DESIGN SCHEDULE</h5><p class="tvx-cat-measurement-provenance"><b>${esc(measurements.sourceBasis)}</b><br>${esc(measurements.sourceDetail)} · Unit system: metres, square metres and counts.</p><h6>PROJECT / BUILDING DIMENSIONS</h6><div class="tvx-cat-table-wrap"><table><thead><tr><th>Measurement</th><th>Calculated value</th><th>Basis</th><th>Status</th></tr></thead><tbody>${measurements.projectRows.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.value)}</td><td>${esc(x.basis)}</td><td>${esc(x.status)}</td></tr>`).join('')}</tbody></table></div><h6>SELECTED DESIGN DIMENSIONS / QUANTITIES</h6><div class="tvx-cat-table-wrap"><table><thead><tr><th>Design measurement</th><th>Value</th><th>Unit</th><th>Generator basis</th><th>Status</th></tr></thead><tbody>${measureTable(measurements.designRows)}</tbody></table></div><details class="tvx-cat-level-register"><summary>STOREY / FLOOR ELEVATION SCHEDULE · ${measurements.levels.length-1} FLOORS</summary><div class="tvx-cat-table-wrap"><table><thead><tr><th>Level</th><th>Elevation from datum</th><th>Storey interval</th></tr></thead><tbody>${levelTable}</tbody></table></div></details><p class="tvx-cat-measurement-warning">MEASUREMENT BASIS: The arithmetic is exact for the current Section 01 geometry and generator parameters. AUTO-ASSUMED dimensions are not measured on site. USER-ENTERED dimensions are not independently surveyed. Design-family component dimensions are drawing-generator parameters, not certified structural member sizes, product specifications or construction tolerances.</p></section>`:`<section class="tvx-cat-measurement-register tvx-cat-measurement-error"><h5>DIMENSION SCHEDULE UNAVAILABLE</h5><p>Run a valid Section 01 calculation before generating the output pack. No dimensions are inferred from the catalogue title alone.</p></section>`;
   out.hidden=false;out.innerHTML=`<div class="tvx-cat-output-head"><div><small>SELECTED DESIGN CATALOG OUTPUT · EXISTING SECTION 01 PROJECT MODEL</small><h4>${esc(rec.name)}</h4><p>${esc(rec.description||'The source PDF provides a design name without an additional technical description.')}</p><div class="tvx-cat-status-row"><span>${esc(groupName(rec.group))}</span><span>${esc(rec.category)}</span><span>${rec.group==='pile-foundation'?'Source: curated engineering option':'Source: '+esc(SOURCE)+' · page '+esc(rec.pdfPage)}</span><span>${esc(String(fv.storeys||'—'))} storeys</span></div></div><button type="button" id="tvxPdfCatalogClear">Clear selected output</button></div>
-  <div class="tvx-cat-output-warning"><b>CONCEPT / PRELIMINARY OUTPUT · NOT FOR CONSTRUCTION</b><span>The selected catalog design is applied as a visual layer over the current Section 01 base building. The interactive WebGL model and applied-design 2D/3D AutoCAD-compatible DXF exports are in the persistent monitor dock beside the selector and in the existing Package 02 Main Monitor → Drawings result; the four SVG views below are supplementary references. These outputs are not FEM, a validated structural solver, BIM/IFC or construction approval.</span></div>
-  <section class="tvx-cat-project-summary"><h5>SECTION 01 · PROJECT TYPE, STOREY INPUT AND CALCULATED OUTPUT DATA</h5><h5>APPLIED MULTI-CATEGORY DESIGN COMPOSITION · ${compositionComponents.length} COMPONENTS</h5><div class="tvx-cat-table-wrap"><table><thead><tr><th>#</th><th>Category</th><th>Selected design</th><th>Source description</th><th>Source</th></tr></thead><tbody>${compositionRows}</tbody></table></div><div class="tvx-cat-table-wrap"><table><thead><tr><th>Output / input</th><th>Current value</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(String(x[1]))}</td></tr>`).join('')}</tbody></table></div><h5>AVAILABLE SECTION 01 ANALYSIS</h5><ul><li>Project typology and storey-dependent planning assumptions</li><li>Plot geometry, plot area, coverage, building footprint and gross floor area</li><li>Storey-based concept height, perimeter and FAR scenario</li><li>Existing non-structural finish surface allowances where calculated</li><li>Design-family visual overlay, interactive concept model and AutoCAD DXF linework</li></ul><h5>NOT CALCULATED BY THE CURRENT SOLVER</h5><ul><li>Full 3D FEM mesh, stress, strain, displacement, convergence or modal analysis</li><li>Verified wind/seismic member design, RCC/steel capacity, connections or reinforcement detailing</li><li>Site-specific soil bearing, settlement, pile capacity or code-clause compliance</li><li>Construction BOQ quantities, tender rates or verified project cost</li></ul><p class="tvx-cat-small">${base?'The area, height, FAR and finish values above are returned by the existing Terravex project-type calculation. Plot geometry and planning parameters use the selected typology’s automatic assumptions unless replaced by measured inputs.':'No valid Section 01 calculation is available yet. Correct the input error shown in the existing monitor and calculate again.'} They are not a site survey, code approval or structural design.</p></section>
+  <div class="tvx-cat-output-warning"><b>CONCEPT / PRELIMINARY OUTPUT · NOT FOR CONSTRUCTION</b><span>The selected catalog design is applied as a visual layer over the current Section 01 base building. The interactive WebGL model and applied-design 2D/3D AutoCAD-compatible DXF exports are in the Engineering Live Output Centre beside the selector and in the existing Package 02 Main Monitor → Drawings result; the four SVG views below are supplementary references. These outputs are not FEM, a validated structural solver, BIM/IFC or construction approval.</span></div>
+  <section class="tvx-cat-project-summary"><h5>SECTION 01 · PROJECT TYPE, STOREY INPUT AND CALCULATED OUTPUT DATA</h5><h5>APPLIED MULTI-CATEGORY DESIGN COMPOSITION · ${compositionComponents.length} COMPONENTS</h5><div class="tvx-cat-table-wrap"><table><thead><tr><th>#</th><th>Category</th><th>Selected design</th><th>Source description</th><th>Source</th></tr></thead><tbody>${compositionRows}</tbody></table></div><div class="tvx-cat-table-wrap"><table><thead><tr><th>Output / input</th><th>Current value</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(String(x[1]))}</td></tr>`).join('')}</tbody></table></div><h5>AVAILABLE SECTION 01 ANALYSIS</h5><ul><li>Project typology and storey-dependent planning assumptions</li><li>Plot geometry, plot area, coverage, building footprint and gross floor area</li><li>Storey-based concept height, perimeter and FAR scenario</li><li>Existing non-structural finish surface allowances where calculated</li><li>Design-family visual overlay, interactive concept model and AutoCAD DXF linework</li></ul><h5>NOT CALCULATED BY THE CURRENT SOLVER</h5><ul><li>Full 3D FEM mesh, stress, strain, displacement, convergence or modal analysis</li><li>Verified wind/seismic member design, RCC/steel capacity, connections or reinforcement detailing</li><li>Site-specific soil bearing, settlement, pile capacity or code-clause compliance</li><li>Construction BOQ quantities, tender rates or verified project cost</li></ul><p class="tvx-cat-small">${base?'The area, height, FAR and finish values above are returned by the existing Terravex project-type calculation. Plot geometry and planning parameters use the selected typology’s automatic assumptions unless replaced by measured inputs.':'No valid Section 01 calculation is available yet. Correct the input error shown in Engineering Live Output Centre and calculate again.'} They are not a site survey, code approval or structural design.</p></section>
   ${measurementHtml}
   ${pilePackSummary}
   <div class="tvx-cat-view-grid">${views.map(v=>`<article class="tvx-cat-view-card"><div><b>${esc(v.title)}</b><small>${esc(v.desc)}</small></div><div class="tvx-cat-svg-wrap">${v.svg}</div></article>`).join('')}</div>
@@ -5578,7 +5782,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <article><h5>COMPONENT / BOQ DATA REGISTER · QUANTITIES PENDING</h5><div class="tvx-cat-table-wrap"><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit</th><th>Status</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.quantity)}</td><td>${esc(x.unit)}</td><td>${esc(x.status)}</td></tr>`).join('')}</tbody></table></div><p class="tvx-cat-small">Existing non-structural finish calculations (where available):</p><div class="tvx-cat-table-wrap"><table><thead><tr><th>Finish item</th><th>Basis</th><th>Quantity</th><th>Status</th></tr></thead><tbody>${finishRows||'<tr><td colspan="4">No current finish calculation is available.</td></tr>'}</tbody></table></div><p class="tvx-cat-small">Component take-off quantities and rates for the selected specialist design are not calculated without verified dimensions, material specifications and measurement rules.</p></article>
   <article><h5>DEVIL'S ADVOCATE REVIEW / SAFETY GATES</h5><ul>${checks.map(x=>`<li>${esc(x)} — <b>NOT RUN / INPUT REQUIRED</b></li>`).join('')}</ul><h5>IMPLEMENTATION / VERIFICATION / APPROVAL</h5><p class="tvx-cat-status-lines">${esc(status.implementationStatus)} · ${esc(status.verificationStatus)} · ${esc(status.approvalStatus)}<br>Concept renderer: ${esc(status.conceptRenderer)}<br>Dedicated engineering solver: ${esc(status.engineeringSolver)}<br>Existing panel integration: ${esc(status.existingBuildingStudioIntegration)}<br>Construction status: NOT FOR CONSTRUCTION</p></article></div>
   <div class="tvx-cat-export-actions"><button type="button" id="tvxPdfCatalogExportPlanDxf">Download applied AutoCAD 2D plan (DXF)</button><button type="button" id="tvxPdfCatalogExportMassingDxf">Download applied 3D massing + design (DXF)</button><button type="button" id="tvxPdfCatalogExportRebar2D" ${reinforcementCAD?.twoD?.content?'':'disabled'}>Download linked reinforcement 2D DXF (mm)</button><button type="button" id="tvxPdfCatalogExportRebar3D" ${reinforcementCAD?.threeD?.content?'':'disabled'}>Download linked reinforcement 3D DXF (mm)</button><button type="button" id="tvxPdfCatalogExportSvg">Download 4-view drawing sheet (SVG)</button><button type="button" id="tvxPdfCatalogExportHtml">Download full design / project report (HTML)</button><button type="button" id="tvxPdfCatalogExportJson">Download design + project data (JSON)</button><button type="button" id="tvxPdfCatalogExportCsv">Download component / BOQ register (CSV)</button></div><p class="tvx-cat-foot">Source: ${rec.group==='pile-foundation'?'curated pile foundation option':esc(SOURCE)+', page '+esc(rec.pdfPage)}. Original design name/category/description are preserved. The catalog's engineering note requires project geometry, loads, verified material data, geotechnical investigation where relevant, environmental conditions, governing code edition and qualified professional approval. No missing structural calculations or quantities are invented.</p>`;
-  $('tvxPdfCatalogClear')?.addEventListener('click',()=>{if(selectedRefreshTimer)clearTimeout(selectedRefreshTimer);selectedRefreshTimer=null;clearComposition({restore:true});bindDockActions();const note=$('tvxPdfCatalogApplyNote');if(note)note.textContent='Composition cleared. The base Project Type / Storey model has been restored in the existing monitor.';});
+  $('tvxPdfCatalogClear')?.addEventListener('click',()=>{if(selectedRefreshTimer)clearTimeout(selectedRefreshTimer);selectedRefreshTimer=null;clearComposition({restore:true});bindDockActions();const note=$('tvxPdfCatalogApplyNote');if(note)note.textContent='Composition cleared. The base Project Type / Storey model has been restored in the Engineering Live Output Centre.';});
   $('tvxPdfCatalogExportPlanDxf')?.addEventListener('click',()=>{const ok=window.TERRAVEX_ENGINEERING_STUDIO?.exportCatalogPlanDXF?.();if(!ok){const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='2D DXF export blocked: correct Section 01 inputs first.';}});$('tvxPdfCatalogExportMassingDxf')?.addEventListener('click',()=>{const ok=window.TERRAVEX_ENGINEERING_STUDIO?.exportCatalogMassingDXF?.();if(!ok){const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='3D DXF export blocked: correct Section 01 inputs first.';}});$('tvxPdfCatalogExportRebar2D')?.addEventListener('click',()=>{const cad=selectedPack().outputs.reinforcementCAD?.twoD;if(cad?.content)download(cad.fileName,cad.content,'application/dxf');else{const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Linked reinforcement 2D DXF unavailable. Build a valid reinforcement detail and link it to this selected main design in 03C.';}});$('tvxPdfCatalogExportRebar3D')?.addEventListener('click',()=>{const cad=selectedPack().outputs.reinforcementCAD?.threeD;if(cad?.content)download(cad.fileName,cad.content,'application/dxf');else{const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Linked reinforcement 3D DXF unavailable. Build a valid reinforcement detail and link it to this selected main design in 03C.';}});$('tvxPdfCatalogExportSvg')?.addEventListener('click',exportSvgSheet);$('tvxPdfCatalogExportHtml')?.addEventListener('click',exportHtmlReport);$('tvxPdfCatalogExportJson')?.addEventListener('click',exportJson);$('tvxPdfCatalogExportCsv')?.addEventListener('click',exportCsv);$('tvxPileFoundationOpen')?.addEventListener('click',()=>{const m=window.TERRAVEX_MANSION_STUDIO;if(!m?.applyPileCatalogSelection){const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Automatic Engineering pile foundation bridge is unavailable. Refresh the app shell and try again.';return;}const result=m.applyPileCatalogSelection(pileSelection);const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent=result?.status||'Pile foundation panel refreshed. Review all input holds and warnings.';document.getElementById('tvxFoundationResults')?.scrollIntoView({behavior:'smooth',block:'center'});});$('tvxPileFoundationExport')?.addEventListener('click',()=>{const m=window.TERRAVEX_MANSION_STUDIO;if(!m?.runCommand){const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Automatic Engineering DXF export is unavailable. Refresh the app shell and retry.';return;}m.runCommand('EXPORT DXF');const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Full building + pile foundation DXF export requested. Check the Automatic Engineering export status; an INPUT HOLD sheet is produced when required design inputs are missing.';});bindReportRegister(out);updateOutputDock(rec);bindDockActions();
  }
  function applyToExistingStudio(rec){
@@ -5589,7 +5793,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.TERRAVEX_ACTIVE_PILE_FOUNDATION_SELECTION=pileSelection?.system?pileSelection:null;
   window.TERRAVEX_ACTIVE_CATALOG_DESIGN={...rec,components:Array.isArray(rec.components)?rec.components.map(x=>({...x})):undefined,selectedAt:new Date().toISOString(),appliedOn:{...(rec.appliedOn||{}),buildingUse:baseUse,storeys:floors,plotGeometry:geometry}};
   let note='Applied '+rec.name+' as a design layer over the current Section 01 base building. Project type ('+baseUse+'), storeys ('+floors+') and plot geometry ('+geometry+') are retained. The interactive 3D concept, 2D plan and selected-design DXF overlays are regenerated from these current inputs. Structural/FEM/code calculations not provided by the existing application remain unavailable and are not fabricated.';
-  try{const r=eng.calculate?.();if(!r)note+=' Section 01 calculation is blocked by invalid project/storey inputs; correct the existing monitor input error.';}catch(e){note+=' Section 01 calculation blocked: '+String(e.message||e)}
+  try{const r=eng.calculate?.();if(!r)note+=' Section 01 calculation is blocked by invalid project/storey inputs; correct the existing Section 01 input error.';}catch(e){note+=' Section 01 calculation blocked: '+String(e.message||e)}
   if(pileSelection?.system){try{const result=window.TERRAVEX_MANSION_STUDIO?.applyPileCatalogSelection?.(pileSelection);note+=' PILE CATALOG: '+pileSelection.system.name+' · '+pileSelection.loadTransferName+' · '+pileSelection.layoutName+'. '+(result?.status||'Foundation panel updated; confirm all required inputs and review the drawing status.');}catch(e){note+=' Pile selection stored, but the foundation panel update is pending: '+String(e.message||e);}}
   return note;
  }

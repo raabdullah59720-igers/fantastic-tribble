@@ -1,21 +1,21 @@
-/* TERRAVEX APEX v132 — final live-3D footprint visual reconciliation.
+/* TERRAVEX APEX v146 — validated live-3D footprint visual reconciliation.
  * Ensures the selected footprint polygon is the actual rendered envelope, not a bounding box.
  * Runs after existing input/calculation listeners and verifies the monitor's returned geometry.
  */
 (function(root){
   'use strict';
   if(root.TERRAVEX_FOOTPRINT_VISUAL_REPAIR_V132)return;
-  var VERSION='v132.0.0',timer=0,seq=0,last={version:VERSION,state:'WAITING',selectedShape:null,renderedShape:null,vertices:0,message:'Waiting for Engineering Studio.'};
+  var VERSION='v146.0.0',timer=0,seq=0,last={version:VERSION,state:'WAITING',selectedShape:null,renderedShape:null,vertices:0,message:'Waiting for Engineering Studio.'};
   var $=function(id){return document.getElementById(id);};
   function selected(){var e=$('engGeometry');return String(e&&e.value||$('engShape')&&$('engShape').value||'rectangle').trim();}
   function setMessage(text,state){var s=$('engThreeModelStatus');if(s)s.textContent=text;var stage=$('engThreeModelStage');if(stage){stage.dataset.tvxVisualRepair=VERSION;stage.dataset.tvxVisualState=state||'UNKNOWN';stage.dataset.tvxSelectedShape=selected();}}
   function activeRecord(){return root.TERRAVEX_DESIGN_PREVIEW||root.TERRAVEX_ACTIVE_CATALOG_DESIGN||{id:'tvx-section01-base-massing',name:'SECTION 01 BASE MASSING',group:'building',category:'Base project massing'};}
   function expectedFootprint(result){
     if(!result||!Array.isArray(result.sitePoints)||result.sitePoints.length<3)return [];
-    var p=result.sitePoints, minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-    p.forEach(function(v){minX=Math.min(minX,Number(v[0]));maxX=Math.max(maxX,Number(v[0]));minY=Math.min(minY,Number(v[1]));maxY=Math.max(maxY,Number(v[1]));});
-    var cx=(minX+maxX)/2,cy=(minY+maxY)/2,scale=Math.sqrt(Math.max(.0001,Math.min(1,Number(result.coverage)/100)));
-    return p.map(function(v){return [(Number(v[0])-cx)*scale,(Number(v[1])-cy)*scale];});
+    var monitor=root.TERRAVEX_LIVE_3D_MONITOR;
+    if(!monitor||typeof monitor.buildFootprintGeometry!=='function')return [];
+    try{var validated=monitor.buildFootprintGeometry(result.sitePoints,result.coverage);return validated&&validated.ok&&Array.isArray(validated.footprintPoints)?validated.footprintPoints.map(function(p){return p.slice();}):[];}
+    catch(error){return [];}
   }
   function compareFootprint(actual,expected){
     if(!Array.isArray(actual)||actual.length!==expected.length)return false;
@@ -49,9 +49,9 @@
     if(!visualMatch)return fail('Selected shape did not reach the monitor as matching 3D footprint coordinates.',result,shape);
     stage.hidden=false;stage.removeAttribute('hidden');stage.removeAttribute('aria-hidden');stage.style.display='block';stage.style.visibility='visible';stage.dataset.tvxSelectedShape=shape;stage.dataset.tvxRenderedShape=shape;stage.dataset.tvxVisualState='MATCHED';stage.dataset.tvxFootprintVertexCount=String(view.footprintVertexCount||0);
     var canvas=$('engMassCanvas');if(canvas)canvas.hidden=true;
-    var msg='LIVE 3D SHAPE MATCHED · '+shape.toUpperCase()+' · '+(view.footprintVertexCount||0)+' VERTICES · '+(view.footprintTessellationStatus||'TESS. NOT REPORTED')+' · '+(extended?'FOOTPRINT-FAITHFUL MASSING':'LEGACY MASSING');
+    var msg='LIVE 3D SHAPE MATCHED · '+shape.toUpperCase()+' · '+(view.footprintVertexCount||0)+' VERTICES · '+(view.footprintTessellationStatus||'TESS. NOT REPORTED')+' · '+(view.footprintGeometryValidation||'GEOMETRY NOT REPORTED')+' · '+(extended?'FOOTPRINT-FAITHFUL MASSING':'CONTAINMENT-GUARDED MASSING');
     setMessage(msg,'MATCHED');
-    last={version:VERSION,state:'MATCHED',reason:String(reason||'reconcile'),selectedShape:shape,renderedShape:status.footprintShape,vertices:Number(view.footprintVertexCount||0),geometrySignature:view.geometrySignature||null,footprintTessellationStatus:view.footprintTessellationStatus||null,roofTessellationStatus:view.roofTessellationStatus||null,buildingProfile:status.buildingProfile||null,message:msg};
+    last={version:VERSION,state:'MATCHED',reason:String(reason||'reconcile'),selectedShape:shape,renderedShape:status.footprintShape,vertices:Number(view.footprintVertexCount||0),geometrySignature:view.geometrySignature||null,footprintTessellationStatus:view.footprintTessellationStatus||null,roofTessellationStatus:view.roofTessellationStatus||null,footprintCoverageTarget:view.footprintCoverageTarget??null,footprintCoverageActual:view.footprintCoverageActual??null,footprintAreaM2:view.footprintAreaM2??null,footprintInsetMethod:view.footprintGeometryValidation||null,buildingProfile:status.buildingProfile||null,message:msg};
     try{root.dispatchEvent(new CustomEvent('tvx:footprint-visual-repaired-v132',{detail:Object.assign({},last)}));}catch(_){}
     return true;
   }

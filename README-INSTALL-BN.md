@@ -1,20 +1,31 @@
-# TERRAVEX Engineering Panel Upgrade v145
+# TERRAVEX — Engineering Live Output Centre v147
 
-এটি **patch-only upgrade**। পুরো application ZIP নয়। `PATCH/` ফোল্ডারে থাকা ৩টি ফাইল আপনার GitHub repository-এর বর্তমান `index.html` ও `sw.js` থাকা একই root directory-তে কপি করে পুরোনো একই নামের ফাইল replace করুন। অন্য কোনো পুরোনো ফাইল delete বা rename করবেন না।
+## এই আপগ্রেডে কী বদলাবে
 
-## Upload steps
+পুরোনো `LIVE OUTPUT MONITOR · SIDE PREVIEW`-এর বদলে `ENGINEERING LIVE OUTPUT CENTRE` হবে। পুরোনো preview renderer বা data-flow নকল করে নতুন আলাদা engine বানানো হয়নি; বিদ্যমান 3D/2D card, controls, output actions এবং composition workflow-এর একই DOM nodes নতুন panel-এ mount হবে। এতে duplicate renderer/listener তৈরির ঝুঁকি কমে এবং আগের integration বজায় থাকে।
 
-1. এই ZIP extract করুন।
-2. Extract করা ফোল্ডারের `PATCH/` খুলুন।
-3. `advanced-workbench.js`, `index.html`, `sw.js` তিনটি ফাইল repository root-এ upload করে একই নামের ফাইল replace করুন। `PATCH/` নামে nested folder হিসেবে upload করবেন না।
-4. GitHub-এ changes commit করুন এবং Pages deployment complete হলে আপনার স্বাভাবিক HTTPS app URL খুলুন।
-5. App load হওয়ার পর browser-এ একবার hard refresh দিন। এরপর PWA / cached app shell অংশের **Refresh cached app shell** action চালান এবং status পরীক্ষা করুন।
+## GitHub-এ ইনস্টল
 
-## কী পরিবর্তন হয়েছে
+1. ZIP extract করুন।
+2. `PATCH/` folder খুলুন।
+3. `PATCH/`-এর আটটি ফাইল repository root-এ একই নামের ফাইলের জায়গায় replace করুন।
+4. অন্য কোনো project file delete বা rename করবেন না।
+5. সব আটটি file একই commit-এ upload করুন; আংশিকভাবে upload করবেন না।
+6. GitHub Pages deploy শেষ হলে browser-এ hard refresh করুন। PWA ব্যবহার করলে app বন্ধ করে আবার খুলুন, যাতে v147 service-worker shell সক্রিয় হয়।
 
-- PWA health check আর পুরোনো v118 cache name hard-code করে খুঁজবে না। এটি deployed `sw.js` থেকে `REQUIRED_SHELL` ও `OPTIONAL_ASSETS` পড়ে current TERRAVEX cache যাচাই করবে। GitHub Pages project subpath-ও URL path resolution-এ বিবেচিত হবে।
-- Required cache file না থাকলে missing file-এর নাম দেখাবে। Optional enhancement module অনুপস্থিত থাকলে PWA install ব্যর্থ না করে warning দেখাবে।
-- Engineering Reset-এর পর geometry label, secondary-dimension control state এবং layout description পুনরায় synchronise হবে।
-- App release marker, workbench CSS/JS cache-busting version এবং service-worker cache v145-এ উন্নীত করা হয়েছে।
+## Patch file list
 
-**গুরুত্বপূর্ণ:** GitHub Pages-এর live deployment এই environment থেকে যাচাই করা হয়নি। এই patch-এর source/runtime tests pass করলেও আপনার repository-তে সফল deploy হয়েছে বলে দাবি করা হচ্ছে না।
+- `index.html`
+- `advanced-workbench.js`
+- `advanced-workbench.css`
+- `sw.js`
+- `footprint-live3d-shape-visual-repair-v132.js`
+- `site-plotting-animation-studio-v118.js`
+- `site-plotting-animation-studio-v119.js`
+- `site-plotting-animation-studio-v120.js`
+
+`QA/` folder-এর test script শুধু local verification-এর জন্য; repository root-এ app file হিসেবে upload করার প্রয়োজন নেই। QA report ও SHA256 checksum যাচাইয়ের জন্য।
+
+## গুরুত্বপূর্ণ
+
+এটি patch-only upgrade, full app নয়। Existing app-এর repository root-এ বসাতে হবে। Upload-এর আগে নিজের repository-র backup/commit রাখা ভালো।

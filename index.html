@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="tvx-release" content="v145.0.0-engineering-panel-reliability-pwa-audit"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
+<meta name="tvx-release" content="v147.0.0-engineering-live-output-centre"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
 <title>TERRAVEX APEX | Earth Intelligence</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="external-library-loader.css?v=54">
@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="geolocation-live.css">
 <link rel="stylesheet" href="lightning-nowcast-lab.css">
 <link rel="stylesheet" href="earth-systems-upgrade.css">
-<link rel="stylesheet" href="advanced-workbench.css?v=145.0.0">
+<link rel="stylesheet" href="advanced-workbench.css?v=147.0.0">
 <link rel="stylesheet" href="footprint-engineering-analysis-v133.css?v=133.0.0">
 <link rel="stylesheet" href="footprint-design-studio-v134.css?v=134.0.0">
 <link rel="stylesheet" href="field-construction-issue-v135.css?v=135.0.0">
@@ -1218,7 +1218,7 @@
   <div class="eng-layout">
     <div class="eng-input-column">
       <div class="card eng-card">
-        <div class="card-head"><div><h3>01 / PROJECT TYPE & STOREY INPUT</h3><p class="tiny">Choose storeys, civilian building type and plot geometry, then select any PDF design by category. The selected concept and available project outputs appear in this existing monitor; assumed inputs remain labelled.</p></div><span class="badge">INPUTS</span></div>
+        <div class="card-head"><div><h3>01 / PROJECT TYPE & STOREY INPUT</h3><p class="tiny">Choose storeys, civilian building type and plot geometry, then select any PDF design by category. The selected concept and available project outputs appear in the Engineering Live Output Centre; assumed inputs remain labelled.</p></div><span class="badge">INPUTS</span></div>
         <div class="eng-quick-input-grid">
           <div class="field eng-primary-input"><label for="engFloors">01 · Number of storeys (1–100)</label><input id="engFloors" type="number" min="1" max="100" step="1" value="8" inputmode="numeric" aria-describedby="engInputHint"></div>
           <div class="field eng-primary-input"><label for="engUse">02 · Civilian infrastructure / building type</label><select id="engUse"><option value="residential">Residential building</option><option value="duplex">Duplex residential typology (minimum 2 storeys)</option><option value="triplex">Triplex residential typology (minimum 3 storeys)</option><option value="commercial">Commercial / office building</option><option value="multinational">Multinational corporate campus (civilian)</option><option value="education">Education building</option><option value="healthcare">Healthcare building</option><option value="civic">Civic / community building</option><option value="hotel">Hotel / hospitality building</option><option value="mixeduse">Mixed-use building</option><option value="ecofriendly">Eco-friendly sustainable building</option><option value="civilprotection">Civil protection & emergency logistics campus</option><option value="industrial">Non-hazardous industrial building</option></select></div><div class="field eng-primary-input"><label for="engGeometry">03 · Plot / footprint geometry</label><select id="engGeometry" aria-describedby="engGeometryHelp">
@@ -1382,7 +1382,7 @@
   </div>
   <div class="eng-catalog-fullwidth-card">
         <div class="eng-design-catalog-embed" id="engDesignCatalogEmbed">
-          <div class="eng-design-catalog-title"><b>01B / CATEGORY-BASED DESIGN SELECTOR</b><span>225 PDF-DERIVED OPTIONS · SELECT TO GENERATE IN THE SIDE-BY-SIDE MONITOR</span></div>
+          <div class="eng-design-catalog-title"><b>01B / CATEGORY-BASED DESIGN SELECTOR</b><span>225 PDF-DERIVED OPTIONS · SELECT TO GENERATE IN THE ENGINEERING LIVE OUTPUT CENTRE</span></div>
       <div class="tvx-design-catalog-gate" id="tvxDesignCatalogSourceGate"><b>PDF DESIGN CATALOG STATUS: 225 SOURCE RECORDS + 20 CURATED PILE OPTIONS AVAILABLE</b><p>All entries from the supplied 9-page PDF are indexed below. Concept previews are schematic and are not approved engineering designs.</p></div>
       <div class="tvx-pdf-design-catalog" id="tvxPdfDesignCatalog">
         <div class="tvx-pdf-cat-layout tvx-v77-static-side">
@@ -1477,14 +1477,21 @@
             </section>
             <div id="tvxPdfCatalogResults" class="tvx-pdf-cat-results" aria-live="polite"></div>
             <button class="btn" type="button" id="tvxPdfCatalogMore" hidden>Show more designs</button>
-            <div class="tvx-pdf-cat-apply-note" id="tvxPdfCatalogApplyNote" aria-live="polite">Select a design to apply it to the current Project Type / Storey model. The monitor stays beside this selector; the page will not jump.</div>
+            <div class="tvx-pdf-cat-apply-note" id="tvxPdfCatalogApplyNote" aria-live="polite">Select a design to apply it to the current Project Type / Storey model. The Engineering Live Output Centre stays beside this selector; the page will not jump.</div>
           </div>
-          <aside class="tvx-pdf-cat-dock tvx-v77-monitor-ready tvx-dock-visible" id="tvxDesignOutputDock" aria-label="Persistent selected-design visual and report monitor">
+          <aside class="tvx-pdf-cat-dock tvx-engineering-live-output-centre tvx-v77-monitor-ready tvx-dock-visible" id="tvxEngineeringLiveOutputCentre" aria-label="Engineering Live Output Centre with persistent selected-design visual and report outputs">
             <div class="tvx-output-dock-head">
-              <div><b>LIVE OUTPUT MONITOR · SIDE PREVIEW</b><span id="tvxDockSelectedDesign">Awaiting design selection</span></div>
-              <div class="tvx-output-dock-head-actions"><span id="tvxDockProjectContext">Project / storeys not yet applied</span><button class="btn small-button" type="button" data-goto="siteplot">Open Plotting Studio ↗</button><button class="btn small-button" type="button" id="tvxDockExpand" aria-pressed="false">Expand monitor</button><button class="btn small-button" type="button" id="tvxDockCollapse" aria-expanded="true">Minimise</button></div>
+              <div class="tvx-output-centre-brand"><small>ENGINEERING WORKBENCH / INTEGRATED OUTPUT SYSTEM</small><b>ENGINEERING LIVE OUTPUT CENTRE</b><span id="tvxDockSelectedDesign">Awaiting design selection</span></div>
+              <div class="tvx-output-dock-head-actions"><span id="tvxDockProjectContext">Project / storeys not yet applied</span><button class="btn small-button" type="button" data-goto="siteplot">Open Plotting Studio ↗</button><button class="btn small-button" type="button" id="tvxDockExpand" aria-pressed="false">Expand centre</button><button class="btn small-button" type="button" id="tvxDockCollapse" aria-expanded="true">Minimise centre</button></div>
             </div>
-            <div class="tvx-v77-mount-status" id="tvxV77MountStatus" role="status" aria-live="polite">LIVE VIEWERS MOUNTED · 03A NATIVE WEBGL SECTION 01 MASSING + 03B 2D FLOOR PLAN · 03C REINFORCEMENT REMAINS IN ITS ORIGINAL SECTION</div>
+            <div class="tvx-v77-mount-status" id="tvxV77MountStatus" role="status" aria-live="polite">OUTPUT CENTRE READY · SECTION 01 DATA · 03A LIVE 3D + 03B 2D PLAN · 03C REINFORCEMENT PRESERVED IN ITS ORIGINAL SECTION</div>
+            <div class="tvx-output-centre-capabilities" aria-label="Integrated output centre capabilities">
+              <span>16 VISUAL MODES</span><span>NATIVE WEBGL + 2.5D FALLBACK</span><span>LIVE 2D FLOOR PLAN</span><span>DXF / SVG / REPORT EXPORT</span><span>15 PACKAGE 02 REPORT SECTIONS</span>
+            </div>
+            <section class="tvx-output-centre-workflow" aria-label="Design composition and output pack controls">
+              <div class="tvx-output-centre-section-head"><b>DESIGN COMPOSITION &amp; OUTPUT PACK</b><small>Same catalogue selections, same project data, same generation action</small></div>
+              <div id="tvxEngineeringOutputWorkflowSlot" class="tvx-output-centre-workflow-slot" aria-live="polite"><p class="tvx-output-centre-mount-note">Mounting the existing composition basket and output controls…</p></div>
+            </section>
             <div class="tvx-output-dock-actions">
               <button class="btn primary" type="button" id="tvxDockExportMassingDxf" disabled>↓ 3D AutoCAD DXF</button>
               <button class="btn" type="button" id="tvxDockExportPlanDxf" disabled>↓ 2D AutoCAD DXF</button>
@@ -1514,8 +1521,8 @@
       </div>
 </div>
             <div id="tvxProjectKpiDockSlot" class="tvx-project-kpi-dock-slot"></div>
-            <section class="eng-design-catalog-monitor" id="engDesignCatalogMonitor" aria-label="Selected design output in existing Engineering Studio monitor">
-              <div class="eng-design-catalog-monitor-head"><b>SELECTED DESIGN · PERSISTENT OUTPUT MONITOR</b><span>INTERACTIVE 3D / AUTOCAD DXF / PROJECT DATA / ALL 15 PACKAGE 02 REPORTS</span></div>
+            <section class="eng-design-catalog-monitor" id="engDesignCatalogMonitor" aria-label="Selected design output in Engineering Live Output Centre">
+              <div class="eng-design-catalog-monitor-head"><b>SELECTED DESIGN · PERSISTENT OUTPUT CENTRE</b><span>INTERACTIVE 3D / AUTOCAD DXF / PROJECT DATA / ALL 15 PACKAGE 02 REPORTS</span></div>
               <div id="tvxPdfCatalogOutputs" class="tvx-pdf-cat-outputs" hidden aria-live="polite"></div>
             </section>
           </aside>
@@ -2327,7 +2334,7 @@
 <script src="footprint-geometry-library-v128.js?v=142.0.0" defer></script>
 <script src="footprint-render-geometry-v130.js?v=130.0.0" defer></script>
 <script src="footprint-engineering-analysis-v133.js?v=133.0.0" defer></script>
-<script src="advanced-workbench.js?v=145.0.0" defer></script>
+<script src="advanced-workbench.js?v=147.0.0" defer></script>
 <script src="engineering-depth-system.js?v=86" defer></script>
 <script src="site-assessment-report.js?v=86" defer></script>
 <script src="reinforcement-detail-studio.js?v=69.5" defer></script>
@@ -2362,7 +2369,7 @@
     var massCard = stage && stage.closest('.eng-visual-card');
     var planCanvas = document.getElementById('engPlanCanvas');
     var planCard = planCanvas && planCanvas.closest('.eng-plan-card');
-    var dock = document.getElementById('tvxDesignOutputDock');
+    var dock = document.getElementById('tvxEngineeringLiveOutputCentre');
     var layout = document.querySelector('#tvxPdfDesignCatalog .tvx-pdf-cat-layout');
     if (slot && massCard && planCard && dock && layout) {
       slot.hidden = false;
@@ -2380,7 +2387,7 @@
     }
   } catch (error) {
     var note = document.getElementById('tvxPdfCatalogApplyNote');
-    if (note) note.textContent = 'Monitor placement fallback: ' + String(error && error.message || error);
+    if (note) note.textContent = 'Output Centre mount fallback: ' + String(error && error.message || error);
   }
 })();
 </script>
@@ -2412,7 +2419,7 @@
 <script src="terravex-advanced-engineering-design-basis-v127.js?v=127.0.0" defer></script>
 <script src="live3d-interior-room-geometry-v129.js?v=129.0.1" defer></script>
 <script src="footprint-live3d-selection-bridge-v131.js?v=131.0.0" defer></script>
-<script src="footprint-live3d-shape-visual-repair-v132.js?v=132.0.0" defer></script>
+<script src="footprint-live3d-shape-visual-repair-v132.js?v=146.0.0" defer></script>
 <script src="footprint-design-studio-v134.js?v=142.0.0" defer></script>
 <script src="field-construction-issue-v135.js?v=135.0.0" defer></script>
 <script src="design-output-fidelity-v136.js?v=136.0.0" defer></script>
