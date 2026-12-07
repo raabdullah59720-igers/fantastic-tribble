@@ -1,0 +1,12 @@
+TERRAVEX v152 — INSTALLATION (Bangla)
+
+1. আপনার বর্তমান TerraVex project/repository-এর সম্পূর্ণ backup রাখুন।
+2. ZIP extract করুন।
+3. ZIP-এর ভেতরের `advanced-workbench.js`, `index.html`, `sw.js` — এই ৩টি ফাইল project root-এ upload/replace করুন।
+4. `QA` folder-টি project root-এ upload করুন।
+5. GitHub-এ commit/push করুন।
+6. Browser-এ hard refresh দিন (Ctrl+Shift+R)। PWA/service worker ব্যবহার করলে পুরোনো tab বন্ধ করে site পুনরায় খুলুন।
+7. Engineering Workbench → Engineering Live Output Centre খুলে design নির্বাচন করে Auto Rotate, orbit, zoom, floor switch এবং resize পরীক্ষা করুন।
+8. QA চালাতে project root থেকে `node QA/test-engineering-live-output-centre-v152.cjs` এবং `node QA/test-live3d-stability-v152.cjs` চালান।
+
+গুরুত্বপূর্ণ: পুরো app ZIP upload করবেন না। শুধু এই patch-এর ৩টি root file এবং QA folder upload করবেন।

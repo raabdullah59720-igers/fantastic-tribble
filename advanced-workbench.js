@@ -11,7 +11,7 @@
     stage: null, canvas: null, gl: null, ctx2d: null, program: null,
     meshBuffer: null, lineBuffer: null, interactionBuffer: null, meshCount: 0, lineCount: 0, interactionLineCount: 0,
     model: null, mode: 'glass', floorIndex: 0, activeMesh: null, activeLines: null, sourceActiveMesh: null, sourceActiveLines: null, interactionLines: null, activeRecord: null, autoRotate: false, running: false, renderKey: '',
-    inView: true, entered: false, raf: 0, drawRaf: 0, resizeRaf: 0, resizeObserver: null, frameAccumulator: 0,
+    inView: true, entered: false, raf: 0, drawRaf: 0, resizeRaf: 0, resizeObserver: null, frameAccumulator: 0, pendingDraw: false,
     resizeHandler: null, visibilityHandler: null, intersectionObserver: null,
     yaw: -0.78, pitch: 0.62, zoom: 1, drag: null, lastFrame: 0,
     selection: null, measureArmed: false, measureStartPoint: null, measurement: null, focusTarget: null,
@@ -950,7 +950,9 @@
     state.resizeRaf=requestAnimationFrame(function(){
       state.resizeRaf=0;
       if(!state.canvas||!state.stage||document.hidden)return;
-      if(resize())drawNow();
+      // Resize is a visual invalidation, not a reason to paint synchronously.
+      // Route it through the shared frame scheduler so it cannot race Auto Rotate.
+      if(resize())draw();
     });
   }
   function cameraMatrix() {
@@ -1051,6 +1053,7 @@
   }
   function drawNow(){
     if(state.drawRaf){cancelAnimationFrame(state.drawRaf);state.drawRaf=0;}
+    state.pendingDraw=false;
     if(!state.canvas||!state.model)return;
     var perf=window.performance&&typeof window.performance.now==='function'?window.performance:null;
     var started=perf?perf.now():Date.now();
@@ -1069,10 +1072,27 @@
     if(elapsed>16.67)stats.slowFrames++;
   }
   function draw(){
-    if(!state.canvas||!state.model||state.drawRaf)return;
-    state.drawRaf=requestAnimationFrame(function(){state.drawRaf=0;drawNow();});
+    if(!state.canvas||!state.model)return;
+    // When the continuous 60 Hz loop owns the next presentation, mark the
+    // model dirty and let that frame paint it. No second RAF paint is queued.
+    if(state.running&&state.raf){state.pendingDraw=true;return;}
+    if(state.drawRaf)return;
+    state.drawRaf=requestAnimationFrame(function(){
+      state.drawRaf=0;
+      if(state.running&&state.raf){state.pendingDraw=true;return;}
+      state.pendingDraw=false;
+      drawNow();
+    });
   }
-  function stopLoop(){if(state.raf){cancelAnimationFrame(state.raf);state.raf=0;}state.lastFrame=0;state.frameAccumulator=0;state.running=false;}
+  function stopLoop(){
+    var needsPaint=state.pendingDraw;
+    if(state.raf){cancelAnimationFrame(state.raf);state.raf=0;}
+    state.lastFrame=0;state.frameAccumulator=0;state.running=false;
+    // If Auto Rotate is switched off while a redraw is coalesced, do not lose
+    // that final user change. Hidden/off-screen panels wait for resume instead.
+    state.pendingDraw=false;
+    if(needsPaint&&state.entered&&state.inView&&!document.hidden)draw();
+  }
   function canAnimate(){return state.autoRotate&&state.entered&&state.inView&&!document.hidden&&!!state.model;}
   function startLoop(){
     if(state.running||!canAnimate())return;
@@ -1262,7 +1282,7 @@
     var stage=el('engThreeModelStage'),canvas=state.canvas,rect=null;
     try{rect=stage&&stage.getBoundingClientRect?stage.getBoundingClientRect():null;}catch(_){}
     return {
-      version:'v150-live3d-60hz-performance',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
+      version:'v152-live3d-stability-60hz',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
       stageFound:!!stage,stageConnected:!!(stage&&stage.isConnected),
       stageVisible:!!(stage&&!stage.hidden&&rect&&rect.width>0&&rect.height>0),
       stageWidth:rect?Math.round(rect.width):0,stageHeight:rect?Math.round(rect.height):0,
@@ -1280,7 +1300,7 @@
     };
   }
 
-  window.TERRAVEX_LIVE_3D_MONITOR={version:'v150-live3d-60hz-performance',buildFootprintGeometry:buildFootprintGeometry,setFieldDesignOverlay:setFieldDesignOverlay,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
+  window.TERRAVEX_LIVE_3D_MONITOR={version:'v152-live3d-stability-60hz',buildFootprintGeometry:buildFootprintGeometry,setFieldDesignOverlay:setFieldDesignOverlay,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
   window.addEventListener('terravex:design-catalog-selected',function(event){
     try{var detail=event&&event.detail||{},studio=window.TERRAVEX_ENGINEERING_STUDIO,result=studio&&studio.getLatest?studio.getLatest():null;
       if(!result&&studio&&studio.calculate)result=studio.calculate();

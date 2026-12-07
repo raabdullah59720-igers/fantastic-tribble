@@ -1,0 +1,36 @@
+{
+  "release": "TERRAVEX LIVE 3D STABILITY UPGRADE v152",
+  "baseline": "fantastic-tribble-main (24).zip / v151 project",
+  "delivery_type": "upgrade-only patch",
+  "target": "ENGINEERING WORKBENCH / INTEGRATED OUTPUT SYSTEM > ENGINEERING LIVE OUTPUT CENTRE",
+  "files": [
+    {
+      "path": "advanced-workbench.js",
+      "action": "replace",
+      "purpose": "shared RAF redraw coalescing and pending redraw preservation"
+    },
+    {
+      "path": "index.html",
+      "action": "replace",
+      "purpose": "v152 release marker and renderer cache bust"
+    },
+    {
+      "path": "sw.js",
+      "action": "replace",
+      "purpose": "v152 service-worker cache namespace"
+    },
+    {
+      "path": "QA/test-live3d-stability-v152.cjs",
+      "action": "add",
+      "purpose": "deterministic live 3D stability regression harness"
+    },
+    {
+      "path": "QA/test-engineering-live-output-centre-v152.cjs",
+      "action": "add",
+      "purpose": "21-check Engineering Live Output Centre integration regression"
+    }
+  ],
+  "fps_target": 60,
+  "fps_guarantee": false,
+  "preservation": "No unrelated panels or engineering outputs intentionally modified."
+}

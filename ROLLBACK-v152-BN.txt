@@ -1,0 +1,7 @@
+TERRAVEX v152 — ROLLBACK
+
+If the updated monitor behaves incorrectly:
+1. Restore the pre-upgrade `advanced-workbench.js`, `index.html`, and `sw.js` from your v151 backup.
+2. Commit/push the restored files.
+3. Close old tabs and hard-refresh the site so the browser fetches the restored service-worker shell.
+4. Do not delete project data or other panels; this patch changes only the renderer file, release/cache references, and QA assets.

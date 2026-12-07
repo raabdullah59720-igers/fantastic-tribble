@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v151.0.0 service worker · monitor input panel minimize/restore. */
-const CACHE_NAME = 'terravex-apex-shell-v151-0-monitor-input-panel-minimize';
+/* TERRAVEX APEX v152.0.0 service worker · live 3D stability. */
+const CACHE_NAME = 'terravex-apex-shell-v152-0-live3d-stability';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",

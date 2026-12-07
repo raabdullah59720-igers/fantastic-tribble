@@ -1,0 +1,107 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const rootDir=path.resolve(__dirname,'..');
+const runtimeSource=fs.readFileSync(path.join(rootDir,'advanced-workbench.js'),'utf8').split('/* TERRAVEX V83 Engineering / PWA integration follows. */')[0];
+const tessSource=fs.readFileSync(path.join(rootDir,'footprint-render-geometry-v130.js'),'utf8');
+
+function createHarness(webglAvailable,label,displayHz=60){
+  let now=0,rafId=0,rafQueue=new Map(),cancelledRaf=new Set(),drawArrays=0,bufferUploads=0,clearRects=0;
+  const constants={VERTEX_SHADER:35633,FRAGMENT_SHADER:35632,COMPILE_STATUS:35713,LINK_STATUS:35714,ARRAY_BUFFER:34962,STATIC_DRAW:35044,DEPTH_TEST:2929,LEQUAL:515,BLEND:3042,SRC_ALPHA:770,ONE_MINUS_SRC_ALPHA:771,COLOR_BUFFER_BIT:16384,DEPTH_BUFFER_BIT:256,FLOAT:5126,TRIANGLES:4,LINES:1};
+  let attrib=0;
+  const gl=new Proxy({}, {get(t,k){if(k in constants)return constants[k];if(k==='getShaderParameter'||k==='getProgramParameter')return ()=>true;if(k==='getAttribLocation')return ()=>attrib++;if(k==='getUniformLocation')return (_,name)=>({name});if(k==='drawArrays')return ()=>drawArrays++;if(k==='bufferData')return ()=>bufferUploads++;if(k==='createShader'||k==='createProgram'||k==='createBuffer')return ()=>({});if(k==='getShaderInfoLog'||k==='getProgramInfoLog')return ()=>'';return ()=>{};}});
+  const gradient={addColorStop(){}};
+  const ctx2d=new Proxy({}, {get(t,k){if(k==='createLinearGradient')return ()=>gradient;if(k==='clearRect')return ()=>clearRects++;return ()=>{};},set(t,k,v){t[k]=v;return true;}});
+  class MockCanvas{
+    constructor(){this.width=300;this.height=150;this.dataset={};this.style={};this.listeners={};this.parentNode=null;this.isConnected=false;this.className='';this.tabIndex=-1;}
+    getContext(type,options){if((type==='webgl'||type==='experimental-webgl')&&webglAvailable){this.contextOptions=options;return gl;}if(type==='2d')return ctx2d;return null;}
+    setAttribute(){} addEventListener(n,f){this.listeners[n]=f;} setPointerCapture(){}
+    getBoundingClientRect(){return {width:700,height:400,top:0,left:0,right:700,bottom:400};}
+  }
+  class MockNode{
+    constructor(){this.dataset={};this.style={};this.listeners={};this.hidden=false;this.isConnected=true;this.clientWidth=700;this.clientHeight=400;this.children=[];this.textContent='';this.parentNode=null;}
+    getBoundingClientRect(){return {width:700,height:400,top:0,left:0,right:700,bottom:400};}
+    removeAttribute(){} setAttribute(){} addEventListener(n,f){this.listeners[n]=f;}
+    replaceChildren(...nodes){for(const n of this.children){n.parentNode=null;n.isConnected=false;}this.children=[];for(const n of nodes)this.appendChild(n);}
+    appendChild(n){n.parentNode=this;n.isConnected=true;this.children.push(n);return n;}
+  }
+  const stage=new MockNode();
+  const elements={engThreeModelStage:stage,engMassCanvas:{hidden:true},engThreeModelStatus:{textContent:''},tvxLive3dEngineBadge:{textContent:''},tvxLive3dModeBadge:{textContent:''},tvxLive3dFloors:{textContent:''},tvxLive3dHeight:{textContent:''},tvxLive3dGfa:{textContent:''},tvxLive3dModelName:{textContent:''}};
+  const document={hidden:false,getElementById:id=>elements[id]||null,createElement:tag=>tag==='canvas'?new MockCanvas():new MockNode(),addEventListener(){}};
+  const window={devicePixelRatio:2,performance:{now:()=>now},addEventListener(){},dispatchEvent(){}};
+  const raf=cb=>{const id=++rafId;cancelledRaf.delete(id);rafQueue.set(id,cb);return id;};
+  const cancel=id=>{rafQueue.delete(id);cancelledRaf.add(id);};
+  function tick(t){now=t;const work=[...rafQueue.entries()];rafQueue.clear();for(const [id,cb] of work)if(!cancelledRaf.has(id))cb(t);cancelledRaf.clear();}
+  const context={window,document,console,Math,Date,Number,String,Array,Object,Float32Array,Set,Map,JSON,Error,TypeError,Promise,CustomEvent:function(name,opts){this.type=name;this.detail=opts&&opts.detail;},Event:function(name){this.type=name;},ResizeObserver:undefined,IntersectionObserver:undefined,requestAnimationFrame:raf,cancelAnimationFrame:cancel,performance:window.performance};
+  vm.runInNewContext(tessSource,context,{timeout:5000,filename:'footprint-render-geometry-v130.js'});
+  vm.runInNewContext(runtimeSource,context,{timeout:10000,filename:'advanced-workbench.js'});
+  const runtime=window.TERRAVEX_LIVE_3D_MONITOR;assert.ok(runtime,'monitor API initialized');
+  const result={sitePoints:[[0,0],[42,0],[42,30],[0,30]],coverage:58,floors:8,height:26.4,floorHeight:3.3,gfa:5846,buildingUse:'residential',shape:'rectangle',dimA:42,dimB:30,plotArea:1260,perimeter:144};
+  const design={id:'performance-test',name:'PERFORMANCE TEST BUILDING',components:[]};
+  assert.equal(runtime.render(result,design),true,'monitor accepts source geometry');
+  tick(16.67);
+  const initial=runtime.getStatus();
+  assert.equal(initial.rendered,true);assert.equal(initial.engine,webglAvailable?'native-webgl':'2.5d-fallback');
+  assert.ok(initial.canvasWidth<=Math.round(initial.stageWidth*1.25)+1,'DPR is bounded to a standard GPU pixel ratio');
+  assert.equal(initial.renderTargetHz,60);
+  assert.ok(initial.performance.drawCalls>=1,'first scene frame was drawn');
+
+  // Repeated visual refreshes are coalesced to one animation frame.
+  const beforeCoalesce=runtime.getStatus().performance.drawCalls;
+  for(let i=0;i<20;i++)runtime.reset();
+  assert.equal(rafQueue.size,1,'20 redraw requests schedule one RAF callback');
+  tick(33.34);
+  assert.equal(runtime.getStatus().performance.drawCalls,beforeCoalesce+1,'coalesced redraw draws once');
+
+  // Reapplying unchanged current view reuses static mesh/line GPU buffers.
+  const beforeUploads=bufferUploads;
+  for(let i=0;i<12;i++)runtime.performSelectionAction('clear');
+  assert.equal(bufferUploads,beforeUploads,'unchanged view does not re-upload static GPU buffers');
+  tick(50.01);
+
+  // An input-overlay change updates the line buffer without re-uploading the mesh.
+  const statusBeforeOverlay=runtime.getStatus();
+  const beforeOverlayUploads=bufferUploads;
+  const segment=[1,1,0,.2,.8,.95,1, 3,1,0,.2,.8,.95,1];
+  const overlayResult=runtime.setFieldDesignOverlay({version:'v149',inputFingerprint:'test-1',allFieldCount:1,enteredFieldCount:1,spatialPlotting:{features:[{}],blocked:[]}},segment);
+  if(webglAvailable)assert.equal(bufferUploads,beforeOverlayUploads+1,'WebGL overlay refresh uploads only the changed line buffer');
+  else assert.equal(bufferUploads,beforeOverlayUploads,'2.5D fallback performs no GPU buffer uploads');
+  assert.equal(runtime.getStatus().fieldSpatialMarkerSegments,1);
+  tick(66.68);
+
+  // Auto-rotation owns the next RAF presentation. Multiple UI invalidations
+  // in that interval must collapse into the same paint, not create a second one.
+  runtime.setAutoRotate(true);runtime.resume();tick(83.35);
+  const beforeCoalesced=runtime.getStatus().performance.drawCalls;
+  runtime.reset();runtime.setMode('wire');runtime.requestResize();
+  tick(83.35+17);
+  const coalescedDelta=runtime.getStatus().performance.drawCalls-beforeCoalesced;
+  assert.equal(coalescedDelta,1,'interaction and resize invalidations share the next animation frame');
+  const beforeAnimation=runtime.getStatus().performance.drawCalls;
+  const displayTicks=Math.round(displayHz),drawDelta=[];
+  let drawPrior=runtime.getStatus().performance.drawCalls;
+  for(let i=1;i<=displayTicks;i++){tick(83.35+i*(1000/displayHz));const dc=runtime.getStatus().performance.drawCalls;drawDelta.push(dc-drawPrior);drawPrior=dc;}
+  const animated=runtime.getStatus();
+  const renderedFrames=animated.performance.drawCalls-beforeAnimation;
+  assert.ok(renderedFrames>=59&&renderedFrames<=61,'display '+displayHz+'Hz produces '+renderedFrames+' rendered frames; deltas='+JSON.stringify(drawDelta.slice(0,20)));
+  assert.ok(animated.performance.estimatedFps>=55&&animated.performance.estimatedFps<=65,'reported cadence is near 60 FPS: '+animated.performance.estimatedFps);
+  runtime.pause();assert.equal(rafQueue.size,0,'pause cancels continuous animation');
+  // A long main-thread stall must not trigger a burst of catch-up frames.
+  const lastDisplayTick=83.35+displayTicks*(1000/displayHz);
+  runtime.setAutoRotate(true);runtime.resume();tick(lastDisplayTick+8.33);
+  const beforeLongGap=runtime.getStatus().performance.drawCalls;
+  tick(lastDisplayTick+108.33);
+  assert.equal(runtime.getStatus().performance.drawCalls,beforeLongGap+1,'a long frame stall produces one recovery draw, not a backlog burst');
+  const afterGap=runtime.getStatus().performance.drawCalls;
+  tick(lastDisplayTick+116.66);
+  assert.equal(runtime.getStatus().performance.drawCalls,afterGap,'recovery cadence waits for the next 60 Hz interval');
+  tick(lastDisplayTick+124.99);
+  assert.equal(runtime.getStatus().performance.drawCalls,afterGap+1,'normal 60 Hz cadence resumes after a stall');
+  runtime.pause();assert.equal(rafQueue.size,0,'pause cancels recovery animation too');
+  return {label,displayRefreshHz:displayHz,engine:initial.engine,dpr:initial.pixelRatio,coalescedDraws:1,staticBufferUploadsAvoided:true,overlayUploadCount:bufferUploads-beforeOverlayUploads,renderedFramesPerSecond:renderedFrames,estimatedFps:animated.performance.estimatedFps,stallRecovery:'single draw, no catch-up burst',drawArrays,bufferUploads,clearRects};
+}
+
+const results=[createHarness(true,'NATIVE WEBGL · 60HZ DISPLAY',60),createHarness(true,'NATIVE WEBGL · 75HZ DISPLAY',75),createHarness(true,'NATIVE WEBGL · 120HZ DISPLAY',120),createHarness(false,'2.5D FALLBACK · 60HZ DISPLAY',60)];
+console.log(JSON.stringify({ok:true,profile:'TERRAVEX LIVE 3D STABILITY v152',renderTargetHz:60,results},null,2));
