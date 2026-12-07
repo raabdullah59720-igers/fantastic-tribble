@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v147.0.0 service worker · one-click field delivery / master CAD. */
-const CACHE_NAME = 'terravex-apex-shell-v147-0-engineering-live-output-centre';
+/* TERRAVEX APEX v148.0.0 service worker · live monitor-to-output fidelity. */
+const CACHE_NAME = 'terravex-apex-shell-v148-0-live3d-output-fidelity';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -48,6 +48,8 @@ const REQUIRED_SHELL = [
   "./live3d-cursor-selection-v115.css",
   "./live3d-model-output-accuracy-v116.js",
   "./live3d-model-output-accuracy-v116.css",
+  "./live3d-output-fidelity-v148.js",
+  "./live3d-output-fidelity-v148.css",
   "./terravex-final-release-assurance-v117.js",
   "./terravex-final-release-assurance-v117.css",
   "./site-plotting-animation-studio-v120.js",

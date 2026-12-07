@@ -89,6 +89,7 @@
       far: m.far, perimeter: m.perimeter, layoutStyle: m.layoutStyle, createdAt: m.createdAt,
       assumptions: m.autoAssumptions, form: pickFormState(),
       activeDesign: active ? { id: active.id, name: active.name, group: active.group, components: selectedComponents } : null,
+      live3dMonitor: (() => { try { const v=window.TERRAVEX_LIVE_3D_MONITOR?.getViewGeometry?.(); return { selectedStyle:$('engRenderMode')?.value || v?.style || 'glass', selectedFloor:Number($('engVisualFloor')?.value ?? v?.floorIndex ?? 0), viewStyle:v?.style || null, viewFloor:v?.floorIndex ?? null, modelRevision:v?.modelRevision || null, sourceCreatedAt:v?.sourceCreatedAt || null, selection:v?.selection || null, measurement:v?.measurement || null, displayLineCount:Array.isArray(v?.displayLineVertices) ? v.displayLineVertices.length : null, cameraState:v?.cameraState || null, autoRotate:!!v?.autoRotate }; } catch (_) { return null; } })(),
       footprintSelection: window.TERRAVEX_ACTIVE_FOOTPRINT_SELECTION || window.TERRAVEX_FOOTPRINT_SELECTION_STATE || null,
       mansion: (() => { try { const x = window.TERRAVEX_MANSION_STUDIO?.getLatest?.(); return x ? { id:x.projectId, levels:x.levels, shape:x.shape, updatedAt:x.updatedAt || x.createdAt, revision:x.revision || x.modelRevision || null } : null; } catch (_) { return null; } })(),
       solver: (() => { try { const x = window.TERRAVEX_ENGINEERING_SOLVER_CORE?.getState?.(); return x ? { revision:x.revision, stale:x.stale, activeJob:x.activeJob?.id || x.activeJob || null, jobs:(x.jobs||[]).map(j=>({id:j.id,status:j.status,verificationStatus:j.verificationStatus,releaseStatus:j.releaseStatus,completedAt:j.completedAt})) } : null; } catch (_) { return null; } })(),
@@ -416,6 +417,53 @@
       },token);
     }
 
+    await doStep(24,'Capturing the exact selected Live 3D monitor view, room details and colour-aware CAD…',() => {
+      const fidelity = window.TERRAVEX_LIVE3D_OUTPUT_FIDELITY_V148;
+      if (!fidelity) { noteGap(bucket,'Live 3D monitor-to-output fidelity bundle','MODULE UNAVAILABLE','TERRAVEX_LIVE3D_OUTPUT_FIDELITY_V148','Load the v148 monitor fidelity module and regenerate the package.'); return; }
+      let capture = null;
+      try { capture = fidelity.captureCurrent(model); }
+      catch (e) { noteGap(bucket,'Live 3D monitor-to-output fidelity bundle','CAPTURE FAILED: '+e.message,'TERRAVEX_LIVE3D_OUTPUT_FIDELITY_V148.captureCurrent','Correct monitor/model synchronization and regenerate.'); return; }
+      if (!capture || !capture.view || !capture.style) {
+        noteGap(bucket,'Live 3D monitor-to-output fidelity bundle','NO CURRENT MONITOR VIEW','Live 3D monitor / Section 01 model','Open Engineering, calculate Section 01 and wait for the current 3D monitor view before packaging.');
+        if (capture) addArtifact(bucket,'05-ENGINEERING-EVIDENCE/LIVE-3D-MONITOR-BLOCKER-REPORT.json',jsonText({blockers:capture.blockers||[],warnings:capture.warnings||[],capturedAt:capture.capturedAt||nowIso()}),'application/json','TERRAVEX_LIVE3D_OUTPUT_FIDELITY_V148.captureCurrent()','BLOCKED_CAPTURE_DIAGNOSTIC');
+        return;
+      }
+      const styleSlug=safeName(String(capture.style.id||capture.view.style||'selected').toUpperCase()).replace(/[^A-Za-z0-9_-]/g,'-');
+      const floorTag='LEVEL-'+String(capture.floorIndex).padStart(2,'0');
+      const revision=String(capture.view.modelRevision||'NO-REVISION');
+      try {
+        addArtifact(bucket,'05-ENGINEERING-EVIDENCE/LIVE-3D-MONITOR-DETAIL-EVIDENCE.json',fidelity.makeEvidenceJson(capture),'application/json','Live monitor getViewGeometry() + Section 01 current revision','JSON_SERIALIZATION_PASS · ROOM / SELECTION / MEASUREMENT / GEOMETRY INVENTORY');
+      } catch (e) { noteGap(bucket,'Live 3D monitor detail evidence JSON','EXPORT FAILED: '+e.message,'TERRAVEX_LIVE3D_OUTPUT_FIDELITY_V148','Inspect the current monitor evidence payload.'); }
+      try {
+        const report=fidelity.makeReport(capture);
+        if (htmlLooksValid(report)) addArtifact(bucket,'04-REPORTS/LIVE-3D-MONITOR-DETAIL-AND-OUTPUT-PARITY.html',report,'text/html;charset=utf-8','Live monitor + current Section 01 + v114 style report','HTML_DOCUMENT_PASS · DETAIL REGISTER APPENDED');
+        else noteGap(bucket,'Live 3D monitor detail report','INVALID / EMPTY HTML','TERRAVEX_LIVE3D_OUTPUT_FIDELITY_V148.makeReport','Inspect the monitor detail report builder.');
+      } catch (e) { noteGap(bucket,'Live 3D monitor detail report','REPORT FAILED: '+e.message,'TERRAVEX_LIVE3D_OUTPUT_FIDELITY_V148','Inspect the visual-style report builder.'); }
+      bucket.warnings.push(...(capture.warnings||[]).map(x=>'Live 3D monitor: '+x));
+      if (!capture.drawingEligible) {
+        noteGap(bucket,'Style-matched Live 3D monitor DXF','BLOCKED · '+(capture.blockers||[]).join(' | '),'Live monitor / Section 01 consistency preflight','Resolve all blockers before issuing style-matched 3D CAD. See LIVE-3D-MONITOR-DETAIL-EVIDENCE.json.');
+        noteGap(bucket,'Live monitor selected-floor plan DXF / SVG','BLOCKED · monitor-to-plan consistency failed','Live monitor / Section 01 consistency preflight','Recalculate Section 01 and correct monitor/plan mismatch before drawing export.');
+        return;
+      }
+      const styleApi=window.TERRAVEX_LIVE3D_VISUAL_STYLE_API;
+      try {
+        const dxf=fidelity.make3dDxf(capture);
+        if (dxfLooksValid(dxf) && (dxf.match(/^0\n3DFACE\n/gm)||[]).length===capture.geometryCounts.triangles && (dxf.match(/^0\nLINE\n/gm)||[]).length===capture.geometryCounts.lineSegments) {
+          addArtifact(bucket,'01-DRAWINGS/LIVE-MONITOR-STYLE-MATCHED-3D-'+styleSlug+'-'+floorTag+'-R12-METRES.dxf',dxf,'application/dxf','Exact current monitor meshVertices + lineVertices + nearest-ACI material layers','R12_DXF_VALID · TRIANGLE_COUNT_EXACT · LINE_COUNT_EXACT · MONITOR REV '+revision);
+        } else noteGap(bucket,'Style-matched Live 3D monitor DXF','ENTITY COUNT / R12 VALIDATION FAILED','TERRAVEX_LIVE3D_OUTPUT_FIDELITY_V148.make3dDxf','Inspect the monitor mesh buffer and generated CAD entity counts.');
+      } catch (e) { noteGap(bucket,'Style-matched Live 3D monitor DXF','EXPORT FAILED: '+e.message,'TERRAVEX_LIVE3D_OUTPUT_FIDELITY_V148.make3dDxf','Inspect the selected style geometry and R12 entity limits.'); }
+      try {
+        const plan=styleApi.makePlanDxf(model,capture.layout,capture.style,capture.floorIndex,capture.view);
+        if (dxfLooksValid(plan)) addArtifact(bucket,'01-DRAWINGS/LIVE-MONITOR-SELECTED-FLOOR-PLAN-'+styleSlug+'-'+floorTag+'-R12-METRES.dxf',plan,'application/dxf','Section 01 plan + current selected-floor room partition centreline projection','R12_DXF_HEADER_AND_EOF_PASS · ROOM SEGMENTS INCLUDED WHERE AVAILABLE');
+        else noteGap(bucket,'Live monitor selected-floor plan DXF','INVALID / EMPTY DXF','TERRAVEX_LIVE3D_VISUAL_STYLE_API.makePlanDxf','Inspect the current plan layout and room geometry.');
+      } catch (e) { noteGap(bucket,'Live monitor selected-floor plan DXF','EXPORT FAILED: '+e.message,'TERRAVEX_LIVE3D_VISUAL_STYLE_API.makePlanDxf','Check plan geometry and room segment availability.'); }
+      try {
+        const svg=styleApi.makeSvg(model,capture.layout,capture.style,capture.floorIndex,capture.view);
+        if (svgLooksValid(svg)) addArtifact(bucket,'02-VISUALS/LIVE-MONITOR-SELECTED-FLOOR-PLAN-'+styleSlug+'-'+floorTag+'.svg',svg,'image/svg+xml','Current selected-style floor plan + monitor room partition overlay','SVG_ROOT_AND_CLOSING_TAG_PASS · ROOM SEGMENTS INCLUDED WHERE AVAILABLE');
+        else noteGap(bucket,'Live monitor selected-floor SVG','INVALID / EMPTY SVG','TERRAVEX_LIVE3D_VISUAL_STYLE_API.makeSvg','Inspect the current plan SVG builder.');
+      } catch (e) { noteGap(bucket,'Live monitor selected-floor SVG','EXPORT FAILED: '+e.message,'TERRAVEX_LIVE3D_VISUAL_STYLE_API.makeSvg','Check plan geometry and SVG renderer.'); }
+    },token);
+
     await doStep(25,'Generating model-derived Section 01 SVG plan…',() => {
       try {
         const svg = callString(studio.buildSvg, [model]);
@@ -620,13 +668,13 @@
     },token);
 
     const manifest = {
-      schema:'terravex.engineering-field-delivery-package.v143', packageId:'TVX-ENG-'+modelFingerprint.replace(/[^A-Z0-9-]/gi,'')+'-'+(mode.toUpperCase()), release:VERSION,
+      schema:'terravex.engineering-field-delivery-package.v148-compatible', monitorDetailFidelity:'148.0.0', packageId:'TVX-ENG-'+modelFingerprint.replace(/[^A-Z0-9-]/gi,'')+'-'+(mode.toUpperCase()), release:VERSION,
       generatedAt:nowIso(), capturedAt:bucket.startedAt, modelFingerprint, mode,
       project: { title:model.projectTitle || 'Untitled project', buildingUse:model.buildingUse || null, shape:model.shape || null, floors:model.floors, floorHeightM:model.floorHeight, plotAreaM2:model.plotArea, footprintM2:model.footprint, grossFloorAreaM2:model.gfa, conceptHeightM:model.height },
       classification: mode==='field' ? 'FIELD COORDINATION ISSUE · SOURCE-DERIVED CAD + AVAILABLE ENGINEERING EVIDENCE · NOT FOR CONSTRUCTION' : 'MODEL-DERIVED CONCEPT / AVAILABLE EVIDENCE PACKAGE · NOT FOR CONSTRUCTION',
       fileCount:bucket.files.length+2, files:bucket.register.slice(), generatedControlFiles:['00-START-HERE/OUTPUT-MANIFEST.json','00-START-HERE/README-OPEN-FIRST.html'], gaps:bucket.gaps, warnings:bucket.warnings,
-      sizeBytes:bucket.files.reduce((n,f)=>n+bytesOf(f.content),0), sourceFingerprintRule:'Section 01 model + selected form inputs + active catalog selection + current linked model identifiers', generationStrategy:'One captured model revision; FIELD mode recalculates Section 01, combines 2D plan + 3D massing into one R12 master DXF, then stages existing CAD/report/discipline APIs with event-loop yields between builders; ZIP and CRC assembly in a dedicated Web Worker when available; asynchronous CRC fallback otherwise; same-fingerprint in-memory ZIP cache.',
-      validationBoundary:['The primary field CAD is one master R12 DXF with the 2D plan and 3D massing on separate prefixed layers; optional specialist DXFs are grouped under 08-SPECIALIST-REFERENCE-CAD.','Syntax/container checks only. No external AutoCAD/Revit round-trip is certified by this browser package.','DXF text checks do not prove drawing completeness, native DIMENSION entities, scale, design adequacy or compliance.','Solver snapshots retain each source module verification/release status; they are not promoted to approved status.','Missing and unsupported discipline outputs are listed in OUTPUT-GAP-REGISTER.csv.']
+      sizeBytes:bucket.files.reduce((n,f)=>n+bytesOf(f.content),0), sourceFingerprintRule:'Section 01 model + selected form inputs + active catalog selection + current linked model identifiers', generationStrategy:'One captured model fingerprint including selected Live 3D style/floor/revision; includes colour-aware monitor mesh/line R12 DXF, selected-floor plan with room partition projections, room/selection/measurement evidence and monitor detail report when monitor-to-Section-01 parity passes; FIELD mode also combines canonical 2D plan + 3D massing into one master CAD; existing engineering APIs remain source-authoritative; ZIP assembly uses the existing Web Worker/fallback.',
+      validationBoundary:['The primary field CAD is one master R12 DXF with the 2D plan and 3D massing on separate prefixed layers; optional specialist DXFs are grouped under 08-SPECIALIST-REFERENCE-CAD.','Syntax/container checks only. No external AutoCAD/Revit round-trip is certified by this browser package.','DXF text checks do not prove drawing completeness, native DIMENSION entities, scale, design adequacy or compliance.','Solver snapshots retain each source module verification/release status; they are not promoted to approved status.','Missing and unsupported discipline outputs are listed in OUTPUT-GAP-REGISTER.csv.','The monitor-specific CAD/metadata bundle is issued only when monitor and Section 01 timestamps, selected style/floor, footprint and geometry buffers pass the v148 consistency gate.','R12 colour mapping approximates monitor RGBA to nearest AutoCAD indexed colour; browser shader lighting/camera pose is not exactly reproduced in CAD.']
     };
     bucket.files.push({name:'00-START-HERE/OUTPUT-MANIFEST.json',content:jsonText(manifest),type:'application/json'});
     bucket.register.push({path:'00-START-HERE/OUTPUT-MANIFEST.json',bytes:bytesOf(bucket.files[bucket.files.length-1].content),type:'application/json',source:'TERRAVEX v143 field-delivery orchestrator',validation:'JSON_SERIALIZATION_PASS'});
@@ -806,6 +854,7 @@
   }
   const api={version:VERSION,fingerprint,runPreflight,generate,generateFieldDelivery:()=>generate('field'),buildMasterCadDxf,makeCadOpeningGuide,invalidate,getLastManifest:()=>state.lastManifest,getCacheInfo:()=>state.cache?{fingerprint:state.cache.fingerprint,mode:state.cache.mode,createdAt:state.cache.createdAt,bytes:state.cache.blob.size}:null,limits:{...LIMITS}};
   window.TERRAVEX_ENGINEERING_OUTPUT_V143=api;
+  window.TERRAVEX_ENGINEERING_OUTPUT_V148=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V138=api;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();

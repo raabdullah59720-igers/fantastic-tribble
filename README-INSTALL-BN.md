@@ -1,31 +1,39 @@
-# TERRAVEX — Engineering Live Output Centre v147
+# TERRAVEX · Live Monitor ↔ Design Output Parity Upgrade v148
 
-## এই আপগ্রেডে কী বদলাবে
+## এই patch কী করে
 
-পুরোনো `LIVE OUTPUT MONITOR · SIDE PREVIEW`-এর বদলে `ENGINEERING LIVE OUTPUT CENTRE` হবে। পুরোনো preview renderer বা data-flow নকল করে নতুন আলাদা engine বানানো হয়নি; বিদ্যমান 3D/2D card, controls, output actions এবং composition workflow-এর একই DOM nodes নতুন panel-এ mount হবে। এতে duplicate renderer/listener তৈরির ঝুঁকি কমে এবং আগের integration বজায় থাকে।
+এই cumulative patch-এ আগের v147 Engineering Live Output Centre replacement এবং v148 monitor-to-output fidelity update একত্রে আছে। নতুন panel-এর existing 3D/2D renderer, control, selected-design context, Composition Basket, Generate Output Pack ও report/export flow বজায় রেখে monitor detail register এবং একই model revision-ভিত্তিক output evidence যোগ করা হয়েছে।
 
-## GitHub-এ ইনস্টল
+## Installation
 
-1. ZIP extract করুন।
-2. `PATCH/` folder খুলুন।
-3. `PATCH/`-এর আটটি ফাইল repository root-এ একই নামের ফাইলের জায়গায় replace করুন।
+1. বর্তমান GitHub repository-র একটি backup/commit রাখুন।
+2. ZIP extract করুন।
+3. `PATCH` folder-এর ১১টি file repository root-এ একই নামের file-এর উপর replace/upload করুন।
 4. অন্য কোনো project file delete বা rename করবেন না।
-5. সব আটটি file একই commit-এ upload করুন; আংশিকভাবে upload করবেন না।
-6. GitHub Pages deploy শেষ হলে browser-এ hard refresh করুন। PWA ব্যবহার করলে app বন্ধ করে আবার খুলুন, যাতে v147 service-worker shell সক্রিয় হয়।
+5. GitHub-এ commit/push করুন এবং Pages deployment শেষ হলে browser-এ hard refresh দিন। Service worker cache v148-এ bump করা আছে।
 
-## Patch file list
+## PATCH files
 
-- `index.html`
-- `advanced-workbench.js`
-- `advanced-workbench.css`
-- `sw.js`
-- `footprint-live3d-shape-visual-repair-v132.js`
-- `site-plotting-animation-studio-v118.js`
-- `site-plotting-animation-studio-v119.js`
-- `site-plotting-animation-studio-v120.js`
+| File | কাজ |
+|---|---|
+| `advanced-workbench.js` | Live monitor source geometry, display-line overlays, dimensions ও current model revision provenance |
+| `site-plotting-animation-studio-v120.js` | v147 panel migration compatibility |
+| `site-plotting-animation-studio-v118.js` | v147 panel migration compatibility |
+| `sw.js` | v148 cache ও নতুন required assets |
+| `index.html` | v148 release marker, script/style loading ও cache-busting |
+| `site-plotting-animation-studio-v119.js` | v147 panel migration compatibility |
+| `footprint-live3d-shape-visual-repair-v132.js` | v147 live 3D shape visual repair integration |
+| `advanced-workbench.css` | Engineering Live Output Centre panel styles |
+| `engineering-output-command-center-v143.js` | Output Pack fingerprint ও monitor-linked artifact integration |
+| `live3d-output-fidelity-v148.js` | Detail register, monitor snapshot, geometry/DXF/2D plan/SVG/report evidence |
+| `live3d-output-fidelity-v148.css` | Responsive monitor detail register styling |
 
-`QA/` folder-এর test script শুধু local verification-এর জন্য; repository root-এ app file হিসেবে upload করার প্রয়োজন নেই। QA report ও SHA256 checksum যাচাইয়ের জন্য।
+## Important limits
 
-## গুরুত্বপূর্ণ
+- 3D DXF preserves the current valid monitor mesh triangles and displayed line segments; RGB colours are approximated to AutoCAD indexed-colour layers. WebGL lighting, shaders and camera appearance are not pixel-identical CAD entities.
+- Room partition detail is exported only when the currently selected model supplies a fresh, valid room/floor programme. Missing room geometry is marked HOLD, not fabricated.
+- Styles without linked drawable geometry/solver data are held rather than replaced with invented engineering results.
+- This is a conceptual design/output consistency upgrade, not a survey, code-compliance, structural, MEP or construction certification.
+- Chromium native-WebGL visual smoke test and live GitHub Pages deployment were not verified in this execution environment.
 
-এটি patch-only upgrade, full app নয়। Existing app-এর repository root-এ বসাতে হবে। Upload-এর আগে নিজের repository-র backup/commit রাখা ভালো।
+See `QA-REPORT-v148-BN.md` for test scope and results.

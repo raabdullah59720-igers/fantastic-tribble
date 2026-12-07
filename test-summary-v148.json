@@ -1,0 +1,25 @@
+{
+  "release": "v148.0.0",
+  "patch_file_count": 11,
+  "test_summary": {
+    "output_fidelity": "PASS",
+    "live_output_centre_acceptance": "21/21 PASS",
+    "field_package_runtime": "PASS; 20 entries",
+    "styles": "16 tested; 10 exportable; 6 HOLD due absent linked geometry",
+    "individual_floor_exports": "11/11 PASS",
+    "mesh_to_dxf": "928 triangles == 928 3DFACE; 1564 displayed lines == 1564 LINE",
+    "master_cad": "35/35 PASS; 6/6 shape masters",
+    "javascript_syntax": "7/7 PASS",
+    "service_worker_required_assets": "157/157 present",
+    "generated_zip_integrity": "PASS"
+  },
+  "not_verified": [
+    "Native Chromium/WebGL visual rendering",
+    "Live GitHub Pages deployment"
+  ],
+  "limits": [
+    "Room geometry unavailable in sample fixture and held",
+    "Six visual styles lacked linked drawable/solver geometry in sample fixture",
+    "DXF colour is indexed-colour approximation; shader/camera pixels are not CAD geometry"
+  ]
+}
