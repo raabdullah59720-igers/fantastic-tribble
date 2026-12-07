@@ -1,0 +1,28 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const runtime=fs.readFileSync('advanced-workbench.js','utf8');
+const css=fs.readFileSync('live-output-centre-v154.css','utf8');
+const controller=fs.readFileSync('live-output-centre-v154.js','utf8');
+const sw=fs.readFileSync('sw.js','utf8');
+const checks=[];
+function check(name,fn){fn();checks.push(name);console.log('PASS '+checks.length+': '+name)}
+const ids=['tvxEngineeringLiveOutputCentre','tvxDockSelectedDesign','tvxDockProjectContext','tvxV77MountStatus','tvxEngineeringOutputWorkflowSlot','tvxDockExportMassingDxf','tvxDockExportPlanDxf','tvxDockExportFullReport','tvxDesignViewerDockSlot','engRenderMode','engVisualFloor','engAutoRotate','engViewReset','engThreeModelStatus','tvxLive3dViewport','engThreeModelStage','engMassCanvas','engPlanCanvas','engDesignCatalogMonitor','tvxPdfCatalogOutputs','tvxPdfCompositionBasket'];
+check('replacement panel ID occurs exactly once',()=>assert.equal((html.match(/id="tvxEngineeringLiveOutputCentre"/g)||[]).length,1));
+check('legacy aside shell is replaced by the new section shell',()=>{const i=html.indexOf('id="tvxEngineeringLiveOutputCentre"'),start=html.lastIndexOf('<section',i),opening=html.slice(start,i+250);assert.ok(start>=0);assert.match(opening,/tvx-live-output-centre-v154/);assert.doesNotMatch(opening,/<aside/)});
+check('all original integration IDs are retained exactly once',()=>ids.forEach(id=>assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id)));
+check('all 16 original visual modes remain',()=>{const m=html.match(/<select id="engRenderMode"[\s\S]*?<\/select>/)?.[0]||'';assert.equal((m.match(/<option\b/g)||[]).length,16)});
+check('native WebGL and 2.5D fallback surfaces remain',()=>{assert.match(html,/id="engThreeModelStage"/);assert.match(html,/id="engMassCanvas"/);assert.match(runtime,/window\.TERRAVEX_LIVE_3D_MONITOR=/)});
+check('2D plan and all style export controls remain',()=>{for(const id of ['engPlanCanvas','engStyleExport2D','engStyleExport3D','engStyleExportSvg','engStyleExportReport'])assert.ok(html.includes('id="'+id+'"'))});
+check('selected design, project context, plotting, expand/minimise controls remain',()=>{for(const id of ['tvxDockSelectedDesign','tvxDockProjectContext','tvxDockExpand','tvxDockCollapse'])assert.ok(html.includes('id="'+id+'"'));assert.match(html,/data-goto="siteplot"/)});
+check('composition basket and output pack mounting remain connected',()=>{assert.match(runtime,/workflow\.appendChild\(generateRow\)/);assert.match(runtime,/workflow\.appendChild\(basketPanel\)/);assert.match(runtime,/workflow\.appendChild\(applyNote\)/)});
+check('existing renderer stays single-instance; new controller creates no renderer',()=>{assert.doesNotMatch(controller,/new\s+THREE\.|new\s+WebGLRenderer|requestAnimationFrame\s*\(\s*function\s*\(\s*loop/);assert.match(controller,/TERRAVEX_LIVE_3D_MONITOR/)});
+check('new controller verifies expected feature nodes',()=>{assert.match(controller,/const REQUIRED=/);assert.match(controller,/MISSING '\+missing\.length/)});
+check('resize notifications are coalesced and delegated to existing runtime',()=>{assert.match(controller,/if\(resizeRaf\)return/);assert.match(controller,/requestResize\?\.\(\)/)});
+check('new responsive monitor styles and fixed-size viewport containment exist',()=>{assert.match(css,/contain:layout style/);assert.match(css,/contain:layout paint size/);assert.match(css,/@media\(max-width:760px\)/)});
+check('60 Hz frame target and RAF coalescing are present in runtime',()=>{assert.match(runtime,/targetFrameMs=1000\/60/);assert.match(runtime,/pendingDraw/);assert.match(runtime,/frameAccumulator/)});
+check('catalogue Three.js loop is paced to 60 Hz, not 30 Hz',()=>{assert.match(runtime,/const step=1000\/60/);assert.doesNotMatch(runtime,/const step=1000\/30/)});
+check('PWA cache is versioned and includes replacement CSS/JS',()=>{assert.match(sw,/terravex-apex-shell-v154-0-live-output-centre-rebuild/);assert.match(sw,/live-output-centre-v154\.css/);assert.match(sw,/live-output-centre-v154\.js/)});
+check('release markers and cache-busting are v154',()=>{assert.match(html,/v154\.0\.0-live-output-centre-rebuild/);assert.match(html,/advanced-workbench\.js\?v=154\.0\.0/);assert.match(html,/live-output-centre-v154\.js\?v=154\.0\.0/)});
+console.log(`TERRAVEX v154 PANEL REBUILD: ${checks.length}/${checks.length} PASS`);

@@ -1,0 +1,6 @@
+ROLLBACK v154 (Bangla)
+
+1. v154 apply করার আগে backup করা index.html, advanced-workbench.js এবং sw.js restore করুন।
+2. live-output-centre-v154.css এবং live-output-centre-v154.js delete করুন।
+3. QA/test-live3d-stability-v154.cjs এবং QA/test-engineering-live-output-centre-v154.cjs চাইলে delete করুন।
+4. GitHub commit/push করুন; browser-এ Ctrl+Shift+R দিন।

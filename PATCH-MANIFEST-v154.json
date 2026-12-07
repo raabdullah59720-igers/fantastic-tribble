@@ -1,0 +1,38 @@
+{
+  "release": "v154.0.0-live-output-centre-rebuild",
+  "baseline": "fantastic-tribble-main (24).zip",
+  "delivery_type": "upgrade-only-patch",
+  "direct_install_over_baseline": true,
+  "previous_patch_required": false,
+  "target_panel": "ENGINEERING WORKBENCH / INTEGRATED OUTPUT SYSTEM -> ENGINEERING LIVE OUTPUT CENTRE",
+  "files": [
+    "index.html",
+    "advanced-workbench.js",
+    "sw.js",
+    "live-output-centre-v154.css",
+    "live-output-centre-v154.js",
+    "INSTALL-v154-BN.md",
+    "README-v154.md",
+    "QA-REPORT-v154-BN.md",
+    "ROLLBACK-v154-BN.txt",
+    "QA/test-live3d-stability-v154.cjs",
+    "QA/test-engineering-live-output-centre-v154.cjs"
+  ],
+  "runtime_files_to_replace_or_add": [
+    "index.html",
+    "advanced-workbench.js",
+    "sw.js",
+    "live-output-centre-v154.css",
+    "live-output-centre-v154.js"
+  ],
+  "preservation": [
+    "existing integration IDs retained",
+    "existing renderer and 2.5D fallback retained",
+    "16 visual modes retained",
+    "2D plan and output exports retained",
+    "catalogue composition and Package 02 output workflow retained"
+  ],
+  "fps_target_hz": 60,
+  "fps_guarantee": false,
+  "real_gpu_browser_benchmark": false
+}

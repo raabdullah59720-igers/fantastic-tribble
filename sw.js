@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v152.0.0 service worker · live 3D stability. */
-const CACHE_NAME = 'terravex-apex-shell-v152-0-live3d-stability';
+/* TERRAVEX APEX v154.0.0 service worker · live 3D frame stability. */
+const CACHE_NAME = 'terravex-apex-shell-v154-0-live-output-centre-rebuild';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -37,6 +37,8 @@ const REQUIRED_SHELL = [
   "./engineering-output-zip-worker-v138.js",
   "./footprint-design-studio-v134.css",
   "./advanced-workbench.js",
+  "./live-output-centre-v154.css",
+  "./live-output-centre-v154.js",
   "./live3d-interior-room-geometry-v129.js",
   "./footprint-live3d-selection-bridge-v131.js",
   "./footprint-live3d-shape-visual-repair-v132.js",
