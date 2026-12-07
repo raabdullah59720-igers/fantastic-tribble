@@ -1,0 +1,11 @@
+{
+  "version": "151.0.0",
+  "scope": "monitor input panel minimize/restore only",
+  "runtime_toggle_checks": {"passed": 8, "total": 8},
+  "javascript_syntax": "PASS",
+  "service_worker_syntax": "PASS",
+  "html_parse": "PASS",
+  "required_shell_assets_present": {"present": 159, "total": 159},
+  "core_input_output_functions_changed": false,
+  "full_app_chromium_visual_smoke_test": "NOT COMPLETED"
+}

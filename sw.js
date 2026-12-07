@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v150.0.0 service worker · building input → monitor → field output bridge. */
-const CACHE_NAME = 'terravex-apex-shell-v150-0-live3d-60hz-performance';
+/* TERRAVEX APEX v151.0.0 service worker · monitor input panel minimize/restore. */
+const CACHE_NAME = 'terravex-apex-shell-v151-0-monitor-input-panel-minimize';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
