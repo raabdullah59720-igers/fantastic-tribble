@@ -1,0 +1,26 @@
+{
+  "release": "v155.0.0-category-design-live-sync",
+  "package": "TERRAVEX-01B-CATEGORY-TO-LIVE3D-SYNC-UPGRADE-v155.zip",
+  "upgrade_type": "incremental_patch",
+  "requires": "TERRAVEX v154.0.0 live output centre rebuild",
+  "source_baseline": "fantastic-tribble-main (24).zip with v154 patch applied",
+  "purpose": "Synchronize 01B category design selections with 03 LIVE 3D CONCEPT MASSING",
+  "runtime_files_to_replace": [
+    "advanced-workbench.js",
+    "index.html",
+    "sw.js"
+  ],
+  "preserved_dependencies": [
+    "live-output-centre-v154.css",
+    "live-output-centre-v154.js"
+  ],
+  "qa_files": [
+    "QA/test-live3d-category-sync-v155.cjs",
+    "QA/test-category-sync-v155.cjs",
+    "QA/test-engineering-live-output-centre-v155.cjs"
+  ],
+  "file_count_limit": 99,
+  "runtime_renderer_policy": "reuse existing single native WebGL / 2.5D renderer; no second renderer or RAF animation loop",
+  "fps_note": "60 Hz target; physical device benchmark not performed",
+  "engineering_scope_note": "catalogue preview remains conceptual/schematic where source record lacks parametric geometry"
+}

@@ -1,0 +1,11 @@
+TERRAVEX v155 ROLLBACK
+
+v155 প্রয়োগের আগে advanced-workbench.js, index.html এবং sw.js-এর বর্তমান v154 copies backup রাখুন।
+
+Rollback:
+1. v154 backup থেকে advanced-workbench.js, index.html এবং sw.js restore করুন।
+2. GitHub commit/push করুন।
+3. Browser tab বন্ধ করে Ctrl + Shift + R দিয়ে reload করুন।
+4. PWA service worker নতুন cache activate না করলে site reload করুন।
+
+শুধু এই তিনটি file rollback করুন। v154-এর live-output-centre-v154.css এবং live-output-centre-v154.js অপরিবর্তিত রাখুন।

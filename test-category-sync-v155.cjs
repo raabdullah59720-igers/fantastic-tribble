@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const runtime=fs.readFileSync('advanced-workbench.js','utf8');
+const sw=fs.readFileSync('sw.js','utf8');
+const checks=[];
+function check(name,fn){fn();checks.push(name);console.log('PASS '+checks.length+': '+name)}
+check('01B category selector remains mounted with its original ID',()=>assert.match(html,/id="tvxPdfDesignCatalog"/));
+check('03 LIVE 3D CONCEPT MASSING remains mounted with original stage and monitor IDs',()=>{for(const id of ['engThreeModelStage','tvxLive3dViewport','tvxLive3dModelName','engThreeModelStatus'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id)});
+check('01B to 03 live sync status is visible and accessible',()=>assert.match(html,/id="tvxCategoryDesignSyncStatus"[^>]*aria-live="polite"/));
+check('staged category changes dispatch a complete composition preview',()=>assert.match(runtime,/previewOnly:true/));
+check('latest-wins category sync uses a single pending RAF',()=>{assert.match(runtime,/pendingCatalogSync/);assert.match(runtime,/if\(catalogSyncRaf\)return/);assert.match(runtime,/catalogSyncRaf=requestAnimationFrame/)});
+check('Section 01 stale inputs explicitly hold the preview instead of claiming current geometry',()=>{assert.match(runtime,/previewPending/);assert.match(runtime,/PREVIOUS VIEW IS NOT CURRENT/)});
+check('all selector design groups are routed to visual component classification',()=>{for(const token of ["group==='building'","group==='architecture'","group==='staircase'","group==='window'","group==='future-structural'","group==='pile-foundation'"])assert.ok(runtime.includes(token),token)});
+check('selected category composition is included in the geometry cache signature',()=>assert.match(runtime,/componentKeys/));
+check('clearing category selection restores Section 01 base massing',()=>{assert.match(runtime,/clearPreview:true/);assert.match(runtime,/tvx-section01-base-massing/);assert.match(runtime,/BASE SECTION 01 MASSING/)});
+check('monitor exposes selected design identity and component count',()=>{assert.match(runtime,/selectedDesignComponentCount/);assert.match(runtime,/selectedDesignComponentIds/)});
+check('existing WebGL renderer remains authoritative; no additional renderer is introduced',()=>{assert.match(runtime,/window\.TERRAVEX_LIVE_3D_MONITOR=/);assert.doesNotMatch(runtime,/new\s+THREE\.WebGLRenderer/)});
+check('PWA cache is advanced to v155 without dropping existing shell assets',()=>{assert.match(sw,/terravex-apex-shell-v155-0-category-design-live-sync/);assert.match(sw,/advanced-workbench\.js/);assert.match(sw,/live-output-centre-v154\.js/)});
+check('release and runtime cache-busting markers are v155',()=>{assert.match(html,/v155\.0\.0-category-design-live-sync/);assert.match(html,/advanced-workbench\.js\?v=155\.0\.0/);assert.match(runtime,/v155-category-live-sync/)});
+console.log(`TERRAVEX v155 CATEGORY → LIVE 3D INTEGRATION: ${checks.length}/${checks.length} PASS`);

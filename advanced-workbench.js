@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v153-live3d-frame-stability') return;
+  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v155-category-live-sync') return;
 
   var state = {
     stage: null, canvas: null, gl: null, ctx2d: null, program: null,
@@ -21,6 +21,8 @@
     performanceStats: {drawCalls:0,lastDrawMs:0,averageDrawMs:0,maxDrawMs:0,lastFrameIntervalMs:0,estimatedFps:0,fpsWindowStart:0,fpsWindowFrames:0,slowFrames:0}
   };
   var EMPTY_FLOAT_ARRAY = new Float32Array(0);
+  // 01B category changes are latest-wins: one pending frame may rebuild the model.
+  var pendingCatalogSync = null, catalogSyncRaf = 0, catalogSyncSequence = 0;
 
   function el(id) { return document.getElementById(id); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -178,8 +180,16 @@
     put('tvxLive3dGfa', Math.round(finite(r.gfa, 0)).toLocaleString('en-US'));
     var entries=rec&&Array.isArray(rec.components)?rec.components:(rec?[rec]:[]);
     var building=entries.find(function(x){return x&&x.group==='building';}),stair=entries.find(function(x){return x&&x.group==='staircase';}),windowDesign=entries.find(function(x){return x&&x.group==='window';});
-    var label=[building&&building.name,stair&&stair.name,windowDesign&&windowDesign.name].filter(Boolean).join(' · ');
+    var preferred=[building,stair,windowDesign].filter(Boolean),labelEntries=preferred.concat(entries.filter(function(x){return preferred.indexOf(x)<0;}));
+    var label=labelEntries.slice(0,3).map(function(x){return x.name;}).filter(Boolean).join(' · ');
+    if(entries.length>3)label+=' · +'+(entries.length-3)+' MORE';
     put('tvxLive3dModelName', label|| (rec && rec.name ? rec.name : 'SECTION 01 · BASE MASSING'));
+    var syncNode=el('tvxCategoryDesignSyncStatus');
+    if(syncNode){
+      var groups=[...new Set(entries.map(function(x){return String(x&&x.category||x&&x.group||'DESIGN').trim();}).filter(Boolean))];
+      syncNode.textContent=entries.length?'01B → 03 SYNCED · '+entries.length+' COMPONENT'+(entries.length===1?'':'S')+' · '+groups.slice(0,4).join(' / ')+(groups.length>4?' +'+(groups.length-4)+' MORE':''):'01B → 03 · BASE SECTION 01 MASSING';
+      syncNode.dataset.syncState='synced';syncNode.dataset.componentCount=String(entries.length);
+    }
   }
 
   function vec3(x, y, z) { return [x, y, z]; }
@@ -1258,7 +1268,7 @@
     state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;state.focusTarget=null;
     state.activeRecord=activeRec;state.model=makeGeometry(result,activeRec);state.renderKey=nextKey;state.viewBufferCache=null;state.uploadedMesh=null;state.uploadedLines=null;state.uploadedInteractionLines=null;buildBuffers();resize();hud(result,activeRec);
     state.renderCount++;state.lastRenderAt=new Date().toISOString();state.error='';
-    stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v153-live3d-frame-stability';
+    stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v155-category-live-sync';
     status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+String(state.model.footprintShape||'rectangle').toUpperCase()+' FOOTPRINT · '+state.model.footprintVertexCount+' VERTICES · '+state.model.footprintGeometryValidation+' · '+(state.model.footprintTessellationStatus.indexOf('PASS')===0?'FOOTPRINT MESH PASS':'FOOTPRINT OUTLINE ONLY')+' · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
     draw();startLoop();
     try{window.dispatchEvent(new CustomEvent('tvx:live3d-ready',{detail:{engine:state.engine,floors:state.model.floors,height:state.model.height,roomGeometryAvailable:!!state.model.roomGeometryAvailable,roomGeometryStatus:state.model.roomGeometryStatus,roomFloorCount:(state.model.roomGeometryFloors||[]).length}}));}catch(_){}
@@ -1295,7 +1305,7 @@
     var stage=el('engThreeModelStage'),canvas=state.canvas,rect=null;
     try{rect=stage&&stage.getBoundingClientRect?stage.getBoundingClientRect():null;}catch(_){}
     return {
-      version:'v153-live3d-frame-stability',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
+      version:'v155-category-live-sync',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
       stageFound:!!stage,stageConnected:!!(stage&&stage.isConnected),
       stageVisible:!!(stage&&!stage.hidden&&rect&&rect.width>0&&rect.height>0),
       stageWidth:rect?Math.round(rect.width):0,stageHeight:rect?Math.round(rect.height):0,
@@ -1306,6 +1316,8 @@
       footprintShape:state.model&&state.model.footprintShape||null,footprintVertexCount:state.model&&state.model.footprintVertexCount||0,footprintGeometryValidation:state.model&&state.model.footprintGeometryValidation||'NOT_ASSESSED',stairFitStatus:state.model&&state.model.stairFitStatus||'NOT_REPORTED',podiumFitStatus:state.model&&state.model.podiumFitStatus||'NOT_REPORTED',clippedOverlayTriangles:state.model&&state.model.clippedOverlayTriangles||0,clippedOverlayLines:state.model&&state.model.clippedOverlayLines||0,rejectedProgramPolygons:state.model&&state.model.rejectedProgramPolygons||0,rejectedRoomWallSegments:state.model&&state.model.rejectedRoomWallSegments||0,footprintCoverageTarget:state.model&&state.model.footprintCoverageTarget||null,footprintCoverageActual:state.model&&state.model.footprintCoverageActual||null,footprintAreaM2:state.model&&state.model.footprintAreaM2||null,footprintTargetAreaM2:state.model&&state.model.footprintTargetAreaM2||null,footprintInsetDistanceM:state.model&&state.model.footprintInsetDistanceM||null,footprintEngineeringStatus:state.model&&state.model.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',structuralAnalysisStatus:state.model&&state.model.footprintEngineeringAnalysis?.structuralAnalysisStatus||'NOT_RUN',
       footprintTessellationStatus:state.model&&state.model.footprintTessellationStatus||'NOT RENDERED',plotTessellationStatus:state.model&&state.model.plotTessellationStatus||'NOT RENDERED',roofTessellationStatus:state.model&&state.model.roofTessellationStatus||'NOT RENDERED',
       componentKinds:state.model&&state.model.componentKinds||[],selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null,measureArmed:state.measureArmed,modeAvailability:modeAvailability(state.mode),buildingProfile:state.model&&state.model.buildingProfile||null,appliedBuildingProfile:state.model&&state.model.appliedBuildingProfile||null,buildingConceptApplied:!!(state.model&&state.model.buildingConceptApplied),conformingProfileStatus:state.model&&state.model.conformingProfileStatus||'NOT REPORTED',
+      selectedDesignId:state.activeRecord&&state.activeRecord.id||null,selectedDesignName:state.activeRecord&&state.activeRecord.name||null,selectedDesignComponentCount:state.activeRecord&&state.activeRecord.id==='tvx-section01-base-massing'?0:(state.activeRecord&&Array.isArray(state.activeRecord.components)?state.activeRecord.components.length:(state.activeRecord?1:0)),
+      selectedDesignComponentIds:state.activeRecord&&state.activeRecord.id==='tvx-section01-base-massing'?[]:(state.activeRecord&&Array.isArray(state.activeRecord.components)?state.activeRecord.components.map(function(c){return c.id;}):state.activeRecord?[state.activeRecord.id]:[]),
       buildingName:state.model&&state.model.buildingName||null,staircaseType:state.model&&state.model.staircaseType||null,
       staircaseName:state.model&&state.model.staircaseName||null,windowType:state.model&&state.model.windowType||null,
       windowName:state.model&&state.model.windowName||null,geometrySignature:state.model&&state.model.geometrySignature||null,modelRevision:state.model&&state.model.modelRevision||null,sourceCreatedAt:state.model&&state.model.sourceCreatedAt||null,plotGeometrySpecified:state.model&&state.model.plotGeometrySpecified,programLayoutAvailable:state.model&&state.model.programLayoutAvailable,programZoneCount:state.model&&state.model.programZoneCount,
@@ -1313,16 +1325,47 @@
     };
   }
 
-  window.TERRAVEX_LIVE_3D_MONITOR={version:'v153-live3d-frame-stability',buildFootprintGeometry:buildFootprintGeometry,setFieldDesignOverlay:setFieldDesignOverlay,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
-  window.addEventListener('terravex:design-catalog-selected',function(event){
-    try{var detail=event&&event.detail||{},studio=window.TERRAVEX_ENGINEERING_STUDIO,result=studio&&studio.getLatest?studio.getLatest():null;
-      if(!result&&studio&&studio.calculate)result=studio.calculate();
-      if(result){var active=window.TERRAVEX_ACTIVE_CATALOG_DESIGN||null,components=Array.isArray(detail.components)?detail.components:null;
-        var modelRecord=detail.previewOnly&&components&&components.length?{id:detail.id||'tvx-live-preview',name:detail.name||'STAGED DESIGN PREVIEW',group:'composition',components:components}:active||((components&&components.length)?{id:detail.id,name:detail.name,group:'composition',components:components}:null);
-        if(modelRecord)requestAnimationFrame(function(){try{render(result,modelRecord);}catch(e){state.error=String(e&&e.message||e);status('DESIGN REBUILD ERROR · '+state.error);}});
-      }
-    }catch(e){state.error=String(e&&e.message||e);status('DESIGN REBUILD ERROR · '+state.error);}
-  });
+  window.TERRAVEX_LIVE_3D_MONITOR={version:'v155-category-live-sync',buildFootprintGeometry:buildFootprintGeometry,setFieldDesignOverlay:setFieldDesignOverlay,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
+  function setCategorySyncStatus(text,stateName){
+    var node=el('tvxCategoryDesignSyncStatus');if(!node)return;
+    node.textContent=text;node.dataset.syncState=stateName||'info';
+  }
+  function queueCategoryDesignSync(detail){
+    pendingCatalogSync=detail||{};catalogSyncSequence++;
+    if(catalogSyncRaf)return;
+    catalogSyncRaf=requestAnimationFrame(function(){
+      catalogSyncRaf=0;
+      var d=pendingCatalogSync||{};pendingCatalogSync=null;
+      try{
+        if(d.previewPending){
+          setCategorySyncStatus('01B DESIGN STAGED · WAITING FOR CURRENT SECTION 01 CALCULATION · PREVIOUS VIEW IS NOT CURRENT','pending');
+          return;
+        }
+        var studio=window.TERRAVEX_ENGINEERING_STUDIO,result=studio&&studio.getLatest?studio.getLatest():null;
+        if(!result&&studio&&studio.calculate)result=studio.calculate();
+        if(!result){setCategorySyncStatus('01B DESIGN SELECTED · SECTION 01 MODEL UNAVAILABLE · PREVIEW HELD','blocked');return;}
+        var active=window.TERRAVEX_ACTIVE_CATALOG_DESIGN||null,components=Array.isArray(d.components)?d.components:null,modelRecord=null;
+        if(d.clearPreview){
+          modelRecord=active||{id:'tvx-section01-base-massing',name:'SECTION 01 BASE MASSING',group:'base-massing',category:'Base project massing',components:[]};
+        }else if(d.previewOnly&&components&&components.length){
+          modelRecord={id:d.id||'tvx-live-preview',name:d.name||'STAGED DESIGN PREVIEW',group:'composition',category:d.category||'Multi-category preview',components:components};
+        }else{
+          modelRecord=active||((components&&components.length)?{id:d.id,name:d.name,group:'composition',category:d.category,components:components}:null);
+        }
+        if(!modelRecord){modelRecord={id:'tvx-section01-base-massing',name:'SECTION 01 BASE MASSING',group:'base-massing',category:'Base project massing',components:[]};}
+        if(!Array.isArray(result.sitePoints)||result.sitePoints.length<3||!Number.isFinite(Number(result.height))||!Number.isFinite(Number(result.floors))){
+          setCategorySyncStatus('01B DESIGN SELECTED · SECTION 01 GEOMETRY INVALID · PREVIEW HELD','blocked');return;
+        }
+        var sequence=catalogSyncSequence;
+        if(!render(result,modelRecord)){setCategorySyncStatus('01B DESIGN SELECTED · LIVE 3D MONITOR NOT READY','blocked');return;}
+        var count=Array.isArray(modelRecord.components)?modelRecord.components.length:(modelRecord.id==='tvx-section01-base-massing'?0:1);
+        var groups=[...new Set((modelRecord.components||[]).map(function(c){return String(c.category||c.group||'DESIGN');}))];
+        setCategorySyncStatus(count?'01B → 03 SYNCED · '+count+' DESIGN COMPONENT'+(count===1?'':'S')+' · '+groups.slice(0,4).join(' / ')+(groups.length>4?' +'+(groups.length-4)+' MORE':''):'01B → 03 SYNCED · BASE SECTION 01 MASSING','synced');
+        var stage=el('engThreeModelStage');if(stage){stage.dataset.tvxCategorySyncSequence=String(sequence);stage.dataset.tvxCategorySyncState='synced';}
+      }catch(e){state.error=String(e&&e.message||e);setCategorySyncStatus('01B → 03 SYNC ERROR · '+state.error,'error');status('DESIGN REBUILD ERROR · '+state.error);}
+    });
+  }
+  window.addEventListener('terravex:design-catalog-selected',function(event){queueCategoryDesignSync(event&&event.detail||{});});
   window.addEventListener('tvx:live3d-force-resize',function(){try{scheduleResize();}catch(e){state.error=String(e&&e.message||e);}});
 })();
 
@@ -5652,12 +5695,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(note)note.textContent=compositionBasket.size?`${compositionBasket.size} category selections staged · ${status.ready?'current model preview is shown':'preview is waiting for a valid current Section 01 calculation'}. Press Generate Output Pack to validate and commit the composition.`:'Composition preview cleared. The committed design remains active until cleared.';
   try{
    if(staged.length&&window.TERRAVEX_DESIGN_PREVIEW){const preview=window.TERRAVEX_DESIGN_PREVIEW;window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{id:preview.id,name:preview.name,components:preview.components,group:'composition',category:preview.category,previewOnly:true}}));}
-   else if(!staged.length){const studio=window.TERRAVEX_ENGINEERING_STUDIO,latest=studio?.getLatest?.();if(latest&&window.TERRAVEX_ACTIVE_CATALOG_DESIGN)window.TERRAVEX_LIVE_3D_MONITOR?.render?.(latest,window.TERRAVEX_ACTIVE_CATALOG_DESIGN);else window.TERRAVEX_LIVE_3D_MONITOR?.refresh?.();}
+   else if(staged.length){window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{previewPending:true,stagedCount:staged.length}}));}
+   else{window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{clearPreview:true}}));}
   }catch(e){if(note)note.textContent+=' Live preview update failed: '+String(e.message||e);}
   try{if(status.ready){const studio=window.TERRAVEX_ENGINEERING_STUDIO,latest=studio?.getLatest?.();if(latest)studio?.drawFloorPlan?.(latest);}}catch(_){}
   return true;
  }
- function clearComposition({restore=true}={}){compositionBasket.clear();selected=null;selectedViews=null;lastSelectedInputFingerprint='';window.TERRAVEX_DESIGN_PREVIEW=null;window.TERRAVEX_ACTIVE_CATALOG_DESIGN=null;window.TERRAVEX_ACTIVE_PILE_FOUNDATION_SELECTION=null;const out=$('tvxPdfCatalogOutputs');if(out){out.hidden=true;out.innerHTML='';}if(restore){try{window.TERRAVEX_ENGINEERING_STUDIO?.calculate?.()}catch(_){}}renderResults();renderCompositionBasket();updateOutputDock(null);}
+ function clearComposition({restore=true}={}){compositionBasket.clear();selected=null;selectedViews=null;lastSelectedInputFingerprint='';window.TERRAVEX_DESIGN_PREVIEW=null;window.TERRAVEX_ACTIVE_CATALOG_DESIGN=null;window.TERRAVEX_ACTIVE_PILE_FOUNDATION_SELECTION=null;const out=$('tvxPdfCatalogOutputs');if(out){out.hidden=true;out.innerHTML='';}if(restore){try{window.TERRAVEX_ENGINEERING_STUDIO?.calculate?.()}catch(_){}}renderResults();renderCompositionBasket();updateOutputDock(null);window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{clearPreview:true,source:'01B_CLEAR_COMPOSITION'}}));}
  function groupName(g){return GROUP_LABEL[g]||g}
  function values(){const e=window.TERRAVEX_ENGINEERING_STUDIO?.getLatest?.()||null,active=window.TERRAVEX_ACTIVE_CATALOG_DESIGN||null;return {storeys:$('engFloors')?.value||$('tvxMansionLevels')?.value||'',plotLength:e?.dimA??$('tvxMansionPlotL')?.value??'',plotWidth:e?.dimB??$('tvxMansionPlotW')?.value??'',floorHeight:e?.floorHeight??$('tvxMansionFloorHeight')?.value??'',buildingUse:$('engUse')?.value||$('tvxMansionBuildingUse')?.value||'',projectTitle:e?.projectTitle||$('engProjectTitle')?.value||'',geometry:$('engGeometry')?.value||e?.shape||'',layout:$('engLayoutStyle')?.value||'',projectAreaM2:e?.plotArea??null,footprintM2:e?.footprint??null,grossFloorAreaM2:e?.gfa??null,conceptHeightM:e?.height??null,far:e?.far??null,coveragePercent:e?.coverage??null,perimeterM:e?.perimeter??null,finishAllowances:e?.finishes||[],jurisdiction:$('tvxMansionJurisdiction')?.value||'',codeProfile:$('tvxMansionCodeProfile')?.value||'',existingPreset:$('tvxDesignPreset')?.value||'',stairType:$('tvxMansionStairType')?.value||'',windowType:$('tvxWindowType')?.value||'',facade:$('tvxFacadeStyle')?.value||'',selectedDesignId:active?.id||'',selectedDesignName:active?.name||'',selectedDesignGroup:active?.group||'',selectedDesignCategory:active?.category||''}}
  function has(v){return v!==''&&v!==null&&v!==undefined}
@@ -5979,6 +6023,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  function scheduleSelectedRefresh(){
   if(!selected&&!compositionBasket.size)return;
+  // Mark the 01B preview stale immediately; never imply it reflects changed Section 01 inputs.
+  if(compositionBasket.size)window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{previewPending:true,stagedCount:compositionBasket.size}}));
   // Lock exports immediately while the Section 01 calculation is pending.
   renderCompositionBasket();updateOutputDock(selected);
   if(selectedRefreshTimer)clearTimeout(selectedRefreshTimer);
@@ -5987,6 +6033,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    requestAnimationFrame(()=>{
     const status=section01ModelStatus();
     if(status.ready){refreshSelectedForCurrentInputs();refreshStagedPreviewForCurrentInputs();}
+    else if(compositionBasket.size)window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{previewPending:true,stagedCount:compositionBasket.size}}));
     renderCompositionBasket();updateOutputDock(selected);
    });
   },480);

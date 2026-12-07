@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v154.0.0 service worker · live 3D frame stability. */
-const CACHE_NAME = 'terravex-apex-shell-v154-0-live-output-centre-rebuild';
+/* TERRAVEX APEX v155.0.0 service worker · category design live synchronization. */
+const CACHE_NAME = 'terravex-apex-shell-v155-0-category-design-live-sync';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
