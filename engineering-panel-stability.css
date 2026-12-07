@@ -1,0 +1,63 @@
+/* TERRAVEX Engineering Panel Stability Patch v1.0
+   Additive override only. Preserves existing engineering modules and controls. */
+#tvxEngineeringLiveOutputCentre.tvx-dock-visible{
+  position:sticky!important;
+  top:12px!important;
+  align-self:start!important;
+  inset-block-start:12px!important;
+  height:auto!important;
+  max-height:calc(100vh - 24px)!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  overflow-anchor:none;
+  transform:none!important;
+  transition:none!important;
+  contain:layout style;
+  box-sizing:border-box!important;
+}
+#tvxEngineeringLiveOutputCentre,
+#tvxEngineeringLiveOutputCentre *{
+  box-sizing:border-box;
+}
+#tvxEngineeringLiveOutputCentre .eng-three-model-stage{
+  min-height:190px!important;
+  height:clamp(190px,25vh,260px)!important;
+  max-height:260px!important;
+  overflow:hidden!important;
+  contain:layout paint;
+}
+#tvxEngineeringLiveOutputCentre canvas{
+  display:block;
+  max-width:100%;
+}
+#tvxEngineeringLiveOutputCentre #engMassCanvas{
+  width:100%!important;
+  height:auto!important;
+  max-height:240px!important;
+}
+#tvxEngineeringLiveOutputCentre #engPlanCanvas{
+  width:100%!important;
+  height:auto!important;
+  max-height:220px!important;
+}
+#tvxEngineeringLiveOutputCentre .tvx-output-dock-head{
+  transform:none!important;
+  transition:none!important;
+}
+@media (max-width:900px){
+  #tvxEngineeringLiveOutputCentre.tvx-dock-visible{
+    position:relative!important;
+    top:auto!important;
+    max-height:70vh!important;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #tvxEngineeringLiveOutputCentre,
+  #tvxEngineeringLiveOutputCentre *{
+    scroll-behavior:auto!important;
+    transition-duration:0s!important;
+    animation-duration:0s!important;
+  }
+}
