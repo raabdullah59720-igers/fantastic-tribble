@@ -1,168 +1,26 @@
-/* TERRAVEX V83 EMBEDDED LIVE 3D RUNTIME — inline bundle; no fifth JS asset required. */
+/* TERRAVEX APEX v145 — stable live 3D lifecycle, idempotent navigation, and CAD annotation repair. */
 /* TERRAVEX APEX v83 — embedded self-contained native WebGL building massing monitor.
  * No CDN, Three.js, remote import, or external renderer dependency.
  * Conceptual visualization only; this is not BIM, FEM, or a construction model.
  */
 (function () {
   'use strict';
-  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v150-live3d-60hz-performance') return;
+  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v85-design-geometry-v145-stable') return;
 
   var state = {
     stage: null, canvas: null, gl: null, ctx2d: null, program: null,
-    meshBuffer: null, lineBuffer: null, interactionBuffer: null, meshCount: 0, lineCount: 0, interactionLineCount: 0,
-    model: null, mode: 'glass', floorIndex: 0, activeMesh: null, activeLines: null, sourceActiveMesh: null, sourceActiveLines: null, interactionLines: null, activeRecord: null, autoRotate: false, running: false, renderKey: '',
-    inView: true, entered: false, raf: 0, drawRaf: 0, resizeRaf: 0, resizeObserver: null, frameAccumulator: 0,
+    meshBuffer: null, lineBuffer: null, meshCount: 0, lineCount: 0,
+    model: null, mode: 'glass', floorIndex: 0, activeMesh: null, activeLines: null, sourceActiveMesh: null, sourceActiveLines: null, activeRecord: null, autoRotate: false, running: false, renderKey: '',
+    inView: true, entered: false, raf: 0, resizeRaf: 0, resizeObserver: null,
     resizeHandler: null, visibilityHandler: null, intersectionObserver: null,
     yaw: -0.78, pitch: 0.62, zoom: 1, drag: null, lastFrame: 0,
     selection: null, measureArmed: false, measureStartPoint: null, measurement: null, focusTarget: null,
-    fieldOverlayLines: new Float32Array(0), fieldDesignOverlay: null, fieldOverlayRevision: 0,
-    viewBufferCache: null, uploadedMesh: null, uploadedLines: null, uploadedInteractionLines: null,
-    width: 0, height: 0, pixelRatio: 1, engine: 'uninitialised', error: '', renderCount: 0, lastRenderAt: null,
-    performanceStats: {drawCalls:0,lastDrawMs:0,averageDrawMs:0,maxDrawMs:0,lastFrameIntervalMs:0,estimatedFps:0,fpsWindowStart:0,fpsWindowFrames:0,slowFrames:0}
+    width: 0, height: 0, engine: 'uninitialised', error: '', renderCount: 0, lastRenderAt: null, contextLossCount: 0, pageLifecycleBound: false
   };
-  var EMPTY_FLOAT_ARRAY = new Float32Array(0);
 
   function el(id) { return document.getElementById(id); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function finite(v, fallback) { v = Number(v); return Number.isFinite(v) ? v : fallback; }
-
-  /* v146: one validated inward-offset footprint builder shared by live 3D, 2D plan,
-     catalogue 3D and export geometry. Invalid/collapsed offsets fail closed. */
-  function buildFootprintGeometry(rawPoints, requestedCoverage) {
-    var api=window.TERRAVEX_FOOTPRINT_RENDER_GEOMETRY_V130;
-    if(!api||typeof api.triangulate!=='function')throw new Error('Footprint geometry validation is unavailable: v130 tessellator is not loaded.');
-    if(!Array.isArray(rawPoints)||rawPoints.length<3)throw new Error('Footprint geometry requires at least three source vertices.');
-    var input=rawPoints.map(function(p,i){
-      if(!Array.isArray(p)||p.length<2||!Number.isFinite(Number(p[0]))||!Number.isFinite(Number(p[1])))throw new Error('Footprint contains a missing or non-finite coordinate at vertex '+(i+1)+'.');
-      return [Number(p[0]),Number(p[1])];
-    });
-    var clean=[];
-    input.forEach(function(p){if(!clean.length||Math.hypot(p[0]-clean[clean.length-1][0],p[1]-clean[clean.length-1][1])>1e-9)clean.push(p);});
-    if(clean.length>3&&Math.hypot(clean[0][0]-clean[clean.length-1][0],clean[0][1]-clean[clean.length-1][1])<=1e-9)clean.pop();
-    if(clean.length<3)throw new Error('Footprint collapsed after duplicate-vertex cleanup.');
-    var originalTess=api.triangulate(clean);
-    if(!originalTess.ok)throw new Error('Footprint boundary rejected: '+originalTess.reason);
-    var site=originalTess.vertices.map(function(p){return p.slice();});
-    var xs=site.map(function(p){return p[0];}),ys=site.map(function(p){return p[1];});
-    var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
-    var centreX=(minX+maxX)/2,centreY=(minY+maxY)/2,span=Math.max(maxX-minX,maxY-minY,1);
-    site=site.map(function(p){return [p[0]-centreX,p[1]-centreY];});
-    var coverage=clamp(finite(requestedCoverage,55),1,100),originalArea=originalTess.area,targetArea=originalArea*coverage/100;
-    var cross2=function(a,b){return a[0]*b[1]-a[1]*b[0];};
-    var sub2=function(a,b){return [a[0]-b[0],a[1]-b[1]];};
-    var dot2=function(a,b){return a[0]*b[0]+a[1]*b[1];};
-    var area2=function(poly){var z=0;for(var i=0;i<poly.length;i++){var a=poly[i],b=poly[(i+1)%poly.length];z+=a[0]*b[1]-b[0]*a[1];}return z/2;};
-    var coordTol=span*1e-9,crossTol=span*span*1e-10;
-    function pointInPoly(pt,poly){
-      var inside=false;
-      for(var i=0,j=poly.length-1;i<poly.length;j=i++){
-        var a=poly[j],b=poly[i],ab=sub2(b,a),ap=sub2(pt,a),cr=cross2(ab,ap);
-        if(Math.abs(cr)<=crossTol&&pt[0]>=Math.min(a[0],b[0])-coordTol&&pt[0]<=Math.max(a[0],b[0])+coordTol&&pt[1]>=Math.min(a[1],b[1])-coordTol&&pt[1]<=Math.max(a[1],b[1])+coordTol)return true;
-        if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/((b[1]-a[1])||1e-30)+a[0]))inside=!inside;
-      }
-      return inside;
-    }
-    function segmentInside(a,b,poly){
-      if(!pointInPoly(a,poly)||!pointInPoly(b,poly))return false;
-      var r=sub2(b,a),rr=dot2(r,r);if(rr<=coordTol*coordTol)return true;
-      var ts=[0,1];
-      for(var i=0;i<poly.length;i++){
-        var c=poly[i],d=poly[(i+1)%poly.length],edge=sub2(d,c),q=sub2(c,a),den=cross2(r,edge);
-        if(Math.abs(den)<=crossTol){
-          if(Math.abs(cross2(q,r))<=crossTol){var t0=dot2(sub2(c,a),r)/rr,t1=dot2(sub2(d,a),r)/rr;if(t0>=-coordTol&&t0<=1+coordTol)ts.push(clamp(t0,0,1));if(t1>=-coordTol&&t1<=1+coordTol)ts.push(clamp(t1,0,1));}
-          continue;
-        }
-        var t=cross2(q,edge)/den,u=cross2(q,r)/den;
-        if(t>=-coordTol&&t<=1+coordTol&&u>=-coordTol&&u<=1+coordTol)ts.push(clamp(t,0,1));
-      }
-      ts.sort(function(a,b){return a-b;});
-      for(var k=0;k<ts.length-1;k++)if(ts[k+1]-ts[k]>coordTol){var mid=(ts[k]+ts[k+1])/2;if(!pointInPoly([a[0]+r[0]*mid,a[1]+r[1]*mid],poly))return false;}
-      return true;
-    }
-    function insetAt(distance){
-      if(distance<=coordTol)return {points:site.map(function(p){return p.slice();}),area:originalArea};
-      var out=[],n=site.length;
-      for(var i=0;i<n;i++){
-        var prev=site[(i+n-1)%n],cur=site[i],next=site[(i+1)%n],e0=sub2(cur,prev),e1=sub2(next,cur),l0=Math.hypot(e0[0],e0[1]),l1=Math.hypot(e1[0],e1[1]);
-        if(l0<=coordTol||l1<=coordTol)return null;
-        var n0=[-e0[1]/l0,e0[0]/l0],n1=[-e1[1]/l1,e1[0]/l1];
-        var p0=[prev[0]+n0[0]*distance,prev[1]+n0[1]*distance],p1=[cur[0]+n0[0]*distance,cur[1]+n0[1]*distance];
-        var q0=[cur[0]+n1[0]*distance,cur[1]+n1[1]*distance],q1=[next[0]+n1[0]*distance,next[1]+n1[1]*distance];
-        var r=sub2(p1,p0),v=sub2(q1,q0),den=cross2(r,v),delta=sub2(q0,p0),point;
-        if(Math.abs(den)>crossTol){var t=cross2(delta,v)/den;point=[p0[0]+r[0]*t,p0[1]+r[1]*t];}
-        else{
-          var bx=n0[0]+n1[0],by=n0[1]+n1[1],bl=Math.hypot(bx,by);if(bl<=1e-8)return null;
-          var ux=bx/bl,uy=by/bl,projection=ux*n0[0]+uy*n0[1];if(projection<=1e-8)return null;
-          point=[cur[0]+ux*distance/projection,cur[1]+uy*distance/projection];
-        }
-        if(!Number.isFinite(point[0])||!Number.isFinite(point[1])||Math.hypot(point[0]-cur[0],point[1]-cur[1])>distance*40+coordTol)return null;
-        out.push(point);
-      }
-      /* Reject an offset that has crossed the polygon's medial collapse and flipped through its centre. */
-      if(area2(out)*area2(site)<=crossTol)return null;
-      var test=api.triangulate(out);if(!test.ok)return null;
-      var candidate=test.vertices.map(function(p){return p.slice();});
-      if(candidate.some(function(p){return !pointInPoly(p,site);}))return null;
-      for(var j=0;j<candidate.length;j++)if(!segmentInside(candidate[j],candidate[(j+1)%candidate.length],site))return null;
-      if(test.area>originalArea+Math.max(.01,originalArea*1e-8))return null;
-      return {points:candidate,area:test.area};
-    }
-    var best={points:site.map(function(p){return p.slice();}),area:originalArea},distance=0;
-    if(coverage<100-1e-9){
-      var lo=0,hi=span*2+1;
-      for(var iter=0;iter<72;iter++){
-        var mid=(lo+hi)/2,candidate=insetAt(mid);
-        if(candidate&&candidate.area>=targetArea){lo=mid;if(targetArea<=0||candidate.area-targetArea<best.area-targetArea){best=candidate;distance=mid;}}
-        else hi=mid;
-      }
-    }
-    var relativeError=Math.abs(best.area-targetArea)/Math.max(targetArea,1e-9),method='VALIDATED PARALLEL INSET · AREA-MATCHED';
-    /* A parallel offset may collapse or split on acute/concave contours. Try shape-preserving
-       homothetic insets about several verified interior centres before failing closed. */
-    if(relativeError>.0025&&coverage<100-1e-9){
-      function polygonCentroid(poly){var a=0,cx=0,cy=0;for(var ci=0;ci<poly.length;ci++){var p=poly[ci],q=poly[(ci+1)%poly.length],cr=p[0]*q[1]-q[0]*p[1];a+=cr;cx+=(p[0]+q[0])*cr;cy+=(p[1]+q[1])*cr;}return Math.abs(a)>crossTol?[cx/(3*a),cy/(3*a)]:[poly.reduce(function(v,p){return v+p[0];},0)/poly.length,poly.reduce(function(v,p){return v+p[1];},0)/poly.length];}
-      var centres=[polygonCentroid(site),[(minX+maxX)/2-centreX,(minY+maxY)/2-centreY],[0,0],site.reduce(function(v,p){return [v[0]+p[0]/site.length,v[1]+p[1]/site.length];},[0,0])];
-      // For star-shaped concave sites, compute the polygon kernel (the set of points
-      // visible from every boundary edge). A kernel centroid is a reliable scale centre
-      // for valid low-coverage homothetic footprints on L-like plans.
-      function clipKernel(poly,a,b,orientation){
-        if(!poly.length)return [];
-        var edge=sub2(b,a),out=[];
-        function side(p){return orientation*cross2(edge,sub2(p,a));}
-        for(var ki=0;ki<poly.length;ki++){
-          var p0=poly[ki],p1=poly[(ki+1)%poly.length],s0=side(p0),s1=side(p1),in0=s0>=-crossTol,in1=s1>=-crossTol;
-          if(in0&&in1)out.push(p1);
-          else if(in0&&!in1){var t=s0/(s0-s1);out.push([p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t]);}
-          else if(!in0&&in1){var t=s0/(s0-s1);out.push([p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t]);out.push(p1);}
-        }
-        return out;
-      }
-      var orient=area2(site)>=0?1:-1,kernelBox=[[minX-centreX-span*2,minY-centreY-span*2],[maxX-centreX+span*2,minY-centreY-span*2],[maxX-centreX+span*2,maxY-centreY+span*2],[minX-centreX-span*2,maxY-centreY+span*2]],kernel=kernelBox;
-      for(var ke=0;ke<site.length&&kernel.length;ke++)kernel=clipKernel(kernel,site[ke],site[(ke+1)%site.length],orient);
-      if(kernel.length>=3){var kernelArea=Math.abs(area2(kernel));if(kernelArea>crossTol){var kc=polygonCentroid(kernel);if(pointInPoly(kc,site))centres.unshift(kc);kernel.forEach(function(p){if(pointInPoly(p,site))centres.push(p);});}}
-      (originalTess.triangles||[]).forEach(function(t){if(t&&t.length===3){var a=site[t[0]],b=site[t[1]],c=site[t[2]];centres.push([(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3]);}});
-      centres.sort(function(a,b){return (pointInPoly(b,site)?1:0)-(pointInPoly(a,site)?1:0);});
-      var scale=Math.sqrt(coverage/100),homothetic=null;
-      for(var ci=0;ci<centres.length;ci++){
-        var centre=centres[ci];if(!pointInPoly(centre,site))continue;
-        var candidatePoints=site.map(function(p){return [centre[0]+(p[0]-centre[0])*scale,centre[1]+(p[1]-centre[1])*scale];});
-        if(area2(candidatePoints)*area2(site)<=crossTol)continue;
-        var candidateTess=api.triangulate(candidatePoints);if(!candidateTess.ok)continue;
-        var candidate=candidateTess.vertices.map(function(p){return p.slice();});
-        if(candidate.some(function(p){return !pointInPoly(p,site);}))continue;
-        var contained=true;for(var cj=0;cj<candidate.length;cj++)if(!segmentInside(candidate[cj],candidate[(cj+1)%candidate.length],site)){contained=false;break;}
-        if(!contained)continue;
-        var candidateError=Math.abs(candidateTess.area-targetArea)/Math.max(targetArea,1e-9);
-        if(candidateError<=.0025){homothetic={points:candidate,area:candidateTess.area};break;}
-      }
-      if(homothetic){best=homothetic;distance=0;relativeError=Math.abs(best.area-targetArea)/Math.max(targetArea,1e-9);method='VALIDATED HOMOTHETIC INSET · AREA-MATCHED';}
-    }
-    if(relativeError>.0025)throw new Error('Requested '+coverage.toFixed(2)+'% site coverage cannot be represented by one fully contained, non-self-intersecting footprint for this boundary. Increase coverage or revise the plot geometry.');
-    var finalTess=api.triangulate(best.points);
-    if(!finalTess.ok)throw new Error('Inset footprint failed final triangulation: '+finalTess.reason);
-    for(var ei=0;ei<finalTess.vertices.length;ei++)if(!segmentInside(finalTess.vertices[ei],finalTess.vertices[(ei+1)%finalTess.vertices.length],site))throw new Error('Inset footprint boundary failed full-segment containment validation.');
-    return {ok:true,siteBoundaryPoints:site.map(function(p){return p.slice();}),footprintPoints:finalTess.vertices.map(function(p){return p.slice();}),coverageTarget:coverage,coverageActual:100*finalTess.area/originalArea,siteArea:originalArea,footprintArea:finalTess.area,targetFootprintArea:targetArea,insetDistanceM:distance,method:coverage>=100-1e-9?'SOURCE BOUNDARY · 100%':method,areaRelativeError:relativeError,centre:[centreX,centreY],sourceVertexCount:input.length,normalisedVertexCount:site.length};
-  }
   function status(text) {
     var node = el('engThreeModelStatus');
     if (node) node.textContent = text;
@@ -210,14 +68,15 @@
 
   function makeGeometry(r, rec) {
     var raw = Array.isArray(r.sitePoints) ? r.sitePoints : [];
-    var footprintBuild=buildFootprintGeometry(raw,r.coverage);
-    var points=raw.map(function(p){return [Number(p[0]),Number(p[1])];});
-    var plot=footprintBuild.siteBoundaryPoints.map(function(p){return p.slice();});
-    var footprint=footprintBuild.footprintPoints.map(function(p){return p.slice();});
-    var coverage=footprintBuild.coverageTarget;
-    var xs=plot.map(function(p){return p[0];}),ys=plot.map(function(p){return p[1];});
-    var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
-    var cx=0,cy=0,sx=Math.max(maxX-minX,1),sy=Math.max(maxY-minY,1);
+    var points = raw.map(function (p) { return [finite(p && p[0], NaN), finite(p && p[1], NaN)]; })
+      .filter(function (p) { return Number.isFinite(p[0]) && Number.isFinite(p[1]); });
+    if (points.length < 3) throw new Error('Section 01 geometry does not contain a valid site polygon.');
+    var xs=points.map(function(p){return p[0];}), ys=points.map(function(p){return p[1];});
+    var minX=Math.min.apply(null,xs), maxX=Math.max.apply(null,xs), minY=Math.min.apply(null,ys), maxY=Math.max.apply(null,ys);
+    var cx=(minX+maxX)/2, cy=(minY+maxY)/2, sx=Math.max(maxX-minX, 1), sy=Math.max(maxY-minY, 1);
+    var coverage=clamp(finite(r.coverage, 55), 1, 100), footprintScale=Math.sqrt(coverage/100);
+    var plot=points.map(function(p){return [p[0]-cx,p[1]-cy];});
+    var footprint=plot.map(function(p){return [p[0]*footprintScale,p[1]*footprintScale];});
     var planLayout=null;try{var planStudio=window.TERRAVEX_ENGINEERING_STUDIO;planLayout=planStudio&&typeof planStudio.getPlanLayout==='function'?planStudio.getPlanLayout(r):null;}catch(_){planLayout=null;}
     var h=Math.max(1, finite(r.height, finite(r.floors, 8)*finite(r.floorHeight, 3.3)));
     var floors=Math.max(1, Math.round(finite(r.floors, 8)));
@@ -285,11 +144,8 @@
     var signedArea=0;
     for(var i=0;i<footprint.length;i++){var a=footprint[i],b=footprint[(i+1)%footprint.length];signedArea+=a[0]*b[1]-b[0]*a[1];}
     var ccw=signedArea>=0;
-    var mesh=[], lines=[], geometryClipBoundary=null, clippedOverlayTriangles=0, clippedOverlayLines=0;
-    function pointInPolygonBoundary(pt,poly){var inside=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[j],b=poly[i],cross=(b[0]-a[0])*(pt[1]-a[1])-(b[1]-a[1])*(pt[0]-a[0]);if(Math.abs(cross)<1e-7&&pt[0]>=Math.min(a[0],b[0])-1e-7&&pt[0]<=Math.max(a[0],b[0])+1e-7&&pt[1]>=Math.min(a[1],b[1])-1e-7&&pt[1]<=Math.max(a[1],b[1])+1e-7)return true;if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/((b[1]-a[1])||1e-30)+a[0]))inside=!inside;}return inside;}
-    function segmentInsidePolygonBoundary(a,b,poly){if(!pointInPolygonBoundary(a,poly)||!pointInPolygonBoundary(b,poly))return false;var dx=b[0]-a[0],dy=b[1]-a[1],rr=dx*dx+dy*dy;if(rr<1e-16)return true;var ts=[0,1],tol=1e-9;for(var i=0;i<poly.length;i++){var c=poly[i],d=poly[(i+1)%poly.length],ex=d[0]-c[0],ey=d[1]-c[1],qx=c[0]-a[0],qy=c[1]-a[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-10){if(Math.abs(qx*dy-qy*dx)<1e-9){var t0=(qx*dx+qy*dy)/rr,t1=((d[0]-a[0])*dx+(d[1]-a[1])*dy)/rr;if(t0>=-tol&&t0<=1+tol)ts.push(Math.max(0,Math.min(1,t0)));if(t1>=-tol&&t1<=1+tol)ts.push(Math.max(0,Math.min(1,t1)));}continue;}var t=(qx*ey-qy*ex)/den,u=(qx*dy-qy*dx)/den;if(t>=-tol&&t<=1+tol&&u>=-tol&&u<=1+tol)ts.push(Math.max(0,Math.min(1,t)));}ts.sort(function(a,b){return a-b;});for(var k=0;k<ts.length-1;k++){var mid=(ts[k]+ts[k+1])/2;if(ts[k+1]-ts[k]>tol&&!pointInPolygonBoundary([a[0]+dx*mid,a[1]+dy*mid],poly))return false;}return true;}
+    var mesh=[], lines=[];
     function tri(a,b,c,color) {
-      if(geometryClipBoundary){var pp=[a,b,c];if(pp.some(function(p){return !pointInPolygonBoundary(p,geometryClipBoundary);})||!segmentInsidePolygonBoundary([a[0],a[1]],[b[0],b[1]],geometryClipBoundary)||!segmentInsidePolygonBoundary([b[0],b[1]],[c[0],c[1]],geometryClipBoundary)||!segmentInsidePolygonBoundary([c[0],c[1]],[a[0],a[1]],geometryClipBoundary)){clippedOverlayTriangles++;return;}}
       [a,b,c].forEach(function(p){mesh.push(p[0],p[1],p[2],color[0],color[1],color[2],color[3]);});
     }
     function triangulate2D(poly) {
@@ -307,7 +163,7 @@
       return {ok:true,triangleCount:tess.triangles.length,area:tess.area,areaError:tess.areaError,method:tess.method};
     }
     function quad(a,b,c,d,color) { tri(a,b,c,color); tri(a,c,d,color); }
-    function line(a,b,color) { if(geometryClipBoundary&&!segmentInsidePolygonBoundary([a[0],a[1]],[b[0],b[1]],geometryClipBoundary)){clippedOverlayLines++;return;}[a,b].forEach(function(p){lines.push(p[0],p[1],p[2],color[0],color[1],color[2],color[3]);}); }
+    function line(a,b,color) { [a,b].forEach(function(p){lines.push(p[0],p[1],p[2],color[0],color[1],color[2],color[3]);}); }
     function polyLine(poly,z,color,close) {
       for(var k=0;k<poly.length-(close?0:1);k++) {
         var a=poly[k],b=poly[(k+1)%poly.length]; line([a[0],a[1],z],[b[0],b[1],z],color);
@@ -476,8 +332,8 @@
     var halfX=sx*.55, halfY=sy*.55, gridN=12;
     for(var gi=0;gi<=gridN;gi++){
       var gx=-halfX+2*halfX*gi/gridN, gy=-halfY+2*halfY*gi/gridN;
-      lineSegmentsInPolygon(0,gx,plot).forEach(function(seg){line([seg[0][0],seg[0][1],-.10],[seg[1][0],seg[1][1],-.10],grid);});
-      lineSegmentsInPolygon(1,gy,plot).forEach(function(seg){line([seg[0][0],seg[0][1],-.10],[seg[1][0],seg[1][1],-.10],grid);});
+      line([gx,-halfY,-.10],[gx,halfY,-.10],grid);
+      line([-halfX,gy,-.10],[halfX,gy,-.10],grid);
     }
     // Main architectural massing: perimeter faces and roof.
     var low=footprint.map(function(p){return [p[0],p[1],0];});
@@ -520,9 +376,11 @@
     var ref=footprint[0];
     line([ref[0],ref[1],0],[ref[0],ref[1],h],[0.97,0.76,0.42,0.95]);
     line([ref[0]-.35,ref[1],h],[ref[0]+.35,ref[1],h],[0.97,0.76,0.42,0.95]);
-    // The old entry podium used the arithmetic mean of footprint vertices. That
-    // point can lie outside a concave L/U/E/F boundary (for example, in a U-notch).
-    // The podium is now placed only after an interior triangle has been validated.
+    // Small entry podium.
+    var bx=footprint.reduce(function(s,p){return s+p[0];},0)/footprint.length;
+    var by=footprint.reduce(function(s,p){return s+p[1];},0)/footprint.length;
+    var podium=Math.max(.7,Math.min(sx,sy)*.09), pz=Math.max(.35,Math.min(floorH*.45,1.8));
+    quad([bx-podium,by-podium,0],[bx+podium,by-podium,0],[bx+podium,by-podium,pz],[bx-podium,by-podium,pz],[0.75,0.54,0.30,0.9]);
 
     // 32 name-based building concepts receive distinct, bounded schematic massing signatures.
     // Their catalogue source records are name-only; exact source drawings/dimensions are not supplied.
@@ -581,32 +439,14 @@
       }
       return inside;
     }
-    function segmentInsidePolygon(a,b,poly){if(!pointInPolygonBoundary(a,poly)||!pointInPolygonBoundary(b,poly))return false;var dx=b[0]-a[0],dy=b[1]-a[1],rr=dx*dx+dy*dy;if(rr<1e-16)return true;var ts=[0,1],tol=1e-9;for(var i=0;i<poly.length;i++){var c=poly[i],d=poly[(i+1)%poly.length],ex=d[0]-c[0],ey=d[1]-c[1],qx=c[0]-a[0],qy=c[1]-a[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-10){if(Math.abs(qx*dy-qy*dx)<1e-9){var t0=(qx*dx+qy*dy)/rr,t1=((d[0]-a[0])*dx+(d[1]-a[1])*dy)/rr;if(t0>=-tol&&t0<=1+tol)ts.push(Math.max(0,Math.min(1,t0)));if(t1>=-tol&&t1<=1+tol)ts.push(Math.max(0,Math.min(1,t1)));}continue;}var t=(qx*ey-qy*ex)/den,u=(qx*dy-qy*dx)/den;if(t>=-tol&&t<=1+tol&&u>=-tol&&u<=1+tol)ts.push(Math.max(0,Math.min(1,t)));}ts.sort(function(a,b){return a-b;});for(var k=0;k<ts.length-1;k++){var mid=(ts[k]+ts[k+1])/2;if(ts[k+1]-ts[k]>tol&&!pointInPolygonBoundary([a[0]+dx*mid,a[1]+dy*mid],poly))return false;}return true;}
-    function segmentInsideFootprint(a,b){return segmentInsidePolygon(a,b,footprint);}
-    function safeRectangle(cx0,cy0,w,d,poly){var q=[[cx0-w/2,cy0-d/2],[cx0+w/2,cy0-d/2],[cx0+w/2,cy0+d/2],[cx0-w/2,cy0+d/2]];return q.every(function(p){return pointInPolygonBoundary(p,poly);})&&q.every(function(p,i){return segmentInsidePolygon(p,q[(i+1)%4],poly);});}
-    function addSafeBox(x,y,z,w,d,depth,color,poly){var bound=poly||footprint;if(!safeRectangle(x,y,w,d,bound))return false;addBox(x,y,z,w,d,depth,color);return true;}
-    function addSafeOrientedBox(x,y,z,w,d,depth,angle,color,poly){var c=Math.cos(angle),sn=Math.sin(angle),q=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(function(v){return [x+c*v[0]-sn*v[1],y+sn*v[0]+c*v[1]];}),bound=poly||footprint;if(!q.every(function(p){return pointInPolygonBoundary(p,bound);})||!q.every(function(p,i){return segmentInsidePolygon(p,q[(i+1)%4],bound);}))return false;addOrientedBox(x,y,z,w,d,depth,angle,color);return true;}
-    function addFootprintPrism(z0,z1,color){if(!(z1>z0)||!footprintTessellation||!footprintTessellation.ok)return false;fillPolygon2D(footprint,z0,color,footprintTessellation);fillPolygon2D(footprint,z1,color,footprintTessellation);for(var i=0;i<footprint.length;i++){var a=footprint[i],b=footprint[(i+1)%footprint.length];quad([a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1],color);}return true;}
-    function addInteriorSupportBoxes(z,w,d,depth,color,maxCount){var made=0,used=[];for(var i=0;i<interiorCandidates.length&&made<(maxCount||9);i++){var c=interiorCandidates[i].center;if(used.some(function(p){return Math.hypot(p[0]-c[0],p[1]-c[1])<Math.max(w,d)*1.8;}))continue;if(addSafeBox(c[0],c[1],z,w,d,depth,color)){used.push(c);made++;}}return made;}
+    function segmentInsideFootprint(a,b){for(var si=1;si<8;si++){var t=si/8;if(!pointInFootprint2D([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]))return false;}return true;}
     var interiorCandidates=[];
     if(footprintTessellation&&footprintTessellation.ok){
       footprintTessellation.triangles.forEach(function(t){var a=footprintTessellation.vertices[t[0]],b=footprintTessellation.vertices[t[1]],c=footprintTessellation.vertices[t[2]],area=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))*.5,center=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3];if(area>1e-7&&pointInFootprint2D(center))interiorCandidates.push({center:center,area:area,triangle:[a,b,c]});});
       interiorCandidates.sort(function(a,b){return b.area-a.area;});
     }
-    var safeCenter=interiorCandidates.length?interiorCandidates[0].center:footprint[0];
+    var safeCenter=interiorCandidates.length?interiorCandidates[0].center:[bx,by];
     if(!pointInFootprint2D(safeCenter))safeCenter=footprint[0];
-    var podiumFitStatus='OMITTED · NO VERIFIED INTERIOR PODIUM ENVELOPE';
-    var podiumSize=Math.max(.7,Math.min(sx,sy)*.18),podiumDepth=Math.max(.65,podiumSize*.64),podiumHeight=Math.max(.35,Math.min(floorH*.45,1.8));
-    // Try the largest clear interior regions first, shrinking the pad when a concave
-    // boundary leaves insufficient room. Exact edge tests prevent notch bridging.
-    for(var pdi=0;pdi<interiorCandidates.length;pdi++){
-      var podiumCenter=interiorCandidates[pdi].center,pw=podiumSize,pd=podiumDepth;
-      for(var pda=0;pda<10;pda++){
-        if(addSafeBox(podiumCenter[0],podiumCenter[1],podiumHeight/2,pw,pd,podiumHeight,[.75,.54,.30,.9])){podiumFitStatus='PASS · INTERIOR PODIUM FULLY CONTAINED';break;}
-        pw*=.72;pd*=.72;
-      }
-      if(podiumFitStatus.indexOf('PASS')===0)break;
-    }
     function addSafeRing(scale,z,color){
       for(var ci=0;ci<interiorCandidates.length;ci++){
         var center=interiorCandidates[ci].center,ring=footprint.map(function(pt){return [center[0]+(pt[0]-center[0])*scale,center[1]+(pt[1]-center[1])*scale];}),valid=ring.every(pointInFootprint2D);
@@ -632,16 +472,14 @@
       var made=0;for(var fl=1;fl<=floors;fl+=frequency||2){var z=fl*floorH;if(z>=h-.01)continue;edgeInfo.forEach(function(edge){addFacadeQuad(edge,.04,.96,z,z+Math.max(.07,Math.min(.16,floorH*.055)),-.035,color);made++;});}return made;
     }
     function addConformingRoofTrusses(color){
-      var made=0;edgeInfo.forEach(function(edge){for(var k=0;k<=3;k++){var t=(k+.5)/4,p=addFacadePoint(edge,t,h*.98,-.025);if(segmentInsideFootprint(p,[safeCenter[0],safeCenter[1]])){line(p,[safeCenter[0],safeCenter[1],h*1.035],color);made++;}}});return made;
+      var made=0;edgeInfo.forEach(function(edge){for(var k=0;k<=3;k++){var t=(k+.5)/4,p=addFacadePoint(edge,t,h*.98,-.025);line(p,[safeCenter[0],safeCenter[1],h*1.035],color);made++;}});return made;
     }
     function addConformingCore(color){
       for(var ci=0;ci<Math.min(interiorCandidates.length,8);ci++)if(addSafeModule(interiorCandidates[ci],Math.max(1,Math.round(floors*.52)),color,ci===0?.62:.38))return true;
       return false;
     }
     if(!footprintFaithfulMode){
-      geometryClipBoundary=footprint;
       addBuildingProfile(buildingProfile);
-      geometryClipBoundary=null;
     }else{
       // v137: the selected Section 01 polygon remains the ONLY footprint boundary.
       // Rebuild the selected catalogue archetype as clipped/contained facade, terrace,
@@ -672,7 +510,7 @@
         line([fpa[0],fpa[1],0],[fpa[0],fpa[1],h],[.90,.78,.54,.98]);
       }
     }
-    if(windowType==='skylight'){for(var sxw=-2;sxw<=2;sxw++)for(var syw=-2;syw<=2;syw++)addSafeOrientedBox(sxw*sx*.14,syw*sy*.14,h+.12,sx*.12,sy*.12,.09,0,[.27,.76,.92,.82]);}
+    if(windowType==='skylight'){for(var sxw=-2;sxw<=2;sxw++)for(var syw=-2;syw<=2;syw++)addOrientedBox(sxw*sx*.14,syw*sy*.14,h+.12,sx*.12,sy*.12,.09,0,[.27,.76,.92,.82]);}
 
     // Add selected catalogue components as restrained schematic overlays while keeping
     // Section 01 as the governing live massing envelope.
@@ -682,8 +520,8 @@
     // Capture only explicitly selected concept components; never infer a foundation/frame from massing.
     var foundationMeshStart=mesh.length,foundationLineStart=lines.length;
     if(has('foundation')){
-      addFootprintPrism(-.63,-.21,[.49,.58,.66,.96]);
-      addInteriorSupportBoxes(-1.10,.30,.30,1.20,[.43,.55,.65,.95],9);
+      addBox(0,0,-.42,sx*footprintScale*.96,sy*footprintScale*.96,.42,[.49,.58,.66,.96]);
+      for(var pi=-1;pi<=1;pi++)for(var pj=-1;pj<=1;pj++)addBox(pi*sx*.22,pj*sy*.22,-1.35,.34,.34,1.45,[.43,.55,.65,.95]);
     }
     var foundationMesh=new Float32Array(mesh.slice(foundationMeshStart)),foundationLines=new Float32Array(lines.slice(foundationLineStart));
     var structuralMeshStart=mesh.length,structuralLineStart=lines.length;
@@ -691,7 +529,7 @@
       var gx=Math.max(2,Math.min(4,Math.ceil(sx/8))),gy=Math.max(2,Math.min(4,Math.ceil(sy/8)));
       for(var ix=1;ix<=gx;ix++)for(var iy=1;iy<=gy;iy++){
         var px=-sx*.42+sx*.84*ix/(gx+1),py=-sy*.42+sy*.84*iy/(gy+1);
-        addSafeBox(px,py,h/2,.22,.22,h,[.91,.58,.28,.96]);
+        addBox(px,py,h/2,.22,.22,h,[.91,.58,.28,.96]);
       }
       if(has('beam')||has('frame')||has('structural'))for(var fl=1;fl<=floors;fl++){
         var zz=fl*floorH;
@@ -702,35 +540,33 @@
       }
     }
     var structuralMesh=new Float32Array(mesh.slice(structuralMeshStart)),structuralLines=new Float32Array(lines.slice(structuralLineStart));
-    var stairFitStatus='NOT_SELECTED';
     if(has('stair')||has('stair-support')){
-      var stairFloors=Math.max(1,Math.min(floors,10)),stairWidth=Math.max(1.1,Math.min(sx*.26,sy*.26,2.4)),stairRun=Math.max(3.2,Math.min(sy*.58,7.8)),stairBoxW=Math.max(stairWidth*2.35,Math.min(stairRun*.58,4.8)),stairBoxD=Math.max(stairRun*1.08,stairWidth*2.1);
-      if(safeRectangle(0,0,stairBoxW,stairBoxD,footprint)){for(var sf=0;sf<stairFloors;sf++)addStairGeometry(stairType,sf*floorH,floorH,sx,sy);stairFitStatus='PASS · CENTRED STAIR ENVELOPE INSIDE FOOTPRINT';}
-      else stairFitStatus='OMITTED · NO VERIFIED CENTRED STAIR ENVELOPE INSIDE THIS FOOTPRINT';
-      if(has('stair-support')){if(segmentInsideFootprint([-sx*.15,-sy*.22],[sx*.15,-sy*.22]))line([-sx*.15,-sy*.22,.1],[sx*.15,-sy*.22,h*.72],[.96,.79,.52,.98]);if(segmentInsideFootprint([-sx*.15,-sy*.05],[sx*.15,-sy*.05]))line([-sx*.15,-sy*.05,.1],[sx*.15,-sy*.05,h*.72],[.96,.79,.52,.98]);}
+      var stairFloors=Math.max(1,Math.min(floors,10));
+      for(var sf=0;sf<stairFloors;sf++)addStairGeometry(stairType,sf*floorH,floorH,sx,sy);
+      if(has('stair-support')){line([-sx*.15,-sy*.22,.1],[sx*.15,-sy*.22,h*.72],[.96,.79,.52,.98]);line([-sx*.15,-sy*.05,.1],[sx*.15,-sy*.05,h*.72],[.96,.79,.52,.98]);}
     }
     if(has('roof')){
-      addFootprintPrism(h+.12,h+.32,[.18,.55,.68,.92]);
-      addInteriorSupportBoxes(h+.42,.30,.24,.09,[.79,.73,.52,.98],9);
+      addBox(0,0,h+.22,sx*footprintScale*1.02,sy*footprintScale*1.02,.20,[.18,.55,.68,.92]);
+      for(var rx=-1;rx<=1;rx++)for(var ry=-1;ry<=1;ry++)addBox(rx*sx*.22,ry*sy*.22,h+.38,sx*.12,sy*.10,.09,[.79,.73,.52,.98]);
     }
     if(has('balcony')){
-      for(var bf=1;bf<=floors;bf++)addSafeOrientedBox(edgeMidX+edge.nx*span*.07,edgeMidY+edge.ny*span*.07,bf*floorH*.92,edge.len*.46,span*.12,.16,edge.angle,[.39,.67,.76,.96],plot);
+      for(var bf=1;bf<=floors;bf++)addOrientedBox(edgeMidX+edge.nx*span*.07,edgeMidY+edge.ny*span*.07,bf*floorH*.92,edge.len*.46,span*.12,.16,edge.angle,[.39,.67,.76,.96]);
     }
     if(has('door')){
       var doorZ=Math.min(floorH*.82,2.4),doorW=Math.min(edge.len*.18,2.2),doorX=edgeMidX+edge.nx*.025,doorY=edgeMidY+edge.ny*.025;
       line([doorX-doorW/2,doorY,0],[doorX-doorW/2,doorY,doorZ],[.98,.78,.46,1]);line([doorX+doorW/2,doorY,0],[doorX+doorW/2,doorY,doorZ],[.98,.78,.46,1]);line([doorX-doorW/2,doorY,doorZ],[doorX+doorW/2,doorY,doorZ],[.98,.78,.46,1]);
     }
     if(has('interior')){
-      for(var inf=0;inf<floors;inf++){var iz=inf*floorH+.1;if(segmentInsideFootprint([-sx*.22,-sy*.22],[sx*.22,-sy*.22]))line([-sx*.22,-sy*.22,iz],[sx*.22,-sy*.22,iz],[.78,.85,.9,.88]);if(segmentInsideFootprint([0,-sy*.22],[0,sy*.22]))line([0,-sy*.22,iz],[0,sy*.22,iz],[.78,.85,.9,.88]);}
+      for(var inf=0;inf<floors;inf++){var iz=inf*floorH+.1;line([-sx*.22,-sy*.22,iz],[sx*.22,-sy*.22,iz],[.78,.85,.9,.88]);line([0,-sy*.22,iz],[0,sy*.22,iz],[.78,.85,.9,.88]);}
     }
-    if(has('core'))addSafeBox(0,0,h/2,sx*.18,sy*.18,h*.98,[.32,.48,.65,.92]);
-    if(has('systems'))for(var hv=0;hv<3;hv++)addSafeBox((hv-1)*sx*.15,0,h+.48,sx*.10,sy*.12,.78,[.76,.62,.39,.98]);
+    if(has('core'))addBox(0,0,h/2,sx*.18,sy*.18,h*.98,[.32,.48,.65,.92]);
+    if(has('systems'))for(var hv=0;hv<3;hv++)addBox((hv-1)*sx*.15,0,h+.48,sx*.10,sy*.12,.78,[.76,.62,.39,.98]);
     if(has('site')){
-      addSafeBox(sx*.43,-sy*.32,.08,sx*.22,sy*.17,.12,[.18,.48,.61,.96],plot);
-      for(var tr=0;tr<3;tr++)addSafeBox(-sx*.44+tr*sx*.12,-sy*.43,.48,.34,.34,.84,[.23,.47,.37,.95],plot);
+      addBox(sx*.43,-sy*.32,.08,sx*.22,sy*.17,.12,[.18,.48,.61,.96]);
+      for(var tr=0;tr<3;tr++)addBox(-sx*.44+tr*sx*.12,-sy*.43,.48,.34,.34,.84,[.23,.47,.37,.95]);
     }
     if(has('retaining')){
-      var wallH=Math.min(h*.15,2.6);addSafeOrientedBox(edgeMidX,edgeMidY,.16,edge.len,.42,wallH,edge.angle,[.57,.51,.43,.97],plot);
+      var wallH=Math.min(h*.15,2.6);addOrientedBox(edgeMidX,edgeMidY,.16,edge.len,.42,wallH,edge.angle,[.57,.51,.43,.97]);
     }
     // View-only geometry is derived from the same current Section 01 footprint and storey schedule.
     // Floor plates are planar outline/surface proxies; they are not slab thickness, reinforcement or FEM elements.
@@ -746,45 +582,22 @@
       return new Float32Array(out);
     }
     function makeRing(z,color){var out=[];for(var ri=0;ri<footprint.length;ri++){var a=footprint[ri],b=footprint[(ri+1)%footprint.length];appendLine(out,[a[0],a[1],z],[b[0],b[1],z],color);}return new Float32Array(out);}
-    function lineSegmentsInPolygon(axis,value,poly){
-      var hits=[];
-      for(var ei=0;ei<poly.length;ei++){
-        var a=poly[ei],b=poly[(ei+1)%poly.length],av=a[axis],bv=b[axis],den=bv-av;
-        if(Math.abs(av-value)<1e-8)hits.push(a.slice());
-        if(Math.abs(den)>1e-10){var t=(value-av)/den;if(t>1e-9&&t<1-1e-9)hits.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}
-        if(Math.abs(bv-value)<1e-8)hits.push(b.slice());
-      }
-      var other=axis===0?1:0;hits.sort(function(a,b){return a[other]-b[other];});
-      hits=hits.filter(function(pt,i){return !hits.slice(0,i).some(function(q){return Math.hypot(q[0]-pt[0],q[1]-pt[1])<1e-7;});});
-      var segments=[];
-      for(var hi=0;hi+1<hits.length;hi++){
-        var a=hits[hi],b=hits[hi+1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-        if(pointInPolygonBoundary(mid,poly)&&segmentInsidePolygonBoundary(a,b,poly))segments.push([a.slice(),b.slice()]);
-      }
-      return segments;
-    }
+    function lineIntersections(axis,value){var hits=[];for(var ei=0;ei<footprint.length;ei++){var a=footprint[ei],b=footprint[(ei+1)%footprint.length],av=a[axis],bv=b[axis];if((av<=value&&bv>=value)||(bv<=value&&av>=value)){var den=bv-av;if(Math.abs(den)>1e-9){var t=(value-av)/den;hits.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}}hits=hits.filter(function(pt,i){return !hits.slice(0,i).some(function(q){return Math.hypot(q[0]-pt[0],q[1]-pt[1])<1e-7;});});return hits;}
     var floorPlateMeshes=[],floorOutlineLines=[],explodedFloorMeshes=[],explodedFloorLines=[],
         floorProgramMeshes=[],floorProgramLines=[],explodedProgramMeshes=[],explodedProgramLines=[],
         roomGeometryFloors=[],roomInteriorMeshes=[],roomInteriorLines=[],explodedRoomInteriorMeshes=[],explodedRoomInteriorLines=[],
         sectionCutLines=[],referenceGridLines=[];
-    var rejectedProgramPolygons=0,rejectedRoomWallSegments=0;
     function polygonMeshAndLines(polygons,z,fillColor,lineColor){
       var outMesh=[],outLines=[];
       (polygons||[]).forEach(function(item){var poly=Array.isArray(item)?item:(item&&item.points)||[];if(!Array.isArray(poly)||poly.length<3)return;
-        var pts=poly.map(function(p){return [finite(p&&p[0],NaN),finite(p&&p[1],NaN)];});if(pts.some(function(p){return !Number.isFinite(p[0])||!Number.isFinite(p[1]);})){rejectedProgramPolygons++;return;}
-        // Room/program fragments are untrusted overlays: every vertex and complete edge
-        // must remain inside the active footprint, including concave notches and re-entrants.
-        var contained=pts.every(pointInFootprint2D)&&pts.every(function(p,i){return segmentInsideFootprint(p,pts[(i+1)%pts.length]);});
-        if(!contained){rejectedProgramPolygons++;return;}
+        var pts=poly.map(function(p){return [finite(p&&p[0],NaN),finite(p&&p[1],NaN)];});if(pts.some(function(p){return !Number.isFinite(p[0])||!Number.isFinite(p[1]);}))return;
+        // Use the same robust triangulator for room/program polygons. If geometry is invalid,
+        // keep its outline but omit the filled surface rather than drawing a misleading fan.
         var tess=triangulate2D(pts);
-        if(!tess||!tess.ok){rejectedProgramPolygons++;return;}
-        var trianglesAccepted=0;
-        tess.triangles.forEach(function(ix){
-          var a=tess.vertices[ix[0]],b=tess.vertices[ix[1]],c=tess.vertices[ix[2]],centroid=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3];
-          if(!pointInFootprint2D(a)||!pointInFootprint2D(b)||!pointInFootprint2D(c)||!pointInFootprint2D(centroid)||!segmentInsideFootprint(a,b)||!segmentInsideFootprint(b,c)||!segmentInsideFootprint(c,a)){rejectedProgramPolygons++;return;}
-          [a,b,c].forEach(function(v){outMesh.push(v[0],v[1],z,fillColor[0],fillColor[1],fillColor[2],fillColor[3]);});trianglesAccepted++;
+        if(tess&&tess.ok)tess.triangles.forEach(function(ix){
+          var a=tess.vertices[ix[0]],b=tess.vertices[ix[1]],c=tess.vertices[ix[2]];
+          [a,b,c].forEach(function(v){outMesh.push(v[0],v[1],z,fillColor[0],fillColor[1],fillColor[2],fillColor[3]);});
         });
-        if(!trianglesAccepted){rejectedProgramPolygons++;return;}
         for(var k=0;k<pts.length;k++){
           var a=[pts[k][0],pts[k][1],z],b=[pts[(k+1)%pts.length][0],pts[(k+1)%pts.length][1],z];
           [a,b].forEach(function(v){outLines.push(v[0],v[1],v[2],lineColor[0],lineColor[1],lineColor[2],lineColor[3]);});
@@ -825,11 +638,9 @@
         function roomQuad(arr,a,b,c,d,col){roomTri(arr,a,b,c,col);roomTri(arr,a,c,d,col);}
         function roomLine(arr,a,b,col){pushRoomVertex(arr,a,col);pushRoomVertex(arr,b,col);}
         var wallHeight=Math.max(.5,Math.min(2.7,floorH*.88)),wallThickness=.10,wallBase=z+.08,wallTop=wallBase+wallHeight,wallColor=[.76,.85,.91,.40],edgeColor=[.88,.96,1,.92];
-        (roomProgram.partitionSegments&&roomProgram.partitionSegments.length?roomProgram.partitionSegments:(roomProgram.splits||[]).flatMap(clippedSplitSegments)).forEach(function(seg){var a=seg[0],b=seg[1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.05)return;if(!segmentInsideFootprint(a,b)){rejectedRoomWallSegments++;return;}var nx=-dy/len*wallThickness/2,ny=dx/len*wallThickness/2;
-          var wallPlan=[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]];
-          if(!wallPlan.every(pointInFootprint2D)||!wallPlan.every(function(p,i){return segmentInsideFootprint(p,wallPlan[(i+1)%wallPlan.length]);})){rejectedRoomWallSegments++;return;}
-          var aL=[wallPlan[0][0],wallPlan[0][1],wallBase],bL=[wallPlan[1][0],wallPlan[1][1],wallBase],bT=[wallPlan[1][0],wallPlan[1][1],wallTop],aT=[wallPlan[0][0],wallPlan[0][1],wallTop];
-          var aR=[wallPlan[3][0],wallPlan[3][1],wallBase],bR=[wallPlan[2][0],wallPlan[2][1],wallBase],bRT=[wallPlan[2][0],wallPlan[2][1],wallTop],aRT=[wallPlan[3][0],wallPlan[3][1],wallTop];
+        (roomProgram.partitionSegments&&roomProgram.partitionSegments.length?roomProgram.partitionSegments:(roomProgram.splits||[]).flatMap(clippedSplitSegments)).forEach(function(seg){var a=seg[0],b=seg[1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.05)return;var nx=-dy/len*wallThickness/2,ny=dx/len*wallThickness/2;
+          var aL=[a[0]+nx,a[1]+ny,wallBase],bL=[b[0]+nx,b[1]+ny,wallBase],bT=[b[0]+nx,b[1]+ny,wallTop],aT=[a[0]+nx,a[1]+ny,wallTop];
+          var aR=[a[0]-nx,a[1]-ny,wallBase],bR=[b[0]-nx,b[1]-ny,wallBase],bRT=[b[0]-nx,b[1]-ny,wallTop],aRT=[a[0]-nx,a[1]-ny,wallTop];
           roomQuad(roomWallMesh,aL,bL,bT,aT,wallColor);roomQuad(roomWallMesh,bR,aR,aRT,bRT,wallColor);roomQuad(roomWallMesh,aT,bT,bRT,aRT,wallColor);
           [[aL,aT],[bL,bT],[aR,aRT],[bR,bRT],[aT,bT],[aRT,bRT]].forEach(function(pair){roomLine(roomWallLines,pair[0],pair[1],edgeColor);});
           roomSegments.push({a:a.slice(),b:b.slice(),baseZ:wallBase,topZ:wallTop,thicknessM:wallThickness});
@@ -855,17 +666,15 @@
       if(fpv.roomSummary)roomGeometryFloors.push(fpv.roomSummary);
     }
     // Conceptual centre-plane section indicator; this is not a boolean-clipped cutaway solid.
-    var sectionSegments=lineSegmentsInPolygon(1,0,footprint);
-    sectionSegments.forEach(function(seg){var shA=seg[0],shB=seg[1];
-      for(var sl=0;sl<=floors;sl++)appendLine(sectionCutLines,[shA[0],shA[1],sl*floorH],[shB[0],shB[1],sl*floorH],[1,.70,.25,1]);
-      appendLine(sectionCutLines,[shA[0],shA[1],0],[shA[0],shA[1],h],[1,.70,.25,1]);appendLine(sectionCutLines,[shB[0],shB[1],0],[shB[0],shB[1],h],[1,.70,.25,1]);
-    });
-    // Equal-spacing reference guides are split into connected intervals. They never
-    // bridge a concave notch, courtyard void or disconnected slice of the footprint.
+    var sectionHits=lineIntersections(1,0);if(sectionHits.length>=2){sectionHits.sort(function(a,b){return a[0]-b[0];});var shA=sectionHits[0],shB=sectionHits[sectionHits.length-1];
+      for(var sl=0;sl<=floors;sl++)appendLine(sectionCutLines,[shA[0],0,sl*floorH],[shB[0],0,sl*floorH],[1,.70,.25,1]);
+      appendLine(sectionCutLines,[shA[0],0,0],[shA[0],0,h],[1,.70,.25,1]);appendLine(sectionCutLines,[shB[0],0,0],[shB[0],0,h],[1,.70,.25,1]);
+    }
+    // Equal-spacing reference grid only. Not surveyed axes or structural column centre-lines.
     for(var gi=1;gi<5;gi++){
-      var gx=minX+(maxX-minX)*gi/5,gy=minY+(maxY-minY)*gi/5;
-      lineSegmentsInPolygon(0,gx,footprint).forEach(function(seg){appendLine(referenceGridLines,[seg[0][0],seg[0][1],0],[seg[1][0],seg[1][1],0],[.33,.88,.90,.94]);});
-      lineSegmentsInPolygon(1,gy,footprint).forEach(function(seg){appendLine(referenceGridLines,[seg[0][0],seg[0][1],0],[seg[1][0],seg[1][1],0],[.33,.88,.90,.94]);});
+      var gx=minX+(maxX-minX)*gi/5,gy=minY+(maxY-minY)*gi/5,vHits=lineIntersections(0,gx),hHits=lineIntersections(1,gy);
+      if(vHits.length>=2){vHits.sort(function(a,b){return a[1]-b[1];});appendLine(referenceGridLines,[gx,vHits[0][1],0],[gx,vHits[vHits.length-1][1],0],[.33,.88,.90,.94]);}
+      if(hHits.length>=2){hHits.sort(function(a,b){return a[0]-b[0];});appendLine(referenceGridLines,[hHits[0][0],gy,0],[hHits[hHits.length-1][0],gy,0],[.33,.88,.90,.94]);}
     }
     // Repeat the same clearly-labelled equal-spacing reference guide at each actual storey datum.
     // These are visual coordination guides only, not surveyed structural axes or column centre-lines.
@@ -878,9 +687,9 @@
     function canonicalPolyList(list){return (list||[]).map(function(x){var p=Array.isArray(x)?x:(x&&x.points)||[];return p.map(function(v){return [Number(Number(v[0]).toFixed(6)),Number(Number(v[1]).toFixed(6))];});});}
     var recParts=selectedComponents.map(function(c){return [c&&c.id||'',c&&c.name||'',c&&c.group||'',c&&c.category||'',c&&c.code||''];});
     var revisionPayload={
-      schema:'TVX_MODEL_REVISION_146_VALIDATED_INSET_FOOTPRINT',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,footprintEngineeringFingerprint:r.footprintEngineeringAnalysis?.geometryFingerprint||'',footprintEngineeringStatus:r.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',
-      sitePoints:points.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),generatedFootprint:footprint.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),coverage:Number(coverage.toFixed(6)),footprintCoverageActual:Number(footprintBuild.coverageActual.toFixed(6)),insetDistanceM:Number(footprintBuild.insetDistanceM.toFixed(6)),
-      floors:floors,inputDimensions:{a:r.dimA??null,b:r.dimB??null,unit:r.unit||'m'},plotAreaM2:Number.isFinite(Number(r.plotArea))?Number(r.plotArea):null,plotPerimeterM:Number.isFinite(Number(r.perimeter))?Number(r.perimeter):null,grossFloorAreaM2:Number.isFinite(Number(r.gfa))?Number(r.gfa):null,far:Number.isFinite(Number(r.far))?Number(r.far):null,floorHeightM:Number(floorH.toFixed(6)),heightM:Number(h.toFixed(6)),buildingUse:r.buildingUse||'',layoutStyle:r.layoutStyle||'',
+      schema:'TVX_MODEL_REVISION_133_FOOTPRINT_ENGINEERING_ANALYSIS',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,footprintEngineeringFingerprint:r.footprintEngineeringAnalysis?.geometryFingerprint||'',footprintEngineeringStatus:r.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',
+      sitePoints:points.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),coverage:Number(coverage.toFixed(6)),
+      floors:floors,floorHeightM:Number(floorH.toFixed(6)),heightM:Number(h.toFixed(6)),buildingUse:r.buildingUse||'',layoutStyle:r.layoutStyle||'',
       dimensionSource:r.autoAssumptions&&r.autoAssumptions.source||'UNSPECIFIED',components:recParts,
       profile:{buildingProfile:buildingProfile,appliedBuildingProfile:appliedBuildingProfile,conformingProfileStatus:conformingProfileStatus,stairType:stairType,stairName:stairName,windowType:windowType,windowName:windowName},
       layout:planLayout?{footprint:canonicalPolyList([planLayout.footprintPoints])[0],zones:(planLayout.zones||[]).map(function(z){return [z.label||'',z.role||'',canonicalPolyList([z.points||[]])[0]];}),cores:(planLayout.corePolygons||[]).map(function(z){return [z.label||'',canonicalPolyList([z.points||[]])[0]];}),corridors:(planLayout.corridorPolygons||[]).map(function(z){return [z.label||'',canonicalPolyList([z.points||[]])[0]];}),voids:(planLayout.voids||[]).map(function(z){return [z.label||'',canonicalPolyList([z.points||[]])[0]];}),green:(planLayout.greenPolygons||[]).map(function(z){return [z.label||'',canonicalPolyList([z.points||[]])[0]];}),grid:(planLayout.gridLines||[]).map(function(pair){return (pair||[]).map(function(v){return [Number(Number(v[0]).toFixed(6)),Number(Number(v[1]).toFixed(6))];});})}:null
@@ -897,11 +706,10 @@
       buildingProfile:buildingProfile,appliedBuildingProfile:appliedBuildingProfile,buildingConceptApplied:!!buildingName,conformingProfileStatus:conformingProfileStatus,buildingName:buildingName||'SECTION 01 BASE MASSING',staircaseType:stairType,staircaseName:stairName,windowType:windowType,windowName:windowName,
       geometrySignature:geometrySignature,modelRevision:modelRevision,sourceCreatedAt:String(r.createdAt||''),programLayoutAvailable:!!(planLayout&&planLayout.footprintPoints&&planLayout.footprintPoints.length===footprint.length),programZoneCount:planLayout&&planLayout.zones?planLayout.zones.length:0,
       footprintShape:String(r.shape||r.modelGeometry||'rectangle'),footprintVertexCount:footprint.length,footprintEngineeringAnalysis:r.footprintEngineeringAnalysis||null,
-      footprintGeometryValidation:'PASS · '+footprintBuild.method,stairFitStatus:stairFitStatus,podiumFitStatus:podiumFitStatus,clippedOverlayTriangles:clippedOverlayTriangles,clippedOverlayLines:clippedOverlayLines,rejectedProgramPolygons:rejectedProgramPolygons,rejectedRoomWallSegments:rejectedRoomWallSegments,footprintCoverageTarget:footprintBuild.coverageTarget,footprintCoverageActual:footprintBuild.coverageActual,footprintAreaM2:footprintBuild.footprintArea,footprintTargetAreaM2:footprintBuild.targetFootprintArea,footprintInsetDistanceM:footprintBuild.insetDistanceM,footprintInsetAreaError:footprintBuild.areaRelativeError,
       footprintTessellationStatus:footprintTessellation&&footprintTessellation.ok?'PASS · '+footprintTessellation.triangles.length+' TRIANGLES · '+footprintTessellation.method:'OUTLINE ONLY · '+String(footprintTessellation&&footprintTessellation.reason||'Tessellator unavailable'),
       plotTessellationStatus:plotFillStatus&&plotFillStatus.ok?'PASS · '+plotFillStatus.triangleCount+' TRIANGLES':'OUTLINE ONLY · '+String(plotFillStatus&&plotFillStatus.reason||'Tessellator unavailable'),
       roofTessellationStatus:roofFillStatus&&roofFillStatus.ok?'PASS · '+roofFillStatus.triangleCount+' TRIANGLES':'OUTLINE ONLY · '+String(roofFillStatus&&roofFillStatus.reason||'Tessellator unavailable'),
-      plotGeometrySpecified:r.plotGeometrySpecified!==false,inputDimensionA:Number.isFinite(Number(r.dimA))?Number(r.dimA):null,inputDimensionB:Number.isFinite(Number(r.dimB))?Number(r.dimB):null,dimensionUnits:String(r.unit||'m'),plotAreaM2:Number.isFinite(Number(r.plotArea))?Number(r.plotArea):null,plotPerimeterM:Number.isFinite(Number(r.perimeter))?Number(r.perimeter):null,grossFloorAreaM2:Number.isFinite(Number(r.gfa))?Number(r.gfa):null,far:Number.isFinite(Number(r.far))?Number(r.far):null,glazingRatioPercent:Number.isFinite(Number(r.glazingRatio))?Number(r.glazingRatio):null,dimensionSource:String(r.autoAssumptions&&r.autoAssumptions.source||'UNSPECIFIED'),
+      plotGeometrySpecified:r.plotGeometrySpecified!==false,dimensionSource:String(r.autoAssumptions&&r.autoAssumptions.source||'UNSPECIFIED'),
       geometryBasis:'SECTION 01 CURRENT PROJECT SNAPSHOT + PLAN-LAYOUT OVERLAY + SELECTED-COMPONENT SCHEMATIC · NOT CONSTRUCTION GEOMETRY',
       radius:Math.max(sx*.5,sy*.5,h*.52,5),target:[0,0,h*.43],floorHeight:floorH};
   }
@@ -912,8 +720,8 @@
     return sh;
   }
   function initGL(canvas) {
-    var gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'}) ||
-      canvas.getContext('experimental-webgl',{alpha:true,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+    var gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'}) ||
+      canvas.getContext('experimental-webgl',{alpha:true,antialias:true,depth:true});
     if(!gl) throw new Error('This browser/device did not provide WebGL 1.');
     var vs=compileShader(gl,gl.VERTEX_SHADER,'attribute vec3 aPosition; attribute vec4 aColor; uniform mat4 uMvp; varying vec4 vColor; void main(){gl_Position=uMvp*vec4(aPosition,1.0);vColor=aColor;}');
     var fs=compileShader(gl,gl.FRAGMENT_SHADER,'precision mediump float; varying vec4 vColor; uniform float uOpacity; void main(){gl_FragColor=vec4(vColor.rgb,vColor.a*uOpacity);}');
@@ -921,8 +729,7 @@
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'WebGL program link failed');
     gl.deleteShader(vs);gl.deleteShader(fs);
     state.gl=gl;state.program=program;
-    state.meshBuffer=gl.createBuffer();state.lineBuffer=gl.createBuffer();state.interactionBuffer=gl.createBuffer();
-    state.uploadedMesh=null;state.uploadedLines=null;state.uploadedInteractionLines=null;
+    state.meshBuffer=gl.createBuffer();state.lineBuffer=gl.createBuffer();
     state.locations={pos:gl.getAttribLocation(program,'aPosition'),color:gl.getAttribLocation(program,'aColor'),mvp:gl.getUniformLocation(program,'uMvp'),opacity:gl.getUniformLocation(program,'uOpacity')};
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0,0,0,0);return gl;
@@ -935,13 +742,10 @@
     // A hidden/transitioning dock must not be forced to an artificial 320x250 canvas.
     var w=Math.round(rect.width||0),h=Math.round(rect.height||0);
     if(w<160||h<120)return false;
-    var dpr=Math.min(window.devicePixelRatio||1,1.25);
-    var pixelBudget=2200000,requestedPixels=w*h*dpr*dpr;
-    if(requestedPixels>pixelBudget)dpr=Math.max(.75,Math.sqrt(pixelBudget/Math.max(1,w*h)));
-    var pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
-    if(state.canvas.width===pw&&state.canvas.height===ph){state.pixelRatio=dpr;return false;}
+    var dpr=Math.min(window.devicePixelRatio||1,1.35),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+    if(state.canvas.width===pw&&state.canvas.height===ph)return false;
     state.canvas.width=pw;state.canvas.height=ph;
-    state.width=pw;state.height=ph;state.pixelRatio=dpr;
+    state.width=pw;state.height=ph;
     if(state.gl)state.gl.viewport(0,0,pw,ph);
     return true;
   }
@@ -950,7 +754,7 @@
     state.resizeRaf=requestAnimationFrame(function(){
       state.resizeRaf=0;
       if(!state.canvas||!state.stage||document.hidden)return;
-      if(resize())drawNow();
+      if(resize())draw();
     });
   }
   function cameraMatrix() {
@@ -1009,20 +813,18 @@
     gl.uniformMatrix4fv(state.locations.mvp,false,cameraMatrix());
     var mode=state.mode,opacity=mode==='glass'?.68:mode==='solid'?1:mode==='xray'?.24:mode==='section-cut'?.42:mode==='structural-grid'?.23:mode==='foundation'?1:mode==='structural-frame'?1:mode==='digital-twin'?.86:mode==='material-facade'?1:.92;
     if(state.model.meshCount){bindBuffer(gl,state.meshBuffer,state.locations);gl.uniform1f(state.locations.opacity,opacity);if(mode==='glass'||mode==='xray'||mode==='section-cut'||mode==='structural-grid')gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,state.model.meshCount);if(mode==='glass'||mode==='xray'||mode==='section-cut'||mode==='structural-grid')gl.depthMask(true);}
-    bindBuffer(gl,state.lineBuffer,state.locations);gl.uniform1f(state.locations.opacity,1);if(state.model.lineCount)gl.drawArrays(gl.LINES,0,state.model.lineCount);
-    if(state.interactionLineCount&&state.interactionBuffer){bindBuffer(gl,state.interactionBuffer,state.locations);gl.uniform1f(state.locations.opacity,1);gl.drawArrays(gl.LINES,0,state.interactionLineCount);}
+    bindBuffer(gl,state.lineBuffer,state.locations);gl.uniform1f(state.locations.opacity,1);gl.drawArrays(gl.LINES,0,state.model.lineCount);
   }
 
   function drawFallback() {
     var c=state.canvas,ctx=state.ctx2d,m=state.model;if(!c||!ctx||!m)return;
-    var w=c.width,h=c.height,dpr=state.pixelRatio||1;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
+    var w=c.width,h=c.height,dpr=Math.min(window.devicePixelRatio||1,1.6);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
     var bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#061a2b');bg.addColorStop(.6,'#0b2a3e');bg.addColorStop(1,'#061321');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
     ctx.strokeStyle='rgba(89,183,210,.13)';ctx.lineWidth=Math.max(1,dpr);for(var gx=0;gx<w;gx+=48*dpr){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,h);ctx.stroke()}for(var gy=0;gy<h;gy+=42*dpr){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke()}
     var scale=Math.min(w*.32/Math.max(m.radius,1),h*.52/Math.max(m.radius+m.height*.45,1)),cx=w*.5,cy=h*.69,ca=Math.cos(state.yaw),sa=Math.sin(state.yaw),pitch=state.pitch;
     function project(p){var x=p[0]*ca-p[1]*sa,y=p[0]*sa+p[1]*ca;return [cx+x*scale,cy-y*scale*.48-p[2]*scale*(.55+pitch*.2)];}
-    function drawFieldOverlay(){var a=state.fieldOverlayLines||[];for(var fi=0;fi+13<a.length;fi+=14){var pa=project([a[fi],a[fi+1],a[fi+2]]),pb=project([a[fi+7],a[fi+8],a[fi+9]]);ctx.strokeStyle='rgba('+Math.round(a[fi+3]*255)+','+Math.round(a[fi+4]*255)+','+Math.round(a[fi+5]*255)+','+Math.max(.15,Math.min(1,a[fi+6]))+')';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.stroke();}}
     var modeNotice=modeAvailability(state.mode),noLinked=['engineering-analysis','mep-coordination','reinforcement-detail'].indexOf(state.mode)>=0||(state.mode==='foundation'&&!(m.foundationMesh&&m.foundationMesh.length))||(state.mode==='structural-frame'&&!(m.structuralMesh&&m.structuralMesh.length))||(state.mode==='digital-twin'&&!m.telemetryLinked);
-    if(noLinked){drawFieldOverlay();ctx.fillStyle='#f0c27b';ctx.font='700 '+(14*dpr)+'px system-ui';ctx.fillText(String(state.mode).toUpperCase().replace(/-/g,' '),18*dpr,78*dpr);ctx.fillStyle='#d6e7ee';ctx.font='600 '+(11*dpr)+'px system-ui';ctx.fillText(modeNotice,18*dpr,100*dpr);ctx.fillText('No unsupported geometry or analysis result has been fabricated.',18*dpr,120*dpr);return;}
+    if(noLinked){ctx.fillStyle='#f0c27b';ctx.font='700 '+(14*dpr)+'px system-ui';ctx.fillText(String(state.mode).toUpperCase().replace(/-/g,' '),18*dpr,78*dpr);ctx.fillStyle='#d6e7ee';ctx.font='600 '+(11*dpr)+'px system-ui';ctx.fillText(modeNotice,18*dpr,100*dpr);ctx.fillText('No unsupported geometry or analysis result has been fabricated.',18*dpr,120*dpr);return;}
     if(state.mode==='foundation'||state.mode==='structural-frame'){
       var fm=state.activeMesh||[],fln=state.activeLines||[];for(var mi=0;mi+20<fm.length;mi+=21){var triPts=[[fm[mi],fm[mi+1],fm[mi+2]],[fm[mi+7],fm[mi+8],fm[mi+9]],[fm[mi+14],fm[mi+15],fm[mi+16]]],rgb=[fm[mi+3],fm[mi+4],fm[mi+5]],pp=triPts.map(project);ctx.beginPath();ctx.moveTo(pp[0][0],pp[0][1]);ctx.lineTo(pp[1][0],pp[1][1]);ctx.lineTo(pp[2][0],pp[2][1]);ctx.closePath();ctx.fillStyle='rgba('+Math.round(rgb[0]*255)+','+Math.round(rgb[1]*255)+','+Math.round(rgb[2]*255)+',.80)';ctx.fill();ctx.strokeStyle='rgba(190,230,240,.45)';ctx.stroke();}for(var li=0;li+13<fln.length;li+=14){var la=project([fln[li],fln[li+1],fln[li+2]]),lb=project([fln[li+7],fln[li+8],fln[li+9]]);ctx.strokeStyle='#f0c27b';ctx.beginPath();ctx.moveTo(la[0],la[1]);ctx.lineTo(lb[0],lb[1]);ctx.stroke();}ctx.fillStyle='#d8f8ff';ctx.font='700 '+(14*dpr)+'px system-ui';ctx.fillText(String(state.mode).toUpperCase().replace(/-/g,' '),18*dpr,28*dpr);ctx.fillStyle='#83b9ca';ctx.font='600 '+(10*dpr)+'px ui-monospace,monospace';ctx.fillText(modeNotice,18*dpr,47*dpr);return;
     }
@@ -1045,61 +847,13 @@
         (f.rooms||[]).forEach(function(room){if(!room.centroid)return;var q=project([room.centroid[0],room.centroid[1],z+.16]);ctx.fillStyle='rgba(225,244,250,.96)';ctx.font='600 '+Math.max(8,9*dpr)+'px system-ui';ctx.fillText(String(room.name||'ROOM').slice(0,22),q[0]+3*dpr,q[1]-3*dpr);});
       });
     }
-    drawFieldOverlay();
     if(state.selection){var sp=project(state.selection.point),sr=Math.max(5,7*dpr);ctx.strokeStyle='#ffc56f';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(sp[0],sp[1],sr,0,Math.PI*2);ctx.moveTo(sp[0]-sr*1.8,sp[1]);ctx.lineTo(sp[0]+sr*1.8,sp[1]);ctx.moveTo(sp[0],sp[1]-sr*1.8);ctx.lineTo(sp[0],sp[1]+sr*1.8);ctx.stroke();}if(state.measurement){var ma=project(state.measurement.from),mb=project(state.measurement.to);ctx.strokeStyle='#79efaa';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.moveTo(ma[0],ma[1]);ctx.lineTo(mb[0],mb[1]);ctx.stroke();}
     ctx.fillStyle='#d8f8ff';ctx.font='700 '+(15*dpr)+'px system-ui';ctx.fillText(m.floors+' STOREY CONCEPT',18*dpr,28*dpr);ctx.fillStyle='#83b9ca';ctx.font='600 '+(10*dpr)+'px ui-monospace,monospace';ctx.fillText(m.height.toFixed(2)+' m · SECTION 01 · '+String(mode).toUpperCase(),18*dpr,47*dpr);ctx.fillText('WEBGL UNAVAILABLE · 2.5D VISUAL FALLBACK',18*dpr,h-14*dpr);
   }
-  function drawNow(){
-    if(state.drawRaf){cancelAnimationFrame(state.drawRaf);state.drawRaf=0;}
-    if(!state.canvas||!state.model)return;
-    var perf=window.performance&&typeof window.performance.now==='function'?window.performance:null;
-    var started=perf?perf.now():Date.now();
-    var stats=state.performanceStats,previous=stats._lastPresentedAt||0;
-    if(previous)stats.lastFrameIntervalMs=Math.max(0,started-previous);
-    stats._lastPresentedAt=started;
-    if(!stats.fpsWindowStart){stats.fpsWindowStart=started;stats.fpsWindowFrames=1;}
-    else{
-      stats.fpsWindowFrames++;
-      var fpsWindowElapsed=started-stats.fpsWindowStart;
-      if(fpsWindowElapsed>=500){stats.estimatedFps=Math.min(1000,stats.fpsWindowFrames*1000/Math.max(1,fpsWindowElapsed));stats.fpsWindowStart=started;stats.fpsWindowFrames=0;}
-    }
-    if(state.gl)drawGL();else drawFallback();
-    var elapsed=Math.max(0,(perf?perf.now():Date.now())-started);
-    stats.drawCalls++;stats.lastDrawMs=elapsed;stats.averageDrawMs=stats.averageDrawMs?stats.averageDrawMs*.88+elapsed*.12:elapsed;stats.maxDrawMs=Math.max(stats.maxDrawMs,elapsed);
-    if(elapsed>16.67)stats.slowFrames++;
-  }
-  function draw(){
-    if(!state.canvas||!state.model||state.drawRaf)return;
-    state.drawRaf=requestAnimationFrame(function(){state.drawRaf=0;drawNow();});
-  }
-  function stopLoop(){if(state.raf){cancelAnimationFrame(state.raf);state.raf=0;}state.lastFrame=0;state.frameAccumulator=0;state.running=false;}
+  function draw() { if(state.gl)drawGL();else drawFallback(); }
+  function stopLoop(){if(state.raf){cancelAnimationFrame(state.raf);state.raf=0;}state.lastFrame=0;state.running=false;}
   function canAnimate(){return state.autoRotate&&state.entered&&state.inView&&!document.hidden&&!!state.model;}
-  function startLoop(){
-    if(state.running||!canAnimate())return;
-    state.running=true;state.lastFrame=0;state.frameAccumulator=0;
-    var targetFrameMs=1000/60;
-    var frame=function(now){
-      if(!canAnimate()){stopLoop();return;}
-      var elapsed=state.lastFrame?Math.max(0,now-state.lastFrame):targetFrameMs;
-      state.lastFrame=now;
-      if(elapsed>50){
-        // Do not replay a backlog after a stalled frame; render once, then resume the 60 Hz cadence.
-        state.frameAccumulator=0;
-        if(!state.drag)state.yaw+=.0016*(Math.min(elapsed,50)/50);
-        drawNow();
-      }else{
-        state.frameAccumulator+=elapsed;
-        if(state.frameAccumulator+0.05>=targetFrameMs){
-          var animationDelta=state.frameAccumulator;
-          state.frameAccumulator=Math.max(0,state.frameAccumulator-targetFrameMs);
-          if(!state.drag)state.yaw+=.0016*(animationDelta/50);
-          drawNow();
-        }
-      }
-      state.raf=requestAnimationFrame(frame);
-    };
-    state.raf=requestAnimationFrame(frame);
-  }
+  function startLoop(){if(state.running||!canAnimate())return;state.running=true;var frame=function(now){if(!canAnimate()){stopLoop();return;}if(!state.lastFrame||now-state.lastFrame>=50){state.lastFrame=now;if(!state.drag)state.yaw+=.0016;draw();}state.raf=requestAnimationFrame(frame);};state.raf=requestAnimationFrame(frame);}
   function bindControls(canvas) {
     if(canvas.dataset.tvxV83Controls==='1')return;canvas.dataset.tvxV83Controls='1';canvas.tabIndex=0;canvas.style.cursor='crosshair';
     canvas.setAttribute('aria-label','Interactive live 3D building model. Click a surface to select, drag to orbit, scroll to zoom, double-click to reset.');
@@ -1125,9 +879,17 @@
   }
   function activateFallback(reason) {
     if(!state.canvas||!state.stage)return;
-    var old=state.canvas, replacement=document.createElement('canvas');replacement.className='tvx-v79-live3d-canvas tvx-v79-live3d-fallback tvx-v83-live3d-canvas tvx-v83-live3d-fallback';replacement.setAttribute('aria-label','Live 2.5D conceptual building visual fallback');old.parentNode.replaceChild(replacement,old);state.canvas=replacement;state.gl=null;state.program=null;state.ctx2d=replacement.getContext('2d',{alpha:true,desynchronized:true});state.engine='2.5d-fallback';
-    bindControls(replacement);resize();status('LIVE 2.5D VISUAL FALLBACK · '+(reason||'WEBGL UNAVAILABLE'));drawFallback();
+    var old=state.canvas, wasContextLoss=/webgl context was lost/i.test(String(reason||''));
+    stopLoop();
+    if(wasContextLoss){state.contextLossCount=(state.contextLossCount||0)+1;state.error=String(reason);}
+    var replacement=document.createElement('canvas');replacement.className='tvx-v79-live3d-canvas tvx-v79-live3d-fallback tvx-v83-live3d-canvas tvx-v83-live3d-fallback';replacement.setAttribute('role','img');replacement.setAttribute('aria-label','Live 2.5D conceptual building visual fallback');
+    if(old.parentNode)old.parentNode.replaceChild(replacement,old);else state.stage.replaceChildren(replacement);
+    state.canvas=replacement;state.gl=null;state.program=null;state.meshBuffer=null;state.lineBuffer=null;state.ctx2d=replacement.getContext('2d');state.engine='2.5d-fallback';
+    bindControls(replacement);resize();status('LIVE 2.5D VISUAL FALLBACK · '+(reason||'WEBGL UNAVAILABLE'));
+    if(state.stage){state.stage.dataset.tvxRenderer=state.engine;state.stage.dataset.tvxContextLossCount=String(state.contextLossCount||0);}
+    if(state.model){applyViewBuffers();drawFallback();}
   }
+
   function ensureCanvas(stage) {
     if(state.stage!==stage){state.stage=stage;}
     if(state.canvas&&state.canvas.isConnected&&state.canvas.parentNode===stage)return;
@@ -1144,6 +906,11 @@
       if(!state.ctx2d)throw error;
     }
     bindControls(state.canvas);
+    if (!state.pageLifecycleBound) {
+      state.pageLifecycleBound = true;
+      window.addEventListener('pagehide', function () { stopLoop(); });
+      window.addEventListener('pageshow', function () { if (state.entered) { scheduleResize(); if (state.model) draw(); startLoop(); } });
+    }
     if(!state.resizeObserver&&typeof ResizeObserver!=='undefined'){state.resizeObserver=new ResizeObserver(scheduleResize);state.resizeObserver.observe(stage);}
     if(!state.resizeHandler){state.resizeHandler=scheduleResize;window.addEventListener('resize',state.resizeHandler,{passive:true});}
     if(!state.visibilityHandler){state.visibilityHandler=function(){if(document.hidden)stopLoop();else{scheduleResize();if(state.model)draw();startLoop();}};document.addEventListener('visibilitychange',state.visibilityHandler);}
@@ -1152,51 +919,28 @@
   }
   function concatFloatArrays(arrays){var total=0;arrays.forEach(function(a){if(a&&a.length)total+=a.length;});var out=new Float32Array(total),offset=0;arrays.forEach(function(a){if(a&&a.length){out.set(a,offset);offset+=a.length;}});return out;}
   function applyViewBuffers(){
-    if(!state.model)return false;
-    var m=state.model,mode=state.mode||'glass',idx=clamp(Math.round(Number(state.floorIndex)||0),0,m.floors),cache=state.viewBufferCache;
-    if(!cache||cache.model!==m||cache.mode!==mode||cache.floorIndex!==idx){
-      var mesh=m.mesh,baseLines=m.lines;
-      if(mode==='wire'){mesh=EMPTY_FLOAT_ARRAY;}
-      else if(mode==='exploded-floor'){mesh=concatFloatArrays([concatFloatArrays(m.explodedFloorMeshes||[]),concatFloatArrays(m.explodedProgramMeshes||[])]);baseLines=concatFloatArrays([concatFloatArrays(m.explodedFloorLines||[]),concatFloatArrays(m.explodedProgramLines||[])]);}
-      else if(mode==='individual-floor'){mesh=concatFloatArrays([m.floorPlateMeshes[idx]||EMPTY_FLOAT_ARRAY,(m.floorProgramMeshes&&m.floorProgramMeshes[idx])||EMPTY_FLOAT_ARRAY]);baseLines=concatFloatArrays([m.floorOutlineLines[idx]||EMPTY_FLOAT_ARRAY,(m.floorProgramLines&&m.floorProgramLines[idx])||EMPTY_FLOAT_ARRAY]);}
-      else if(mode==='construction-sequence'){mesh=concatFloatArrays((m.floorPlateMeshes||[]).slice(0,idx+1).concat((m.floorProgramMeshes||[]).slice(0,idx+1)));baseLines=concatFloatArrays((m.floorOutlineLines||[]).slice(0,idx+1).concat((m.floorProgramLines||[]).slice(0,idx+1)));}
-      else if(mode==='structural-grid'){baseLines=concatFloatArrays([baseLines,m.referenceGridLines||EMPTY_FLOAT_ARRAY]);}
-      else if(mode==='section-cut'){baseLines=concatFloatArrays([baseLines,m.sectionCutLines||EMPTY_FLOAT_ARRAY]);}
-      else if(mode==='material-facade'){
-        mesh=new Float32Array(m.mesh);
-        for(var mt=0;mt+6<mesh.length;mt+=7){var zz=Math.max(0,Math.min(1,mesh[mt+2]/Math.max(.1,m.height)));mesh[mt+3]=Math.min(1,mesh[mt+3]*.72+.12);mesh[mt+4]=Math.min(1,mesh[mt+4]*.80+.12*zz);mesh[mt+5]=Math.min(1,mesh[mt+5]*.72+.17);}
-      }
-      else if(mode==='foundation'){mesh=m.foundationMesh||EMPTY_FLOAT_ARRAY;baseLines=m.foundationLines||EMPTY_FLOAT_ARRAY;}
-      else if(mode==='structural-frame'){mesh=m.structuralMesh||EMPTY_FLOAT_ARRAY;baseLines=m.structuralLines||EMPTY_FLOAT_ARRAY;}
-      else if(mode==='engineering-analysis'){mesh=m.analysisMesh||EMPTY_FLOAT_ARRAY;baseLines=EMPTY_FLOAT_ARRAY;}
-      else if(mode==='mep-coordination'){mesh=m.mepMesh||EMPTY_FLOAT_ARRAY;baseLines=EMPTY_FLOAT_ARRAY;}
-      else if(mode==='reinforcement-detail'){mesh=m.reinforcementMesh||EMPTY_FLOAT_ARRAY;baseLines=EMPTY_FLOAT_ARRAY;}
-      else if(mode==='digital-twin'&&!m.telemetryLinked){mesh=EMPTY_FLOAT_ARRAY;baseLines=EMPTY_FLOAT_ARRAY;}
-      cache={model:m,mode:mode,floorIndex:idx,mesh:mesh,baseLines:baseLines,sourceLines:null,fieldOverlayRevision:-1};
-      state.viewBufferCache=cache;
-    }
-    if(cache.fieldOverlayRevision!==state.fieldOverlayRevision){
-      cache.sourceLines=state.fieldOverlayLines&&state.fieldOverlayLines.length?concatFloatArrays([cache.baseLines,state.fieldOverlayLines]):cache.baseLines;
-      cache.fieldOverlayRevision=state.fieldOverlayRevision;
-    }
-    var mesh=cache.mesh,lines=cache.sourceLines;
-    state.sourceActiveMesh=mesh;state.sourceActiveLines=lines;state.activeMesh=mesh;state.activeLines=lines;
-    // Keep temporary selection / measurement graphics in a tiny transient buffer.
-    var overlay=[];
-    function av(p,c){overlay.push(p[0],p[1],p[2],c[0],c[1],c[2],c[3]);}
-    function al(a,b,c){av(a,c);av(b,c);}
-    function crossMarker(p,r,c){al([p[0]-r,p[1],p[2]],[p[0]+r,p[1],p[2]],c);al([p[0],p[1]-r,p[2]],[p[0],p[1]+r,p[2]],c);al([p[0],p[1],p[2]-r],[p[0],p[1],p[2]+r],c);}
-    var markerR=Math.max(.22,m.radius*.012);
-    if(state.selection)crossMarker(state.selection.point,markerR,[1,.72,.25,1]);
-    if(state.measureStartPoint)crossMarker(state.measureStartPoint,markerR*1.35,[.25,.88,1,1]);
-    if(state.measurement)al(state.measurement.from,state.measurement.to,[.45,1,.66,1]);
-    var interaction=overlay.length?new Float32Array(overlay):EMPTY_FLOAT_ARRAY;
-    state.interactionLines=interaction;state.floorIndex=idx;m.meshCount=mesh.length/7;m.lineCount=lines.length/7;state.interactionLineCount=interaction.length/7;
-    if(state.gl&&state.meshBuffer&&state.lineBuffer){
-      if(state.uploadedMesh!==mesh){upload(state.gl,state.meshBuffer,mesh);state.uploadedMesh=mesh;}
-      if(state.uploadedLines!==lines){upload(state.gl,state.lineBuffer,lines);state.uploadedLines=lines;}
-      if(state.interactionBuffer&&state.uploadedInteractionLines!==interaction){upload(state.gl,state.interactionBuffer,interaction);state.uploadedInteractionLines=interaction;}
-    }
+    if(!state.model)return false;var m=state.model,mode=state.mode||'glass',mesh=m.mesh,lines=m.lines,idx=clamp(Math.round(Number(state.floorIndex)||0),0,m.floors),lineParts=[m.lines];
+    if(mode==='wire'){mesh=new Float32Array(0);}
+    else if(mode==='exploded-floor'){mesh=concatFloatArrays([concatFloatArrays(m.explodedFloorMeshes||[]),concatFloatArrays(m.explodedProgramMeshes||[])]);lines=concatFloatArrays([concatFloatArrays(m.explodedFloorLines||[]),concatFloatArrays(m.explodedProgramLines||[])]);}
+    else if(mode==='individual-floor'){mesh=concatFloatArrays([m.floorPlateMeshes[idx]||new Float32Array(0),(m.floorProgramMeshes&&m.floorProgramMeshes[idx])||new Float32Array(0)]);lines=concatFloatArrays([m.floorOutlineLines[idx]||new Float32Array(0),(m.floorProgramLines&&m.floorProgramLines[idx])||new Float32Array(0)]);}
+    else if(mode==='construction-sequence'){mesh=concatFloatArrays((m.floorPlateMeshes||[]).slice(0,idx+1).concat((m.floorProgramMeshes||[]).slice(0,idx+1)));lines=concatFloatArrays((m.floorOutlineLines||[]).slice(0,idx+1).concat((m.floorProgramLines||[]).slice(0,idx+1)));}
+    else if(mode==='structural-grid'){lineParts.push(m.referenceGridLines||new Float32Array(0));lines=concatFloatArrays(lineParts);}
+    else if(mode==='section-cut'){lineParts.push(m.sectionCutLines||new Float32Array(0));lines=concatFloatArrays(lineParts);}
+    else if(mode==='material-facade'){mesh=new Float32Array(m.mesh);for(var mt=0;mt+6<mesh.length;mt+=7){var zz=Math.max(0,Math.min(1,mesh[mt+2]/Math.max(.1,m.height)));mesh[mt+3]=Math.min(1,mesh[mt+3]*.72+.12);mesh[mt+4]=Math.min(1,mesh[mt+4]*.80+.12*zz);mesh[mt+5]=Math.min(1,mesh[mt+5]*.72+.17);}}
+    else if(mode==='foundation'){mesh=m.foundationMesh||new Float32Array(0);lines=m.foundationLines||new Float32Array(0);}
+    else if(mode==='structural-frame'){mesh=m.structuralMesh||new Float32Array(0);lines=m.structuralLines||new Float32Array(0);}
+    else if(mode==='engineering-analysis'){mesh=m.analysisMesh||new Float32Array(0);lines=new Float32Array(0);}
+    else if(mode==='mep-coordination'){mesh=m.mepMesh||new Float32Array(0);lines=new Float32Array(0);}
+    else if(mode==='reinforcement-detail'){mesh=m.reinforcementMesh||new Float32Array(0);lines=new Float32Array(0);}
+    else if(mode==='digital-twin'&&!m.telemetryLinked){mesh=new Float32Array(0);lines=new Float32Array(0);}
+    // Preserve export-safe geometry before adding temporary interaction overlays.
+    state.sourceActiveMesh=mesh;state.sourceActiveLines=lines;
+    // Add a visible cursor-pick marker and measurement graphics without changing source geometry.
+    var overlay=[];function av(p,c){overlay.push(p[0],p[1],p[2],c[0],c[1],c[2],c[3]);}function al(a,b,c){av(a,c);av(b,c);}function crossMarker(p,r,c){al([p[0]-r,p[1],p[2]],[p[0]+r,p[1],p[2]],c);al([p[0],p[1]-r,p[2]],[p[0],p[1]+r,p[2]],c);al([p[0],p[1],p[2]-r],[p[0],p[1],p[2]+r],c);}
+    var markerR=Math.max(.22,m.radius*.012);if(state.selection)crossMarker(state.selection.point,markerR,[1,.72,.25,1]);if(state.measureStartPoint)crossMarker(state.measureStartPoint,markerR*1.35,[.25,.88,1,1]);if(state.measurement)al(state.measurement.from,state.measurement.to,[.45,1,.66,1]);
+    if(overlay.length)lines=concatFloatArrays([lines,new Float32Array(overlay)]);
+    state.floorIndex=idx;state.activeMesh=mesh;state.activeLines=lines;m.meshCount=mesh.length/7;m.lineCount=lines.length/7;
+    if(state.gl&&state.meshBuffer&&state.lineBuffer){upload(state.gl,state.meshBuffer,mesh);upload(state.gl,state.lineBuffer,lines);}
     return true;
   }
   function buildBuffers() { if(!state.model)return;applyViewBuffers(); }
@@ -1209,24 +953,22 @@
     var stage=el('engThreeModelStage');if(!stage)return false;
     var activeRec=rec||state.activeRecord||window.TERRAVEX_ACTIVE_CATALOG_DESIGN||null;
     var nextKey=renderSignature(result,activeRec);
-    stage.hidden=false;stage.removeAttribute('hidden');
+    if (stage.hidden) stage.hidden = false;
+    stage.removeAttribute('hidden');
     var oldCanvas=el('engMassCanvas');if(oldCanvas)oldCanvas.hidden=true;
     if(!state.canvas||!state.canvas.isConnected||state.canvas.parentNode!==stage)ensureCanvas(stage);
-    stage.style.display='block';stage.style.visibility='visible';stage.style.opacity='1';
+    if (stage.style.display !== 'block') stage.style.display = 'block';
+    if (stage.style.visibility !== 'visible') stage.style.visibility = 'visible';
+    if (stage.style.opacity !== '1') stage.style.opacity = '1';
     // Same input + same selected catalog record: update labels/size only; do not rebuild WebGL buffers.
     if(state.model&&state.renderKey===nextKey&&state.canvas&&state.canvas.isConnected&&state.canvas.parentNode===stage){
-      // Same geometry, newer calculation revision: refresh provenance without rebuilding
-      // WebGL buffers or clearing the user's current selection/measurement overlays.
-      state.model.sourceCreatedAt=result.createdAt||state.model.sourceCreatedAt;
-      state.model.modelRevision=result.modelRevision||state.model.modelRevision;
-      state.model.geometrySignature=result.geometrySignature||state.model.geometrySignature;
       state.activeRecord=activeRec;hud(result,activeRec);scheduleResize();startLoop();return true;
     }
     state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;state.focusTarget=null;
-    state.activeRecord=activeRec;state.model=makeGeometry(result,activeRec);state.renderKey=nextKey;state.viewBufferCache=null;state.uploadedMesh=null;state.uploadedLines=null;state.uploadedInteractionLines=null;buildBuffers();resize();hud(result,activeRec);
+    state.activeRecord=activeRec;state.model=makeGeometry(result,activeRec);state.renderKey=nextKey;buildBuffers();resize();hud(result,activeRec);
     state.renderCount++;state.lastRenderAt=new Date().toISOString();state.error='';
-    stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v150-live3d-60hz-performance';
-    status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+String(state.model.footprintShape||'rectangle').toUpperCase()+' FOOTPRINT · '+state.model.footprintVertexCount+' VERTICES · '+state.model.footprintGeometryValidation+' · '+(state.model.footprintTessellationStatus.indexOf('PASS')===0?'FOOTPRINT MESH PASS':'FOOTPRINT OUTLINE ONLY')+' · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
+    stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v85-design-geometry';
+    status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+String(state.model.footprintShape||'rectangle').toUpperCase()+' FOOTPRINT · '+state.model.footprintVertexCount+' VERTICES · '+(state.model.footprintTessellationStatus.indexOf('PASS')===0?'FOOTPRINT MESH PASS':'FOOTPRINT OUTLINE ONLY')+' · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
     draw();startLoop();
     try{window.dispatchEvent(new CustomEvent('tvx:live3d-ready',{detail:{engine:state.engine,floors:state.model.floors,height:state.model.height,roomGeometryAvailable:!!state.model.roomGeometryAvailable,roomGeometryStatus:state.model.roomGeometryStatus,roomFloorCount:(state.model.roomGeometryFloors||[]).length}}));}catch(_){}
     return true;
@@ -1234,11 +976,11 @@
   var VIEW_MODES=['glass','solid','wire','xray','section-cut','exploded-floor','structural-grid','material-facade','foundation','engineering-analysis','construction-sequence','individual-floor','structural-frame','mep-coordination','reinforcement-detail','digital-twin'];
   function setMode(mode){state.mode=VIEW_MODES.indexOf(mode)>=0?mode:'glass';state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();var n=el('tvxLive3dModeBadge');if(n)n.textContent=state.mode.toUpperCase().replace(/-/g,' ')+' VIEW';draw();status('LIVE '+state.mode.toUpperCase().replace(/-/g,' ')+' · '+modeAvailability(state.mode));emitSelection();return state.mode;}
   function setFloorIndex(index){if(!state.model)return false;var n=Number(index);if(!Number.isFinite(n))return false;state.floorIndex=clamp(Math.round(n),0,state.model.floors);state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();draw();emitSelection();return state.floorIndex;}
-  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,inputDimensionA:m.inputDimensionA??null,inputDimensionB:m.inputDimensionB??null,dimensionUnits:m.dimensionUnits||'m',plotAreaM2:m.plotAreaM2??null,plotPerimeterM:m.plotPerimeterM??null,grossFloorAreaM2:m.grossFloorAreaM2??null,far:m.far??null,glazingRatioPercent:m.glazingRatioPercent??null,footprintShape:m.footprintShape,footprintVertexCount:m.footprintVertexCount,footprintGeometryValidation:m.footprintGeometryValidation,stairFitStatus:m.stairFitStatus||'NOT REPORTED',podiumFitStatus:m.podiumFitStatus||'NOT REPORTED',clippedOverlayTriangles:m.clippedOverlayTriangles||0,clippedOverlayLines:m.clippedOverlayLines||0,rejectedProgramPolygons:m.rejectedProgramPolygons||0,rejectedRoomWallSegments:m.rejectedRoomWallSegments||0,footprintCoverageTarget:m.footprintCoverageTarget,footprintCoverageActual:m.footprintCoverageActual,footprintAreaM2:m.footprintAreaM2,footprintTargetAreaM2:m.footprintTargetAreaM2,footprintInsetDistanceM:m.footprintInsetDistanceM,footprintInsetAreaError:m.footprintInsetAreaError,footprintTessellationStatus:m.footprintTessellationStatus,footprintEngineeringAnalysis:m.footprintEngineeringAnalysis||null,plotTessellationStatus:m.plotTessellationStatus,roofTessellationStatus:m.roofTessellationStatus,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),sourceLineVertices:Array.from(state.sourceActiveLines||[]),displayLineVertices:Array.from(concatFloatArrays([state.activeLines||EMPTY_FLOAT_ARRAY,state.interactionLines||EMPTY_FLOAT_ARRAY])),cameraState:{yaw:state.yaw,pitch:state.pitch,zoom:state.zoom,target:(state.focusTarget||m.target||[0,0,0]).slice()},autoRotate:!!state.autoRotate,componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,appliedBuildingProfile:m.appliedBuildingProfile||m.buildingProfile,buildingConceptApplied:!!m.buildingConceptApplied,conformingProfileStatus:m.conformingProfileStatus||'NOT REPORTED',buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null,fieldDesignOverlay:state.fieldDesignOverlay,fieldSpatialMarkerSegments:(state.fieldOverlayLines||[]).length/14};}
+  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,footprintShape:m.footprintShape,footprintVertexCount:m.footprintVertexCount,footprintTessellationStatus:m.footprintTessellationStatus,footprintEngineeringAnalysis:m.footprintEngineeringAnalysis||null,plotTessellationStatus:m.plotTessellationStatus,roofTessellationStatus:m.roofTessellationStatus,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,appliedBuildingProfile:m.appliedBuildingProfile||m.buildingProfile,buildingConceptApplied:!!m.buildingConceptApplied,conformingProfileStatus:m.conformingProfileStatus||'NOT REPORTED',buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null};}
   function setAutoRotate(value){state.autoRotate=!!value;if(state.autoRotate)startLoop();else stopLoop();}
   function reset(){state.yaw=-.78;state.pitch=.62;state.zoom=1;state.focusTarget=null;draw();}
-  function pause(){state.entered=false;stopLoop();}
-  function resume(){state.entered=true;scheduleResize();if(state.model)draw();startLoop();}
+  function pause(){if(!state.entered&&!state.running)return;state.entered=false;stopLoop();}
+  function resume(){var newlyEntered=!state.entered;state.entered=true;scheduleResize();if(newlyEntered&&state.model)draw();startLoop();}
   function requestResize(){scheduleResize();return true;}
   function refresh(){
     var studio=window.TERRAVEX_ENGINEERING_STUDIO;
@@ -1248,39 +990,30 @@
     var rec=state.activeRecord||window.TERRAVEX_ACTIVE_CATALOG_DESIGN||{id:'tvx-section01-base-massing',name:'SECTION 01 BASE MASSING',group:'building',category:'Base project massing'};
     return render(result,rec);
   }
-  function setFieldDesignOverlay(snapshot,lineVertices){
-    var input=lineVertices||[],values=input instanceof Float32Array?input:new Float32Array(input);
-    if(values.length%14!==0)throw new Error('Field design overlay line buffer must contain complete line segments.');
-    if(values.length>10500)throw new Error('Field design overlay exceeds the safe spatial marker limit.');
-    for(var i=0;i<values.length;i++)if(!Number.isFinite(values[i]))throw new Error('Field design overlay contains a non-finite coordinate or colour.');
-    state.fieldOverlayLines=values;state.fieldOverlayRevision++;
-    state.fieldDesignOverlay=snapshot?{version:snapshot.version||'v149',inputFingerprint:snapshot.inputFingerprint||null,fieldCount:Number(snapshot.allFieldCount)||0,enteredFieldCount:Number(snapshot.enteredFieldCount)||0,spatialMarkerCount:Array.isArray(snapshot.spatialPlotting&&snapshot.spatialPlotting.features)?snapshot.spatialPlotting.features.length:0,heldMarkerCount:Array.isArray(snapshot.spatialPlotting&&snapshot.spatialPlotting.blocked)?snapshot.spatialPlotting.blocked.length:0}:null;
-    if(state.model){applyViewBuffers();draw();}
-    return {ok:true,segmentCount:values.length/14,fieldDesignOverlay:state.fieldDesignOverlay};
-  }
   function getStatus(){
     var stage=el('engThreeModelStage'),canvas=state.canvas,rect=null;
     try{rect=stage&&stage.getBoundingClientRect?stage.getBoundingClientRect():null;}catch(_){}
     return {
-      version:'v150-live3d-60hz-performance',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
+      version:'v85-design-geometry',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
       stageFound:!!stage,stageConnected:!!(stage&&stage.isConnected),
       stageVisible:!!(stage&&!stage.hidden&&rect&&rect.width>0&&rect.height>0),
       stageWidth:rect?Math.round(rect.width):0,stageHeight:rect?Math.round(rect.height):0,
       canvasConnected:!!(canvas&&canvas.isConnected),canvasWidth:canvas&&canvas.width||0,canvasHeight:canvas&&canvas.height||0,
-      autoRotate:state.autoRotate,inView:state.inView,error:state.error,
-      renderCount:state.renderCount,lastRenderAt:state.lastRenderAt,renderKeyPresent:!!state.renderKey,resizePending:!!state.resizeRaf,renderTargetHz:60,framePacing:'requestAnimationFrame · capped to 60 rendered frames per second with fractional cadence accumulation',pixelRatio:state.pixelRatio,performance:{drawCalls:state.performanceStats.drawCalls,lastDrawMs:Number(state.performanceStats.lastDrawMs.toFixed(3)),averageDrawMs:Number(state.performanceStats.averageDrawMs.toFixed(3)),maxDrawMs:Number(state.performanceStats.maxDrawMs.toFixed(3)),lastFrameIntervalMs:Number(state.performanceStats.lastFrameIntervalMs.toFixed(3)),estimatedFps:Number(state.performanceStats.estimatedFps.toFixed(1)),slowFrames:state.performanceStats.slowFrames},
+      autoRotate:state.autoRotate,inView:state.inView,error:state.error,contextLossCount:state.contextLossCount||0,
+      dockPosition:(el('tvxDesignOutputDock')&&getComputedStyle(el('tvxDesignOutputDock')).position)||'NOT FOUND',dockOverflow:(el('tvxDesignOutputDock')&&getComputedStyle(el('tvxDesignOutputDock')).overflow)||'NOT FOUND',viewportHeight:(el('tvxLive3dViewport')&&Math.round(el('tvxLive3dViewport').getBoundingClientRect().height))||0,
+      renderCount:state.renderCount,lastRenderAt:state.lastRenderAt,renderKeyPresent:!!state.renderKey,resizePending:!!state.resizeRaf,
       floors:state.model&&state.model.floors,height:state.model&&state.model.height,
-      footprintShape:state.model&&state.model.footprintShape||null,footprintVertexCount:state.model&&state.model.footprintVertexCount||0,footprintGeometryValidation:state.model&&state.model.footprintGeometryValidation||'NOT_ASSESSED',stairFitStatus:state.model&&state.model.stairFitStatus||'NOT_REPORTED',podiumFitStatus:state.model&&state.model.podiumFitStatus||'NOT_REPORTED',clippedOverlayTriangles:state.model&&state.model.clippedOverlayTriangles||0,clippedOverlayLines:state.model&&state.model.clippedOverlayLines||0,rejectedProgramPolygons:state.model&&state.model.rejectedProgramPolygons||0,rejectedRoomWallSegments:state.model&&state.model.rejectedRoomWallSegments||0,footprintCoverageTarget:state.model&&state.model.footprintCoverageTarget||null,footprintCoverageActual:state.model&&state.model.footprintCoverageActual||null,footprintAreaM2:state.model&&state.model.footprintAreaM2||null,footprintTargetAreaM2:state.model&&state.model.footprintTargetAreaM2||null,footprintInsetDistanceM:state.model&&state.model.footprintInsetDistanceM||null,footprintEngineeringStatus:state.model&&state.model.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',structuralAnalysisStatus:state.model&&state.model.footprintEngineeringAnalysis?.structuralAnalysisStatus||'NOT_RUN',
+      footprintShape:state.model&&state.model.footprintShape||null,footprintVertexCount:state.model&&state.model.footprintVertexCount||0,footprintEngineeringStatus:state.model&&state.model.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',structuralAnalysisStatus:state.model&&state.model.footprintEngineeringAnalysis?.structuralAnalysisStatus||'NOT_RUN',
       footprintTessellationStatus:state.model&&state.model.footprintTessellationStatus||'NOT RENDERED',plotTessellationStatus:state.model&&state.model.plotTessellationStatus||'NOT RENDERED',roofTessellationStatus:state.model&&state.model.roofTessellationStatus||'NOT RENDERED',
       componentKinds:state.model&&state.model.componentKinds||[],selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null,measureArmed:state.measureArmed,modeAvailability:modeAvailability(state.mode),buildingProfile:state.model&&state.model.buildingProfile||null,appliedBuildingProfile:state.model&&state.model.appliedBuildingProfile||null,buildingConceptApplied:!!(state.model&&state.model.buildingConceptApplied),conformingProfileStatus:state.model&&state.model.conformingProfileStatus||'NOT REPORTED',
       buildingName:state.model&&state.model.buildingName||null,staircaseType:state.model&&state.model.staircaseType||null,
       staircaseName:state.model&&state.model.staircaseName||null,windowType:state.model&&state.model.windowType||null,
       windowName:state.model&&state.model.windowName||null,geometrySignature:state.model&&state.model.geometrySignature||null,modelRevision:state.model&&state.model.modelRevision||null,sourceCreatedAt:state.model&&state.model.sourceCreatedAt||null,plotGeometrySpecified:state.model&&state.model.plotGeometrySpecified,programLayoutAvailable:state.model&&state.model.programLayoutAvailable,programZoneCount:state.model&&state.model.programZoneCount,
-      geometryBasis:state.model&&state.model.geometryBasis||null,fieldDesignOverlay:state.fieldDesignOverlay,fieldSpatialMarkerSegments:(state.fieldOverlayLines||[]).length/14
+      geometryBasis:state.model&&state.model.geometryBasis||null
     };
   }
 
-  window.TERRAVEX_LIVE_3D_MONITOR={version:'v150-live3d-60hz-performance',buildFootprintGeometry:buildFootprintGeometry,setFieldDesignOverlay:setFieldDesignOverlay,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
+  window.TERRAVEX_LIVE_3D_MONITOR={version:'v85-design-geometry-v145-stable',render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
   window.addEventListener('terravex:design-catalog-selected',function(event){
     try{var detail=event&&event.detail||{},studio=window.TERRAVEX_ENGINEERING_STUDIO,result=studio&&studio.getLatest?studio.getLatest():null;
       if(!result&&studio&&studio.calculate)result=studio.calculate();
@@ -1332,113 +1065,43 @@ const probes=[{id:'usgs',name:'USGS earthquake GeoJSON',url:'https://earthquake.
 function renderHealth(rows){const host=$('healthRows');if(!host)return;host.innerHTML=rows.map(r=>'<div class="health-row"><div><b>'+esc(r.name)+'</b><small>'+esc(r.detail||r.url)+'</small><small>Checked: '+esc(r.checked||'—')+'</small></div><div class="health-side"><span class="health-pill '+(r.state==='UP'?'up':r.state==='DOWN'?'down':'degraded')+'">'+esc(r.state)+'</span><strong>'+(Number.isFinite(r.ms)?fmt(r.ms,0)+' ms':'—')+'</strong><em>'+esc(r.http||'no status')+'</em></div></div>').join('')}
 async function probeOne(p){const t=performance.now();try{const body=await fetchWithTimeout(p.url,8500,p.kind==='text');if(p.kind==='json'&&(!body||typeof body!=='object'))throw new Error('Unexpected response');if(p.kind==='text'&&!String(body).includes('WMS_Capabilities')&&!String(body).includes('WMT_MS_Capabilities'))throw new Error('Capabilities XML signature not detected');return {...p,state:'UP',ms:performance.now()-t,http:'HTTP 200',detail:'Request succeeded; endpoint response parsed',checked:new Date().toLocaleTimeString()}}catch(e){return {...p,state:'UNVERIFIED',ms:performance.now()-t,http:'not reached',detail:'Browser probe failed (network, CORS, timeout or provider error): '+String(e.message||e).slice(0,100),checked:new Date().toLocaleTimeString()}}}
 async function runHealth(){badge('healthSummary','PROBING','sim');$('healthProbe').disabled=true;renderHealth(probes.map(p=>({...p,state:'WAITING',detail:'Request pending'})));const rows=await Promise.all(probes.map(probeOne));healthLast=rows;renderHealth(rows);const up=rows.filter(r=>r.state==='UP').length;badge('healthSummary',up+'/'+rows.length+' RESPONDING',up===rows.length?'live':up?'warn':'warn');}
-function parseServiceWorkerAssetList(source, name) {
- const expression = new RegExp('const\\s+' + name + '\\s*=\\s*\\[([\\s\\S]*?)\\]\\s*;');
- const match = source.match(expression);
- if (!match) throw new Error('The service worker does not expose ' + name + '.');
- const values = [], token = /["']([^"']+)["']/g;
- let found;
- while ((found = token.exec(match[1]))) values.push(found[1]);
- return values;
-}
-async function auditCurrentShellCache() {
- const scopeUrl = new URL('./', document.baseURI);
- const swResponse = await fetch(new URL('./sw.js', document.baseURI), {cache:'no-store'});
- if (!swResponse.ok) throw new Error('Cannot read the deployed service worker (HTTP ' + swResponse.status + ').');
- const swSource = await swResponse.text();
- const required = parseServiceWorkerAssetList(swSource, 'REQUIRED_SHELL');
- const optional = parseServiceWorkerAssetList(swSource, 'OPTIONAL_ASSETS');
- const names = (await caches.keys()).filter(name => name.startsWith('terravex-apex-shell-')).sort();
- const shellName = names.length ? names[names.length - 1] : null;
- if (!shellName) return {shellName:null, keyCount:0, missingRequired:required, missingOptional:optional};
- const cache = await caches.open(shellName);
- const keys = await cache.keys();
- const cachedPaths = new Set(keys.map(request => new URL(request.url).pathname));
- const missing = list => list.filter(asset => !cachedPaths.has(new URL(asset, scopeUrl).pathname));
- return {shellName, keyCount:keys.length, missingRequired:missing(required), missingOptional:missing(optional)};
-}
 async function setupPWA(){
- if (!$('pwaStatus')) return;
- const scopeUrl = new URL('./', document.baseURI);
- const currentIsInstalled = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
- if (currentIsInstalled) { badge('pwaStatus','APP INSTALLED','live'); $('pwaMessage').textContent = 'TERRAVEX APEX is running in standalone app mode.'; }
- if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+ if(!$('pwaStatus'))return;
+ const scopeUrl=new URL('./',document.baseURI);
+ const currentIsInstalled=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+ if(currentIsInstalled){badge('pwaStatus','APP INSTALLED','live');$('pwaMessage').textContent='TERRAVEX APEX is running in standalone app mode.';}
+ if(!window.isSecureContext||!('serviceWorker'in navigator)){
   badge('pwaStatus','SECURE ORIGIN REQUIRED','warn');
-  $('pwaMessage').textContent = 'The page cannot register an offline service worker here. Do not open index.html directly as file://. Serve over HTTPS (GitHub Pages) or run START-TERRAVEX-WEB-APP.bat for http://127.0.0.1:8000.';
-  $('pwaCacheState').textContent = 'NOT AVAILABLE'; $('pwaCacheBar').style.width = '0%'; return;
+  $('pwaMessage').textContent='The page cannot register an offline service worker here. Do not open index.html directly as file://. Serve over HTTPS (GitHub Pages) or run START-TERRAVEX-WEB-APP.bat for http://127.0.0.1:8000.';
+  $('pwaCacheState').textContent='NOT AVAILABLE';$('pwaCacheBar').style.width='0%';return;
  }
- try {
-  const manifestLink = document.querySelector('link[rel="manifest"]');
-  if (!manifestLink) throw new Error('No web app manifest link found in index.html.');
-  const manifestResponse = await fetch(manifestLink.href, {cache:'no-store'});
-  if (!manifestResponse.ok) throw new Error('Manifest request returned HTTP ' + manifestResponse.status + '.');
-  const manifest = await manifestResponse.json();
-  if (!(manifest.name || manifest.short_name) || !manifest.start_url || !(manifest.display || manifest.display_override)) throw new Error('Manifest is missing a required name, start_url, or display setting.');
-  const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
-  if (!icons.some(i => (i.sizes || '').split(/\s+/).includes('192x192')) || !icons.some(i => (i.sizes || '').split(/\s+/).includes('512x512'))) throw new Error('Manifest must declare 192×192 and 512×512 icons.');
-  const startUrl = new URL(manifest.start_url, manifestLink.href);
-  if (startUrl.origin !== location.origin || !startUrl.pathname.startsWith(scopeUrl.pathname)) throw new Error('Manifest start_url must remain inside the deployed app scope.');
-  const reg = await navigator.serviceWorker.register(new URL('./sw.js', document.baseURI), {scope:scopeUrl.pathname, updateViaCache:'none'});
-  await Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(new Error('Service worker activation timed out after 12 seconds. Check the local asset URLs and browser console.')), 12000))]);
-  const activeReg = await navigator.serviceWorker.getRegistration(scopeUrl.pathname);
-  if (!activeReg?.active && !reg.active) throw new Error('Service worker registered but is not active yet. Reload once, then check the PWA diagnostics again.');
-  const audit = await auditCurrentShellCache();
-  if (!audit.shellName) {
-   badge('pwaStatus','SHELL CACHE NOT FOUND','warn'); $('pwaCacheState').textContent = 'CACHE NOT FOUND'; $('pwaCacheBar').style.width = '20%';
-   $('pwaMessage').textContent = 'The service worker is active, but no TERRAVEX app-shell cache was found. Reload once online, then refresh the cached app shell.'; return;
-  }
-  if (audit.missingRequired.length) {
-   badge('pwaStatus','SHELL CACHE INCOMPLETE','warn'); $('pwaCacheState').textContent = 'MISSING ' + audit.missingRequired.length + ' REQUIRED FILES'; $('pwaCacheBar').style.width = '25%';
-   $('pwaMessage').textContent = 'The current ' + audit.shellName + ' cache is incomplete. Missing required files: ' + audit.missingRequired.join(', ') + '. Confirm every PATCH file was uploaded to the repository root, then reload.'; return;
-  }
-  const optionalRuntimeGaps = audit.missingOptional.filter(path => /\.(?:js|css)$/i.test(path));
-  const readyLabel = optionalRuntimeGaps.length ? 'PWA READY · OPTIONAL GAPS' : (currentIsInstalled ? 'APP INSTALLED' : 'PWA READY');
-  badge('pwaStatus', readyLabel, optionalRuntimeGaps.length ? 'warn' : 'live');
-  $('pwaMessage').textContent = 'Manifest, 192/512 icons, deployed start URL, active service worker and the current ' + audit.shellName + ' required shell were verified. Cache contains ' + audit.keyCount + ' resources.' + (optionalRuntimeGaps.length ? ' Optional enhancement files are not present: ' + optionalRuntimeGaps.join(', ') + '. The core app shell remains available; those optional modules need their original source files.' : '') + ' External feeds and maps still require internet.';
-  $('pwaCacheState').textContent = 'ACTIVE · ' + audit.keyCount + ' RESOURCES'; $('pwaCacheBar').style.width = '100%';
-  reg.addEventListener('updatefound', () => { $('pwaCacheState').textContent = 'UPDATING'; $('pwaCacheBar').style.width = '75%'; });
- } catch (e) {
-  badge('pwaStatus','PWA CHECK FAILED','warn');
-  $('pwaMessage').textContent = 'Install diagnostics failed: ' + String(e && e.message || e) + '. Confirm all files were uploaded to the same repository root, then reload the HTTPS/local URL. For one-click local install, run START-TERRAVEX-WEB-APP.bat from the extracted package.';
-  $('pwaCacheState').textContent = 'DEGRADED'; $('pwaCacheBar').style.width = '15%';
- }
+ try{
+  const manifestLink=document.querySelector('link[rel="manifest"]');
+  if(!manifestLink)throw new Error('No web app manifest link found in index.html.');
+  const manifestResponse=await fetch(manifestLink.href,{cache:'no-store'});
+  if(!manifestResponse.ok)throw new Error('Manifest request returned HTTP '+manifestResponse.status+'.');
+  const manifest=await manifestResponse.json();
+  if(!(manifest.name||manifest.short_name)||!manifest.start_url||!(manifest.display||manifest.display_override))throw new Error('Manifest is missing a required name, start_url, or display setting.');
+  const icons=Array.isArray(manifest.icons)?manifest.icons:[];
+  if(!icons.some(i=>(i.sizes||'').split(/\s+/).includes('192x192'))||!icons.some(i=>(i.sizes||'').split(/\s+/).includes('512x512')))throw new Error('Manifest must declare 192×192 and 512×512 icons.');
+  const startUrl=new URL(manifest.start_url,manifestLink.href);
+  if(startUrl.origin!==location.origin||!startUrl.pathname.startsWith(scopeUrl.pathname))throw new Error('Manifest start_url must remain inside the deployed app scope.');
+  const reg=await navigator.serviceWorker.register(new URL('./sw.js',document.baseURI),{scope:scopeUrl.pathname,updateViaCache:'none'});
+  await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Service worker activation timed out after 12 seconds. Check the local asset URLs and browser console.')),12000))]);
+  const activeReg=await navigator.serviceWorker.getRegistration(scopeUrl.pathname);
+  if(!activeReg?.active&&!reg.active)throw new Error('Service worker registered but is not active yet. Reload once, then check the PWA diagnostics again.');
+  const names=await caches.keys();
+  const shellName=names.find(n=>n==='terravex-apex-shell-v118-site-plotting-animation');
+  let keyCount=0,missing=[];
+  if(shellName){const cache=await caches.open(shellName);const keys=await cache.keys();keyCount=keys.length;const must=['index.html','styles.css','app.js','advanced-workbench.js','advanced-workbench.css','live3d-visual-style-studio-v114.js','live3d-visual-style-studio-v114.css','live3d-cursor-selection-v115.js','live3d-cursor-selection-v115.css','live3d-model-output-accuracy-v116.js','live3d-model-output-accuracy-v116.css','terravex-final-release-assurance-v117.js','terravex-final-release-assurance-v117.css','terravex-final-release-policy-v117.json','site-plotting-animation-studio-v118.js','site-plotting-animation-studio-v118.css','engineering-depth-system.js','engineering-depth-system.css','site-assessment-report.js','site-assessment-report.css','architecture-form-studio.js','architecture-form-studio.css','reinforcement-detail-studio.js','reinforcement-detail-studio.css','engineering-project-workspace.js','engineering-project-workspace.css','engineering-project-component-studio.js','engineering-project-component-studio.css','engineering-intelligence-framework.js','engineering-intelligence-framework.css','engineering-discipline-monitors.js','engineering-discipline-monitors.css','engineering-solver-core.js','engineering-solver-worker.js','engineering-accuracy-verification.js','engineering-automation-orchestrator.js','engineering-automation-orchestrator.css','legal-center.css','legal-center.js','thunderstorm-energy-lab.html','thunderstorm-energy-lab.css','thunderstorm-energy-lab.js','thunderstorm-hero.webp','device-cutaway.webp','magnetic-coils.webp','reference-demonstrator.webp','manifest.webmanifest','icon-192.png','icon-512.png','password-lock.js','password-lock.css','space-comms-relay.js','space-comms-relay.css','earth-traffic-monitor.js','earth-traffic-monitor.css','bangladesh-satellite-intel.js','btcl-signal-hub.js','btcl-signal-hub.css','mobile-network-monitor.js','mobile-network-monitor.css','atmospheric-watch.js','atmospheric-watch.css','pile-foundation-catalog-v107.js','pile-foundation-drawing-v106.js','pile-site-intelligence-v108.js','pile-site-intelligence-v108.css','engineering-foundation-geotechnical-v99.js','engineering-foundation-geotechnical-v99.css','geotechnical-intelligence-core-v109.js','geotechnical-intelligence-core-v109.css','geotechnical-knowledge-base-v109.json','TERRAVEX-GEOTECHNICAL-PROJECT-TEMPLATE-v109.json','building-floor-coordination-v110.js','building-floor-coordination-v110.css','building-floor-coordination-v111.js','building-floor-coordination-v111.css','engineering-intelligence-verification-core-v112.js','engineering-intelligence-verification-core-v112.css','engineering-knowledge-registry-v112.json','engineering-structural-analysis-engine-v92.js','engineering-structural-analysis-engine-v92.css','engineering-material-section-intelligence-v96.js','engineering-material-section-intelligence-v96.css','engineering-steel-design-verification-v97.js','engineering-steel-design-verification-v97.css','engineering-rcc-design-verification-v98.js','engineering-rcc-design-verification-v98.css','engineering-unified-civil-structural-intelligence-v100.js','engineering-unified-civil-structural-intelligence-v100.css','engineering-computational-design-accuracy-core-v113.js','engineering-computational-design-accuracy-core-v113.css','engineering-computational-engineering-registry-v113.json'];missing=must.filter(s=>!keys.some(k=>new URL(k.url).pathname.endsWith('/'+s)));}
+  if(!shellName||missing.length){badge('pwaStatus','SHELL CACHE INCOMPLETE','warn');$('pwaCacheState').textContent=shellName?'MISSING '+missing.join(', '):'CACHE NOT FOUND';$('pwaCacheBar').style.width='25%';$('pwaMessage').textContent='Manifest passed basic checks and the service worker is active, but the expected v118 shell cache is incomplete. Reload once online, then click “Refresh cached app shell”. Missing: '+(missing.join(', ')||'cache v118')+'.';return;}
+  badge('pwaStatus',currentIsInstalled?'APP INSTALLED':'PWA READY','live');
+  $('pwaMessage').textContent='Manifest, 192/512 icons, deployed start URL, and active service worker were verified. Local shell cache currently contains '+keyCount+' resources. External feeds and maps still need internet. If no in-app prompt appears, use the browser menu installation option.';
+  $('pwaCacheState').textContent='ACTIVE · '+keyCount+' RESOURCES';$('pwaCacheBar').style.width='100%';
+  reg.addEventListener('updatefound',()=>{$('pwaCacheState').textContent='UPDATING';$('pwaCacheBar').style.width='75%';});
+ }catch(e){badge('pwaStatus','PWA CHECK FAILED','warn');$('pwaMessage').textContent='Install diagnostics failed: '+String(e&&e.message||e)+'. Confirm all files were uploaded to the same repository root, then reload the HTTPS/local URL. For one-click local install, run START-TERRAVEX-WEB-APP.bat from the extracted package.';$('pwaCacheState').textContent='DEGRADED';$('pwaCacheBar').style.width='15%';}
 }
-async function refreshPwaShell(){
- const btn = $('pwaRefresh'); if (btn) btn.disabled = true;
- try {
-  if (!('serviceWorker' in navigator) || !window.isSecureContext) throw new Error('Open this app through HTTPS or http://127.0.0.1.');
-  badge('pwaStatus','UPDATING','sim'); $('pwaMessage').textContent = 'Checking the deployed service worker and refreshing the current app shell…';
-  const scopeUrl = new URL('./', document.baseURI);
-  let reg = await navigator.serviceWorker.getRegistration(scopeUrl.pathname);
-  if (!reg) reg = await navigator.serviceWorker.register(new URL('./sw.js', document.baseURI), {scope:scopeUrl.pathname, updateViaCache:'none'});
-  await reg.update();
-  const worker = reg.installing || reg.waiting;
-  if (worker) {
-   await Promise.race([
-    new Promise((resolve, reject) => {
-     if (worker.state === 'activated') { resolve(); return; }
-     if (worker.state === 'redundant') { reject(new Error('The new service worker install failed. The previous app shell remains active.')); return; }
-     worker.addEventListener('statechange', () => {
-      if (worker.state === 'activated') resolve();
-      else if (worker.state === 'redundant') reject(new Error('The new service worker install failed. Check missing required files in the repository root.'));
-     });
-    }),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('Update did not activate within 15 seconds.')), 15000))
-   ]);
-  }
-  await navigator.serviceWorker.ready;
-  const audit = await auditCurrentShellCache();
-  if (!audit.shellName) throw new Error('No TERRAVEX app-shell cache exists yet. Reload the app once while online.');
-  if (audit.missingRequired.length) throw new Error('Current ' + audit.shellName + ' cache is incomplete. Missing required files: ' + audit.missingRequired.join(', '));
-  const optionalRuntimeGaps = audit.missingOptional.filter(path => /\.(?:js|css)$/i.test(path));
-  badge('pwaStatus', optionalRuntimeGaps.length ? 'PWA READY · OPTIONAL GAPS' : 'PWA READY', optionalRuntimeGaps.length ? 'warn' : 'live');
-  $('pwaCacheState').textContent = 'ACTIVE · ' + audit.keyCount + ' RESOURCES'; $('pwaCacheBar').style.width = '100%';
-  $('pwaMessage').textContent = 'Current app shell verified: ' + audit.shellName + ' · ' + audit.keyCount + ' cached resources. Reload once to use the new shell.' + (optionalRuntimeGaps.length ? ' Optional enhancement modules still absent: ' + optionalRuntimeGaps.join(', ') + '.' : '') + ' Live feeds still require internet.';
- } catch (e) {
-  badge('pwaStatus','UPDATE FAILED','warn'); $('pwaCacheState').textContent = 'DEGRADED'; $('pwaCacheBar').style.width = '20%';
-  $('pwaMessage').textContent = 'Could not refresh the app shell: ' + String(e && e.message || e) + '. Check the browser console, upload all required files to the repository root, and retry.';
- } finally { if (btn) btn.disabled = false; }
-}
+async function refreshPwaShell(){const btn=$('pwaRefresh');if(btn)btn.disabled=true;try{if(!('serviceWorker'in navigator)||!window.isSecureContext)throw new Error('Open this app through HTTPS or http://127.0.0.1.');badge('pwaStatus','UPDATING','sim');$('pwaMessage').textContent='Checking for service-worker updates and refreshing the local app shell…';let reg=await navigator.serviceWorker.getRegistration(new URL('./',document.baseURI).pathname);if(!reg)reg=await navigator.serviceWorker.register(new URL('./sw.js',document.baseURI),{scope:new URL('./',document.baseURI).pathname,updateViaCache:'none'});await reg.update();let worker=reg.installing||reg.waiting;if(worker){await Promise.race([new Promise(resolve=>{if(worker.state==='activated')resolve();else worker.addEventListener('statechange',()=>{if(worker.state==='activated'||worker.state==='redundant')resolve()})}),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Update did not activate within 15 seconds.')),15000))]);}await navigator.serviceWorker.ready;const names=await caches.keys(),name=names.find(n=>n==='terravex-apex-shell-v118-site-plotting-animation');if(!name)throw new Error('The v118 app-shell cache is not ready yet. Confirm all files are uploaded, then reload the page and try again.');const cache=await caches.open(name),keys=await cache.keys();const req=['index.html','styles.css','app.js','advanced-workbench.js','advanced-workbench.css','live3d-visual-style-studio-v114.js','live3d-visual-style-studio-v114.css','live3d-cursor-selection-v115.js','live3d-cursor-selection-v115.css','live3d-model-output-accuracy-v116.js','live3d-model-output-accuracy-v116.css','terravex-final-release-assurance-v117.js','terravex-final-release-assurance-v117.css','terravex-final-release-policy-v117.json','site-plotting-animation-studio-v118.js','site-plotting-animation-studio-v118.css','engineering-depth-system.js','engineering-depth-system.css','site-assessment-report.js','site-assessment-report.css','architecture-form-studio.js','architecture-form-studio.css','reinforcement-detail-studio.js','reinforcement-detail-studio.css','engineering-project-workspace.js','engineering-project-workspace.css','engineering-project-component-studio.js','engineering-project-component-studio.css','engineering-intelligence-framework.js','engineering-intelligence-framework.css','engineering-discipline-monitors.js','engineering-discipline-monitors.css','engineering-solver-core.js','engineering-solver-worker.js','engineering-accuracy-verification.js','engineering-automation-orchestrator.js','engineering-automation-orchestrator.css','legal-center.css','legal-center.js','thunderstorm-energy-lab.html','thunderstorm-energy-lab.css','thunderstorm-energy-lab.js','thunderstorm-hero.webp','device-cutaway.webp','magnetic-coils.webp','reference-demonstrator.webp','manifest.webmanifest','icon-192.png','icon-512.png','password-lock.js','password-lock.css','space-comms-relay.js','space-comms-relay.css','earth-traffic-monitor.js','earth-traffic-monitor.css','bangladesh-satellite-intel.js','mobile-network-monitor.js','mobile-network-monitor.css','atmospheric-watch.js','atmospheric-watch.css','pile-foundation-catalog-v107.js','pile-foundation-drawing-v106.js','pile-site-intelligence-v108.js','pile-site-intelligence-v108.css','engineering-foundation-geotechnical-v99.js','engineering-foundation-geotechnical-v99.css','geotechnical-intelligence-core-v109.js','geotechnical-intelligence-core-v109.css','geotechnical-knowledge-base-v109.json','TERRAVEX-GEOTECHNICAL-PROJECT-TEMPLATE-v109.json','building-floor-coordination-v110.js','building-floor-coordination-v110.css','building-floor-coordination-v111.js','building-floor-coordination-v111.css','engineering-intelligence-verification-core-v112.js','engineering-intelligence-verification-core-v112.css','engineering-knowledge-registry-v112.json','engineering-structural-analysis-engine-v92.js','engineering-structural-analysis-engine-v92.css','engineering-material-section-intelligence-v96.js','engineering-material-section-intelligence-v96.css','engineering-steel-design-verification-v97.js','engineering-steel-design-verification-v97.css','engineering-rcc-design-verification-v98.js','engineering-rcc-design-verification-v98.css','engineering-unified-civil-structural-intelligence-v100.js','engineering-unified-civil-structural-intelligence-v100.css','engineering-computational-design-accuracy-core-v113.js','engineering-computational-design-accuracy-core-v113.css','engineering-computational-engineering-registry-v113.json'];const missing=req.filter(x=>!keys.some(k=>new URL(k.url).pathname.endsWith('/'+x)));if(missing.length)throw new Error('Missing cached files: '+missing.join(', '));badge('pwaStatus','PWA READY','live');$('pwaCacheState').textContent='ACTIVE · '+keys.length+' RESOURCES';$('pwaCacheBar').style.width='100%';$('pwaMessage').textContent='App shell refreshed and required install assets verified ('+keys.length+' cached resources). Reload once to use the updated shell. Live feeds still require internet.';}catch(e){badge('pwaStatus','UPDATE FAILED','warn');$('pwaCacheState').textContent='DEGRADED';$('pwaCacheBar').style.width='20%';$('pwaMessage').textContent='Could not refresh the app shell: '+String(e.message||e)+'. Check the browser console and local file paths.';}finally{if(btn)btn.disabled=false;}}
 function setupCommandPalette(){if(document.getElementById('commandOverlay'))return;const overlay=document.createElement('div');overlay.id='commandOverlay';overlay.className='command-overlay';overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="commandTitle"><div class="command-head"><b id="commandTitle">TERRAVEX COMMAND PALETTE</b><button class="btn small-button" id="commandClose">Esc · Close</button></div><input id="commandSearch" class="command-search" type="search" placeholder="Search panels, tools and operations…" autocomplete="off" aria-label="Search application panels"><div id="commandResults" class="command-results"></div><div class="command-foot">Arrow through the list with mouse or keyboard · Enter to open · Ctrl/⌘ + K to toggle</div></div>';document.body.appendChild(overlay);const pages=[...document.querySelectorAll('.nav button[data-page]')].map(b=>({key:b.dataset.page,title:b.textContent.trim(),symbol:b.querySelector('span')?.textContent||'◈'}));const render=()=>{const q=$('commandSearch').value.toLowerCase().trim(),results=pages.filter(p=>p.title.toLowerCase().includes(q)||p.key.includes(q));$('commandResults').innerHTML=results.map(p=>'<button class="command-result" data-command-page="'+esc(p.key)+'"><span>'+esc(p.symbol)+'</span><span>'+esc(p.title)+'</span><small>OPEN ↵</small></button>').join('')||'<div class="muted" style="padding:18px">No matching panel.</div>';document.querySelectorAll('[data-command-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.nav button[data-page="'+b.dataset.commandPage+'"]')?.click();close()}))};function open(){overlay.classList.add('open');$('commandSearch').value='';render();setTimeout(()=>$('commandSearch').focus(),20)}function close(){overlay.classList.remove('open')}document.querySelectorAll('[data-open-command]').forEach(b=>b.addEventListener('click',open));$('commandClose').addEventListener('click',close);$('commandSearch').addEventListener('input',render);overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();overlay.classList.contains('open')?close():open()}if(e.key==='Escape'&&overlay.classList.contains('open'))close()});const top=$('refreshAll');if(top&&!document.getElementById('commandPaletteButton')){const b=document.createElement('button');b.className='btn';b.id='commandPaletteButton';b.textContent='⌘ Command';b.title='Open command palette (Ctrl/⌘ + K)';b.addEventListener('click',open);top.insertAdjacentElement('beforebegin',b)}render()}
 function init(){initAir();initEonet();initGeo();initEnergy();$('healthProbe')?.addEventListener('click',runHealth);$('pwaRefresh')?.addEventListener('click',refreshPwaShell);$('healthGoLocation')?.addEventListener('click',()=>document.querySelector('.nav button[data-page="location"]')?.click());setupPWA();setupCommandPalette();window.addEventListener('resize',()=>{if(lastAir)drawLineChart($('aqChart'),[{label:'PM2.5 µg/m³',values:(lastAir.hourly.pm2_5||[]).slice(0,24).map(Number)},{label:'PM10 µg/m³',values:(lastAir.hourly.pm10||[]).slice(0,24).map(Number)}]);drawEonet();if(lastGeo)drawGeo(lastGeo.displacementM,lastGeo.azimuthDeg);if(lastEnergy)drawEnergy(lastEnergy)});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
@@ -1565,7 +1228,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    for(const [v,n] of [[farLimit,'FAR'],[coverageLimit,'coverage limit'],[heightLimit,'height limit']])if(v!==null&&(!Number.isFinite(v)||v<=0))throw new Error(n+' must be blank or a positive value.');
    const areaUnit=x.areaUnit||'m2';if(!AREA[areaUnit])throw new Error('Unsupported area unit.');
    const latRaw=x.latitude??'',lonRaw=x.longitude??'';let latitude=null,longitude=null;if(latRaw!==''||lonRaw!==''){if(latRaw===''||lonRaw==='')throw new Error('Enter both site latitude and longitude, or leave both blank.');latitude=Number(latRaw);longitude=Number(lonRaw);if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)throw new Error('Site coordinates must be valid decimal degrees (latitude ±90°, longitude ±180°).');}
-   const facadeFootprint=window.TERRAVEX_LIVE_3D_MONITOR.buildFootprintGeometry(sitePoints,coverage),facadePerimeter=facadeFootprint.footprintPoints.reduce((sum,p,i)=>sum+Math.hypot(facadeFootprint.footprintPoints[(i+1)%facadeFootprint.footprintPoints.length][0]-p[0],facadeFootprint.footprintPoints[(i+1)%facadeFootprint.footprintPoints.length][1]-p[1]),0),facadeGross=facadePerimeter*height;
+   const facadeGross=perimeter*Math.sqrt(coverage/100)*height;
    const multiplier=1+waste/100;
    const finishes=[
      {name:'Floor finish (tile / stone / equivalent)',basis:'Gross floor area × finish allowance',qty:gfa*multiplier},
@@ -1708,7 +1371,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function catalogThreeCanAnimate(){const stage=$('engThreeModelStage');if(!stage||stage.hidden||!stage.isConnected||typeof document!=='undefined'&&document.hidden||!catalog3d.inViewport)return false;if(typeof IntersectionObserver==='undefined'){const r=stage.getBoundingClientRect?.();if(r&&(r.bottom<=0||r.top>window.innerHeight))return false;}return true;}
  function disposeThreeObjectGroup(group){if(!group)return;group.traverse?.(o=>{if(o.geometry)o.geometry.dispose?.();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{for(const v of Object.values(m))if(v&&v.isTexture)v.dispose?.();m.dispose?.();});}});group.parent?.remove?.(group);}
  function applyThreeRenderStyle(mode=input('engRenderMode')||'glass'){const group=catalog3d.group;if(!group)return;group.traverse?.(o=>{if(!o.userData?.tvxBuildingShell||!o.material)return;const m=o.material;m.wireframe=mode==='wire';m.transparent=mode==='glass'||mode==='wire';m.opacity=mode==='solid'?1:mode==='wire'?.24:.56;m.needsUpdate=true;});catalog3d.lastRenderMode=mode;if(catalog3d.renderer&&catalog3d.scene&&catalog3d.camera)catalog3d.renderer.render(catalog3d.scene,catalog3d.camera);}
- function resetCatalogThreeView(){if(!catalog3d.camera||!latest)return false;const r=latest,footprint=window.TERRAVEX_LIVE_3D_MONITOR.buildFootprintGeometry(r.sitePoints,r.coverage),pts=footprint.footprintPoints,span=Math.max(Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))-Math.min(...pts.map(p=>p[1])),10),spanAll=Math.max(span,r.height,15);if(catalog3d.group)catalog3d.group.rotation.set(0,0,0);catalog3d.camera.up.set(0,0,1);catalog3d.camera.position.set(spanAll*1.55,-spanAll*1.9,Math.max(r.height*1.2,spanAll*1.1));catalog3d.camera.lookAt(0,0,r.height*.44);catalog3d.camera.updateProjectionMatrix();catalog3d.renderer?.render(catalog3d.scene,catalog3d.camera);return true;}
+ function resetCatalogThreeView(){if(!catalog3d.camera||!latest)return false;const r=latest,scale=Math.sqrt(r.coverage/100),pts=r.sitePoints.map(p=>[p[0]*scale,p[1]*scale]),span=Math.max(Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))-Math.min(...pts.map(p=>p[1])),10),spanAll=Math.max(span,r.height,15);if(catalog3d.group)catalog3d.group.rotation.set(0,0,0);catalog3d.camera.up.set(0,0,1);catalog3d.camera.position.set(spanAll*1.55,-spanAll*1.9,Math.max(r.height*1.2,spanAll*1.1));catalog3d.camera.lookAt(0,0,r.height*.44);catalog3d.camera.updateProjectionMatrix();catalog3d.renderer?.render(catalog3d.scene,catalog3d.camera);return true;}
  function stopCatalogThreeAutoRotate(){if(catalog3d.raf){cancelAnimationFrame(catalog3d.raf);catalog3d.raf=0;}catalog3d.lastFrameAt=0;}
  function startCatalogThreeAutoRotate(){if(catalog3d.raf||!catalog3d.renderer||!catalog3d.group||!$('engAutoRotate')?.checked||!catalogThreeCanAnimate())return;const step=1000/30,tick=now=>{if(!catalog3d.renderer||!catalog3d.group||!$('engAutoRotate')?.checked||!catalogThreeCanAnimate()){catalog3d.raf=0;catalog3d.lastFrameAt=0;return;}if(!catalog3d.lastFrameAt||now-catalog3d.lastFrameAt>=step-1){const dt=catalog3d.lastFrameAt?Math.min(50,now-catalog3d.lastFrameAt):step;catalog3d.lastFrameAt=now;if(!catalog3d.drag)catalog3d.group.rotation.z+=dt*.00009;catalog3d.renderer.render(catalog3d.scene,catalog3d.camera);}catalog3d.raf=requestAnimationFrame(tick);};catalog3d.raf=requestAnimationFrame(tick);}
 
@@ -1721,7 +1384,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(reused){disposeThreeObjectGroup(catalog3d.group);if(renderer.domElement.parentNode!==stage)stage.replaceChildren(renderer.domElement);const cap=Number(r.floors)>=60?1:Number(r.floors)>=30?1.15:1.35,pixelRatio=Math.min(window.devicePixelRatio||1,cap);const ratioChanged=catalog3d.pixelRatio!==pixelRatio;if(ratioChanged){catalog3d.pixelRatio=pixelRatio;renderer.setPixelRatio(pixelRatio);}if(ratioChanged||catalog3d.width!==W||catalog3d.height!==H){renderer.setSize(W,H,false);catalog3d.width=W;catalog3d.height=H;}camera.aspect=W/H;camera.updateProjectionMatrix();}
   else{stage.replaceChildren();renderer=new T.WebGLRenderer({antialias:Number(r.floors)<60,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});const cap=Number(r.floors)>=60?1:Number(r.floors)>=30?1.15:1.35;catalog3d.pixelRatio=Math.min(window.devicePixelRatio||1,cap);renderer.setPixelRatio(catalog3d.pixelRatio);renderer.setSize(W,H,false);catalog3d.width=W;catalog3d.height=H;renderer.domElement.setAttribute('aria-label','Interactive conceptual building model based on current Section 01 project type and storey inputs');renderer.domElement.className='tvx-section01-three-canvas';stage.appendChild(renderer.domElement);scene=new T.Scene();scene.background=new T.Color(0x061624);camera=new T.PerspectiveCamera(43,W/H,.1,10000);scene.add(new T.HemisphereLight(0xb9e8ff,0x172331,1.8));const sun=new T.DirectionalLight(0xffffff,2.1);sun.position.set(-1.5,-2.2,4);scene.add(sun);const fill=new T.DirectionalLight(0x45b6f2,.75);fill.position.set(3,2,1.5);scene.add(fill);catalog3d.renderer=renderer;catalog3d.scene=scene;catalog3d.camera=camera;}
   const group=new T.Group();scene.add(group);catalog3d.group=group;
-  const footprintBuild=window.TERRAVEX_LIVE_3D_MONITOR.buildFootprintGeometry(r.sitePoints,r.coverage),foot=footprintBuild.footprintPoints.map(p=>p.slice()),siteBoundary=footprintBuild.siteBoundaryPoints,minX=Math.min(...foot.map(p=>p[0])),maxX=Math.max(...foot.map(p=>p[0])),minY=Math.min(...foot.map(p=>p[1])),maxY=Math.max(...foot.map(p=>p[1])),cx=0,cy=0,height=r.height,floorH=height/Math.max(1,r.floors),shape=new T.Shape();foot.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));shape.closePath();
+  const scale=Math.sqrt(r.coverage/100),raw=r.sitePoints.map(p=>[p[0]*scale,p[1]*scale]),minX=Math.min(...raw.map(p=>p[0])),maxX=Math.max(...raw.map(p=>p[0])),minY=Math.min(...raw.map(p=>p[1])),maxY=Math.max(...raw.map(p=>p[1])),cx=(minX+maxX)/2,cy=(minY+maxY)/2,foot=raw.map(p=>[p[0]-cx,p[1]-cy]),height=r.height,floorH=height/Math.max(1,r.floors),shape=new T.Shape();foot.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));shape.closePath();
   const solid=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,steps:1}),new T.MeshStandardMaterial({color:0x378aa6,roughness:.48,metalness:.12,transparent:true,opacity:.56,side:T.DoubleSide}));solid.userData.tvxBuildingShell=true;group.add(solid);
   const ground=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color:0x102d40,roughness:.9,side:T.DoubleSide}));ground.position.z=-.06;group.add(ground);
   const outlinePts=foot.map(p=>[p[0],p[1],0]);outlinePts.push(outlinePts[0]);addThreeLine(T,group,outlinePts,0xe9b36b);const topPts=foot.map(p=>[p[0],p[1],height]);topPts.push(topPts[0]);addThreeLine(T,group,topPts,0x83f1ff);
@@ -1734,7 +1397,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    addThreeSegments(T,group,openingSegments,0xc5f2ff);
   }
   const gridX=Math.max(2,Math.min(5,Math.ceil((maxX-minX)/7))),gridY=Math.max(2,Math.min(5,Math.ceil((maxY-minY)/7)));
-  if(['frame','column','beam','slab','foundation','structural'].some(hasKind)){const columns=[];for(let ix=1;ix<=gridX;ix++)for(let iy=1;iy<=gridY;iy++){const x=minX+(maxX-minX)*ix/(gridX+1)-cx,y=minY+(maxY-minY)*iy/(gridY+1)-cy;if(pointInPolygon2D([x,y],foot))columns.push({x,y,z:height/2,sx:.28,sy:.28,sz:height});}addThreeBoxInstances(T,group,columns,0xf0ac62,.95);}
+  if(['frame','column','beam','slab','foundation','structural'].some(hasKind)){const columns=[];for(let ix=1;ix<=gridX;ix++)for(let iy=1;iy<=gridY;iy++){const x=minX+(maxX-minX)*ix/(gridX+1)-cx,y=minY+(maxY-minY)*iy/(gridY+1)-cy;if(pointInPolygon2D([x+cx,y+cy],raw))columns.push({x,y,z:height/2,sx:.28,sy:.28,sz:height});}addThreeBoxInstances(T,group,columns,0xf0ac62,.95);}
   if(hasKind('frame')){const braces=[];for(let i=0;i<foot.length;i++){const a=foot[i],b=foot[(i+1)%foot.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]),bay=Math.max(1,Math.min(5,Math.floor(d/7)));for(let j=0;j<bay;j++){const t=j/bay,u=(j+1)/bay,A=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,0],B=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,height],C=[B[0],B[1],0],D=[A[0],A[1],height];braces.push([A,B],[C,D]);}}addThreeSegments(T,group,braces,0xf5b35e);}
   if(hasKind('stair')||hasKind('stair-support')){const sx=(maxX-minX)*.22,sy=(maxY-minY)*.16,steps=[];for(let f=0;f<r.floors;f++)for(let i=0;i<12;i++){const x=-sx/2+i*sx/12,y=-sy/2+i*sy/12,z=f*floorH+i*floorH/12;steps.push({x,y,z:z+floorH*.08,sx:sx/12,sy:sy*.52,sz:.16});}addThreeBoxInstances(T,group,steps,0xf1b86a);}
   if(hasKind('stair-support')){const sx=(maxX-minX)*.22,sy=(maxY-minY)*.16,supports=[];for(let f=0;f<r.floors;f++){const z0=f*floorH,z1=(f+1)*floorH;supports.push([[-sx/2,-sy/2,z0],[-sx/2,sy/2,z1]],[[sx/2,-sy/2,z0],[sx/2,sy/2,z1]],[[ -sx/2,sy/2,z1],[sx/2,sy/2,z1]]);}addThreeSegments(T,group,supports,0xb8d4e0);}
@@ -1838,21 +1501,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function polygonCentroid(points){if(!points.length)return[0,0];let a=0,cx=0,cy=0;for(let i=0;i<points.length;i++){const p=points[i],q=points[(i+1)%points.length],cross=p[0]*q[1]-q[0]*p[1];a+=cross;cx+=(p[0]+q[0])*cross;cy+=(p[1]+q[1])*cross;}if(Math.abs(a)<1e-8)return[points.reduce((v,p)=>v+p[0],0)/points.length,points.reduce((v,p)=>v+p[1],0)/points.length];return[cx/(3*a),cy/(3*a)];}
  function xCutForArea(poly,minX,maxX,target){const total=polygonArea(poly);let lo=minX,hi=maxX;for(let i=0;i<48;i++){const mid=(lo+hi)/2,area=polygonArea(clipPolygonBox(poly,minX,mid,-1e9,1e9));if(area<target)lo=mid;else hi=mid;}return(lo+hi)/2;}
  function yCutForArea(poly,minY,maxY,target){const total=polygonArea(poly);let lo=minY,hi=maxY;for(let i=0;i<48;i++){const mid=(lo+hi)/2,area=polygonArea(clipPolygonBox(poly,-1e9,1e9,minY,mid));if(area<target)lo=mid;else hi=mid;}return(lo+hi)/2;}
- /* v146: zoning polygons and core/void offsets must remain a single, fully contained contour. */
- function planPointInside(pt,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[j],b=poly[i],cr=(b[0]-a[0])*(pt[1]-a[1])-(b[1]-a[1])*(pt[0]-a[0]);if(Math.abs(cr)<1e-7&&pt[0]>=Math.min(a[0],b[0])-1e-7&&pt[0]<=Math.max(a[0],b[0])+1e-7&&pt[1]>=Math.min(a[1],b[1])-1e-7&&pt[1]<=Math.max(a[1],b[1])+1e-7)return true;if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/((b[1]-a[1])||1e-30)+a[0]))inside=!inside;}return inside;}
- function planSegmentInside(a,b,poly){if(!planPointInside(a,poly)||!planPointInside(b,poly))return false;const dx=b[0]-a[0],dy=b[1]-a[1],rr=dx*dx+dy*dy;if(rr<1e-16)return true;const ts=[0,1],tol=1e-9;for(let i=0;i<poly.length;i++){const c=poly[i],d=poly[(i+1)%poly.length],ex=d[0]-c[0],ey=d[1]-c[1],qx=c[0]-a[0],qy=c[1]-a[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-10){if(Math.abs(qx*dy-qy*dx)<1e-9){const t0=(qx*dx+qy*dy)/rr,t1=((d[0]-a[0])*dx+(d[1]-a[1])*dy)/rr;if(t0>=-tol&&t0<=1+tol)ts.push(Math.max(0,Math.min(1,t0)));if(t1>=-tol&&t1<=1+tol)ts.push(Math.max(0,Math.min(1,t1)));}continue;}const t=(qx*ey-qy*ex)/den,u=(qx*dy-qy*dx)/den;if(t>=-tol&&t<=1+tol&&u>=-tol&&u<=1+tol)ts.push(Math.max(0,Math.min(1,t)));}ts.sort((a,b)=>a-b);for(let k=0;k<ts.length-1;k++){const mid=(ts[k]+ts[k+1])/2;if(ts[k+1]-ts[k]>tol&&!planPointInside([a[0]+dx*mid,a[1]+dy*mid],poly))return false;}return true;}
- function scalePolygon(points,factor,origin=null){
-  const api=window.TERRAVEX_FOOTPRINT_RENDER_GEOMETRY_V130;if(!api?.triangulate||!Array.isArray(points)||points.length<3||!(factor>0&&factor<1))return[];const base=api.triangulate(points);if(!base.ok)return[];const poly=base.vertices,centroid=polygonCentroid(poly),avg=poly.reduce((v,p)=>[v[0]+p[0]/poly.length,v[1]+p[1]/poly.length],[0,0]),xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),centres=[origin,centroid,[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2],avg];(base.triangles||[]).forEach(t=>{const a=poly[t[0]],b=poly[t[1]],c=poly[t[2]];centres.push([(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3]);});for(const c of centres){if(!c||!Number.isFinite(c[0])||!Number.isFinite(c[1])||!planPointInside(c,poly))continue;const candidate=poly.map(p=>[c[0]+(p[0]-c[0])*factor,c[1]+(p[1]-c[1])*factor]),t=api.triangulate(candidate);if(!t.ok)continue;const q=t.vertices;if(q.some(p=>!planPointInside(p,poly)))continue;let safe=true;for(let i=0;i<q.length;i++)if(!planSegmentInside(q[i],q[(i+1)%q.length],poly)){safe=false;break;}if(safe)return q.map(p=>p.slice());}return[];
- }
- function lineAcrossPolygon(poly,axis,value){const hits=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],av=a[axis],bv=b[axis];if((av<=value&&bv>=value)||(bv<=value&&av>=value)){if(Math.abs(bv-av)>1e-9){const t=(value-av)/(bv-av),pt=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];hits.push(pt);}}}if(hits.length<2)return null;hits.sort((a,b)=>axis===0?a[1]-b[1]:a[0]-b[0]);const segment=[hits[0],hits[hits.length-1]];return planSegmentInside(segment[0],segment[1],poly)?segment:null;}
+ /* v46 geometry-clipped zoning keeps every generated functional zone inside the selected polygon footprint. */
+ function scalePolygon(points,factor,origin=null){const c=origin||polygonCentroid(points);return points.map(p=>[c[0]+(p[0]-c[0])*factor,c[1]+(p[1]-c[1])*factor]);}
+ function lineAcrossPolygon(poly,axis,value){const hits=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],av=a[axis],bv=b[axis];if((av<=value&&bv>=value)||(bv<=value&&av>=value)){if(Math.abs(bv-av)>1e-9){const t=(value-av)/(bv-av),pt=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];hits.push(pt);}}}if(hits.length<2)return null;hits.sort((a,b)=>axis===0?a[1]-b[1]:a[0]-b[0]);return [hits[0],hits[hits.length-1]];}
  function getPlanLayout(r){
-  const sitePoints=r.sitePoints,footprintBuild=window.TERRAVEX_LIVE_3D_MONITOR?.buildFootprintGeometry?.(sitePoints,r.coverage);if(!footprintBuild?.ok)throw new Error('Shared footprint validation is unavailable.');const siteBoundaryPoints=footprintBuild.siteBoundaryPoints.map(p=>p.slice()),footprintPoints=footprintBuild.footprintPoints.map(p=>p.slice()),minX=Math.min(...siteBoundaryPoints.map(p=>p[0])),maxX=Math.max(...siteBoundaryPoints.map(p=>p[0])),minY=Math.min(...siteBoundaryPoints.map(p=>p[1])),maxY=Math.max(...siteBoundaryPoints.map(p=>p[1]));
-  const plotW=Math.max(1,maxX-minX),plotH=Math.max(1,maxY-minY);
+  const sitePoints=r.sitePoints,rawMinX=Math.min(...sitePoints.map(p=>p[0])),rawMaxX=Math.max(...sitePoints.map(p=>p[0])),rawMinY=Math.min(...sitePoints.map(p=>p[1])),rawMaxY=Math.max(...sitePoints.map(p=>p[1])),centreX=(rawMinX+rawMaxX)/2,centreY=(rawMinY+rawMaxY)/2,siteBoundaryPoints=sitePoints.map(p=>[p[0]-centreX,p[1]-centreY]),minX=Math.min(...siteBoundaryPoints.map(p=>p[0])),maxX=Math.max(...siteBoundaryPoints.map(p=>p[0])),minY=Math.min(...siteBoundaryPoints.map(p=>p[1])),maxY=Math.max(...siteBoundaryPoints.map(p=>p[1]));
+  const plotW=Math.max(1,maxX-minX),plotH=Math.max(1,maxY-minY),scale=Math.sqrt(r.coverage/100),footprintPoints=siteBoundaryPoints.map(p=>[p[0]*scale,p[1]*scale]);
   const fMinX=Math.min(...footprintPoints.map(p=>p[0])),fMaxX=Math.max(...footprintPoints.map(p=>p[0])),fMinY=Math.min(...footprintPoints.map(p=>p[1])),fMaxY=Math.max(...footprintPoints.map(p=>p[1]));
   const p=r.profile||ARCH_PROFILES.residential,raw=(p.zones||ARCH_PROFILES.residential.zones).slice(0,3),requestedStyle=r.layoutStyle||'auto',resolvedStyle=resolveLayoutStyle(requestedStyle,r.buildingUse),shapeMeta=FOOTPRINT_GEOMETRY_V128?.catalog?.find(x=>x.id===r.shape)||null,style=shapeMeta?.safeAxis==='x'?'shape-safe-x-bands':shapeMeta?.safeAxis==='y'?'shape-safe-y-bands':resolvedStyle,meta=style==='shape-safe-x-bands'?{label:'Shape-safe vertical bands',description:'Concave footprint processed with vertical band zoning to preserve single-contour geometry.'}:style==='shape-safe-y-bands'?{label:'Shape-safe horizontal bands',description:'Concave footprint processed with horizontal band zoning to preserve single-contour geometry.'}:(LAYOUT_STYLE_META[style]||LAYOUT_STYLE_META['central-core']),zones=[],corridors=[],corridorPolygons=[],voids=[],voidOpenings=[],corePolygons=[],greenPolygons=[],gridLines=[],pavilions=[];
   const fw=fMaxX-fMinX,fh=fMaxY-fMinY,cx=(fMinX+fMaxX)/2,cy=(fMinY+fMaxY)/2,footArea=polygonArea(footprintPoints);
   const zone=(pts,label,role='ZONE')=>{if(pts&&pts.length>=3){const area=polygonArea(pts);if(area>Math.max(.01,footArea*.00005))zones.push({points:pts,label,area,centroid:polygonCentroid(pts),role});}};
-  const box=(x0,x1,y0,y1)=>{const candidate=clipPolygonBox(footprintPoints,x0,x1,y0,y1),api=window.TERRAVEX_FOOTPRINT_RENDER_GEOMETRY_V130;if(candidate.length<3||!api?.triangulate)return[];const tess=api.triangulate(candidate);if(!tess.ok)return[];const pts=tess.vertices;if(pts.some(p=>!planPointInside(p,footprintPoints)))return[];for(let i=0;i<pts.length;i++)if(!planSegmentInside(pts[i],pts[(i+1)%pts.length],footprintPoints))return[];return pts.map(p=>p.slice());};
+  const box=(x0,x1,y0,y1)=>clipPolygonBox(footprintPoints,x0,x1,y0,y1);
   const xBands=(items)=>{let x0=fMinX;items.forEach((z,i)=>{const target=footArea*items.slice(0,i+1).reduce((v,x)=>v+x.share,0)/items.reduce((v,x)=>v+x.share,0),next=i===items.length-1?fMaxX:xCutForArea(footprintPoints,fMinX,fMaxX,target);zone(box(x0,next,fMinY-1,fMaxY+1),z.name,(z.name.toLowerCase().includes('core')||z.name.toLowerCase().includes('service'))?'CORE':'ZONE');x0=next;});};
   const yBands=(items)=>{let y0=fMinY;items.forEach((z,i)=>{const target=footArea*items.slice(0,i+1).reduce((v,x)=>v+x.share,0)/items.reduce((v,x)=>v+x.share,0),next=i===items.length-1?fMaxY:yCutForArea(footprintPoints,fMinY,fMaxY,target);zone(box(fMinX-1,fMaxX+1,y0,next),z.name,(z.name.toLowerCase().includes('core')||z.name.toLowerCase().includes('service'))?'CORE':'ZONE');y0=next;});};
   const centralCore=()=>{const pts=box(cx-fw*.105,cx+fw*.105,cy-fh*.14,cy+fh*.14);if(pts.length>=3)corePolygons.push({points:pts,label:'CENTRAL SERVICE CORE',area:polygonArea(pts),centroid:polygonCentroid(pts)});};
@@ -1874,14 +1533,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const cp=box(fMinX,fMaxX,fMinY,fMinY+fh*.13);if(cp.length>=3)corridorPolygons.push({points:cp,label:'SINGLE-LOADED ACCESS CORRIDOR',area:polygonArea(cp),centroid:polygonCentroid(cp)});
    const line=lineAcrossPolygon(footprintPoints,1,fMinY+fh*.13);if(line)corridors.push(line);
   }else if(['courtyard','atrium'].includes(style)){
-   xBands([raw[0],raw[2],raw[1]]);const v=scalePolygon(footprintPoints,style==='atrium'?.23:.37);if(v.length>=3)voids.push({points:v,label:style==='atrium'?'CENTRAL ATRIUM VOID':'OPEN-TO-SKY COURTYARD',area:polygonArea(v),centroid:polygonCentroid(v),kind:style});
-   const c=polygonCentroid(v);for(const pt of [footprintPoints[0],footprintPoints[Math.floor(footprintPoints.length/4)],footprintPoints[Math.floor(footprintPoints.length/2)],footprintPoints[Math.floor(footprintPoints.length*3/4)]])if(planSegmentInside(c,pt,footprintPoints))corridors.push([c,pt]);
+   xBands([raw[0],raw[2],raw[1]]);const v=scalePolygon(footprintPoints,style==='atrium'?.23:.37);voids.push({points:v,label:style==='atrium'?'CENTRAL ATRIUM VOID':'OPEN-TO-SKY COURTYARD',area:polygonArea(v),centroid:polygonCentroid(v),kind:style});
+   const c=polygonCentroid(v);for(const pt of [footprintPoints[0],footprintPoints[Math.floor(footprintPoints.length/4)],footprintPoints[Math.floor(footprintPoints.length/2)],footprintPoints[Math.floor(footprintPoints.length*3/4)]])corridors.push([c,pt]);
   }else if(style==='u-courtyard'){
    xBands([raw[0],raw[2],raw[1]]);const v=box(cx-fw*.31,cx+fw*.31,cy-fh*.30,cy+fh*.30);if(v.length>=3)voids.push({points:v,label:'U-SHAPED COURT',area:polygonArea(v),centroid:polygonCentroid(v),kind:'u-courtyard'});const op=box(cx-fw*.12,cx+fw*.12,fMinY,cy-fh*.29);if(op.length>=3)voidOpenings.push({points:op,label:'COURT OPENING',area:polygonArea(op),centroid:polygonCentroid(op)});const ln=lineAcrossPolygon(footprintPoints,1,cy-fh*.29);if(ln)corridors.push(ln);
   }else if(style==='l-courtyard'){
    zone(box(fMinX,fMinX+fw*.57,fMinY,fMaxY),raw[0].name+' · PRIMARY WING');zone(box(fMinX+fw*.57,fMaxX,fMinY,fMinY+fh*.58),raw[1].name+' · SECONDARY WING');const v=box(fMinX+fw*.57,fMaxX,fMinY+fh*.58,fMaxY);if(v.length>=3)voids.push({points:v,label:'L-SHAPED OPEN COURT',area:polygonArea(v),centroid:polygonCentroid(v),kind:'l-courtyard'});const ln=lineAcrossPolygon(footprintPoints,0,fMinX+fw*.57);if(ln)corridors.push(ln);
   }else if(style==='radial'){
-   xBands([raw[0],raw[1],raw[2]]);const pts=scalePolygon(footprintPoints,.23);if(pts.length>=3){corePolygons.push({points:pts,label:'CENTRAL HUB / CORE',area:polygonArea(pts),centroid:polygonCentroid(pts)});const c=polygonCentroid(pts);footprintPoints.forEach(pt=>{if(planSegmentInside(c,pt,footprintPoints))corridors.push([c,pt]);});}
+   xBands([raw[0],raw[1],raw[2]]);const pts=scalePolygon(footprintPoints,.23);corePolygons.push({points:pts,label:'CENTRAL HUB / CORE',area:polygonArea(pts),centroid:polygonCentroid(pts)});const c=polygonCentroid(pts);footprintPoints.forEach(pt=>corridors.push([c,pt]));
   }else if(style==='split-wing'){
    zone(box(fMinX,cx-fw*.09,fMinY,fMaxY),raw[0].name+' · WEST WING');zone(box(cx+fw*.09,fMaxX,fMinY,fMaxY),raw[1].name+' · EAST WING');const cp=box(cx-fw*.09,cx+fw*.09,fMinY,fMaxY);if(cp.length>=3)corridorPolygons.push({points:cp,label:'CENTRAL CIRCULATION / CORE SPINE',area:polygonArea(cp),centroid:polygonCentroid(cp)});centralCore();
   }else if(style==='cluster'||style==='campus-pavilion'){
@@ -1891,7 +1550,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }else if(style==='modular-grid'){
    const nx=3,ny=3;for(let ix=0;ix<nx;ix++)for(let iy=0;iy<ny;iy++){const pts=box(fMinX+fw*ix/nx,fMinX+fw*(ix+1)/nx,fMinY+fh*iy/ny,fMinY+fh*(iy+1)/ny);if(pts.length>=3)zone(pts,'FLEXIBLE MODULAR BAY '+(iy*nx+ix+1),'BAY');}addGrid(nx,ny);centralCore();
   }else if(style==='podium-tower'){
-   xBands([raw[0],raw[1],raw[2]]);const pts=scalePolygon(footprintPoints,.34);if(pts.length>=3){corePolygons.push({points:pts,label:'TOWER / CORE ZONE',area:polygonArea(pts),centroid:polygonCentroid(pts)});const c=polygonCentroid(pts);footprintPoints.forEach(pt=>{if(planSegmentInside(c,pt,footprintPoints))corridors.push([c,pt]);});}
+   xBands([raw[0],raw[1],raw[2]]);const pts=scalePolygon(footprintPoints,.34);corePolygons.push({points:pts,label:'TOWER / CORE ZONE',area:polygonArea(pts),centroid:polygonCentroid(pts)});const c=polygonCentroid(pts);footprintPoints.forEach(pt=>corridors.push([c,pt]));
   }else if(style==='biophilic-spine'){
    zone(box(fMinX,cx-fw*.08,fMinY,fMaxY),raw[0].name+' · DAYLIGHT WING');zone(box(cx+fw*.08,fMaxX,fMinY,fMaxY),raw[1].name+' · DAYLIGHT WING');addSpine('y',.16);const ln=lineAcrossPolygon(footprintPoints,0,cx);if(ln)corridors.push(ln);
   }else{
@@ -1899,11 +1558,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   if(!zones.length){xBands([raw[0],raw[2],raw[1]]);}
   const w=fMaxX-fMinX,h=fMaxY-fMinY,layoutWarnings=['Zones and circulation are schematic planning geometry, not room-by-room architecture or measured net usable areas.','The current building programme still consists of broad functional zones; no detailed room schedule, room-by-room dimensions or occupancy allocation is generated.','The same representative floor arrangement is repeated on every storey; basement, podium transition, tower floors, mezzanine, refuge floor and roof plan variations are not generated.','No door swings, window set-out, stair dimensions, lift sizing, accessible route, occupant load, travel distance or fire egress compliance is calculated.','No structural grid, member sizing, reinforcement, MEP routing or construction tolerance is inferred from these arrangement patterns.','The 3D massing remains a solid footprint extrusion; court / atrium overlays are not cut through the 3D massing volume.','All plot and footprint coordinates retain the source model status: auto-assumed or user-entered and not independently survey-verified.'];
-  if(['courtyard','atrium'].includes(style)&&!voids.length)layoutWarnings.push('Courtyard / atrium inset outline was omitted because a fully contained single-contour inset could not be validated for this footprint.');
-  if(style==='radial'&&!corePolygons.length||style==='podium-tower'&&!corePolygons.length)layoutWarnings.push('Central core / tower inset outline was omitted because a fully contained single-contour inset could not be validated for this footprint.');
   if(style==='shape-safe-x-bands'||style==='shape-safe-y-bands')layoutWarnings.push('This concave footprint uses shape-safe one-axis zoning to avoid disconnected polygon clipping. The selected arrangement is shown as a simplified band layout; manually develop and review room, core, egress and circulation geometry.');
   if(['u-courtyard','l-courtyard'].includes(style)&&!['rectangle','square'].includes(r.shape))layoutWarnings.push('The selected open-court pattern is clipped to the current polygonal footprint; review the opening and usable court geometry manually.');
-  return {minX,maxX,minY,maxY,plotW,plotH,sitePoints,siteBoundaryPoints,footprintPoints,footprintGeometry:{method:footprintBuild.method,coverageTarget:footprintBuild.coverageTarget,coverageActual:footprintBuild.coverageActual,areaM2:footprintBuild.footprintArea,targetAreaM2:footprintBuild.targetFootprintArea,insetDistanceM:footprintBuild.insetDistanceM,areaRelativeError:footprintBuild.areaRelativeError},fMinX,fMaxX,fMinY,fMaxY,x:fMinX,y:fMinY,w,h,zones,corridors,corridorPolygons,voids,voidOpenings,corePolygons,greenPolygons,gridLines,pavilions,profile:p,requestedStyle,style,layoutLabel:requestedStyle==='auto'?'AUTO · '+meta.label:meta.label,layoutDescription:meta.description,layoutWarnings,plotGeometrySpecified:r.plotGeometrySpecified!==false};
+  return {minX,maxX,minY,maxY,plotW,plotH,sitePoints,siteBoundaryPoints,footprintPoints,fMinX,fMaxX,fMinY,fMaxY,x:fMinX,y:fMinY,w,h,zones,corridors,corridorPolygons,voids,voidOpenings,corePolygons,greenPolygons,gridLines,pavilions,profile:p,requestedStyle,style,layoutLabel:requestedStyle==='auto'?'AUTO · '+meta.label:meta.label,layoutDescription:meta.description,layoutWarnings,plotGeometrySpecified:r.plotGeometrySpecified!==false};
  }
  /* v142: one authoritative geometry snapshot feeds plan, massing, live views and CAD. */
  function getUnifiedProjectModel(r=latest){
@@ -2058,10 +1715,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function dxfSafeText(s){return String(s||'').normalize('NFKD').replace(/[^\x20-\x7E]/g,' ').replace(/[\r\n]+/g,' ').replace(/[^A-Za-z0-9 _.,()/%:+-]/g,'').slice(0,150);}
  function dxfPolyline2d(points,layer,closed=true){let out='0\nPOLYLINE\n8\n'+layer+'\n66\n1\n70\n'+(closed?1:0)+'\n10\n0\n20\n0\n30\n0\n';for(const pt of points)out+='0\nVERTEX\n8\n'+layer+'\n10\n'+pstr(pt[0])+'\n20\n'+pstr(pt[1])+'\n30\n0\n70\n0\n';return out+'0\nSEQEND\n8\n'+layer+'\n';}
  function dxfLine2d(a,b,layer){return '0\nLINE\n8\n'+layer+'\n10\n'+pstr(a[0])+'\n20\n'+pstr(a[1])+'\n30\n0\n11\n'+pstr(b[0])+'\n21\n'+pstr(b[1])+'\n31\n0\n';}
- function dxfAnnotationScale(){const span=Math.max(Number(latest?.a)||0,Number(latest?.b)||0,Number(latest?.plotWidth)||0,Number(latest?.plotDepth)||0,20);return Math.max(.16,Math.min(.26,span*.0045));}
- function dxfResolvedTextHeight(requested){const base=dxfAnnotationScale(),h=Number(requested)||.7;if(h>=1.15)return base*1.34;if(h>=.8)return base;if(h>=.65)return base*.80;return base*.68;}
- function dxfText2d(text,x,y,height,layer='TEXT',centered=false){const h=dxfResolvedTextHeight(height),align=centered?'72\n1\n73\n2\n11\n'+pstr(x)+'\n21\n'+pstr(y)+'\n31\n0\n':'';return '0\nTEXT\n8\n'+layer+'\n7\nSTANDARD_TXT\n10\n'+pstr(x)+'\n20\n'+pstr(y)+'\n30\n0\n40\n'+pstr(h)+'\n41\n0.90\n'+align+'1\n'+dxfSafeText(text)+'\n';}
- function dxfText3d(text,x,y,z,height,layer='DIMENSIONS'){const h=dxfResolvedTextHeight(height);return '0\nTEXT\n8\n'+layer+'\n7\nSTANDARD_TXT\n10\n'+pstr(x)+'\n20\n'+pstr(y)+'\n30\n'+pstr(z)+'\n40\n'+pstr(h)+'\n41\n0.90\n1\n'+dxfSafeText(text)+'\n';}
+ function dxfAnnotationScale(){const span=Math.max(Number(latest?.a)||0,Number(latest?.b)||0,Number(latest?.plotWidth)||0,Number(latest?.plotDepth)||0,20);return Math.max(.26,Math.min(.42,span*.0065));}
+ function dxfResolvedTextHeight(requested){const base=dxfAnnotationScale(),h=Number(requested)||.7;if(h>=1.15)return base*1.35;if(h>=.8)return base*1.08;if(h>=.65)return base*.96;return base*.84;}
+ function dxfText2d(text,x,y,height,layer='TEXT',centered=false){const h=dxfResolvedTextHeight(height),align=centered?'72\n1\n73\n2\n11\n'+pstr(x)+'\n21\n'+pstr(y)+'\n31\n0\n':'';return '0\nTEXT\n8\n'+layer+'\n7\nSTANDARD_TXT\n10\n'+pstr(x)+'\n20\n'+pstr(y)+'\n30\n0\n40\n'+pstr(h)+'\n41\n0.95\n'+align+'1\n'+dxfSafeText(text)+'\n';}
+ function dxfText3d(text,x,y,z,height,layer='DIMENSIONS'){const h=dxfResolvedTextHeight(height);return '0\nTEXT\n8\n'+layer+'\n7\nSTANDARD_TXT\n10\n'+pstr(x)+'\n20\n'+pstr(y)+'\n30\n'+pstr(z)+'\n40\n'+pstr(h)+'\n41\n0.95\n1\n'+dxfSafeText(text)+'\n';}
  function dxfWrapLabel(text,maxChars){const words=dxfSafeText(text).split(/\s+/).filter(Boolean),lines=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(next.length>maxChars&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);return lines;}
  function dxfCenteredLabel(text,x,y,requestedHeight,layer,maxChars=22){const h=dxfResolvedTextHeight(requestedHeight),lines=dxfWrapLabel(text,maxChars),gap=h*1.42,firstY=y+((lines.length-1)*gap*.5);return lines.map((line,i)=>dxfText2d(line,x,firstY-i*gap,requestedHeight,layer,true)).join('');}
  function dxfR12Header(minX,minY,maxX,maxY,minZ=0,maxZ=0,is3d=false){const cx=(minX+maxX)/2,cy=(minY+maxY)/2,cz=(minZ+maxZ)/2,spanXY=Math.max(maxX-minX,maxY-minY,1),viewH=Math.max(1,Math.max(spanXY,is3d?(maxZ-minZ)*1.45:0)*1.38),dir=is3d?[0.577350,-0.577350,0.577350]:[0,0,1];window.__tvxDxfViewport={cx,cy,cz,h:viewH,dir,is3d};const st='STANDARD_TXT';return '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n6\n9\n$MEASUREMENT\n70\n1\n9\n$INSBASE\n10\n0\n20\n0\n30\n0\n9\n$EXTMIN\n10\n'+pstr(minX)+'\n20\n'+pstr(minY)+'\n30\n'+pstr(minZ)+'\n9\n$EXTMAX\n10\n'+pstr(maxX)+'\n20\n'+pstr(maxY)+'\n30\n'+pstr(maxZ)+'\n9\n$LUNITS\n70\n2\n9\n$LUPREC\n70\n4\n9\n$TEXTSTYLE\n7\n'+st+'\n9\n$CLAYER\n8\n0\n9\n$CELTYPE\n6\nCONTINUOUS\n0\nENDSEC\n';}
@@ -2246,10 +1903,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function leave(){entered=false;window.TERRAVEX_LIVE_3D_MONITOR?.pause?.();if(raf){cancelAnimationFrame(raf);raf=0;}stopCatalogThreeAutoRotate();}
  function queueCalculation(){if(calcTimer)clearTimeout(calcTimer);set('engLiveState','CALCULATING FROM INPUTS');badge('engFeasibilityBadge','UPDATING SCENARIO','sim');calcTimer=setTimeout(()=>{calcTimer=0;calculate()},180);}
  function updateLayoutDescription(){const host=$('engLayoutDescription');if(!host)return;const requested=input('engLayoutStyle')||'auto',use=input('engUse')||'residential',effective=resolveLayoutStyle(requested,use),meta=LAYOUT_STYLE_META[effective]||LAYOUT_STYLE_META['central-core'];host.textContent=(requested==='auto'?'AUTO SELECTED · ':'SELECTED · ')+meta.label+'. '+meta.description+' Schematic zones only; room fit, egress, structure and MEP are not calculated.';}
- function init(){if(!$('page-engineering'))return;updateLayoutDescription();['engFloors','engUse','engGeometry','engLayoutStyle'].forEach(id=>$(id)?.addEventListener('input',()=>{updateLayoutDescription();queueCalculation();}));['engUse','engGeometry','engLayoutStyle'].forEach(id=>$(id)?.addEventListener('change',()=>{updateLayoutDescription();updateShapeInputs();queueCalculation();}));$('tvxManualDimensionsEnabled')?.addEventListener('change',()=>{try{applyAutoAssumptions();queueCalculation();}catch(e){set('engInputMessage',String(e.message||e));}});['tvxManualDimA','tvxManualDimB','tvxManualFloorHeight','tvxManualCoverage'].forEach(id=>{const el=$(id);el?.addEventListener('input',queueCalculation);el?.addEventListener('change',()=>{if($('tvxManualDimensionsEnabled')?.checked){try{applyAutoAssumptions();}catch(e){set('engInputMessage',String(e.message||e));}}queueCalculation();});});$('engUseEarthContext')?.addEventListener('click',()=>useEarthViewCentre().catch(e=>set('engSatelliteStatus','SITE CONTEXT FAILED · '+String(e.message||e))));$('engRenderMode')?.addEventListener('change',()=>{const runtime=window.TERRAVEX_LIVE_3D_MONITOR;if(runtime)runtime.setMode(input('engRenderMode')||'glass');else if(latest)drawMassing(latest);});$('engAutoRotate')?.addEventListener('change',()=>{const runtime=window.TERRAVEX_LIVE_3D_MONITOR;if(runtime)runtime.setAutoRotate(!!$('engAutoRotate').checked);else if(latest)drawMassing(latest,!!$('engAutoRotate').checked);});$('engViewReset')?.addEventListener('click',()=>{angle=0;const runtime=window.TERRAVEX_LIVE_3D_MONITOR;if(runtime)runtime.reset();else if(latest)drawMassing(latest);});$('engCalculate')?.addEventListener('click',calculate);$('engGeometry')?.addEventListener('change',updateShapeInputs);$('engRunScenario')?.addEventListener('click',calculate);$('engReset')?.addEventListener('click',()=>{if($('tvxManualDimensionsEnabled'))$('tvxManualDimensionsEnabled').checked=false;if($('engFloors'))$('engFloors').value='8';if($('engUse'))$('engUse').value='residential';if($('engGeometry'))$('engGeometry').value='rectangle';if($('engLayoutStyle'))$('engLayoutStyle').value='auto';updateLayoutDescription();updateShapeInputs();if($('engLatitude'))$('engLatitude').value='';if($('engLongitude'))$('engLongitude').value='';satelliteContext=null;const preview=$('engSatellitePreview');if(preview){preview.replaceChildren();preview.hidden=true;}set('engSatelliteStatus','SITE NOT SELECTED · GENERIC LAND ASSUMPTIONS ONLY');calculate()});$('engExportPlanDxf')?.addEventListener('click',exportPlanDxf);$('engQuickExportPlanDxf')?.addEventListener('click',exportPlanDxf);$('engExportDxf')?.addEventListener('click',exportDxf);$('engQuickExportDxf')?.addEventListener('click',exportDxf);$('engExportCsv')?.addEventListener('click',exportCsv);$('engQuickExportCsv')?.addEventListener('click',exportCsv);$('engExportJson')?.addEventListener('click',exportJson);$('engQuickExportJson')?.addEventListener('click',exportJson);$('engExportReport')?.addEventListener('click',exportHtml);$('engQuickExportHtml')?.addEventListener('click',exportHtml);$('engQuickExportSvg')?.addEventListener('click',exportSvg);$('engOpenEarth')?.addEventListener('click',openSiteInEarth);$('engClearEarth')?.addEventListener('click',clearEarthMassing);$('engGenerateReport')?.addEventListener('click',()=>{$('engReportMonitor')?.scrollIntoView({behavior:'smooth',block:'start'});if(latest)renderReport(latest);});calculate();}
+ function init(){if(!$('page-engineering'))return;updateLayoutDescription();['engFloors','engUse','engGeometry','engLayoutStyle'].forEach(id=>$(id)?.addEventListener('input',()=>{updateLayoutDescription();queueCalculation();}));['engUse','engGeometry','engLayoutStyle'].forEach(id=>$(id)?.addEventListener('change',()=>{updateLayoutDescription();updateShapeInputs();queueCalculation();}));$('tvxManualDimensionsEnabled')?.addEventListener('change',()=>{try{applyAutoAssumptions();queueCalculation();}catch(e){set('engInputMessage',String(e.message||e));}});['tvxManualDimA','tvxManualDimB','tvxManualFloorHeight','tvxManualCoverage'].forEach(id=>{const el=$(id);el?.addEventListener('input',queueCalculation);el?.addEventListener('change',()=>{if($('tvxManualDimensionsEnabled')?.checked){try{applyAutoAssumptions();}catch(e){set('engInputMessage',String(e.message||e));}}queueCalculation();});});$('engUseEarthContext')?.addEventListener('click',()=>useEarthViewCentre().catch(e=>set('engSatelliteStatus','SITE CONTEXT FAILED · '+String(e.message||e))));$('engRenderMode')?.addEventListener('change',()=>{const runtime=window.TERRAVEX_LIVE_3D_MONITOR;if(runtime)runtime.setMode(input('engRenderMode')||'glass');else if(latest)drawMassing(latest);});$('engAutoRotate')?.addEventListener('change',()=>{const runtime=window.TERRAVEX_LIVE_3D_MONITOR;if(runtime)runtime.setAutoRotate(!!$('engAutoRotate').checked);else if(latest)drawMassing(latest,!!$('engAutoRotate').checked);});$('engViewReset')?.addEventListener('click',()=>{angle=0;const runtime=window.TERRAVEX_LIVE_3D_MONITOR;if(runtime)runtime.reset();else if(latest)drawMassing(latest);});$('engCalculate')?.addEventListener('click',calculate);$('engGeometry')?.addEventListener('change',updateShapeInputs);$('engRunScenario')?.addEventListener('click',calculate);$('engReset')?.addEventListener('click',()=>{if($('tvxManualDimensionsEnabled'))$('tvxManualDimensionsEnabled').checked=false;if($('engFloors'))$('engFloors').value='8';if($('engUse'))$('engUse').value='residential';if($('engGeometry'))$('engGeometry').value='rectangle';if($('engLayoutStyle'))$('engLayoutStyle').value='auto';if($('engLatitude'))$('engLatitude').value='';if($('engLongitude'))$('engLongitude').value='';satelliteContext=null;const preview=$('engSatellitePreview');if(preview){preview.replaceChildren();preview.hidden=true;}set('engSatelliteStatus','SITE NOT SELECTED · GENERIC LAND ASSUMPTIONS ONLY');calculate()});$('engExportPlanDxf')?.addEventListener('click',exportPlanDxf);$('engQuickExportPlanDxf')?.addEventListener('click',exportPlanDxf);$('engExportDxf')?.addEventListener('click',exportDxf);$('engQuickExportDxf')?.addEventListener('click',exportDxf);$('engExportCsv')?.addEventListener('click',exportCsv);$('engQuickExportCsv')?.addEventListener('click',exportCsv);$('engExportJson')?.addEventListener('click',exportJson);$('engQuickExportJson')?.addEventListener('click',exportJson);$('engExportReport')?.addEventListener('click',exportHtml);$('engQuickExportHtml')?.addEventListener('click',exportHtml);$('engQuickExportSvg')?.addEventListener('click',exportSvg);$('engOpenEarth')?.addEventListener('click',openSiteInEarth);$('engClearEarth')?.addEventListener('click',clearEarthMassing);$('engGenerateReport')?.addEventListener('click',()=>{$('engReportMonitor')?.scrollIntoView({behavior:'smooth',block:'start'});if(latest)renderReport(latest);});calculate();}
  function exportCatalogPlanDXF(){const r=calculate();if(!r)return false;const payload=buildPlanDxf(r);if(!validateDxfPayload(payload,'2d')){set('engInputMessage','2D DXF export blocked: unified plan payload did not pass DXF preflight.');return false;}return download('terravex-'+(activeCatalogDesign()?.id||'base')+'-applied-building-plan-R12-not-for-construction.dxf',payload,'application/dxf');}
  function exportCatalogMassingDXF(){const r=calculate();if(!r)return false;const payload=buildDxf(r);if(!validateDxfPayload(payload,'3d')){set('engInputMessage','3D DXF export blocked: unified massing payload did not pass DXF preflight.');return false;}return download('terravex-'+(activeCatalogDesign()?.id||'base')+'-applied-building-3d-massing-R12-not-for-construction.dxf',payload,'application/dxf');}
- window.TERRAVEX_ENGINEERING_STUDIO={enter,leave,calculate,calculateScenario,buildDxf,buildPlanDxf,buildSvg,buildHtmlReport,reportData,safetyReview,designProgram,makeAutoAssumptions,getPlanLayout,getUnifiedProjectModel,getUnifiedModelStatus,getFloorPlanArrangementSummary:floorPlanArrangementSummary,getCatalogMeasurementSchedule:catalogMeasurementSchedule,getCatalogDimensionSummary:dimensionSummarySvg,drawFloorPlan,drawMassing,exportCatalogPlanDXF,exportCatalogMassingDXF,plotMassingOnEarth,clearEarthMassing,useEarthViewCentre,setSiteAssessmentContext:(report)=>{satelliteContext=Object.assign({},satelliteContext||{},{siteAssessment:report||null,siteAssessmentStatus:report?.status||'CLEARED'});if(latest)renderReport(latest);return satelliteContext;},clearSiteAssessmentContext:()=>{if(satelliteContext){const next={...satelliteContext};delete next.siteAssessment;delete next.siteAssessmentStatus;satelliteContext=Object.keys(next).length?next:null;}if(latest)renderReport(latest);return satelliteContext;},getLatest:()=>latest,getSatelliteContext:()=>satelliteContext,getLive3DStatus:()=>window.TERRAVEX_LIVE_3D_MONITOR?.getStatus?.()||{version:'v146-safe-inset-footprint',loaded:false}};
+ window.TERRAVEX_ENGINEERING_STUDIO={enter,leave,calculate,calculateScenario,buildDxf,buildPlanDxf,buildSvg,buildHtmlReport,reportData,safetyReview,designProgram,makeAutoAssumptions,getPlanLayout,getUnifiedProjectModel,getUnifiedModelStatus,getFloorPlanArrangementSummary:floorPlanArrangementSummary,getCatalogMeasurementSchedule:catalogMeasurementSchedule,getCatalogDimensionSummary:dimensionSummarySvg,drawFloorPlan,drawMassing,exportCatalogPlanDXF,exportCatalogMassingDXF,plotMassingOnEarth,clearEarthMassing,useEarthViewCentre,setSiteAssessmentContext:(report)=>{satelliteContext=Object.assign({},satelliteContext||{},{siteAssessment:report||null,siteAssessmentStatus:report?.status||'CLEARED'});if(latest)renderReport(latest);return satelliteContext;},clearSiteAssessmentContext:()=>{if(satelliteContext){const next={...satelliteContext};delete next.siteAssessment;delete next.siteAssessmentStatus;satelliteContext=Object.keys(next).length?next:null;}if(latest)renderReport(latest);return satelliteContext;},getLatest:()=>latest,getSatelliteContext:()=>satelliteContext,getLive3DStatus:()=>window.TERRAVEX_LIVE_3D_MONITOR?.getStatus?.()||{version:'v85-design-geometry',loaded:false}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 
@@ -5778,37 +5435,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const plan=$('engPlanCanvas'),planCard=plan?.closest('.eng-plan-card');
   const rebarCard=$('tvxRebarMonitor');
   const originalColumn=rebarCard?.parentElement || visualCard?.parentElement || planCard?.parentElement;
-  const slot=$('tvxDesignViewerDockSlot'),dock=$('tvxEngineeringLiveOutputCentre');
+  const slot=$('tvxDesignViewerDockSlot'),dock=$('tvxDesignOutputDock');
   const layout=$('tvxPdfDesignCatalog')?.querySelector('.tvx-pdf-cat-layout');
-  const workflow=$('tvxEngineeringOutputWorkflowSlot');
-  const generateRow=$('tvxPdfCatalogSelectionState')?.closest('.tvx-pdf-cat-generate-row');
-  const basketPanel=$('tvxPdfCompositionBasket')?.closest('.tvx-composition-panel');
-  const applyNote=$('tvxPdfCatalogApplyNote');
   if(slot && visualCard && planCard && dock && layout){
     slot.hidden=false;slot.removeAttribute('hidden');slot.removeAttribute('aria-hidden');
     slot.classList.add('tvx-side-preview-stack');
     if(visualCard.parentElement!==slot)slot.appendChild(visualCard);
     if(planCard.parentElement!==slot)slot.appendChild(planCard);
-    slot.dataset.layout='v147-engineering-live-output-centre';layout.classList.add('tvx-v77-static-side');
-    dock.classList.add('tvx-monitor-side-panel','tvx-dock-visible','tvx-live-output-centre-mounted');
-    dock.dataset.previewReady='true';dock.dataset.mountSource='v147-same-node-live-output-centre';
-    if(workflow){
-      if(generateRow && generateRow.parentElement!==workflow)workflow.appendChild(generateRow);
-      if(basketPanel && basketPanel.parentElement!==workflow)workflow.appendChild(basketPanel);
-      if(applyNote && applyNote.parentElement!==workflow)workflow.appendChild(applyNote);
-      workflow.dataset.workflowMounted=(!!generateRow && !!basketPanel && !!applyNote && generateRow.parentElement===workflow && basketPanel.parentElement===workflow && applyNote.parentElement===workflow)?'true':'partial';
-    }
+    slot.dataset.layout='v77-original-static-side-dock';layout.classList.add('tvx-v77-static-side');
+    dock.classList.add('tvx-monitor-side-panel','tvx-dock-visible');
+    dock.dataset.previewReady='true';dock.dataset.mountSource=dock.dataset.mountSource||'deferred-runtime-verification';
   }
   // Preserve 03C in its original Section 03 column.
   if(rebarCard && originalColumn && rebarCard.parentElement!==originalColumn)originalColumn.appendChild(rebarCard);
   const kpiSlot=$('tvxProjectKpiDockSlot');if(kpiSlot){kpiSlot.replaceChildren();kpiSlot.hidden=true;}
-  const refreshPreview=()=>{try{const monitor=window.TERRAVEX_LIVE_3D_MONITOR;if(monitor){monitor.resume?.();monitor.requestResize?.();}else window.dispatchEvent(new Event('tvx:live3d-force-resize'));}catch(_){}};
+  // Navigation lifecycle is owned by app.js -> TERRAVEX_ENGINEERING_STUDIO.enter()/leave().
+  // Do not resume the renderer here: doing so caused a second resume/resize on every entry.
+  const refreshPreview=()=>{try{const monitor=window.TERRAVEX_LIVE_3D_MONITOR;if(monitor)monitor.requestResize?.();else window.dispatchEvent(new Event('tvx:live3d-force-resize'));}catch(_){}};
   requestAnimationFrame(()=>requestAnimationFrame(refreshPreview));
-  if(!document.documentElement.dataset.tvxSidePreviewNavBound){
-    document.documentElement.dataset.tvxSidePreviewNavBound='1';
-    document.addEventListener('click',e=>{const launch=e.target.closest('[data-page="engineering"],[data-goto="engineering"]');if(launch)requestAnimationFrame(()=>requestAnimationFrame(refreshPreview));});
-  }
-  return !!(slot && visualCard && planCard && dock && workflow && workflow.dataset.workflowMounted==='true' && visualCard.parentElement===slot && planCard.parentElement===slot);
+  return !!(slot && visualCard && planCard && dock && visualCard.parentElement===slot && planCard.parentElement===slot);
  }
  function updateOutputDock(rec){
   const name=$('tvxDockSelectedDesign'),ctx=$('tvxDockProjectContext'),state=$('tvxPdfCatalogSelectionState'),gen=$('tvxPdfCatalogGeneratePack');
@@ -5818,7 +5463,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(name)name.textContent=has?(rec.components?.length?`${rec.components.length} DESIGN COMPONENTS · ${rec.name}`:rec.name):'Awaiting composed design';
   if(ctx)ctx.textContent=has?`${fv.buildingUse||'Project type not supplied'} · ${fv.storeys||'—'} storeys · ${fv.geometry||'Geometry not supplied'}`:'Project / storeys not yet applied';
   if(state){state.textContent=has?`Applied composition: ${appliedCount} design components across ${rec.categoryCount||appliedCount} category slots · ${modelState.ready?'MODEL CURRENT':modelState.reason}`:`${items.length} category choices staged · generate to apply them together · ${modelState.ready?'MODEL CURRENT':modelState.reason}`;state.dataset.section01Ready=modelState.ready?'true':'false';}
-  const dock=$('tvxEngineeringLiveOutputCentre');if(dock)dock.classList.toggle('tvx-dock-active',has);
+  const dock=$('tvxDesignOutputDock');if(dock)dock.classList.toggle('tvx-dock-active',has);
   if(gen){gen.disabled=!items.length||generationInProgress;gen.textContent=generationInProgress?'Validating / applying…':items.length?`Generate Output Pack · ${items.length} category choices`:'Generate Output Pack';}
   [plan,mass,report].forEach(b=>{if(b)b.disabled=!has||!modelState.ready;});
  }
@@ -5836,11 +5481,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   bind('tvxDockExportMassingDxf',()=>window.TERRAVEX_ENGINEERING_STUDIO?.exportCatalogMassingDXF?.());
   bind('tvxDockExportFullReport',()=>exportHtmlReport());
   const gen=$('tvxPdfCatalogGeneratePack');if(gen&&!gen.dataset.tvxBound){gen.dataset.tvxBound='1';gen.addEventListener('click',()=>generateComposition({generatedFromDock:true}));}
-  const dock=$('tvxEngineeringLiveOutputCentre'),expand=$('tvxDockExpand'),collapse=$('tvxDockCollapse');
-  const setExpanded=(on)=>{const el=$('tvxEngineeringLiveOutputCentre'),b=$('tvxDockExpand'),mini=$('tvxDockCollapse');if(!el||!b)return;if(on){el.classList.remove('tvx-dock-collapsed');if(mini){mini.setAttribute('aria-expanded','true');mini.textContent='Minimise centre';}}el.classList.toggle('tvx-dock-expanded',!!on);el.setAttribute('aria-modal',on?'true':'false');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Restore centre':'Expand centre';if(on){if(el.dataset.tvxPriorBodyOverflow===undefined)el.dataset.tvxPriorBodyOverflow=document.body.style.overflow||'';document.body.style.overflow='hidden';}else if(el.dataset.tvxPriorBodyOverflow!==undefined){document.body.style.overflow=el.dataset.tvxPriorBodyOverflow;delete el.dataset.tvxPriorBodyOverflow;}};
+  const dock=$('tvxDesignOutputDock'),expand=$('tvxDockExpand'),collapse=$('tvxDockCollapse');
+  const setExpanded=(on)=>{const el=$('tvxDesignOutputDock'),b=$('tvxDockExpand'),mini=$('tvxDockCollapse');if(!el||!b)return;if(on){el.classList.remove('tvx-dock-collapsed');if(mini){mini.setAttribute('aria-expanded','true');mini.textContent='Minimise';}}el.classList.toggle('tvx-dock-expanded',!!on);el.setAttribute('aria-modal',on?'true':'false');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Restore monitor':'Expand monitor';if(on){if(el.dataset.tvxPriorBodyOverflow===undefined)el.dataset.tvxPriorBodyOverflow=document.body.style.overflow||'';document.body.style.overflow='hidden';}else if(el.dataset.tvxPriorBodyOverflow!==undefined){document.body.style.overflow=el.dataset.tvxPriorBodyOverflow;delete el.dataset.tvxPriorBodyOverflow;}};
   if(expand&&!expand.dataset.tvxBound){expand.dataset.tvxBound='1';expand.addEventListener('click',()=>setExpanded(!dock?.classList.contains('tvx-dock-expanded')));}
-  if(collapse&&!collapse.dataset.tvxBound){collapse.dataset.tvxBound='1';collapse.addEventListener('click',()=>{const el=$('tvxEngineeringLiveOutputCentre');if(!el)return;if(el.classList.contains('tvx-dock-expanded'))setExpanded(false);const is=el.classList.toggle('tvx-dock-collapsed');collapse.setAttribute('aria-expanded',is?'false':'true');collapse.textContent=is?'Show centre':'Minimise centre';});}
-  if(!document.documentElement.dataset.tvxDockEscapeBound){document.documentElement.dataset.tvxDockEscapeBound='1';document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=$('tvxEngineeringLiveOutputCentre');if(el?.classList.contains('tvx-dock-expanded'))setExpanded(false);}});}
+  if(collapse&&!collapse.dataset.tvxBound){collapse.dataset.tvxBound='1';collapse.addEventListener('click',()=>{const el=$('tvxDesignOutputDock');if(!el)return;if(el.classList.contains('tvx-dock-expanded'))setExpanded(false);const is=el.classList.toggle('tvx-dock-collapsed');collapse.setAttribute('aria-expanded',is?'false':'true');collapse.textContent=is?'Show monitor':'Minimise';});}
+  if(!document.documentElement.dataset.tvxDockEscapeBound){document.documentElement.dataset.tvxDockEscapeBound='1';document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=$('tvxDesignOutputDock');if(el?.classList.contains('tvx-dock-expanded'))setExpanded(false);}});}
  }
  function bindReportRegister(out){
   if(!out||out.dataset.tvxReportBound)return;out.dataset.tvxReportBound='1';
@@ -5868,8 +5513,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const measurements=window.TERRAVEX_ENGINEERING_STUDIO?.getCatalogMeasurementSchedule?.(rec)||{available:false,projectRows:[],designRows:[],levels:[],sourceBasis:'Section 01 dimension service unavailable.'},measureTable=(list)=>list.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.value)}</td><td>${esc(x.unit||'')}</td><td>${esc(x.basis)}</td><td>${esc(x.status)}</td></tr>`).join(''),levelTable=measurements.levels.map(x=>`<tr><td>${esc(x.level)}</td><td>${fmtValue(x.elevationM,'m')}</td><td>${x.intervalM==='—'?'—':fmtValue(x.intervalM,'m')}</td></tr>`).join('');
   const reinforcementCAD=window.TERRAVEX_REINFORCEMENT_STUDIO?.getCadOutputsForDesign?.(rec)||null;const measurementHtml=measurements.available?`<section class="tvx-cat-measurement-register"><h5>DIMENSIONED DESIGN OUTPUT · PROJECT / APPLIED DESIGN SCHEDULE</h5><p class="tvx-cat-measurement-provenance"><b>${esc(measurements.sourceBasis)}</b><br>${esc(measurements.sourceDetail)} · Unit system: metres, square metres and counts.</p><h6>PROJECT / BUILDING DIMENSIONS</h6><div class="tvx-cat-table-wrap"><table><thead><tr><th>Measurement</th><th>Calculated value</th><th>Basis</th><th>Status</th></tr></thead><tbody>${measurements.projectRows.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.value)}</td><td>${esc(x.basis)}</td><td>${esc(x.status)}</td></tr>`).join('')}</tbody></table></div><h6>SELECTED DESIGN DIMENSIONS / QUANTITIES</h6><div class="tvx-cat-table-wrap"><table><thead><tr><th>Design measurement</th><th>Value</th><th>Unit</th><th>Generator basis</th><th>Status</th></tr></thead><tbody>${measureTable(measurements.designRows)}</tbody></table></div><details class="tvx-cat-level-register"><summary>STOREY / FLOOR ELEVATION SCHEDULE · ${measurements.levels.length-1} FLOORS</summary><div class="tvx-cat-table-wrap"><table><thead><tr><th>Level</th><th>Elevation from datum</th><th>Storey interval</th></tr></thead><tbody>${levelTable}</tbody></table></div></details><p class="tvx-cat-measurement-warning">MEASUREMENT BASIS: The arithmetic is exact for the current Section 01 geometry and generator parameters. AUTO-ASSUMED dimensions are not measured on site. USER-ENTERED dimensions are not independently surveyed. Design-family component dimensions are drawing-generator parameters, not certified structural member sizes, product specifications or construction tolerances.</p></section>`:`<section class="tvx-cat-measurement-register tvx-cat-measurement-error"><h5>DIMENSION SCHEDULE UNAVAILABLE</h5><p>Run a valid Section 01 calculation before generating the output pack. No dimensions are inferred from the catalogue title alone.</p></section>`;
   out.hidden=false;out.innerHTML=`<div class="tvx-cat-output-head"><div><small>SELECTED DESIGN CATALOG OUTPUT · EXISTING SECTION 01 PROJECT MODEL</small><h4>${esc(rec.name)}</h4><p>${esc(rec.description||'The source PDF provides a design name without an additional technical description.')}</p><div class="tvx-cat-status-row"><span>${esc(groupName(rec.group))}</span><span>${esc(rec.category)}</span><span>${rec.group==='pile-foundation'?'Source: curated engineering option':'Source: '+esc(SOURCE)+' · page '+esc(rec.pdfPage)}</span><span>${esc(String(fv.storeys||'—'))} storeys</span></div></div><button type="button" id="tvxPdfCatalogClear">Clear selected output</button></div>
-  <div class="tvx-cat-output-warning"><b>CONCEPT / PRELIMINARY OUTPUT · NOT FOR CONSTRUCTION</b><span>The selected catalog design is applied as a visual layer over the current Section 01 base building. The interactive WebGL model and applied-design 2D/3D AutoCAD-compatible DXF exports are in the Engineering Live Output Centre beside the selector and in the existing Package 02 Main Monitor → Drawings result; the four SVG views below are supplementary references. These outputs are not FEM, a validated structural solver, BIM/IFC or construction approval.</span></div>
-  <section class="tvx-cat-project-summary"><h5>SECTION 01 · PROJECT TYPE, STOREY INPUT AND CALCULATED OUTPUT DATA</h5><h5>APPLIED MULTI-CATEGORY DESIGN COMPOSITION · ${compositionComponents.length} COMPONENTS</h5><div class="tvx-cat-table-wrap"><table><thead><tr><th>#</th><th>Category</th><th>Selected design</th><th>Source description</th><th>Source</th></tr></thead><tbody>${compositionRows}</tbody></table></div><div class="tvx-cat-table-wrap"><table><thead><tr><th>Output / input</th><th>Current value</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(String(x[1]))}</td></tr>`).join('')}</tbody></table></div><h5>AVAILABLE SECTION 01 ANALYSIS</h5><ul><li>Project typology and storey-dependent planning assumptions</li><li>Plot geometry, plot area, coverage, building footprint and gross floor area</li><li>Storey-based concept height, perimeter and FAR scenario</li><li>Existing non-structural finish surface allowances where calculated</li><li>Design-family visual overlay, interactive concept model and AutoCAD DXF linework</li></ul><h5>NOT CALCULATED BY THE CURRENT SOLVER</h5><ul><li>Full 3D FEM mesh, stress, strain, displacement, convergence or modal analysis</li><li>Verified wind/seismic member design, RCC/steel capacity, connections or reinforcement detailing</li><li>Site-specific soil bearing, settlement, pile capacity or code-clause compliance</li><li>Construction BOQ quantities, tender rates or verified project cost</li></ul><p class="tvx-cat-small">${base?'The area, height, FAR and finish values above are returned by the existing Terravex project-type calculation. Plot geometry and planning parameters use the selected typology’s automatic assumptions unless replaced by measured inputs.':'No valid Section 01 calculation is available yet. Correct the input error shown in Engineering Live Output Centre and calculate again.'} They are not a site survey, code approval or structural design.</p></section>
+  <div class="tvx-cat-output-warning"><b>CONCEPT / PRELIMINARY OUTPUT · NOT FOR CONSTRUCTION</b><span>The selected catalog design is applied as a visual layer over the current Section 01 base building. The interactive WebGL model and applied-design 2D/3D AutoCAD-compatible DXF exports are in the persistent monitor dock beside the selector and in the existing Package 02 Main Monitor → Drawings result; the four SVG views below are supplementary references. These outputs are not FEM, a validated structural solver, BIM/IFC or construction approval.</span></div>
+  <section class="tvx-cat-project-summary"><h5>SECTION 01 · PROJECT TYPE, STOREY INPUT AND CALCULATED OUTPUT DATA</h5><h5>APPLIED MULTI-CATEGORY DESIGN COMPOSITION · ${compositionComponents.length} COMPONENTS</h5><div class="tvx-cat-table-wrap"><table><thead><tr><th>#</th><th>Category</th><th>Selected design</th><th>Source description</th><th>Source</th></tr></thead><tbody>${compositionRows}</tbody></table></div><div class="tvx-cat-table-wrap"><table><thead><tr><th>Output / input</th><th>Current value</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(String(x[1]))}</td></tr>`).join('')}</tbody></table></div><h5>AVAILABLE SECTION 01 ANALYSIS</h5><ul><li>Project typology and storey-dependent planning assumptions</li><li>Plot geometry, plot area, coverage, building footprint and gross floor area</li><li>Storey-based concept height, perimeter and FAR scenario</li><li>Existing non-structural finish surface allowances where calculated</li><li>Design-family visual overlay, interactive concept model and AutoCAD DXF linework</li></ul><h5>NOT CALCULATED BY THE CURRENT SOLVER</h5><ul><li>Full 3D FEM mesh, stress, strain, displacement, convergence or modal analysis</li><li>Verified wind/seismic member design, RCC/steel capacity, connections or reinforcement detailing</li><li>Site-specific soil bearing, settlement, pile capacity or code-clause compliance</li><li>Construction BOQ quantities, tender rates or verified project cost</li></ul><p class="tvx-cat-small">${base?'The area, height, FAR and finish values above are returned by the existing Terravex project-type calculation. Plot geometry and planning parameters use the selected typology’s automatic assumptions unless replaced by measured inputs.':'No valid Section 01 calculation is available yet. Correct the input error shown in the existing monitor and calculate again.'} They are not a site survey, code approval or structural design.</p></section>
   ${measurementHtml}
   ${pilePackSummary}
   <div class="tvx-cat-view-grid">${views.map(v=>`<article class="tvx-cat-view-card"><div><b>${esc(v.title)}</b><small>${esc(v.desc)}</small></div><div class="tvx-cat-svg-wrap">${v.svg}</div></article>`).join('')}</div>
@@ -5878,7 +5523,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <article><h5>COMPONENT / BOQ DATA REGISTER · QUANTITIES PENDING</h5><div class="tvx-cat-table-wrap"><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit</th><th>Status</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.quantity)}</td><td>${esc(x.unit)}</td><td>${esc(x.status)}</td></tr>`).join('')}</tbody></table></div><p class="tvx-cat-small">Existing non-structural finish calculations (where available):</p><div class="tvx-cat-table-wrap"><table><thead><tr><th>Finish item</th><th>Basis</th><th>Quantity</th><th>Status</th></tr></thead><tbody>${finishRows||'<tr><td colspan="4">No current finish calculation is available.</td></tr>'}</tbody></table></div><p class="tvx-cat-small">Component take-off quantities and rates for the selected specialist design are not calculated without verified dimensions, material specifications and measurement rules.</p></article>
   <article><h5>DEVIL'S ADVOCATE REVIEW / SAFETY GATES</h5><ul>${checks.map(x=>`<li>${esc(x)} — <b>NOT RUN / INPUT REQUIRED</b></li>`).join('')}</ul><h5>IMPLEMENTATION / VERIFICATION / APPROVAL</h5><p class="tvx-cat-status-lines">${esc(status.implementationStatus)} · ${esc(status.verificationStatus)} · ${esc(status.approvalStatus)}<br>Concept renderer: ${esc(status.conceptRenderer)}<br>Dedicated engineering solver: ${esc(status.engineeringSolver)}<br>Existing panel integration: ${esc(status.existingBuildingStudioIntegration)}<br>Construction status: NOT FOR CONSTRUCTION</p></article></div>
   <div class="tvx-cat-export-actions"><button type="button" id="tvxPdfCatalogExportPlanDxf">Download applied AutoCAD 2D plan (DXF)</button><button type="button" id="tvxPdfCatalogExportMassingDxf">Download applied 3D massing + design (DXF)</button><button type="button" id="tvxPdfCatalogExportRebar2D" ${reinforcementCAD?.twoD?.content?'':'disabled'}>Download linked reinforcement 2D DXF (mm)</button><button type="button" id="tvxPdfCatalogExportRebar3D" ${reinforcementCAD?.threeD?.content?'':'disabled'}>Download linked reinforcement 3D DXF (mm)</button><button type="button" id="tvxPdfCatalogExportSvg">Download 4-view drawing sheet (SVG)</button><button type="button" id="tvxPdfCatalogExportHtml">Download full design / project report (HTML)</button><button type="button" id="tvxPdfCatalogExportJson">Download design + project data (JSON)</button><button type="button" id="tvxPdfCatalogExportCsv">Download component / BOQ register (CSV)</button></div><p class="tvx-cat-foot">Source: ${rec.group==='pile-foundation'?'curated pile foundation option':esc(SOURCE)+', page '+esc(rec.pdfPage)}. Original design name/category/description are preserved. The catalog's engineering note requires project geometry, loads, verified material data, geotechnical investigation where relevant, environmental conditions, governing code edition and qualified professional approval. No missing structural calculations or quantities are invented.</p>`;
-  $('tvxPdfCatalogClear')?.addEventListener('click',()=>{if(selectedRefreshTimer)clearTimeout(selectedRefreshTimer);selectedRefreshTimer=null;clearComposition({restore:true});bindDockActions();const note=$('tvxPdfCatalogApplyNote');if(note)note.textContent='Composition cleared. The base Project Type / Storey model has been restored in the Engineering Live Output Centre.';});
+  $('tvxPdfCatalogClear')?.addEventListener('click',()=>{if(selectedRefreshTimer)clearTimeout(selectedRefreshTimer);selectedRefreshTimer=null;clearComposition({restore:true});bindDockActions();const note=$('tvxPdfCatalogApplyNote');if(note)note.textContent='Composition cleared. The base Project Type / Storey model has been restored in the existing monitor.';});
   $('tvxPdfCatalogExportPlanDxf')?.addEventListener('click',()=>{const ok=window.TERRAVEX_ENGINEERING_STUDIO?.exportCatalogPlanDXF?.();if(!ok){const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='2D DXF export blocked: correct Section 01 inputs first.';}});$('tvxPdfCatalogExportMassingDxf')?.addEventListener('click',()=>{const ok=window.TERRAVEX_ENGINEERING_STUDIO?.exportCatalogMassingDXF?.();if(!ok){const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='3D DXF export blocked: correct Section 01 inputs first.';}});$('tvxPdfCatalogExportRebar2D')?.addEventListener('click',()=>{const cad=selectedPack().outputs.reinforcementCAD?.twoD;if(cad?.content)download(cad.fileName,cad.content,'application/dxf');else{const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Linked reinforcement 2D DXF unavailable. Build a valid reinforcement detail and link it to this selected main design in 03C.';}});$('tvxPdfCatalogExportRebar3D')?.addEventListener('click',()=>{const cad=selectedPack().outputs.reinforcementCAD?.threeD;if(cad?.content)download(cad.fileName,cad.content,'application/dxf');else{const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Linked reinforcement 3D DXF unavailable. Build a valid reinforcement detail and link it to this selected main design in 03C.';}});$('tvxPdfCatalogExportSvg')?.addEventListener('click',exportSvgSheet);$('tvxPdfCatalogExportHtml')?.addEventListener('click',exportHtmlReport);$('tvxPdfCatalogExportJson')?.addEventListener('click',exportJson);$('tvxPdfCatalogExportCsv')?.addEventListener('click',exportCsv);$('tvxPileFoundationOpen')?.addEventListener('click',()=>{const m=window.TERRAVEX_MANSION_STUDIO;if(!m?.applyPileCatalogSelection){const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Automatic Engineering pile foundation bridge is unavailable. Refresh the app shell and try again.';return;}const result=m.applyPileCatalogSelection(pileSelection);const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent=result?.status||'Pile foundation panel refreshed. Review all input holds and warnings.';document.getElementById('tvxFoundationResults')?.scrollIntoView({behavior:'smooth',block:'center'});});$('tvxPileFoundationExport')?.addEventListener('click',()=>{const m=window.TERRAVEX_MANSION_STUDIO;if(!m?.runCommand){const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Automatic Engineering DXF export is unavailable. Refresh the app shell and retry.';return;}m.runCommand('EXPORT DXF');const n=$('tvxPdfCatalogApplyNote');if(n)n.textContent='Full building + pile foundation DXF export requested. Check the Automatic Engineering export status; an INPUT HOLD sheet is produced when required design inputs are missing.';});bindReportRegister(out);updateOutputDock(rec);bindDockActions();
  }
  function applyToExistingStudio(rec){
@@ -5889,7 +5534,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.TERRAVEX_ACTIVE_PILE_FOUNDATION_SELECTION=pileSelection?.system?pileSelection:null;
   window.TERRAVEX_ACTIVE_CATALOG_DESIGN={...rec,components:Array.isArray(rec.components)?rec.components.map(x=>({...x})):undefined,selectedAt:new Date().toISOString(),appliedOn:{...(rec.appliedOn||{}),buildingUse:baseUse,storeys:floors,plotGeometry:geometry}};
   let note='Applied '+rec.name+' as a design layer over the current Section 01 base building. Project type ('+baseUse+'), storeys ('+floors+') and plot geometry ('+geometry+') are retained. The interactive 3D concept, 2D plan and selected-design DXF overlays are regenerated from these current inputs. Structural/FEM/code calculations not provided by the existing application remain unavailable and are not fabricated.';
-  try{const r=eng.calculate?.();if(!r)note+=' Section 01 calculation is blocked by invalid project/storey inputs; correct the existing Section 01 input error.';}catch(e){note+=' Section 01 calculation blocked: '+String(e.message||e)}
+  try{const r=eng.calculate?.();if(!r)note+=' Section 01 calculation is blocked by invalid project/storey inputs; correct the existing monitor input error.';}catch(e){note+=' Section 01 calculation blocked: '+String(e.message||e)}
   if(pileSelection?.system){try{const result=window.TERRAVEX_MANSION_STUDIO?.applyPileCatalogSelection?.(pileSelection);note+=' PILE CATALOG: '+pileSelection.system.name+' · '+pileSelection.loadTransferName+' · '+pileSelection.layoutName+'. '+(result?.status||'Foundation panel updated; confirm all required inputs and review the drawing status.');}catch(e){note+=' Pile selection stored, but the foundation panel update is pending: '+String(e.message||e);}}
   return note;
  }

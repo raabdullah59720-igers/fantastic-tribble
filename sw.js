@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v151.0.0 service worker · monitor input panel minimize/restore. */
-const CACHE_NAME = 'terravex-apex-shell-v151-0-monitor-input-panel-minimize';
+/* TERRAVEX APEX v145.0.0 service worker · stable Live 3D dock and readable CAD annotations. */
+const CACHE_NAME = 'terravex-apex-shell-v145-0-live3d-dock-layout-cad-readable';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -48,10 +48,6 @@ const REQUIRED_SHELL = [
   "./live3d-cursor-selection-v115.css",
   "./live3d-model-output-accuracy-v116.js",
   "./live3d-model-output-accuracy-v116.css",
-  "./live3d-output-fidelity-v148.js",
-  "./live3d-output-fidelity-v148.css",
-  "./field-design-input-bridge-v149.js",
-  "./field-design-input-bridge-v149.css",
   "./terravex-final-release-assurance-v117.js",
   "./terravex-final-release-assurance-v117.css",
   "./site-plotting-animation-studio-v120.js",
