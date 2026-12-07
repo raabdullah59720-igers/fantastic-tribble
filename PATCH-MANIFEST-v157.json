@@ -1,0 +1,32 @@
+{
+  "release": "v157.0.0-unified-parametric-model",
+  "package": "TERRAVEX-UNIFIED-PARAMETRIC-BUILDING-INTELLIGENCE-UPGRADE-v157.zip",
+  "upgrade_type": "incremental_patch",
+  "requires": "Cumulative v154 + v155 + v156 installation",
+  "source_baseline": "fantastic-tribble-main (24).zip with v154, v155 and v156 patches applied",
+  "purpose": "Shared canonical parametric project model for existing 2D, 3D, DXF, SVG, report and Output Pack workflows",
+  "new_panels": false,
+  "new_webgl_renderer": false,
+  "runtime_files_to_replace": [
+    "advanced-workbench.js",
+    "index.html",
+    "sw.js"
+  ],
+  "preserved_dependencies": [
+    "footprint-render-geometry-v130.js",
+    "live-output-centre-v154.css",
+    "live-output-centre-v154.js"
+  ],
+  "qa_tests": [
+    "QA/test-unified-parametric-model-v157.cjs",
+    "QA/test-live3d-design-accuracy-v157.cjs",
+    "QA/test-category-sync-v157.cjs",
+    "QA/test-engineering-live-output-centre-v157.cjs",
+    "QA/test-unified-output-consistency-v157.cjs"
+  ],
+  "model_schema": "terravex.unified-parametric-building-model.v157",
+  "fingerprint": "FNV-1a-32; non-cryptographic revision identifier",
+  "fps_note": "60 Hz target; harness is simulated and no physical GPU benchmark is claimed",
+  "engineering_scope_note": "Shared concept parametric geometry and output provenance; not BIM/IFC, FEM, code compliance or construction approval",
+  "max_file_count": 99
+}

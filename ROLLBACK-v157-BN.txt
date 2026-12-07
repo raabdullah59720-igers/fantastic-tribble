@@ -1,0 +1,14 @@
+TERRAVEX v157 ROLLBACK — বাংলা
+
+v157 install করার আগে v156-এর বর্তমান এই file-গুলোর backup রাখবে:
+- advanced-workbench.js
+- index.html
+- sw.js
+
+Rollback steps:
+১) v156 backup থেকে উপরের তিনটি file restore করো।
+২) GitHub-এ commit/push করো।
+৩) পুরোনো tab বন্ধ করে app নতুন করে খুলে Ctrl + Shift + R দাও।
+৪) Service Worker পুরোনো cache দেখালে reload করে v156 cache active করো।
+
+শুধু এই তিনটি runtime file rollback করবে। v154-এর live-output-centre-v154.css ও live-output-centre-v154.js এবং v130 tessellator অপরিবর্তিত রাখবে। অন্য application files rollback বা delete করবে না।

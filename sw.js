@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v155.0.0 service worker · category design live synchronization. */
-const CACHE_NAME = 'terravex-apex-shell-v155-0-category-design-live-sync';
+/* TERRAVEX APEX v157.0.0 service worker · unified canonical parametric building model. */
+const CACHE_NAME = 'terravex-apex-shell-v157-0-unified-parametric-model';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
