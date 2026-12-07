@@ -1,0 +1,38 @@
+/* TERRAVEX v149 · Input-to-monitor visual layer. Non-spatial inputs remain annotations, not guessed geometry. */
+#tvxEngineeringLiveOutputCentre .tvx-field-input-panel-v149 {
+  position:absolute!important;z-index:5!important;top:42px!important;right:8px!important;
+  width:clamp(185px,36%,330px)!important;max-width:calc(100% - 16px)!important;
+  max-height:calc(100% - 92px)!important;overflow:auto!important;overscroll-behavior:contain!important;
+  box-sizing:border-box!important;padding:9px!important;border:1px solid rgba(105,210,229,.34)!important;
+  border-radius:10px!important;background:rgba(3,15,27,.88)!important;color:#d9f2f7!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.34),inset 0 0 22px rgba(44,161,191,.08)!important;
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+  font:10px/1.35 ui-monospace,Consolas,monospace!important;pointer-events:auto!important;
+  scrollbar-width:thin;scrollbar-color:rgba(103,197,218,.45) transparent;
+}
+#tvxEngineeringLiveOutputCentre .tvx-fip-head {display:grid;gap:4px;padding-bottom:7px;border-bottom:1px solid rgba(119,203,220,.22);}
+#tvxEngineeringLiveOutputCentre .tvx-fip-title {font-size:9px;font-weight:900;letter-spacing:.09em;color:#a7f1e6;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-stat {font-size:8px;color:#9fc6d1;line-height:1.35;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-quick {display:grid;gap:4px;padding:7px 0;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-row {display:grid;grid-template-columns:minmax(70px,.85fr) minmax(70px,1.15fr);gap:6px;padding:4px 5px;border:1px solid rgba(92,171,193,.13);border-radius:5px;background:rgba(20,55,72,.34);}
+#tvxEngineeringLiveOutputCentre .tvx-fip-row b {color:#88d6e4;font-size:8px;overflow-wrap:anywhere;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-row span {color:#f2f7f8;font-size:8px;text-align:right;overflow-wrap:anywhere;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-details,
+#tvxEngineeringLiveOutputCentre .tvx-fip-group {border-top:1px solid rgba(110,186,203,.16);padding-top:5px;margin-top:5px;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-details>summary,
+#tvxEngineeringLiveOutputCentre .tvx-fip-group>summary {cursor:pointer;color:#f2d69c;font-size:8px;font-weight:800;letter-spacing:.025em;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-group {padding-left:7px;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-detail-row {display:grid;gap:2px;padding:4px 4px;border-bottom:1px solid rgba(98,165,184,.10);}
+#tvxEngineeringLiveOutputCentre .tvx-fip-detail-row span {color:#96bdc8;font-size:7.5px;overflow-wrap:anywhere;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-detail-row b {color:#e5f5f7;font-size:8px;font-weight:600;overflow-wrap:anywhere;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-checks {display:grid;gap:3px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(110,186,203,.2);}
+#tvxEngineeringLiveOutputCentre .tvx-fip-check {padding:4px 5px;border-radius:4px;font-size:7px;line-height:1.35;overflow-wrap:anywhere;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-check.is-recorded {background:rgba(28,111,92,.18);color:#a6e6ce;}
+#tvxEngineeringLiveOutputCentre .tvx-fip-check.is-missing {background:rgba(140,76,45,.18);color:#f2c398;}
+@media(max-width:760px){
+  #tvxEngineeringLiveOutputCentre .tvx-field-input-panel-v149 {width:clamp(170px,48%,255px)!important;max-height:calc(100% - 88px)!important;padding:7px!important;top:39px!important;right:6px!important;}
+  #tvxEngineeringLiveOutputCentre .tvx-fip-row {grid-template-columns:minmax(58px,.8fr) minmax(60px,1.2fr);gap:4px;}
+}
+@media(max-width:420px){
+  #tvxEngineeringLiveOutputCentre .tvx-field-input-panel-v149 {width:55%!important;max-height:58%!important;}
+}

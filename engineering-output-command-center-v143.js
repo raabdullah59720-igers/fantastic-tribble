@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '143.0.0';
+  const VERSION = '149.0.0';
   const $ = (id) => document.getElementById(id);
   const state = {
     busy: false,
@@ -64,6 +64,7 @@
     ];
     const out = {};
     for (const id of ids) { const el = $(id); if (el) out[id] = el.type === 'checkbox' ? !!el.checked : text(el.value); }
+    try { out.__fieldDesignInputContext = window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149?.getFingerprintContext?.() || null; } catch (_) { out.__fieldDesignInputContext = null; }
     return out;
   }
   function getModel() {
@@ -87,7 +88,7 @@
       shape: m.shape, sitePoints: m.sitePoints, footprintPoints: m.footprintPoints, dimA: m.dimA, dimB: m.dimB,
       plotArea: m.plotArea, footprint: m.footprint, gfa: m.gfa, height: m.height, coverage: m.coverage,
       far: m.far, perimeter: m.perimeter, layoutStyle: m.layoutStyle, createdAt: m.createdAt,
-      assumptions: m.autoAssumptions, form: pickFormState(),
+      assumptions: m.autoAssumptions, form: pickFormState(), fieldDesignBridge: (() => { try { return window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149?.getFingerprintContext?.() || null; } catch (_) { return null; } })(),
       activeDesign: active ? { id: active.id, name: active.name, group: active.group, components: selectedComponents } : null,
       live3dMonitor: (() => { try { const v=window.TERRAVEX_LIVE_3D_MONITOR?.getViewGeometry?.(); return { selectedStyle:$('engRenderMode')?.value || v?.style || 'glass', selectedFloor:Number($('engVisualFloor')?.value ?? v?.floorIndex ?? 0), viewStyle:v?.style || null, viewFloor:v?.floorIndex ?? null, modelRevision:v?.modelRevision || null, sourceCreatedAt:v?.sourceCreatedAt || null, selection:v?.selection || null, measurement:v?.measurement || null, displayLineCount:Array.isArray(v?.displayLineVertices) ? v.displayLineVertices.length : null, cameraState:v?.cameraState || null, autoRotate:!!v?.autoRotate }; } catch (_) { return null; } })(),
       footprintSelection: window.TERRAVEX_ACTIVE_FOOTPRINT_SELECTION || window.TERRAVEX_FOOTPRINT_SELECTION_STATE || null,
@@ -157,13 +158,13 @@
     const safe = String(content || '').normalize('NFKD').replace(/[^\x20-\x7E]/g, ' ').replace(/[\r\n]+/g, ' ').replace(/[^A-Za-z0-9 _.,()/%:+-]/g, '').slice(0, 150);
     return '0\nTEXT\n8\n' + layer + '\n7\nSTANDARD_TXT\n10\n' + Number(x).toFixed(4) + '\n20\n' + Number(y).toFixed(4) + '\n30\n' + Number(z || 0).toFixed(4) + '\n40\n' + Number(height).toFixed(4) + '\n1\n' + safe + '\n';
   }
-  function buildMasterCadDxf(planDxf, massDxf, modelFingerprint) {
+  function buildMasterCadDxf(planDxf, massDxf, modelFingerprint, fieldSummaryRows) {
     if (!dxfLooksValid(planDxf) || !dxfLooksValid(massDxf)) throw new Error('Both canonical Section 01 DXF builders must return valid drawings.');
     const pe = dxfReadExtents(planDxf), me = dxfReadExtents(massDxf);
     const planSpan = Math.max(1, pe.maxX - pe.minX);
     const gap = Math.max(12, Math.min(40, planSpan * 0.18));
     const massOffsetX = pe.maxX + gap - me.minX;
-    const layers = new Map([['0', 7], ['TVX_MASTER_GUIDE', 2]]);
+    const layers = new Map([['0', 7], ['TVX_MASTER_GUIDE', 2], ['TVX_FIELD_INPUT_SUMMARY', 3]]);
     const types = new Map();
     let removedRepeatedGrid = 0;
     const collect = (source, prefix, shiftX, isMass) => {
@@ -193,7 +194,9 @@
     const massEntities = collect(massDxf, 'M3D_', massOffsetX, true);
     if (!/(?:^|\n)0\n(?:LINE|POLYLINE|TEXT)\n/.test(planEntities)) throw new Error('Master CAD has no usable 2D plan entities.');
     if (!/(?:^|\n)0\n3DFACE\n/.test(massEntities)) throw new Error('Master CAD has no 3D face geometry.');
-    const minX = Math.min(pe.minX, me.minX + massOffsetX), minY = Math.min(pe.minY, me.minY);
+    const minX = Math.min(pe.minX, me.minX + massOffsetX), baseMinY = Math.min(pe.minY, me.minY);
+    const fieldRows = Array.isArray(fieldSummaryRows) ? fieldSummaryRows.slice(0,12) : [];
+    const minY = baseMinY - (fieldRows.length ? fieldRows.length * 1.0 + 3.0 : 0);
     const maxX = Math.max(pe.maxX, me.maxX + massOffsetX), maxY = Math.max(pe.maxY, me.maxY);
     const minZ = Math.min(0, pe.minZ, me.minZ), maxZ = Math.max(pe.maxZ, me.maxZ);
     const titleY = maxY + 5.0;
@@ -203,6 +206,8 @@
       'OPEN IN DESKTOP AUTOCAD OR AUTODESK VIEWER | TOP VIEW DEFAULT | USE SW ISOMETRIC TO INSPECT 3D | LAYERS P2D_ AND M3D_')
       + dxfMasterEntityText('TEXT', 'TVX_MASTER_GUIDE', minX, titleY - 3.0, 0, 0.62,
       'CONCEPT / COORDINATION GEOMETRY ONLY | CHECK FIELD DIMENSIONS AND PROFESSIONAL APPROVAL BEFORE CONSTRUCTION');
+    const fieldSummary = fieldRows.map((row,i)=>dxfMasterEntityText('TEXT','TVX_FIELD_INPUT_SUMMARY',minX,baseMinY-2.2-i*1.0,0,.48,'FIELD INPUT / DESIGN BASIS | '+row)).join('');
+    if(fieldRows.length)types.set('TEXT',(types.get('TEXT')||0)+fieldRows.length);
     const viewCx = (minX + maxX) / 2, viewCy = (minY + maxY) / 2;
     const viewH = Math.max(1, maxX - minX, maxY - minY, (maxZ - minZ) * 1.35) * 1.22;
     const n = v => (Math.abs(v) < 1e-9 ? 0 : v).toFixed(4);
@@ -211,12 +216,12 @@
     for (const [name, color] of layers) tables += '0\nLAYER\n2\n' + name + '\n70\n0\n62\n' + color + '\n6\nCONTINUOUS\n';
     tables += '0\nENDTAB\n0\nTABLE\n2\nSTYLE\n70\n1\n0\nSTYLE\n2\nSTANDARD_TXT\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n2.5\n3\ntxt.shx\n4\n\n0\nENDTAB\n0\nENDSEC\n';
     const blocks = '0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n8\n0\n2\n$Model_Space\n70\n0\n10\n0\n20\n0\n30\n0\n3\n$Model_Space\n1\n\n0\nENDBLK\n8\n0\n0\nBLOCK\n8\n0\n2\n$Paper_Space\n70\n0\n10\n0\n20\n0\n30\n0\n3\n$Paper_Space\n1\n\n0\nENDBLK\n8\n0\n0\nENDSEC\n';
-    const entities = '0\nSECTION\n2\nENTITIES\n' + planEntities + massEntities + guide + '0\nENDSEC\n0\nEOF\n';
+    const entities = '0\nSECTION\n2\nENTITIES\n' + planEntities + massEntities + guide + fieldSummary + '0\nENDSEC\n0\nEOF\n';
     const master = header + tables + blocks + entities;
     const faceCount = (master.match(/^0\n3DFACE\n/gm) || []).length;
     const planCount = (master.match(/^0\n(?:LINE|POLYLINE|TEXT)\n/gm) || []).length;
     if (master.length < 500 || !master.startsWith('0\nSECTION\n2\nHEADER') || !master.endsWith('0\nEOF\n') || faceCount < 1 || planCount < 1 || /(?:^|\n)(?:NaN|Infinity|-Infinity)(?:\n|$)/.test(master)) throw new Error('Unified master CAD preflight failed.');
-    return { content: master, stats: { bytes: bytesOf(master), entityRecords: Object.values(Object.fromEntries(types)).reduce((a,b)=>a+b,0) + 3, modelSpaceEntities: Object.values(Object.fromEntries(types)).reduce((a,b)=>a+b,0) - (types.get('VERTEX') || 0) - (types.get('SEQEND') || 0) + 3, layers: layers.size, threeDFaces: faceCount, planEntities: planCount, removedRepeated3dGridLines: removedRepeatedGrid, massingOffsetX: massOffsetX, extents: { minX, minY, minZ, maxX, maxY:maxY+5.5, maxZ }, sourceFingerprint: modelFingerprint || null } };
+    return { content: master, stats: { bytes: bytesOf(master), entityRecords: Object.values(Object.fromEntries(types)).reduce((a,b)=>a+b,0) + 3, modelSpaceEntities: Object.values(Object.fromEntries(types)).reduce((a,b)=>a+b,0) - (types.get('VERTEX') || 0) - (types.get('SEQEND') || 0) + 3, layers: layers.size, threeDFaces: faceCount, planEntities: planCount, removedRepeated3dGridLines: removedRepeatedGrid, fieldSummaryRows: fieldRows.length, massingOffsetX: massOffsetX, extents: { minX, minY, minZ, maxX, maxY:maxY+5.5, maxZ }, sourceFingerprint: modelFingerprint || null } };
   }
   function makeCadOpeningGuide(model, stats) {
     const p = model || {};
@@ -360,7 +365,7 @@
       return { version:s.version, workerReady:s.workerReady, workerError:s.workerError, queueLength:s.queueLength, activeJob:s.activeJob, stale:s.stale, revision:s.revision, jobs:(s.jobs||[]).map(j=>({id:j.id,engineId:j.engineId,discipline:j.discipline,status:j.status,verificationStatus:j.verificationStatus,releaseStatus:j.releaseStatus,createdAt:j.createdAt,completedAt:j.completedAt,error:j.error || null})) };
     } catch (_) { return null; }
   }
-  async function collectArtifacts(mode, token) {
+  async function collectArtifacts(mode, token, fieldSnapshot) {
     const model = getModel();
     const readiness = modelReadiness(model);
     if (readiness.length) throw new Error(readiness.join(' '));
@@ -381,6 +386,29 @@
       addArtifact(bucket,'00-START-HERE/SECTION01-MODEL.json',jsonText({schema:'terravex.section01-model.v1',capturedAt:nowIso(),fingerprint:modelFingerprint,model:safe(model)}),'application/json','TERRAVEX_ENGINEERING_STUDIO.getLatest()','JSON_SERIALIZATION_PASS');
       const basis = {packageVersion:VERSION,capturedAt:nowIso(),fingerprint:modelFingerprint,project:pickFormState(),activeDesign:active ? {id:active.id,name:active.name,group:active.group,category:active.category,componentIds:(active.components||[]).map(x=>x.id)} : null};
       addArtifact(bucket,'00-START-HERE/PROJECT-IDENTITY.json',jsonText(basis),'application/json','Current Section 01 inputs + active catalog selection','JSON_SERIALIZATION_PASS');
+    },token);
+
+    await doStep(12,'Capturing all building design inputs, field evidence and discipline readiness…',async () => {
+      const bridge = window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149;
+      if (!bridge || typeof bridge.buildPackageArtifacts !== 'function') {
+        noteGap(bucket,'Complete Building Design Input / Monitor / Output bridge','MODULE UNAVAILABLE','TERRAVEX_FIELD_DESIGN_BRIDGE_V149','Restore the v149 input bridge and regenerate the package.');
+        bucket.warnings.push('No v149 input snapshot was available; only legacy form fields were captured.');
+        return;
+      }
+      try {
+        const captured = fieldSnapshot || await bridge.captureSnapshot({model,reason:'field-delivery-package'});
+        if (!captured) throw new Error('The bridge did not return a current input snapshot.');
+        bucket.fieldDesignSnapshot = captured;
+        bucket.fieldDesign = {version:captured.version,inputFingerprint:captured.inputFingerprint,projectId:captured.projectId,fieldCount:captured.allFieldCount,enteredFieldCount:captured.enteredFieldCount,evidenceCount:captured.evidenceSummary?.recordCount||0,spatialMarkers:captured.spatialPlotting?.features?.length||0,heldSpatialMarkers:captured.spatialPlotting?.blocked?.length||0,readiness:captured.fieldReadiness?.map(x=>({id:x.id,status:x.status,inputCount:x.inputCount,evidenceCount:x.evidenceCount}))||[],checklistGaps:captured.criticalChecklist?.filter(x=>x.status.startsWith('NOT RECORDED')).length||0};
+        const artifacts = bridge.buildPackageArtifacts(captured) || [];
+        artifacts.forEach(item => addArtifact(bucket,item.name,item.content,item.type,item.source,item.validation));
+        (captured.fieldReadiness||[]).filter(x=>x.status.startsWith('MISSING')||x.status.includes('CONFLICT REVIEW')).forEach(x=>noteGap(bucket,'Field design information · '+x.title,x.status,'v149 input / evidence readiness screen','Enter applicable project information and attach primary evidence; confirm applicability with the responsible discipline engineer.'));
+        (captured.criticalChecklist||[]).filter(x=>x.status.startsWith('NOT RECORDED')).forEach(x=>noteGap(bucket,'Project field check · '+x.item,x.status,'v149 project-essential information checklist','Confirm project applicability, then record the current verified value or mark not applicable with a reason.'));
+        if (!artifacts.length) noteGap(bucket,'Building design input register files','NO ARTIFACTS RETURNED','TERRAVEX_FIELD_DESIGN_BRIDGE_V149','Inspect the v149 artifact builder.');
+      } catch (e) {
+        bucket.warnings.push('Building design input bridge capture: '+text(e.message||e));
+        noteGap(bucket,'Complete building design input / field readiness register','CAPTURE FAILED: '+text(e.message||e),'TERRAVEX_FIELD_DESIGN_BRIDGE_V149','Review the bridge capture and regenerate from a current model revision.');
+      }
     },token);
 
     await doStep(16,'Generating native Section 01 2D plan DXF…',() => {
@@ -409,8 +437,9 @@
           noteGap(bucket,'Unified master CAD drawing','BLOCKED: CANONICAL 2D OR 3D SOURCE DRAWING MISSING','Section 01 CAD builders','Correct the Section 01 CAD builder error before issuing the field package.');
           throw new Error('A single master CAD file cannot be issued because both the 2D plan and 3D massing must pass validation.');
         }
-        const master = buildMasterCadDxf(canonicalPlanDxf, canonicalMassingDxf, modelFingerprint);
-        addArtifact(bucket,'01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf',master.content,'application/dxf','Canonical Section 01 2D plan + 3D massing merged from one captured model fingerprint','R12_AC1009_METRES · 2D_AND_3D_ENTITIES · 3DFACE_PRESENT · VIEWPORT_AND_EXTENTS_PASS');
+        const fieldSummaryRows = bucket.fieldDesignSnapshot && window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149?.buildMasterCadSummary ? window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149.buildMasterCadSummary(bucket.fieldDesignSnapshot) : [];
+        const master = buildMasterCadDxf(canonicalPlanDxf, canonicalMassingDxf, modelFingerprint, fieldSummaryRows);
+        addArtifact(bucket,'01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf',master.content,'application/dxf','Canonical Section 01 2D plan + 3D massing merged from one captured model fingerprint','R12_AC1009_METRES · 2D_AND_3D_ENTITIES · FIELD_INPUT_SUMMARY_LAYER · 3DFACE_PRESENT · VIEWPORT_AND_EXTENTS_PASS');
         addArtifact(bucket,'00-START-HERE/CAD-MASTER-OPENING-GUIDE.html',makeCadOpeningGuide(model,master.stats),'text/html;charset=utf-8','TERRAVEX v143 CAD opening guide','HTML_DOCUMENT_PASS');
         addArtifact(bucket,'00-START-HERE/MASTER-CAD-STATISTICS.json',jsonText(master.stats),'application/json','TERRAVEX v143 master CAD entity audit','JSON_SERIALIZATION_PASS');
         bucket.warnings.push('Master CAD is a single R12 DXF containing the 2D plan and 3D massing side-by-side. Repeated 3D floor-grid overlay lines are omitted for faster opening; 2D grid and full model / analysis records remain in this field package.');
@@ -668,13 +697,13 @@
     },token);
 
     const manifest = {
-      schema:'terravex.engineering-field-delivery-package.v148-compatible', monitorDetailFidelity:'148.0.0', packageId:'TVX-ENG-'+modelFingerprint.replace(/[^A-Z0-9-]/gi,'')+'-'+(mode.toUpperCase()), release:VERSION,
-      generatedAt:nowIso(), capturedAt:bucket.startedAt, modelFingerprint, mode,
+      schema:'terravex.engineering-field-delivery-package.v149', monitorDetailFidelity:'148.0.0', buildingDesignInputBridge:'149.0.0', packageId:'TVX-ENG-'+modelFingerprint.replace(/[^A-Z0-9-]/gi,'')+'-'+(mode.toUpperCase()), release:VERSION,
+      generatedAt:nowIso(), capturedAt:bucket.startedAt, modelFingerprint, mode, fieldDesign:bucket.fieldDesign||{status:'UNAVAILABLE'},
       project: { title:model.projectTitle || 'Untitled project', buildingUse:model.buildingUse || null, shape:model.shape || null, floors:model.floors, floorHeightM:model.floorHeight, plotAreaM2:model.plotArea, footprintM2:model.footprint, grossFloorAreaM2:model.gfa, conceptHeightM:model.height },
       classification: mode==='field' ? 'FIELD COORDINATION ISSUE · SOURCE-DERIVED CAD + AVAILABLE ENGINEERING EVIDENCE · NOT FOR CONSTRUCTION' : 'MODEL-DERIVED CONCEPT / AVAILABLE EVIDENCE PACKAGE · NOT FOR CONSTRUCTION',
       fileCount:bucket.files.length+2, files:bucket.register.slice(), generatedControlFiles:['00-START-HERE/OUTPUT-MANIFEST.json','00-START-HERE/README-OPEN-FIRST.html'], gaps:bucket.gaps, warnings:bucket.warnings,
-      sizeBytes:bucket.files.reduce((n,f)=>n+bytesOf(f.content),0), sourceFingerprintRule:'Section 01 model + selected form inputs + active catalog selection + current linked model identifiers', generationStrategy:'One captured model fingerprint including selected Live 3D style/floor/revision; includes colour-aware monitor mesh/line R12 DXF, selected-floor plan with room partition projections, room/selection/measurement evidence and monitor detail report when monitor-to-Section-01 parity passes; FIELD mode also combines canonical 2D plan + 3D massing into one master CAD; existing engineering APIs remain source-authoritative; ZIP assembly uses the existing Web Worker/fallback.',
-      validationBoundary:['The primary field CAD is one master R12 DXF with the 2D plan and 3D massing on separate prefixed layers; optional specialist DXFs are grouped under 08-SPECIALIST-REFERENCE-CAD.','Syntax/container checks only. No external AutoCAD/Revit round-trip is certified by this browser package.','DXF text checks do not prove drawing completeness, native DIMENSION entities, scale, design adequacy or compliance.','Solver snapshots retain each source module verification/release status; they are not promoted to approved status.','Missing and unsupported discipline outputs are listed in OUTPUT-GAP-REGISTER.csv.','The monitor-specific CAD/metadata bundle is issued only when monitor and Section 01 timestamps, selected style/floor, footprint and geometry buffers pass the v148 consistency gate.','R12 colour mapping approximates monitor RGBA to nearest AutoCAD indexed colour; browser shader lighting/camera pose is not exactly reproduced in CAD.']
+      sizeBytes:bucket.files.reduce((n,f)=>n+bytesOf(f.content),0), sourceFingerprintRule:'Section 01 model + all accessible non-sensitive engineering input controls + v125/v126 basis/evidence registry + active catalog selection + current linked model identifiers', generationStrategy:'One captured model fingerprint including selected Live 3D style/floor/revision; includes colour-aware monitor mesh/line R12 DXF, selected-floor plan with room partition projections, room/selection/measurement evidence and monitor detail report when monitor-to-Section-01 parity passes; FIELD mode also combines canonical 2D plan + 3D massing into one master CAD; all accessible engineering input controls, project basis, material/evidence registries and discipline-readiness checks are issued as v149 JSON/CSV/HTML/R12 input-register artifacts; the main master CAD also carries a concise field-input summary layer; non-spatial metadata is not fabricated as building geometry; existing engineering APIs remain source-authoritative; ZIP assembly uses the existing Web Worker/fallback.',
+      validationBoundary:['The primary field CAD is one master R12 DXF with the 2D plan and 3D massing on separate prefixed layers; optional specialist DXFs are grouped under 08-SPECIALIST-REFERENCE-CAD.','Syntax/container checks only. No external AutoCAD/Revit round-trip is certified by this browser package.','DXF text checks do not prove drawing completeness, native DIMENSION entities, scale, design adequacy or compliance.','Solver snapshots retain each source module verification/release status; they are not promoted to approved status.','Missing and unsupported discipline outputs are listed in OUTPUT-GAP-REGISTER.csv. v149 adds the complete captured input schedule, project field-readiness checklist and a separate CAD input-register sheet; the master CAD contains a concise design-basis summary layer.','The monitor-specific CAD/metadata bundle is issued only when monitor and Section 01 timestamps, selected style/floor, footprint and geometry buffers pass the v148 consistency gate.','R12 colour mapping approximates monitor RGBA to nearest AutoCAD indexed colour; browser shader lighting/camera pose is not exactly reproduced in CAD.']
     };
     bucket.files.push({name:'00-START-HERE/OUTPUT-MANIFEST.json',content:jsonText(manifest),type:'application/json'});
     bucket.register.push({path:'00-START-HERE/OUTPUT-MANIFEST.json',bytes:bytesOf(bucket.files[bucket.files.length-1].content),type:'application/json',source:'TERRAVEX v143 field-delivery orchestrator',validation:'JSON_SERIALIZATION_PASS'});
@@ -769,6 +798,11 @@
         if(!refreshed) throw new Error('Field package blocked: Section 01 recalculation failed. Correct the current input errors first.');
         await yieldUi();
       }
+      let fieldSnapshot = null;
+      try {
+        const bridge = window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149;
+        if (bridge?.refreshSnapshot) fieldSnapshot = await bridge.refreshSnapshot({model:getModel(),reason:'pre-output-fingerprint'});
+      } catch (e) { status('Field input capture warning: '+text(e.message||e)+' · legacy outputs remain available with a recorded gap.','warn'); }
       startFingerprint=fingerprint();
       if(!startFingerprint) { await runPreflight(); throw new Error('Output not generated: no current Section 01 model.'); }
       if(mode !== 'field' && state.cache && state.cache.fingerprint===startFingerprint && state.cache.mode===mode && state.cache.blob) {
@@ -779,7 +813,7 @@
       }
       progress(1,'Starting model-consistent output generation…');
       status(mode==='field'?'Capturing full field analysis, the one master CAD drawing and all available engineering evidence…':'Capturing one model revision. Existing solvers will not be rerun automatically.','info');
-      const bucket=await collectArtifacts(mode,token);
+      const bucket=await collectArtifacts(mode,token,fieldSnapshot);
       if(token!==state.token) throw new Error('Generation cancelled.');
       const endFingerprint=fingerprint(); if(endFingerprint!==bucket.manifest.modelFingerprint) throw new Error('Project inputs changed during generation. Package cancelled to prevent mixed revisions.');
       const prefix=mode==='field'?'TERRAVEX-FIELD-DELIVERY':'TERRAVEX-ENGINEERING-'+mode.toUpperCase()+'-OUTPUT';
@@ -855,6 +889,7 @@
   const api={version:VERSION,fingerprint,runPreflight,generate,generateFieldDelivery:()=>generate('field'),buildMasterCadDxf,makeCadOpeningGuide,invalidate,getLastManifest:()=>state.lastManifest,getCacheInfo:()=>state.cache?{fingerprint:state.cache.fingerprint,mode:state.cache.mode,createdAt:state.cache.createdAt,bytes:state.cache.blob.size}:null,limits:{...LIMITS}};
   window.TERRAVEX_ENGINEERING_OUTPUT_V143=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V148=api;
+  window.TERRAVEX_ENGINEERING_OUTPUT_V149=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V138=api;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();

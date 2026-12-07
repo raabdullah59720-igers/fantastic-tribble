@@ -1,39 +1,43 @@
-# TERRAVEX · Live Monitor ↔ Design Output Parity Upgrade v148
+# TERRAVEX LIVE 3D MONITOR PERFORMANCE UPGRADE v150
 
-## এই patch কী করে
+## GitHub-এ ইনস্টল
 
-এই cumulative patch-এ আগের v147 Engineering Live Output Centre replacement এবং v148 monitor-to-output fidelity update একত্রে আছে। নতুন panel-এর existing 3D/2D renderer, control, selected-design context, Composition Basket, Generate Output Pack ও report/export flow বজায় রেখে monitor detail register এবং একই model revision-ভিত্তিক output evidence যোগ করা হয়েছে।
+১. ZIP extract করো।
+২. `PATCH` folder খোলো।
+৩. `PATCH`-এর ১৩টি ফাইল তোমার TERRAVEX repository-এর root folder-এ copy করো।
+৪. একই নামের ফাইল replace করো। অন্য কোনো project file delete করবে না।
+৫. GitHub-এ commit ও push করো।
+৬. Deploy হওয়ার পর app একবার online অবস্থায় খোলো, v150 service worker install হতে দাও, তারপর page reload করো।
 
-## Installation
+এটি cumulative patch: v147/v148-এর monitor, massing ও output-fidelity পরিবর্তন ধরে রেখেছে; Building Design input bridge-ও অন্তর্ভুক্ত করেছে; এবং Live 3D runtime-এ v150 performance update যোগ করেছে। এটি `fantastic-tribble-main (22).zip`-এর root layout এবং v148 পর্যন্ত update করা repository-এর জন্য প্রস্তুত। PATCH-এর ১৩টি ফাইলের কোনোটি নিয়ে repository-তে আলাদা local edit থাকলে replace করার আগে backup রাখবে।
 
-1. বর্তমান GitHub repository-র একটি backup/commit রাখুন।
-2. ZIP extract করুন।
-3. `PATCH` folder-এর ১১টি file repository root-এ একই নামের file-এর উপর replace/upload করুন।
-4. অন্য কোনো project file delete বা rename করবেন না।
-5. GitHub-এ commit/push করুন এবং Pages deployment শেষ হলে browser-এ hard refresh দিন। Service worker cache v148-এ bump করা আছে।
+## Monitor-এ কী পরিবর্তন হয়েছে
 
-## PATCH files
+- আগের ৫০ ms redraw gate (সর্বোচ্চ প্রায় ২০ FPS) বাদ দিয়ে `requestAnimationFrame`-ভিত্তিক সর্বোচ্চ ৬০ rendered FPS pacing।
+- ৭৫ Hz ও ১২০ Hz display-তেও অপ্রয়োজনীয় GPU load না বাড়িয়ে ৬০ FPS target।
+- একই frame-এ একাধিক redraw request এলে একবারই render।
+- Model, visual mode ও floor অনুযায়ী static view geometry cache।
+- Selection/measurement marker আলাদা transient GPU buffer-এ; ছোট interaction-এর জন্য পুরো building mesh পুনরায় upload নয়।
+- Field-design spatial overlay বদলালে কেবল সংশ্লিষ্ট line buffer refresh।
+- Canvas pixel ratio সর্বোচ্চ ১.২৫ এবং render pixel budget সীমিত।
+- High-performance WebGL hint এবং সমর্থিত হলে low-latency 2D fallback।
+- Main thread দীর্ঘ সময় আটকে গেলে catch-up frame burst তৈরি করবে না।
+- Monitor hidden/out-of-view হলে continuous animation থামবে।
+- `TERRAVEX_LIVE_3D_MONITOR.getStatus()`-এ performance diagnostics যোগ হয়েছে।
 
-| File | কাজ |
-|---|---|
-| `advanced-workbench.js` | Live monitor source geometry, display-line overlays, dimensions ও current model revision provenance |
-| `site-plotting-animation-studio-v120.js` | v147 panel migration compatibility |
-| `site-plotting-animation-studio-v118.js` | v147 panel migration compatibility |
-| `sw.js` | v148 cache ও নতুন required assets |
-| `index.html` | v148 release marker, script/style loading ও cache-busting |
-| `site-plotting-animation-studio-v119.js` | v147 panel migration compatibility |
-| `footprint-live3d-shape-visual-repair-v132.js` | v147 live 3D shape visual repair integration |
-| `advanced-workbench.css` | Engineering Live Output Centre panel styles |
-| `engineering-output-command-center-v143.js` | Output Pack fingerprint ও monitor-linked artifact integration |
-| `live3d-output-fidelity-v148.js` | Detail register, monitor snapshot, geometry/DXF/2D plan/SVG/report evidence |
-| `live3d-output-fidelity-v148.css` | Responsive monitor detail register styling |
+## পরীক্ষার সীমাবদ্ধতা
 
-## Important limits
+Controlled RAF/WebGL-mock ও 2.5D harness-এ simulated 60/75/120 Hz display cadence-এ ৬০ rendered FPS পাওয়া গেছে। তবে বাস্তব Chromium visual test চালানোর সময় এই environment-এ Chromium-এর EGL/ANGLE graphics initialization ব্যর্থ হয়েছে। তাই real-device WebGL rendering, প্রকৃত hardware FPS অথবা live GitHub Pages deployment verified বলা হচ্ছে না। ৬০ FPS হলো target/cap, সব computer ও সব complex model-এ guarantee নয়। এই performance profile-এ WebGL multisample antialiasing বন্ধ রাখা হয়েছে; কিছু diagonal edge আগের তুলনায় কম softened দেখাতে পারে।
 
-- 3D DXF preserves the current valid monitor mesh triangles and displayed line segments; RGB colours are approximated to AutoCAD indexed-colour layers. WebGL lighting, shaders and camera appearance are not pixel-identical CAD entities.
-- Room partition detail is exported only when the currently selected model supplies a fresh, valid room/floor programme. Missing room geometry is marked HOLD, not fabricated.
-- Styles without linked drawable geometry/solver data are held rather than replaced with invented engineering results.
-- This is a conceptual design/output consistency upgrade, not a survey, code-compliance, structural, MEP or construction certification.
-- Chromium native-WebGL visual smoke test and live GitHub Pages deployment were not verified in this execution environment.
+## QA script চালাতে
 
-See `QA-REPORT-v148-BN.md` for test scope and results.
+Patch apply করার পর repository root থেকে Node.js থাকলে চালানো যাবে:
+
+```bash
+node QA/test-live3d-performance-v150.cjs
+node QA/test-field-design-input-bridge-regression-v150.cjs
+node QA/test-live3d-output-fidelity-regression-v150.cjs
+node QA/test-master-cad-field-summary-regression-v150.cjs
+```
+
+বিদ্যমান `footprint-render-geometry-v130.js` ও অন্যান্য app dependency repository-তে অক্ষত রাখতে হবে।

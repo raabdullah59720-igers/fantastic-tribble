@@ -5,18 +5,22 @@
  */
 (function () {
   'use strict';
-  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v146-safe-inset-footprint') return;
+  if (window.TERRAVEX_LIVE_3D_MONITOR && window.TERRAVEX_LIVE_3D_MONITOR.version === 'v150-live3d-60hz-performance') return;
 
   var state = {
     stage: null, canvas: null, gl: null, ctx2d: null, program: null,
-    meshBuffer: null, lineBuffer: null, meshCount: 0, lineCount: 0,
-    model: null, mode: 'glass', floorIndex: 0, activeMesh: null, activeLines: null, sourceActiveMesh: null, sourceActiveLines: null, activeRecord: null, autoRotate: false, running: false, renderKey: '',
-    inView: true, entered: false, raf: 0, resizeRaf: 0, resizeObserver: null,
+    meshBuffer: null, lineBuffer: null, interactionBuffer: null, meshCount: 0, lineCount: 0, interactionLineCount: 0,
+    model: null, mode: 'glass', floorIndex: 0, activeMesh: null, activeLines: null, sourceActiveMesh: null, sourceActiveLines: null, interactionLines: null, activeRecord: null, autoRotate: false, running: false, renderKey: '',
+    inView: true, entered: false, raf: 0, drawRaf: 0, resizeRaf: 0, resizeObserver: null, frameAccumulator: 0,
     resizeHandler: null, visibilityHandler: null, intersectionObserver: null,
     yaw: -0.78, pitch: 0.62, zoom: 1, drag: null, lastFrame: 0,
     selection: null, measureArmed: false, measureStartPoint: null, measurement: null, focusTarget: null,
-    width: 0, height: 0, engine: 'uninitialised', error: '', renderCount: 0, lastRenderAt: null
+    fieldOverlayLines: new Float32Array(0), fieldDesignOverlay: null, fieldOverlayRevision: 0,
+    viewBufferCache: null, uploadedMesh: null, uploadedLines: null, uploadedInteractionLines: null,
+    width: 0, height: 0, pixelRatio: 1, engine: 'uninitialised', error: '', renderCount: 0, lastRenderAt: null,
+    performanceStats: {drawCalls:0,lastDrawMs:0,averageDrawMs:0,maxDrawMs:0,lastFrameIntervalMs:0,estimatedFps:0,fpsWindowStart:0,fpsWindowFrames:0,slowFrames:0}
   };
+  var EMPTY_FLOAT_ARRAY = new Float32Array(0);
 
   function el(id) { return document.getElementById(id); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -908,8 +912,8 @@
     return sh;
   }
   function initGL(canvas) {
-    var gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'}) ||
-      canvas.getContext('experimental-webgl',{alpha:true,antialias:true,depth:true});
+    var gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'}) ||
+      canvas.getContext('experimental-webgl',{alpha:true,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
     if(!gl) throw new Error('This browser/device did not provide WebGL 1.');
     var vs=compileShader(gl,gl.VERTEX_SHADER,'attribute vec3 aPosition; attribute vec4 aColor; uniform mat4 uMvp; varying vec4 vColor; void main(){gl_Position=uMvp*vec4(aPosition,1.0);vColor=aColor;}');
     var fs=compileShader(gl,gl.FRAGMENT_SHADER,'precision mediump float; varying vec4 vColor; uniform float uOpacity; void main(){gl_FragColor=vec4(vColor.rgb,vColor.a*uOpacity);}');
@@ -917,7 +921,8 @@
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'WebGL program link failed');
     gl.deleteShader(vs);gl.deleteShader(fs);
     state.gl=gl;state.program=program;
-    state.meshBuffer=gl.createBuffer();state.lineBuffer=gl.createBuffer();
+    state.meshBuffer=gl.createBuffer();state.lineBuffer=gl.createBuffer();state.interactionBuffer=gl.createBuffer();
+    state.uploadedMesh=null;state.uploadedLines=null;state.uploadedInteractionLines=null;
     state.locations={pos:gl.getAttribLocation(program,'aPosition'),color:gl.getAttribLocation(program,'aColor'),mvp:gl.getUniformLocation(program,'uMvp'),opacity:gl.getUniformLocation(program,'uOpacity')};
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0,0,0,0);return gl;
@@ -930,10 +935,13 @@
     // A hidden/transitioning dock must not be forced to an artificial 320x250 canvas.
     var w=Math.round(rect.width||0),h=Math.round(rect.height||0);
     if(w<160||h<120)return false;
-    var dpr=Math.min(window.devicePixelRatio||1,1.35),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
-    if(state.canvas.width===pw&&state.canvas.height===ph)return false;
+    var dpr=Math.min(window.devicePixelRatio||1,1.25);
+    var pixelBudget=2200000,requestedPixels=w*h*dpr*dpr;
+    if(requestedPixels>pixelBudget)dpr=Math.max(.75,Math.sqrt(pixelBudget/Math.max(1,w*h)));
+    var pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
+    if(state.canvas.width===pw&&state.canvas.height===ph){state.pixelRatio=dpr;return false;}
     state.canvas.width=pw;state.canvas.height=ph;
-    state.width=pw;state.height=ph;
+    state.width=pw;state.height=ph;state.pixelRatio=dpr;
     if(state.gl)state.gl.viewport(0,0,pw,ph);
     return true;
   }
@@ -942,7 +950,7 @@
     state.resizeRaf=requestAnimationFrame(function(){
       state.resizeRaf=0;
       if(!state.canvas||!state.stage||document.hidden)return;
-      if(resize())draw();
+      if(resize())drawNow();
     });
   }
   function cameraMatrix() {
@@ -1001,18 +1009,20 @@
     gl.uniformMatrix4fv(state.locations.mvp,false,cameraMatrix());
     var mode=state.mode,opacity=mode==='glass'?.68:mode==='solid'?1:mode==='xray'?.24:mode==='section-cut'?.42:mode==='structural-grid'?.23:mode==='foundation'?1:mode==='structural-frame'?1:mode==='digital-twin'?.86:mode==='material-facade'?1:.92;
     if(state.model.meshCount){bindBuffer(gl,state.meshBuffer,state.locations);gl.uniform1f(state.locations.opacity,opacity);if(mode==='glass'||mode==='xray'||mode==='section-cut'||mode==='structural-grid')gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,state.model.meshCount);if(mode==='glass'||mode==='xray'||mode==='section-cut'||mode==='structural-grid')gl.depthMask(true);}
-    bindBuffer(gl,state.lineBuffer,state.locations);gl.uniform1f(state.locations.opacity,1);gl.drawArrays(gl.LINES,0,state.model.lineCount);
+    bindBuffer(gl,state.lineBuffer,state.locations);gl.uniform1f(state.locations.opacity,1);if(state.model.lineCount)gl.drawArrays(gl.LINES,0,state.model.lineCount);
+    if(state.interactionLineCount&&state.interactionBuffer){bindBuffer(gl,state.interactionBuffer,state.locations);gl.uniform1f(state.locations.opacity,1);gl.drawArrays(gl.LINES,0,state.interactionLineCount);}
   }
 
   function drawFallback() {
     var c=state.canvas,ctx=state.ctx2d,m=state.model;if(!c||!ctx||!m)return;
-    var w=c.width,h=c.height,dpr=Math.min(window.devicePixelRatio||1,1.6);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
+    var w=c.width,h=c.height,dpr=state.pixelRatio||1;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
     var bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#061a2b');bg.addColorStop(.6,'#0b2a3e');bg.addColorStop(1,'#061321');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
     ctx.strokeStyle='rgba(89,183,210,.13)';ctx.lineWidth=Math.max(1,dpr);for(var gx=0;gx<w;gx+=48*dpr){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,h);ctx.stroke()}for(var gy=0;gy<h;gy+=42*dpr){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke()}
     var scale=Math.min(w*.32/Math.max(m.radius,1),h*.52/Math.max(m.radius+m.height*.45,1)),cx=w*.5,cy=h*.69,ca=Math.cos(state.yaw),sa=Math.sin(state.yaw),pitch=state.pitch;
     function project(p){var x=p[0]*ca-p[1]*sa,y=p[0]*sa+p[1]*ca;return [cx+x*scale,cy-y*scale*.48-p[2]*scale*(.55+pitch*.2)];}
+    function drawFieldOverlay(){var a=state.fieldOverlayLines||[];for(var fi=0;fi+13<a.length;fi+=14){var pa=project([a[fi],a[fi+1],a[fi+2]]),pb=project([a[fi+7],a[fi+8],a[fi+9]]);ctx.strokeStyle='rgba('+Math.round(a[fi+3]*255)+','+Math.round(a[fi+4]*255)+','+Math.round(a[fi+5]*255)+','+Math.max(.15,Math.min(1,a[fi+6]))+')';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.stroke();}}
     var modeNotice=modeAvailability(state.mode),noLinked=['engineering-analysis','mep-coordination','reinforcement-detail'].indexOf(state.mode)>=0||(state.mode==='foundation'&&!(m.foundationMesh&&m.foundationMesh.length))||(state.mode==='structural-frame'&&!(m.structuralMesh&&m.structuralMesh.length))||(state.mode==='digital-twin'&&!m.telemetryLinked);
-    if(noLinked){ctx.fillStyle='#f0c27b';ctx.font='700 '+(14*dpr)+'px system-ui';ctx.fillText(String(state.mode).toUpperCase().replace(/-/g,' '),18*dpr,78*dpr);ctx.fillStyle='#d6e7ee';ctx.font='600 '+(11*dpr)+'px system-ui';ctx.fillText(modeNotice,18*dpr,100*dpr);ctx.fillText('No unsupported geometry or analysis result has been fabricated.',18*dpr,120*dpr);return;}
+    if(noLinked){drawFieldOverlay();ctx.fillStyle='#f0c27b';ctx.font='700 '+(14*dpr)+'px system-ui';ctx.fillText(String(state.mode).toUpperCase().replace(/-/g,' '),18*dpr,78*dpr);ctx.fillStyle='#d6e7ee';ctx.font='600 '+(11*dpr)+'px system-ui';ctx.fillText(modeNotice,18*dpr,100*dpr);ctx.fillText('No unsupported geometry or analysis result has been fabricated.',18*dpr,120*dpr);return;}
     if(state.mode==='foundation'||state.mode==='structural-frame'){
       var fm=state.activeMesh||[],fln=state.activeLines||[];for(var mi=0;mi+20<fm.length;mi+=21){var triPts=[[fm[mi],fm[mi+1],fm[mi+2]],[fm[mi+7],fm[mi+8],fm[mi+9]],[fm[mi+14],fm[mi+15],fm[mi+16]]],rgb=[fm[mi+3],fm[mi+4],fm[mi+5]],pp=triPts.map(project);ctx.beginPath();ctx.moveTo(pp[0][0],pp[0][1]);ctx.lineTo(pp[1][0],pp[1][1]);ctx.lineTo(pp[2][0],pp[2][1]);ctx.closePath();ctx.fillStyle='rgba('+Math.round(rgb[0]*255)+','+Math.round(rgb[1]*255)+','+Math.round(rgb[2]*255)+',.80)';ctx.fill();ctx.strokeStyle='rgba(190,230,240,.45)';ctx.stroke();}for(var li=0;li+13<fln.length;li+=14){var la=project([fln[li],fln[li+1],fln[li+2]]),lb=project([fln[li+7],fln[li+8],fln[li+9]]);ctx.strokeStyle='#f0c27b';ctx.beginPath();ctx.moveTo(la[0],la[1]);ctx.lineTo(lb[0],lb[1]);ctx.stroke();}ctx.fillStyle='#d8f8ff';ctx.font='700 '+(14*dpr)+'px system-ui';ctx.fillText(String(state.mode).toUpperCase().replace(/-/g,' '),18*dpr,28*dpr);ctx.fillStyle='#83b9ca';ctx.font='600 '+(10*dpr)+'px ui-monospace,monospace';ctx.fillText(modeNotice,18*dpr,47*dpr);return;
     }
@@ -1035,13 +1045,61 @@
         (f.rooms||[]).forEach(function(room){if(!room.centroid)return;var q=project([room.centroid[0],room.centroid[1],z+.16]);ctx.fillStyle='rgba(225,244,250,.96)';ctx.font='600 '+Math.max(8,9*dpr)+'px system-ui';ctx.fillText(String(room.name||'ROOM').slice(0,22),q[0]+3*dpr,q[1]-3*dpr);});
       });
     }
+    drawFieldOverlay();
     if(state.selection){var sp=project(state.selection.point),sr=Math.max(5,7*dpr);ctx.strokeStyle='#ffc56f';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(sp[0],sp[1],sr,0,Math.PI*2);ctx.moveTo(sp[0]-sr*1.8,sp[1]);ctx.lineTo(sp[0]+sr*1.8,sp[1]);ctx.moveTo(sp[0],sp[1]-sr*1.8);ctx.lineTo(sp[0],sp[1]+sr*1.8);ctx.stroke();}if(state.measurement){var ma=project(state.measurement.from),mb=project(state.measurement.to);ctx.strokeStyle='#79efaa';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.moveTo(ma[0],ma[1]);ctx.lineTo(mb[0],mb[1]);ctx.stroke();}
     ctx.fillStyle='#d8f8ff';ctx.font='700 '+(15*dpr)+'px system-ui';ctx.fillText(m.floors+' STOREY CONCEPT',18*dpr,28*dpr);ctx.fillStyle='#83b9ca';ctx.font='600 '+(10*dpr)+'px ui-monospace,monospace';ctx.fillText(m.height.toFixed(2)+' m · SECTION 01 · '+String(mode).toUpperCase(),18*dpr,47*dpr);ctx.fillText('WEBGL UNAVAILABLE · 2.5D VISUAL FALLBACK',18*dpr,h-14*dpr);
   }
-  function draw() { if(state.gl)drawGL();else drawFallback(); }
-  function stopLoop(){if(state.raf){cancelAnimationFrame(state.raf);state.raf=0;}state.lastFrame=0;state.running=false;}
+  function drawNow(){
+    if(state.drawRaf){cancelAnimationFrame(state.drawRaf);state.drawRaf=0;}
+    if(!state.canvas||!state.model)return;
+    var perf=window.performance&&typeof window.performance.now==='function'?window.performance:null;
+    var started=perf?perf.now():Date.now();
+    var stats=state.performanceStats,previous=stats._lastPresentedAt||0;
+    if(previous)stats.lastFrameIntervalMs=Math.max(0,started-previous);
+    stats._lastPresentedAt=started;
+    if(!stats.fpsWindowStart){stats.fpsWindowStart=started;stats.fpsWindowFrames=1;}
+    else{
+      stats.fpsWindowFrames++;
+      var fpsWindowElapsed=started-stats.fpsWindowStart;
+      if(fpsWindowElapsed>=500){stats.estimatedFps=Math.min(1000,stats.fpsWindowFrames*1000/Math.max(1,fpsWindowElapsed));stats.fpsWindowStart=started;stats.fpsWindowFrames=0;}
+    }
+    if(state.gl)drawGL();else drawFallback();
+    var elapsed=Math.max(0,(perf?perf.now():Date.now())-started);
+    stats.drawCalls++;stats.lastDrawMs=elapsed;stats.averageDrawMs=stats.averageDrawMs?stats.averageDrawMs*.88+elapsed*.12:elapsed;stats.maxDrawMs=Math.max(stats.maxDrawMs,elapsed);
+    if(elapsed>16.67)stats.slowFrames++;
+  }
+  function draw(){
+    if(!state.canvas||!state.model||state.drawRaf)return;
+    state.drawRaf=requestAnimationFrame(function(){state.drawRaf=0;drawNow();});
+  }
+  function stopLoop(){if(state.raf){cancelAnimationFrame(state.raf);state.raf=0;}state.lastFrame=0;state.frameAccumulator=0;state.running=false;}
   function canAnimate(){return state.autoRotate&&state.entered&&state.inView&&!document.hidden&&!!state.model;}
-  function startLoop(){if(state.running||!canAnimate())return;state.running=true;var frame=function(now){if(!canAnimate()){stopLoop();return;}if(!state.lastFrame||now-state.lastFrame>=50){state.lastFrame=now;if(!state.drag)state.yaw+=.0016;draw();}state.raf=requestAnimationFrame(frame);};state.raf=requestAnimationFrame(frame);}
+  function startLoop(){
+    if(state.running||!canAnimate())return;
+    state.running=true;state.lastFrame=0;state.frameAccumulator=0;
+    var targetFrameMs=1000/60;
+    var frame=function(now){
+      if(!canAnimate()){stopLoop();return;}
+      var elapsed=state.lastFrame?Math.max(0,now-state.lastFrame):targetFrameMs;
+      state.lastFrame=now;
+      if(elapsed>50){
+        // Do not replay a backlog after a stalled frame; render once, then resume the 60 Hz cadence.
+        state.frameAccumulator=0;
+        if(!state.drag)state.yaw+=.0016*(Math.min(elapsed,50)/50);
+        drawNow();
+      }else{
+        state.frameAccumulator+=elapsed;
+        if(state.frameAccumulator+0.05>=targetFrameMs){
+          var animationDelta=state.frameAccumulator;
+          state.frameAccumulator=Math.max(0,state.frameAccumulator-targetFrameMs);
+          if(!state.drag)state.yaw+=.0016*(animationDelta/50);
+          drawNow();
+        }
+      }
+      state.raf=requestAnimationFrame(frame);
+    };
+    state.raf=requestAnimationFrame(frame);
+  }
   function bindControls(canvas) {
     if(canvas.dataset.tvxV83Controls==='1')return;canvas.dataset.tvxV83Controls='1';canvas.tabIndex=0;canvas.style.cursor='crosshair';
     canvas.setAttribute('aria-label','Interactive live 3D building model. Click a surface to select, drag to orbit, scroll to zoom, double-click to reset.');
@@ -1067,7 +1125,7 @@
   }
   function activateFallback(reason) {
     if(!state.canvas||!state.stage)return;
-    var old=state.canvas, replacement=document.createElement('canvas');replacement.className='tvx-v79-live3d-canvas tvx-v79-live3d-fallback tvx-v83-live3d-canvas tvx-v83-live3d-fallback';replacement.setAttribute('aria-label','Live 2.5D conceptual building visual fallback');old.parentNode.replaceChild(replacement,old);state.canvas=replacement;state.gl=null;state.program=null;state.ctx2d=replacement.getContext('2d');state.engine='2.5d-fallback';
+    var old=state.canvas, replacement=document.createElement('canvas');replacement.className='tvx-v79-live3d-canvas tvx-v79-live3d-fallback tvx-v83-live3d-canvas tvx-v83-live3d-fallback';replacement.setAttribute('aria-label','Live 2.5D conceptual building visual fallback');old.parentNode.replaceChild(replacement,old);state.canvas=replacement;state.gl=null;state.program=null;state.ctx2d=replacement.getContext('2d',{alpha:true,desynchronized:true});state.engine='2.5d-fallback';
     bindControls(replacement);resize();status('LIVE 2.5D VISUAL FALLBACK · '+(reason||'WEBGL UNAVAILABLE'));drawFallback();
   }
   function ensureCanvas(stage) {
@@ -1094,28 +1152,51 @@
   }
   function concatFloatArrays(arrays){var total=0;arrays.forEach(function(a){if(a&&a.length)total+=a.length;});var out=new Float32Array(total),offset=0;arrays.forEach(function(a){if(a&&a.length){out.set(a,offset);offset+=a.length;}});return out;}
   function applyViewBuffers(){
-    if(!state.model)return false;var m=state.model,mode=state.mode||'glass',mesh=m.mesh,lines=m.lines,idx=clamp(Math.round(Number(state.floorIndex)||0),0,m.floors),lineParts=[m.lines];
-    if(mode==='wire'){mesh=new Float32Array(0);}
-    else if(mode==='exploded-floor'){mesh=concatFloatArrays([concatFloatArrays(m.explodedFloorMeshes||[]),concatFloatArrays(m.explodedProgramMeshes||[])]);lines=concatFloatArrays([concatFloatArrays(m.explodedFloorLines||[]),concatFloatArrays(m.explodedProgramLines||[])]);}
-    else if(mode==='individual-floor'){mesh=concatFloatArrays([m.floorPlateMeshes[idx]||new Float32Array(0),(m.floorProgramMeshes&&m.floorProgramMeshes[idx])||new Float32Array(0)]);lines=concatFloatArrays([m.floorOutlineLines[idx]||new Float32Array(0),(m.floorProgramLines&&m.floorProgramLines[idx])||new Float32Array(0)]);}
-    else if(mode==='construction-sequence'){mesh=concatFloatArrays((m.floorPlateMeshes||[]).slice(0,idx+1).concat((m.floorProgramMeshes||[]).slice(0,idx+1)));lines=concatFloatArrays((m.floorOutlineLines||[]).slice(0,idx+1).concat((m.floorProgramLines||[]).slice(0,idx+1)));}
-    else if(mode==='structural-grid'){lineParts.push(m.referenceGridLines||new Float32Array(0));lines=concatFloatArrays(lineParts);}
-    else if(mode==='section-cut'){lineParts.push(m.sectionCutLines||new Float32Array(0));lines=concatFloatArrays(lineParts);}
-    else if(mode==='material-facade'){mesh=new Float32Array(m.mesh);for(var mt=0;mt+6<mesh.length;mt+=7){var zz=Math.max(0,Math.min(1,mesh[mt+2]/Math.max(.1,m.height)));mesh[mt+3]=Math.min(1,mesh[mt+3]*.72+.12);mesh[mt+4]=Math.min(1,mesh[mt+4]*.80+.12*zz);mesh[mt+5]=Math.min(1,mesh[mt+5]*.72+.17);}}
-    else if(mode==='foundation'){mesh=m.foundationMesh||new Float32Array(0);lines=m.foundationLines||new Float32Array(0);}
-    else if(mode==='structural-frame'){mesh=m.structuralMesh||new Float32Array(0);lines=m.structuralLines||new Float32Array(0);}
-    else if(mode==='engineering-analysis'){mesh=m.analysisMesh||new Float32Array(0);lines=new Float32Array(0);}
-    else if(mode==='mep-coordination'){mesh=m.mepMesh||new Float32Array(0);lines=new Float32Array(0);}
-    else if(mode==='reinforcement-detail'){mesh=m.reinforcementMesh||new Float32Array(0);lines=new Float32Array(0);}
-    else if(mode==='digital-twin'&&!m.telemetryLinked){mesh=new Float32Array(0);lines=new Float32Array(0);}
-    // Preserve export-safe geometry before adding temporary interaction overlays.
-    state.sourceActiveMesh=mesh;state.sourceActiveLines=lines;
-    // Add a visible cursor-pick marker and measurement graphics without changing source geometry.
-    var overlay=[];function av(p,c){overlay.push(p[0],p[1],p[2],c[0],c[1],c[2],c[3]);}function al(a,b,c){av(a,c);av(b,c);}function crossMarker(p,r,c){al([p[0]-r,p[1],p[2]],[p[0]+r,p[1],p[2]],c);al([p[0],p[1]-r,p[2]],[p[0],p[1]+r,p[2]],c);al([p[0],p[1],p[2]-r],[p[0],p[1],p[2]+r],c);}
-    var markerR=Math.max(.22,m.radius*.012);if(state.selection)crossMarker(state.selection.point,markerR,[1,.72,.25,1]);if(state.measureStartPoint)crossMarker(state.measureStartPoint,markerR*1.35,[.25,.88,1,1]);if(state.measurement)al(state.measurement.from,state.measurement.to,[.45,1,.66,1]);
-    if(overlay.length)lines=concatFloatArrays([lines,new Float32Array(overlay)]);
-    state.floorIndex=idx;state.activeMesh=mesh;state.activeLines=lines;m.meshCount=mesh.length/7;m.lineCount=lines.length/7;
-    if(state.gl&&state.meshBuffer&&state.lineBuffer){upload(state.gl,state.meshBuffer,mesh);upload(state.gl,state.lineBuffer,lines);}
+    if(!state.model)return false;
+    var m=state.model,mode=state.mode||'glass',idx=clamp(Math.round(Number(state.floorIndex)||0),0,m.floors),cache=state.viewBufferCache;
+    if(!cache||cache.model!==m||cache.mode!==mode||cache.floorIndex!==idx){
+      var mesh=m.mesh,baseLines=m.lines;
+      if(mode==='wire'){mesh=EMPTY_FLOAT_ARRAY;}
+      else if(mode==='exploded-floor'){mesh=concatFloatArrays([concatFloatArrays(m.explodedFloorMeshes||[]),concatFloatArrays(m.explodedProgramMeshes||[])]);baseLines=concatFloatArrays([concatFloatArrays(m.explodedFloorLines||[]),concatFloatArrays(m.explodedProgramLines||[])]);}
+      else if(mode==='individual-floor'){mesh=concatFloatArrays([m.floorPlateMeshes[idx]||EMPTY_FLOAT_ARRAY,(m.floorProgramMeshes&&m.floorProgramMeshes[idx])||EMPTY_FLOAT_ARRAY]);baseLines=concatFloatArrays([m.floorOutlineLines[idx]||EMPTY_FLOAT_ARRAY,(m.floorProgramLines&&m.floorProgramLines[idx])||EMPTY_FLOAT_ARRAY]);}
+      else if(mode==='construction-sequence'){mesh=concatFloatArrays((m.floorPlateMeshes||[]).slice(0,idx+1).concat((m.floorProgramMeshes||[]).slice(0,idx+1)));baseLines=concatFloatArrays((m.floorOutlineLines||[]).slice(0,idx+1).concat((m.floorProgramLines||[]).slice(0,idx+1)));}
+      else if(mode==='structural-grid'){baseLines=concatFloatArrays([baseLines,m.referenceGridLines||EMPTY_FLOAT_ARRAY]);}
+      else if(mode==='section-cut'){baseLines=concatFloatArrays([baseLines,m.sectionCutLines||EMPTY_FLOAT_ARRAY]);}
+      else if(mode==='material-facade'){
+        mesh=new Float32Array(m.mesh);
+        for(var mt=0;mt+6<mesh.length;mt+=7){var zz=Math.max(0,Math.min(1,mesh[mt+2]/Math.max(.1,m.height)));mesh[mt+3]=Math.min(1,mesh[mt+3]*.72+.12);mesh[mt+4]=Math.min(1,mesh[mt+4]*.80+.12*zz);mesh[mt+5]=Math.min(1,mesh[mt+5]*.72+.17);}
+      }
+      else if(mode==='foundation'){mesh=m.foundationMesh||EMPTY_FLOAT_ARRAY;baseLines=m.foundationLines||EMPTY_FLOAT_ARRAY;}
+      else if(mode==='structural-frame'){mesh=m.structuralMesh||EMPTY_FLOAT_ARRAY;baseLines=m.structuralLines||EMPTY_FLOAT_ARRAY;}
+      else if(mode==='engineering-analysis'){mesh=m.analysisMesh||EMPTY_FLOAT_ARRAY;baseLines=EMPTY_FLOAT_ARRAY;}
+      else if(mode==='mep-coordination'){mesh=m.mepMesh||EMPTY_FLOAT_ARRAY;baseLines=EMPTY_FLOAT_ARRAY;}
+      else if(mode==='reinforcement-detail'){mesh=m.reinforcementMesh||EMPTY_FLOAT_ARRAY;baseLines=EMPTY_FLOAT_ARRAY;}
+      else if(mode==='digital-twin'&&!m.telemetryLinked){mesh=EMPTY_FLOAT_ARRAY;baseLines=EMPTY_FLOAT_ARRAY;}
+      cache={model:m,mode:mode,floorIndex:idx,mesh:mesh,baseLines:baseLines,sourceLines:null,fieldOverlayRevision:-1};
+      state.viewBufferCache=cache;
+    }
+    if(cache.fieldOverlayRevision!==state.fieldOverlayRevision){
+      cache.sourceLines=state.fieldOverlayLines&&state.fieldOverlayLines.length?concatFloatArrays([cache.baseLines,state.fieldOverlayLines]):cache.baseLines;
+      cache.fieldOverlayRevision=state.fieldOverlayRevision;
+    }
+    var mesh=cache.mesh,lines=cache.sourceLines;
+    state.sourceActiveMesh=mesh;state.sourceActiveLines=lines;state.activeMesh=mesh;state.activeLines=lines;
+    // Keep temporary selection / measurement graphics in a tiny transient buffer.
+    var overlay=[];
+    function av(p,c){overlay.push(p[0],p[1],p[2],c[0],c[1],c[2],c[3]);}
+    function al(a,b,c){av(a,c);av(b,c);}
+    function crossMarker(p,r,c){al([p[0]-r,p[1],p[2]],[p[0]+r,p[1],p[2]],c);al([p[0],p[1]-r,p[2]],[p[0],p[1]+r,p[2]],c);al([p[0],p[1],p[2]-r],[p[0],p[1],p[2]+r],c);}
+    var markerR=Math.max(.22,m.radius*.012);
+    if(state.selection)crossMarker(state.selection.point,markerR,[1,.72,.25,1]);
+    if(state.measureStartPoint)crossMarker(state.measureStartPoint,markerR*1.35,[.25,.88,1,1]);
+    if(state.measurement)al(state.measurement.from,state.measurement.to,[.45,1,.66,1]);
+    var interaction=overlay.length?new Float32Array(overlay):EMPTY_FLOAT_ARRAY;
+    state.interactionLines=interaction;state.floorIndex=idx;m.meshCount=mesh.length/7;m.lineCount=lines.length/7;state.interactionLineCount=interaction.length/7;
+    if(state.gl&&state.meshBuffer&&state.lineBuffer){
+      if(state.uploadedMesh!==mesh){upload(state.gl,state.meshBuffer,mesh);state.uploadedMesh=mesh;}
+      if(state.uploadedLines!==lines){upload(state.gl,state.lineBuffer,lines);state.uploadedLines=lines;}
+      if(state.interactionBuffer&&state.uploadedInteractionLines!==interaction){upload(state.gl,state.interactionBuffer,interaction);state.uploadedInteractionLines=interaction;}
+    }
     return true;
   }
   function buildBuffers() { if(!state.model)return;applyViewBuffers(); }
@@ -1142,9 +1223,9 @@
       state.activeRecord=activeRec;hud(result,activeRec);scheduleResize();startLoop();return true;
     }
     state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;state.focusTarget=null;
-    state.activeRecord=activeRec;state.model=makeGeometry(result,activeRec);state.renderKey=nextKey;buildBuffers();resize();hud(result,activeRec);
+    state.activeRecord=activeRec;state.model=makeGeometry(result,activeRec);state.renderKey=nextKey;state.viewBufferCache=null;state.uploadedMesh=null;state.uploadedLines=null;state.uploadedInteractionLines=null;buildBuffers();resize();hud(result,activeRec);
     state.renderCount++;state.lastRenderAt=new Date().toISOString();state.error='';
-    stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v146-safe-inset-footprint';
+    stage.dataset.tvxRenderer=state.engine;stage.dataset.tvxRuntime='v150-live3d-60hz-performance';
     status((state.engine==='native-webgl'?'LIVE 3D · NATIVE WEBGL':'LIVE 2.5D VISUAL FALLBACK')+' · '+state.model.floors+' STOREYS · '+state.model.height.toFixed(2)+' m · '+String(state.model.footprintShape||'rectangle').toUpperCase()+' FOOTPRINT · '+state.model.footprintVertexCount+' VERTICES · '+state.model.footprintGeometryValidation+' · '+(state.model.footprintTessellationStatus.indexOf('PASS')===0?'FOOTPRINT MESH PASS':'FOOTPRINT OUTLINE ONLY')+' · '+(state.model.roomGeometryAvailable?state.model.roomGeometryFloors.reduce(function(n,f){return n+(f.rooms||[]).length;},0)+' INTERIOR ROOM ZONES':'ROOM PROGRAMME HOLD')+' · '+modeAvailability(state.mode)+' · CLICK TO SELECT / DRAG TO ORBIT');
     draw();startLoop();
     try{window.dispatchEvent(new CustomEvent('tvx:live3d-ready',{detail:{engine:state.engine,floors:state.model.floors,height:state.model.height,roomGeometryAvailable:!!state.model.roomGeometryAvailable,roomGeometryStatus:state.model.roomGeometryStatus,roomFloorCount:(state.model.roomGeometryFloors||[]).length}}));}catch(_){}
@@ -1153,7 +1234,7 @@
   var VIEW_MODES=['glass','solid','wire','xray','section-cut','exploded-floor','structural-grid','material-facade','foundation','engineering-analysis','construction-sequence','individual-floor','structural-frame','mep-coordination','reinforcement-detail','digital-twin'];
   function setMode(mode){state.mode=VIEW_MODES.indexOf(mode)>=0?mode:'glass';state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();var n=el('tvxLive3dModeBadge');if(n)n.textContent=state.mode.toUpperCase().replace(/-/g,' ')+' VIEW';draw();status('LIVE '+state.mode.toUpperCase().replace(/-/g,' ')+' · '+modeAvailability(state.mode));emitSelection();return state.mode;}
   function setFloorIndex(index){if(!state.model)return false;var n=Number(index);if(!Number.isFinite(n))return false;state.floorIndex=clamp(Math.round(n),0,state.model.floors);state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();draw();emitSelection();return state.floorIndex;}
-  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,inputDimensionA:m.inputDimensionA??null,inputDimensionB:m.inputDimensionB??null,dimensionUnits:m.dimensionUnits||'m',plotAreaM2:m.plotAreaM2??null,plotPerimeterM:m.plotPerimeterM??null,grossFloorAreaM2:m.grossFloorAreaM2??null,far:m.far??null,glazingRatioPercent:m.glazingRatioPercent??null,footprintShape:m.footprintShape,footprintVertexCount:m.footprintVertexCount,footprintGeometryValidation:m.footprintGeometryValidation,stairFitStatus:m.stairFitStatus||'NOT REPORTED',podiumFitStatus:m.podiumFitStatus||'NOT REPORTED',clippedOverlayTriangles:m.clippedOverlayTriangles||0,clippedOverlayLines:m.clippedOverlayLines||0,rejectedProgramPolygons:m.rejectedProgramPolygons||0,rejectedRoomWallSegments:m.rejectedRoomWallSegments||0,footprintCoverageTarget:m.footprintCoverageTarget,footprintCoverageActual:m.footprintCoverageActual,footprintAreaM2:m.footprintAreaM2,footprintTargetAreaM2:m.footprintTargetAreaM2,footprintInsetDistanceM:m.footprintInsetDistanceM,footprintInsetAreaError:m.footprintInsetAreaError,footprintTessellationStatus:m.footprintTessellationStatus,footprintEngineeringAnalysis:m.footprintEngineeringAnalysis||null,plotTessellationStatus:m.plotTessellationStatus,roofTessellationStatus:m.roofTessellationStatus,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),sourceLineVertices:Array.from(state.sourceActiveLines||[]),displayLineVertices:Array.from(state.activeLines||[]),cameraState:{yaw:state.yaw,pitch:state.pitch,zoom:state.zoom,target:(state.focusTarget||m.target||[0,0,0]).slice()},autoRotate:!!state.autoRotate,componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,appliedBuildingProfile:m.appliedBuildingProfile||m.buildingProfile,buildingConceptApplied:!!m.buildingConceptApplied,conformingProfileStatus:m.conformingProfileStatus||'NOT REPORTED',buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null};}
+  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,inputDimensionA:m.inputDimensionA??null,inputDimensionB:m.inputDimensionB??null,dimensionUnits:m.dimensionUnits||'m',plotAreaM2:m.plotAreaM2??null,plotPerimeterM:m.plotPerimeterM??null,grossFloorAreaM2:m.grossFloorAreaM2??null,far:m.far??null,glazingRatioPercent:m.glazingRatioPercent??null,footprintShape:m.footprintShape,footprintVertexCount:m.footprintVertexCount,footprintGeometryValidation:m.footprintGeometryValidation,stairFitStatus:m.stairFitStatus||'NOT REPORTED',podiumFitStatus:m.podiumFitStatus||'NOT REPORTED',clippedOverlayTriangles:m.clippedOverlayTriangles||0,clippedOverlayLines:m.clippedOverlayLines||0,rejectedProgramPolygons:m.rejectedProgramPolygons||0,rejectedRoomWallSegments:m.rejectedRoomWallSegments||0,footprintCoverageTarget:m.footprintCoverageTarget,footprintCoverageActual:m.footprintCoverageActual,footprintAreaM2:m.footprintAreaM2,footprintTargetAreaM2:m.footprintTargetAreaM2,footprintInsetDistanceM:m.footprintInsetDistanceM,footprintInsetAreaError:m.footprintInsetAreaError,footprintTessellationStatus:m.footprintTessellationStatus,footprintEngineeringAnalysis:m.footprintEngineeringAnalysis||null,plotTessellationStatus:m.plotTessellationStatus,roofTessellationStatus:m.roofTessellationStatus,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),sourceLineVertices:Array.from(state.sourceActiveLines||[]),displayLineVertices:Array.from(concatFloatArrays([state.activeLines||EMPTY_FLOAT_ARRAY,state.interactionLines||EMPTY_FLOAT_ARRAY])),cameraState:{yaw:state.yaw,pitch:state.pitch,zoom:state.zoom,target:(state.focusTarget||m.target||[0,0,0]).slice()},autoRotate:!!state.autoRotate,componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,appliedBuildingProfile:m.appliedBuildingProfile||m.buildingProfile,buildingConceptApplied:!!m.buildingConceptApplied,conformingProfileStatus:m.conformingProfileStatus||'NOT REPORTED',buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null,fieldDesignOverlay:state.fieldDesignOverlay,fieldSpatialMarkerSegments:(state.fieldOverlayLines||[]).length/14};}
   function setAutoRotate(value){state.autoRotate=!!value;if(state.autoRotate)startLoop();else stopLoop();}
   function reset(){state.yaw=-.78;state.pitch=.62;state.zoom=1;state.focusTarget=null;draw();}
   function pause(){state.entered=false;stopLoop();}
@@ -1167,17 +1248,27 @@
     var rec=state.activeRecord||window.TERRAVEX_ACTIVE_CATALOG_DESIGN||{id:'tvx-section01-base-massing',name:'SECTION 01 BASE MASSING',group:'building',category:'Base project massing'};
     return render(result,rec);
   }
+  function setFieldDesignOverlay(snapshot,lineVertices){
+    var input=lineVertices||[],values=input instanceof Float32Array?input:new Float32Array(input);
+    if(values.length%14!==0)throw new Error('Field design overlay line buffer must contain complete line segments.');
+    if(values.length>10500)throw new Error('Field design overlay exceeds the safe spatial marker limit.');
+    for(var i=0;i<values.length;i++)if(!Number.isFinite(values[i]))throw new Error('Field design overlay contains a non-finite coordinate or colour.');
+    state.fieldOverlayLines=values;state.fieldOverlayRevision++;
+    state.fieldDesignOverlay=snapshot?{version:snapshot.version||'v149',inputFingerprint:snapshot.inputFingerprint||null,fieldCount:Number(snapshot.allFieldCount)||0,enteredFieldCount:Number(snapshot.enteredFieldCount)||0,spatialMarkerCount:Array.isArray(snapshot.spatialPlotting&&snapshot.spatialPlotting.features)?snapshot.spatialPlotting.features.length:0,heldMarkerCount:Array.isArray(snapshot.spatialPlotting&&snapshot.spatialPlotting.blocked)?snapshot.spatialPlotting.blocked.length:0}:null;
+    if(state.model){applyViewBuffers();draw();}
+    return {ok:true,segmentCount:values.length/14,fieldDesignOverlay:state.fieldDesignOverlay};
+  }
   function getStatus(){
     var stage=el('engThreeModelStage'),canvas=state.canvas,rect=null;
     try{rect=stage&&stage.getBoundingClientRect?stage.getBoundingClientRect():null;}catch(_){}
     return {
-      version:'v146-safe-inset-footprint',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
+      version:'v150-live3d-60hz-performance',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
       stageFound:!!stage,stageConnected:!!(stage&&stage.isConnected),
       stageVisible:!!(stage&&!stage.hidden&&rect&&rect.width>0&&rect.height>0),
       stageWidth:rect?Math.round(rect.width):0,stageHeight:rect?Math.round(rect.height):0,
       canvasConnected:!!(canvas&&canvas.isConnected),canvasWidth:canvas&&canvas.width||0,canvasHeight:canvas&&canvas.height||0,
       autoRotate:state.autoRotate,inView:state.inView,error:state.error,
-      renderCount:state.renderCount,lastRenderAt:state.lastRenderAt,renderKeyPresent:!!state.renderKey,resizePending:!!state.resizeRaf,
+      renderCount:state.renderCount,lastRenderAt:state.lastRenderAt,renderKeyPresent:!!state.renderKey,resizePending:!!state.resizeRaf,renderTargetHz:60,framePacing:'requestAnimationFrame · capped to 60 rendered frames per second with fractional cadence accumulation',pixelRatio:state.pixelRatio,performance:{drawCalls:state.performanceStats.drawCalls,lastDrawMs:Number(state.performanceStats.lastDrawMs.toFixed(3)),averageDrawMs:Number(state.performanceStats.averageDrawMs.toFixed(3)),maxDrawMs:Number(state.performanceStats.maxDrawMs.toFixed(3)),lastFrameIntervalMs:Number(state.performanceStats.lastFrameIntervalMs.toFixed(3)),estimatedFps:Number(state.performanceStats.estimatedFps.toFixed(1)),slowFrames:state.performanceStats.slowFrames},
       floors:state.model&&state.model.floors,height:state.model&&state.model.height,
       footprintShape:state.model&&state.model.footprintShape||null,footprintVertexCount:state.model&&state.model.footprintVertexCount||0,footprintGeometryValidation:state.model&&state.model.footprintGeometryValidation||'NOT_ASSESSED',stairFitStatus:state.model&&state.model.stairFitStatus||'NOT_REPORTED',podiumFitStatus:state.model&&state.model.podiumFitStatus||'NOT_REPORTED',clippedOverlayTriangles:state.model&&state.model.clippedOverlayTriangles||0,clippedOverlayLines:state.model&&state.model.clippedOverlayLines||0,rejectedProgramPolygons:state.model&&state.model.rejectedProgramPolygons||0,rejectedRoomWallSegments:state.model&&state.model.rejectedRoomWallSegments||0,footprintCoverageTarget:state.model&&state.model.footprintCoverageTarget||null,footprintCoverageActual:state.model&&state.model.footprintCoverageActual||null,footprintAreaM2:state.model&&state.model.footprintAreaM2||null,footprintTargetAreaM2:state.model&&state.model.footprintTargetAreaM2||null,footprintInsetDistanceM:state.model&&state.model.footprintInsetDistanceM||null,footprintEngineeringStatus:state.model&&state.model.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',structuralAnalysisStatus:state.model&&state.model.footprintEngineeringAnalysis?.structuralAnalysisStatus||'NOT_RUN',
       footprintTessellationStatus:state.model&&state.model.footprintTessellationStatus||'NOT RENDERED',plotTessellationStatus:state.model&&state.model.plotTessellationStatus||'NOT RENDERED',roofTessellationStatus:state.model&&state.model.roofTessellationStatus||'NOT RENDERED',
@@ -1185,11 +1276,11 @@
       buildingName:state.model&&state.model.buildingName||null,staircaseType:state.model&&state.model.staircaseType||null,
       staircaseName:state.model&&state.model.staircaseName||null,windowType:state.model&&state.model.windowType||null,
       windowName:state.model&&state.model.windowName||null,geometrySignature:state.model&&state.model.geometrySignature||null,modelRevision:state.model&&state.model.modelRevision||null,sourceCreatedAt:state.model&&state.model.sourceCreatedAt||null,plotGeometrySpecified:state.model&&state.model.plotGeometrySpecified,programLayoutAvailable:state.model&&state.model.programLayoutAvailable,programZoneCount:state.model&&state.model.programZoneCount,
-      geometryBasis:state.model&&state.model.geometryBasis||null
+      geometryBasis:state.model&&state.model.geometryBasis||null,fieldDesignOverlay:state.fieldDesignOverlay,fieldSpatialMarkerSegments:(state.fieldOverlayLines||[]).length/14
     };
   }
 
-  window.TERRAVEX_LIVE_3D_MONITOR={version:'v146-safe-inset-footprint',buildFootprintGeometry:buildFootprintGeometry,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
+  window.TERRAVEX_LIVE_3D_MONITOR={version:'v150-live3d-60hz-performance',buildFootprintGeometry:buildFootprintGeometry,setFieldDesignOverlay:setFieldDesignOverlay,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
   window.addEventListener('terravex:design-catalog-selected',function(event){
     try{var detail=event&&event.detail||{},studio=window.TERRAVEX_ENGINEERING_STUDIO,result=studio&&studio.getLatest?studio.getLatest():null;
       if(!result&&studio&&studio.calculate)result=studio.calculate();

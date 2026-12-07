@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v148.0.0 service worker · live monitor-to-output fidelity. */
-const CACHE_NAME = 'terravex-apex-shell-v148-0-live3d-output-fidelity';
+/* TERRAVEX APEX v150.0.0 service worker · building input → monitor → field output bridge. */
+const CACHE_NAME = 'terravex-apex-shell-v150-0-live3d-60hz-performance';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -50,6 +50,8 @@ const REQUIRED_SHELL = [
   "./live3d-model-output-accuracy-v116.css",
   "./live3d-output-fidelity-v148.js",
   "./live3d-output-fidelity-v148.css",
+  "./field-design-input-bridge-v149.js",
+  "./field-design-input-bridge-v149.css",
   "./terravex-final-release-assurance-v117.js",
   "./terravex-final-release-assurance-v117.css",
   "./site-plotting-animation-studio-v120.js",

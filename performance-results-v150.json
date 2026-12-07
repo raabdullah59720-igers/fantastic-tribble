@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "profile": "TERRAVEX LIVE 3D PERFORMANCE v150",
+  "renderTargetHz": 60,
+  "results": [
+    {
+      "label": "NATIVE WEBGL · 60HZ DISPLAY",
+      "displayRefreshHz": 60,
+      "engine": "native-webgl",
+      "dpr": 1.25,
+      "coalescedDraws": 1,
+      "staticBufferUploadsAvoided": true,
+      "overlayUploadCount": 1,
+      "renderedFramesPerSecond": 60,
+      "estimatedFps": 60,
+      "stallRecovery": "single draw, no catch-up burst",
+      "drawArrays": 140,
+      "bufferUploads": 4,
+      "clearRects": 0
+    },
+    {
+      "label": "NATIVE WEBGL · 75HZ DISPLAY",
+      "displayRefreshHz": 75,
+      "engine": "native-webgl",
+      "dpr": 1.25,
+      "coalescedDraws": 1,
+      "staticBufferUploadsAvoided": true,
+      "overlayUploadCount": 1,
+      "renderedFramesPerSecond": 60,
+      "estimatedFps": 59.6,
+      "stallRecovery": "single draw, no catch-up burst",
+      "drawArrays": 140,
+      "bufferUploads": 4,
+      "clearRects": 0
+    },
+    {
+      "label": "NATIVE WEBGL · 120HZ DISPLAY",
+      "displayRefreshHz": 120,
+      "engine": "native-webgl",
+      "dpr": 1.25,
+      "coalescedDraws": 1,
+      "staticBufferUploadsAvoided": true,
+      "overlayUploadCount": 1,
+      "renderedFramesPerSecond": 60,
+      "estimatedFps": 60,
+      "stallRecovery": "single draw, no catch-up burst",
+      "drawArrays": 140,
+      "bufferUploads": 4,
+      "clearRects": 0
+    },
+    {
+      "label": "2.5D FALLBACK · 60HZ DISPLAY",
+      "displayRefreshHz": 60,
+      "engine": "2.5d-fallback",
+      "dpr": 1.25,
+      "coalescedDraws": 1,
+      "staticBufferUploadsAvoided": true,
+      "overlayUploadCount": 0,
+      "renderedFramesPerSecond": 60,
+      "estimatedFps": 60,
+      "stallRecovery": "single draw, no catch-up burst",
+      "drawArrays": 0,
+      "bufferUploads": 0,
+      "clearRects": 70
+    }
+  ]
+}

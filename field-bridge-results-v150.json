@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "fieldCount": 14,
+  "entered": 14,
+  "spatialMarkers": 1,
+  "blocked": 1,
+  "artifacts": [
+    "05-ENGINEERING-EVIDENCE/BUILDING-DESIGN-INPUT-MANIFEST-v149.json",
+    "03-SCHEDULES/ALL-BUILDING-DESIGN-INPUTS-v149.csv",
+    "03-SCHEDULES/FIELD-DESIGN-READINESS-REGISTER-v149.csv",
+    "03-SCHEDULES/INPUT-TO-MONITOR-OUTPUT-TRACE-v149.csv",
+    "04-REPORTS/BUILDING-DESIGN-INPUT-TO-MONITOR-OUTPUT-TRACE-v149.html",
+    "01-DRAWINGS/FIELD-DESIGN-INPUT-REGISTER-R12-METRES-v149.dxf"
+  ],
+  "markerValues": 42,
+  "monitorOverlayValues": 42,
+  "monitorPanelMounted": true
+}

@@ -1,0 +1,2 @@
+LIVE3D OUTPUT FIDELITY v148: PASS
+capture, read-only interaction state, stale-audit guard, evidence JSON, display overlays, colour-aware DXF, floor plan DXF/SVG, single report register, and 55,000-face streaming-bounds test: PASS
