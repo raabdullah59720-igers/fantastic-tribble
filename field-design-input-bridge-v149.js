@@ -17,32 +17,6 @@
   const MAX_FIELDS = 2400, MAX_VALUE = 8000, MAX_SPATIAL_MARKERS = 250;
   let cached = null, refreshTimer = 0, refreshSequence = 0, lastUIHash = '';
   let lastCollectionMeta = {totalCandidateFields:0,truncatedFieldCount:0,truncatedValueCount:0};
-  // Keep the monitor overlay minimized by default so it never hides the building on first use.
-  // User preference persists across bridge refreshes and page reloads when storage is available.
-  const PANEL_STATE_KEY = 'terravex-field-design-input-panel-collapsed-v151';
-  function readPanelCollapsedState() {
-    try {
-      const saved = root.localStorage && root.localStorage.getItem(PANEL_STATE_KEY);
-      if (saved === 'expanded') return false;
-      if (saved === 'collapsed') return true;
-    } catch (_) {}
-    return true;
-  }
-  let panelCollapsed = readPanelCollapsedState();
-  function applyPanelCollapsedState(panel, button) {
-    if (!panel) return;
-    panel.classList.toggle('is-collapsed', panelCollapsed);
-    if (!button) return;
-    button.textContent = panelCollapsed ? 'INPUTS +' : 'MIN −';
-    button.setAttribute('aria-expanded', panelCollapsed ? 'false' : 'true');
-    button.setAttribute('aria-label', panelCollapsed ? 'Expand building input layers' : 'Minimize building input layers');
-    button.title = panelCollapsed ? 'Show building input layers' : 'Minimize building input layers';
-  }
-  function setPanelCollapsedState(next, panel, button) {
-    panelCollapsed = !!next;
-    applyPanelCollapsedState(panel, button);
-    try { root.localStorage && root.localStorage.setItem(PANEL_STATE_KEY, panelCollapsed ? 'collapsed' : 'expanded'); } catch (_) {}
-  }
   const FIELD_INPUT_DRIVER_IDS = new Set([
     'engFloors','engUse','engGeometry','engLayoutStyle','engProjectTitle','engDimA','engDimB',
     'engFloorHeight','engCoverage','engFarLimit','engCoverageLimit','engHeightLimit','engGlazingRatio',
@@ -377,15 +351,7 @@
     const header=doc.createElement('div');header.className='tvx-fip-head';
     const heading=doc.createElement('div');heading.className='tvx-fip-title';heading.textContent='BUILDING INPUT LAYERS · v149';
     const stat=doc.createElement('div');stat.className='tvx-fip-stat';stat.textContent=entered.length+' inputs · '+snapshot.spatialPlotting.features.length+' spatial markers · '+statusText+(snapshot.captureLimits.truncatedFieldCount?' · '+snapshot.captureLimits.truncatedFieldCount+' fields not captured due to limit':'')+(snapshot.captureLimits.truncatedValueCount?' · '+snapshot.captureLimits.truncatedValueCount+' long values truncated':'');
-    const toggle=doc.createElement('button');
-    toggle.type='button';toggle.className='tvx-fip-toggle';toggle.setAttribute('data-tvxfip-toggle','true');
-    toggle.addEventListener('click',event=>{
-      if(event&&event.preventDefault)event.preventDefault();
-      if(event&&event.stopPropagation)event.stopPropagation();
-      setPanelCollapsedState(!panelCollapsed,panel,toggle);
-    });
-    header.append(heading,stat,toggle);
-    const body=doc.createElement('div');body.className='tvx-fip-body';body.id='tvxFieldDesignInputPanelBodyV151';
+    header.append(heading,stat);
     const quick=doc.createElement('div');quick.className='tvx-fip-quick';
     const priority=entered.filter(f=>FIELD_INPUT_DRIVER_IDS.has(f.id)).slice(0,8);
     const remaining=entered.filter(f=>!FIELD_INPUT_DRIVER_IDS.has(f.id)).slice(0,6);
@@ -401,12 +367,9 @@
     const readiness=doc.createElement('div');readiness.className='tvx-fip-checks';
     snapshot.criticalChecklist.forEach(item=>{const r=doc.createElement('div');r.className='tvx-fip-check '+(item.status.startsWith('NOT RECORDED')?'is-missing':'is-recorded');r.textContent=item.item+' · '+item.status;readiness.appendChild(r);});
     detail.appendChild(readiness);
-    body.append(quick,detail);
-    panel.replaceChildren(header,body);
-    applyPanelCollapsedState(panel,toggle);
+    panel.replaceChildren(header,quick,detail);
     panel.dataset.inputFingerprint=snapshot.inputFingerprint;
     panel.dataset.evidenceCount=text(snapshot.evidenceSummary.recordCount);
-    panel.dataset.panelState=panelCollapsed?'collapsed':'expanded';
     return true;
   }
   function dxfText(layer,x,y,height,value) {
