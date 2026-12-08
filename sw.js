@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v158.0.2 service worker · field engineering schedule hotfix. */
-const CACHE_NAME = 'terravex-apex-shell-v158-0-2-field-engineering-sheets';
+/* TERRAVEX APEX v159.0.0 service worker · Field Execution Detail Pack. */
+const CACHE_NAME = 'terravex-apex-shell-v159-0-0-field-execution-detail-pack';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -53,6 +53,7 @@ const REQUIRED_SHELL = [
   "./live3d-output-fidelity-v148.js",
   "./live3d-output-fidelity-v148.css",
   "./engineering-field-construction-sheets-v158.js",
+  "./field-execution-detail-engine-v159.js",
   "./field-design-input-bridge-v149.js",
   "./field-design-input-bridge-v149.css",
   "./terravex-final-release-assurance-v117.js",

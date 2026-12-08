@@ -1,0 +1,74 @@
+{
+  "product": "TERRAVEX APEX",
+  "release": "159.0.0",
+  "release_name": "FIELD EXECUTION DETAIL UPGRADE",
+  "release_type": "incremental_patch",
+  "required_previous_release": "158.1.0",
+  "source_baseline": "fantastic-tribble-main (25).zip",
+  "app_files_replaced": 4,
+  "app_files_added": 1,
+  "application_patch_files": [
+    "index.html",
+    "sw.js",
+    "field-design-input-bridge-v149.js",
+    "engineering-output-command-center-v143.js",
+    "field-execution-detail-engine-v159.js"
+  ],
+  "qa_scripts": [
+    "test-field-execution-detail-engine-v159.cjs",
+    "test-field-execution-bridge-integration-v159.cjs"
+  ],
+  "files": [
+    {
+      "path": "PATCH/index.html",
+      "role": "REPLACE",
+      "bytes": 553549,
+      "sha256": "231c3477ff396b7223b88f84b077bf639d4a30c60c2782dc2c8af21529e603ea"
+    },
+    {
+      "path": "PATCH/sw.js",
+      "role": "REPLACE",
+      "bytes": 10620,
+      "sha256": "6343100b066d3e69ae9376c2122464dc5b5835da0e88ce447bc8cd1a42d055c6"
+    },
+    {
+      "path": "PATCH/field-design-input-bridge-v149.js",
+      "role": "REPLACE",
+      "bytes": 52893,
+      "sha256": "93db4e3249cd82f92b5d96f06a53c432fd93324cd8dd5cc64b6b4920bfb136fa"
+    },
+    {
+      "path": "PATCH/engineering-output-command-center-v143.js",
+      "role": "REPLACE",
+      "bytes": 95562,
+      "sha256": "25f0ca3cfbf40dd24ccb8f3d77558918b5932647f5578f24030f4e326b611656"
+    },
+    {
+      "path": "PATCH/field-execution-detail-engine-v159.js",
+      "role": "ADD",
+      "bytes": 47224,
+      "sha256": "363918f2422794c9bea63f0a256f3a7e7294a39af3a7fce4a7b08d207834de51"
+    },
+    {
+      "path": "QA/test-field-execution-detail-engine-v159.cjs",
+      "role": "LOCAL_QA_ONLY_NOT_FOR_APP_UPLOAD",
+      "bytes": 11226,
+      "sha256": "0b28041223a98115b689dbad47d50187f0212fbe40b5e9104fd7bcf9fa72b482"
+    },
+    {
+      "path": "QA/test-field-execution-bridge-integration-v159.cjs",
+      "role": "LOCAL_QA_ONLY_NOT_FOR_APP_UPLOAD",
+      "bytes": 7181,
+      "sha256": "d908ca5cc7f69468ff150e48af15f0b8f02b0809fcaddefb20259b8d25af9ff1"
+    }
+  ],
+  "limitations": [
+    "ASCII DXF R12 only; not native DWG/RVT/IFC/BIM",
+    "Local XY set-out is not survey control",
+    "V111 floor coordination geometry is schematic and limited to 60 storeys",
+    "Reinforcement output is one current linked member only when current source package exists",
+    "Structural reference is a user-defined 2D frame only when report/model is current",
+    "MEP/fire/geotechnical/foundation detail only appears as actual geometry when a source module provides it; otherwise gaps/registers",
+    "No live hosted browser or AutoCAD desktop round-trip verification in this release QA"
+  ]
+}
