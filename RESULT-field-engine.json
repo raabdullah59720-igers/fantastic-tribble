@@ -1,0 +1,22 @@
+{
+  "version": "159.1.0",
+  "artifactCount": 21,
+  "dxfCount": 7,
+  "drawingCount": 6,
+  "gapCount": 0,
+  "validDxfFiles": 7,
+  "strictExplicitDxfUnits": true,
+  "rebarUnitsNormalized": true,
+  "polygonTopologyAndContainmentChecked": true,
+  "cyclicOptionalEvidenceHandled": true,
+  "oversizedOptionalEvidenceIsolated": true,
+  "staleFloorRevisionBlocked": true,
+  "outOfSiteFootprintBlocked": true,
+  "guardedDefaultDemoExcluded": true,
+  "staleReinforcementExcluded": true,
+  "invalidStructuralCoordinatesBlocked": true,
+  "staleStructuralReportExcluded": true,
+  "malformedSpecialistDrawingIsolated": true,
+  "sixtyFloorLimitDisclosed": true,
+  "noPlotSetoutBlocked": true
+}

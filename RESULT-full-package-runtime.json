@@ -1,0 +1,18 @@
+{
+  "status": "PASS_WITH_RECORDED_GAPS",
+  "runtimeStatus": "Complete Field Package downloaded. Open TERRAVEX-FIELD-DELIVERY-TVX143-ed3ae081-20261208T062217-949Z-0001/01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf for the model, TERRAVEX-FIELD-DELIVERY-TVX143-ed3ae081-20261208T062217-949Z-0001/06-FIELD-EXECUTION/ for field CAD details and TERRAVEX-FIELD-DELIVERY-TVX143-ed3ae081-20261208T062217-949Z-0001/02-FIELD-SHEETS/ for discipline sheets. Review FIELD-DETAIL-COMPLETENESS-AND-BLOCKERS-v159.json before execution.",
+  "progress": 100,
+  "archiveEntries": 54,
+  "reportedPackageFiles": 54,
+  "dxfFiles": 20,
+  "recordedProjectGaps": 45,
+  "model": {
+    "floors": 10,
+    "dimA": 52,
+    "dimB": 29,
+    "floorHeight": 3.6,
+    "coverage": 35
+  },
+  "zipPathInTestEnvironment": "/mnt/data/terravex_stability_work/final-e2e/TERRAVEX-v143-field-package-runtime-test-1796710938144.zip",
+  "note": "The test harness did not provide every source module; absent floor/discipline results remain recorded as gaps, not fabricated outputs."
+}

@@ -1,34 +1,24 @@
-# QA Files — v143 (ঐচ্ছিক)
+# QA ফাইল চালানোর নির্দেশনা (বাংলা)
 
-App ব্যবহার করতে Node.js বা Python QA dependency লাগবে না। এই folder-এর scripts developer/source verification-এর জন্য।
+এই folder-এর test scripts কেবল QA/support-এর জন্য। `PATCH/` folder-এর application files-ই deployment patch। `engineering-field-construction-sheets-v158.js` এখানে **QA-only reference dependency** হিসেবে আছে; deployed app-এ থাকা v158.1.0 file replace করার জন্য নয়।
 
-## 1) Source-level master CAD test
-Repository root থেকে:
+## Local test
 
-```powershell
-$env:TVX_ROOT = (Get-Location).Path
-node .\QA\test-master-cad-v143.cjs
-```
+Node.js 22 বা সমতুল্য current Node runtime ব্যবহার করুন।
 
-`TVX_SHAPE_DXF_DIR` environment variable দিলে ওই directory-র `*-2d.dxf` ও matching `*-3d.dxf` pair-গুলোকে 2D+3D master-এ merge করে test করবে।
+1. Field engine test:
+   `node test-field-execution-detail-engine-v159.1.cjs`
+2. Bridge integration test:
+   `node test-field-execution-bridge-integration-v159.1.cjs`
+3. ZIP/lifecycle stability test:
+   `node test-output-command-center-stability-v159.1.cjs`
+4. Existing UI/service-worker comparison:
+   `TVX_ROOT=/path/to/full-terravex-app TVX_BASELINE_ROOT=/path/to/extracted-baseline node test-existing-workspace-regression-v159.1.cjs`
+5. Full package runtime harness:
+   `TVX_ROOT=/path/to/full-terravex-app TVX_OUT_DIR=/path/to/test-output node test-field-package-runtime-v159.1.cjs`
 
-## 2) Runtime ZIP smoke-test
-এটি browser DOM mock ব্যবহার করে current source modules load করে। Repository root থেকে:
+Windows PowerShell-এ environment variable সেট করার syntax আলাদা: `$env:TVX_ROOT="C:\path\to\terravex"`।
 
-```powershell
-$env:TVX_ROOT = (Get-Location).Path
-$env:TVX_OUT_DIR = (Join-Path (Get-Location).Path 'QA-OUTPUT')
-node .\QA\test-field-package-runtime-v143.cjs
-```
+`test-field-package-runtime` isolated DOM/VM harness; এটি hosted browser, actual user interaction বা AutoCAD desktop GUI খুলে পরীক্ষা করে না। Test fixture-এ missing project inputs থাকলে gap register-এ সেগুলো থাকা স্বাভাবিক।
 
-এটি একটি নতুন, unique runtime-test ZIP তৈরি করবে; existing project data পরিবর্তন করবে না। Test-এর generated ZIP-টি পরে manually extract করে check করা যায়।
-
-## 3) Independent DXF audit (optional)
-Python `ezdxf` লাগবে:
-
-```powershell
-python -m pip install ezdxf
-python .\QA\audit-master-cad-v143.py .\QA\SAMPLE-OUTPUTS\EXAMPLE-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES-v143.dxf
-```
-
-Audit script fail করলে returned DXF audit errors/fixes ও layer/units fields inspect করুন।
+`RESULT-*.json` files packaged regression result snapshot। DXF ZIP audit result-এ `ezdxf` 1.4.4 parser ব্যবহৃত হয়েছে।

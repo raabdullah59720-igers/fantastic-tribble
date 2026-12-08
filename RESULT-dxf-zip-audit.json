@@ -1,0 +1,13 @@
+{
+  "zipEntries": 54,
+  "zipIntegrity": "PASS",
+  "dxfCount": 20,
+  "dxfParsed": 20,
+  "ezdxfVersion": "1.4.4",
+  "explicitUnitCodes": {
+    "6": 5,
+    "4": 15
+  },
+  "errors": [],
+  "recordedProjectGaps": 45
+}

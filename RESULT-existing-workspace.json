@@ -1,0 +1,10 @@
+{
+  "regression": "PASS",
+  "baseline": "fantastic-tribble-main (25).zip",
+  "domIdsPreserved": 2095,
+  "domIdOrderUnchanged": true,
+  "serviceWorkerShellFiles": 163,
+  "missingShellFiles": 0,
+  "cacheRelease": "v159.1.0",
+  "appScriptCacheBusts": 3
+}

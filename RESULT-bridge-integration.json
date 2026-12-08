@@ -1,0 +1,13 @@
+{
+  "integration": "PASS",
+  "artifactCount": 40,
+  "dxfCount": 20,
+  "uniqueArtifactPaths": true,
+  "noDuplicatePaths": true,
+  "zipInputValidation": "PASS",
+  "zipInputBytes": 182223,
+  "allDxfHeadersNumericValuesAndExplicitUnitsValid": true,
+  "sourceModuleCADIncluded": true,
+  "revisionLinkedWindowScheduleIncluded": true,
+  "dxfOutputDirectory": "test-output/bridge-integration-v159"
+}

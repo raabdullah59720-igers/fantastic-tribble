@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v159.0.0 service worker · Field Execution Detail Pack. */
-const CACHE_NAME = 'terravex-apex-shell-v159-0-0-field-execution-detail-pack';
+/* TERRAVEX APEX v159.1.0 service worker · Field Execution Stability Pack. */
+const CACHE_NAME = 'terravex-apex-shell-v159-1-0-field-execution-detail-stability-pack';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",

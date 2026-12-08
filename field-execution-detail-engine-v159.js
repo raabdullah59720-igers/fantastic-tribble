@@ -1,4 +1,4 @@
-/* TERRAVEX v159.0.0 — Field Execution Detail Engine.
+/* TERRAVEX v159.1.0 — Field Execution Detail Engine.
  * Extends field delivery with source-module CAD, set-out references, schedules,
  * field ITP/checklists, drawing register and explicit completeness gaps.
  * Never synthesizes absent engineering design values or survey control.
@@ -7,7 +7,7 @@
   'use strict';
   if (!root || root.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159) return;
 
-  const VERSION = '159.0.0';
+  const VERSION = '159.1.0';
   const MAX_JSON_BYTES = 3 * 1024 * 1024;
   const asText = v => v == null ? '' : String(v);
   const finite = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
@@ -16,20 +16,30 @@
   const csv = rows => '\uFEFF' + rows.map(row => row.map(v => '"' + esc(v) + '"').join(',')).join('\r\n') + '\r\n';
   const ascii = v => asText(v).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[²]/g, '2').replace(/[³]/g, '3').replace(/[×]/g, 'x').replace(/[–—]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[^\x20-\x7E]/g, ' ').replace(/[\\{}<>\[\]`]/g, ' ').replace(/\s+/g, ' ').trim();
   const safeCall = (obj, name, args = []) => { try { return obj && typeof obj[name] === 'function' ? obj[name](...args) : null; } catch (e) { return { __error: asText(e && e.message || e) }; } };
-  function stripSensitive(value, depth = 0) {
-    if (depth > 10 || value == null) return value;
-    if (Array.isArray(value)) return value.slice(0, 20000).map(v => stripSensitive(v, depth + 1));
-    if (typeof value === 'object') {
-      const out = {};
-      for (const [k, v] of Object.entries(value)) {
-        if (/password|secret|token|credential|private.?key|api.?key|authorization|cookie/i.test(k)) continue;
-        out[k] = stripSensitive(v, depth + 1);
-      }
-      return out;
-    }
+  function stripSensitive(value, depth = 0, stack = new WeakSet()) {
+    if (value == null) return value;
+    if (depth > 10) return '[DEPTH_LIMIT]';
     if (typeof value === 'string') return value.length > 5000 ? value.slice(0, 5000) + ' [TRUNCATED]' : value;
     if (typeof value === 'number' && !Number.isFinite(value)) return null;
-    return value;
+    if (typeof value !== 'object') return value;
+    if (stack.has(value)) return '[CIRCULAR_REFERENCE]';
+    stack.add(value);
+    let out;
+    if (Array.isArray(value)) {
+      out = value.slice(0, 20000).map(v => stripSensitive(v, depth + 1, stack));
+      if (value.length > 20000) out.push('[ARRAY_TRUNCATED:' + (value.length - 20000) + ']');
+    } else {
+      out = {};
+      let keys = [];
+      try { keys = Object.keys(value).slice(0, 20000); } catch (_) { stack.delete(value); return '[UNREADABLE_OBJECT]'; }
+      for (const k of keys) {
+        if (/password|secret|token|credential|private.?key|api.?key|authorization|cookie/i.test(k)) continue;
+        try { out[k] = stripSensitive(value[k], depth + 1, stack); } catch (_) { out[k] = '[UNREADABLE_VALUE]'; }
+      }
+      if (Object.keys(value).length > 20000) out.__truncatedKeys = true;
+    }
+    stack.delete(value);
+    return out;
   }
   function json(value) {
     const s = JSON.stringify(stripSensitive(value), null, 2) + '\n';
@@ -39,10 +49,62 @@
   function csvArtifact(name, rows, source, validation = 'CSV_SERIALIZATION_PASS') {
     return { name, content: csv(rows), type: 'text/csv;charset=utf-8', source, validation };
   }
+  function addOptionalJsonArtifact(artifacts, gaps, name, value, source, validation) {
+    try {
+      const content = json(value);
+      artifacts.push({name,content,type:'application/json',source,validation});
+      return true;
+    } catch (error) {
+      gaps.push({area:name,status:'OPTIONAL EVIDENCE OMITTED',reason:'JSON evidence could not be safely serialized: '+asText(error && error.message || error)});
+      return false;
+    }
+  }
+  function orient2d(a,b,c) { return (Number(b[0])-Number(a[0]))*(Number(c[1])-Number(a[1]))-(Number(b[1])-Number(a[1]))*(Number(c[0])-Number(a[0])); }
+  function onSegment(a,b,p,eps=1e-8) {
+    return Math.abs(orient2d(a,b,p)) <= eps && Number(p[0]) >= Math.min(Number(a[0]),Number(b[0]))-eps && Number(p[0]) <= Math.max(Number(a[0]),Number(b[0]))+eps && Number(p[1]) >= Math.min(Number(a[1]),Number(b[1]))-eps && Number(p[1]) <= Math.max(Number(a[1]),Number(b[1]))+eps;
+  }
+  function segmentsIntersect(a,b,c,d,includeTouch=true) {
+    const o1=orient2d(a,b,c), o2=orient2d(a,b,d), o3=orient2d(c,d,a), o4=orient2d(c,d,b), eps=1e-8;
+    if (((o1>eps&&o2 < -eps)||(o1 < -eps&&o2>eps)) && ((o3>eps&&o4 < -eps)||(o3 < -eps&&o4>eps))) return true;
+    if (!includeTouch) return false;
+    return (Math.abs(o1)<=eps&&onSegment(a,b,c,eps))||(Math.abs(o2)<=eps&&onSegment(a,b,d,eps))||(Math.abs(o3)<=eps&&onSegment(c,d,a,eps))||(Math.abs(o4)<=eps&&onSegment(c,d,b,eps));
+  }
+  function polygonIsSimple(points) {
+    const n=points.length;
+    for(let i=0;i<n;i++) {
+      const a=points[i], b=points[(i+1)%n];
+      if(Math.hypot(Number(b[0])-Number(a[0]),Number(b[1])-Number(a[1]))<1e-8) return false;
+      for(let j=i+1;j<n;j++) {
+        if(j===i || j===(i+1)%n || (j+1)%n===i) continue;
+        if(segmentsIntersect(a,b,points[j],points[(j+1)%n],true)) return false;
+      }
+    }
+    return true;
+  }
   function validPolygon(points) {
-    if (!Array.isArray(points) || points.length < 3 || !points.every(p => Array.isArray(p) && p.length >= 2 && finite(p[0]) && finite(p[1]))) return false;
+    if (!Array.isArray(points) || points.length < 3 || points.length > 5000 || !points.every(p => Array.isArray(p) && p.length >= 2 && finite(p[0]) && finite(p[1]) && Math.abs(Number(p[0])) <= 1e7 && Math.abs(Number(p[1])) <= 1e7)) return false;
     const distinct = new Set(points.map(p => Number(p[0]).toFixed(7) + ',' + Number(p[1]).toFixed(7)));
-    return distinct.size >= 3 && Math.abs(area2(points)) > 1e-7;
+    return distinct.size >= 3 && Math.abs(area2(points)) > 1e-7 && polygonIsSimple(points);
+  }
+  function pointInPolygonOrBoundary(point, polygon) {
+    if(onSegment(polygon[polygon.length-1],polygon[0],point)) return true;
+    let inside=false;
+    for(let i=0,j=polygon.length-1;i<polygon.length;j=i++) {
+      const a=polygon[i],b=polygon[j];
+      if(onSegment(a,b,point)) return true;
+      const yi=Number(a[1]), yj=Number(b[1]), xi=Number(a[0]), xj=Number(b[0]);
+      const crosses=((yi>Number(point[1]))!==(yj>Number(point[1]))) && (Number(point[0]) < (xj-xi)*(Number(point[1])-yi)/(yj-yi)+xi);
+      if(crosses) inside=!inside;
+    }
+    return inside;
+  }
+  function footprintWithinSite(footprint, site) {
+    if(!validPolygon(footprint)||!validPolygon(site)||!footprint.every(p=>pointInPolygonOrBoundary(p,site))) return false;
+    for(let i=0;i<footprint.length;i++) for(let j=0;j<site.length;j++) {
+      const a=footprint[i],b=footprint[(i+1)%footprint.length],c=site[j],d=site[(j+1)%site.length];
+      if(segmentsIntersect(a,b,c,d,false)) return false;
+    }
+    return true;
   }
   function area2(points) {
     let a = 0;
@@ -84,11 +146,35 @@
     validateDxf(content);
     return content;
   }
+  function withExpectedDxfUnits(content, expectedUnits) {
+    const raw=asText(content), s=raw.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+    const expectedCode=expectedUnits==='mm'?4:expectedUnits==='m'?6:null;
+    if(!expectedCode) throw new Error('Unsupported expected DXF unit metadata: '+asText(expectedUnits));
+    const match=s.match(/\$INSUNITS\n70\n(-?\d+)/);
+    if(match) {
+      if(Number(match[1])!==expectedCode) throw new Error('DXF units conflict: source header declares '+match[1]+' but source module metadata declares '+expectedUnits+'.');
+      return s;
+    }
+    if(!/^0\nSECTION\n2\nHEADER\n/m.test(s)) throw new Error('Cannot apply trusted unit metadata: DXF HEADER is missing.');
+    return s.replace(/\$ACADVER\n1\nAC1009\n/,match=>match+'9\n$INSUNITS\n70\n'+expectedCode+'\n');
+  }
   function validateDxf(content) {
-    const raw = asText(content), s = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    const unitsMatch = s.match(/\$INSUNITS\n70\n(\d+)/), unitsCode = unitsMatch ? Number(unitsMatch[1]) : null;
-    if (s.length < 100 || !/^0\nSECTION\n2\nHEADER/m.test(s) || !/\$ACADVER\n1\nAC1009/.test(s) || (unitsCode !== null && ![4,6].includes(unitsCode)) || !/^0\nSECTION\n2\nENTITIES/m.test(s) || !/^0\nEOF\s*$/m.test(s) || /(?:^|\n)(?:NaN|Infinity|-Infinity)(?:\n|$)/.test(s)) throw new Error('Source CAD did not pass R12 structure / supported-units / numeric integrity validation.');
-    return {bytes: new TextEncoder().encode(raw).byteLength, lines: s.split('\n').length, unitsCode, units: unitsCode === 6 ? 'm' : unitsCode === 4 ? 'mm' : 'NOT DECLARED IN R12 HEADER', lineEntities: (s.match(/^0\nLINE\n/gm) || []).length, polylines: (s.match(/^0\nPOLYLINE\n/gm) || []).length, texts: (s.match(/^0\nTEXT\n/gm) || []).length, faces: (s.match(/^0\n3DFACE\n/gm) || []).length};
+    const raw=asText(content), s=raw.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+    const lines=s.split('\n'); if(lines[lines.length-1]==='') lines.pop();
+    if(lines.length<20 || lines.length%2!==0) throw new Error('DXF group-code/value pairs are incomplete.');
+    const numericRanges=code=>((code>=10&&code<=59)||(code>=60&&code<=79)||(code>=90&&code<=99)||(code>=140&&code<=149)||(code>=160&&code<=179)||(code>=210&&code<=239));
+    for(let i=0;i<lines.length;i+=2) {
+      const codeText=lines[i].trim(), code=Number(codeText), value=lines[i+1];
+      if(!/^[-+]?\d+$/.test(codeText)||!Number.isInteger(code)||code<0||code>1071) throw new Error('DXF contains an invalid group code at line '+(i+1)+'.');
+      if(numericRanges(code) && value.trim()!=='' && !Number.isFinite(Number(value))) throw new Error('DXF contains a non-numeric value for group code '+code+' at line '+(i+2)+'.');
+    }
+    const unitsMatch=s.match(/\$INSUNITS\n70\n(-?\d+)/), unitsCode=unitsMatch?Number(unitsMatch[1]):null;
+    if(!/^0\nSECTION\n2\nHEADER/m.test(s)||!/^9\n\$ACADVER\n1\nAC1009/m.test(s)||!unitsMatch||![4,6].includes(unitsCode)||!/^0\nSECTION\n2\nENTITIES/m.test(s)||!/^0\nENDSEC\n0\nEOF\s*$/m.test(s)||/(?:^|\n)(?:NaN|Infinity|-Infinity)(?:\n|$)/.test(s)) throw new Error('Source CAD did not pass strict AC1009 R12 structure / explicit mm-or-m units / numeric integrity validation.');
+    const entitiesSection=s.split('0\nSECTION\n2\nENTITIES\n')[1].split('0\nENDSEC')[0];
+    if(!entitiesSection.trim()||!/^0\n[A-Z0-9_]+/m.test(entitiesSection)) throw new Error('DXF ENTITIES section is empty or malformed.');
+    const polylines=(s.match(/^0\nPOLYLINE\n/gm)||[]).length, seqends=(s.match(/^0\nSEQEND\n/gm)||[]).length;
+    if(polylines!==seqends) throw new Error('DXF POLYLINE / SEQEND record counts do not match.');
+    return {bytes:new TextEncoder().encode(raw).byteLength,lines:lines.length,unitsCode,units:unitsCode===6?'m':'mm',lineEntities:(s.match(/^0\nLINE\n/gm)||[]).length,polylines,texts:(s.match(/^0\nTEXT\n/gm)||[]).length,faces:(s.match(/^0\n3DFACE\n/gm)||[]).length};
   }
   function dimensionEdge(entities, ext, poly, label, index, off, sign) {
     const a = poly[index], b = poly[(index + 1) % poly.length];
@@ -108,7 +194,7 @@
   }
   function buildSettingOut(canonical, latest) {
     const g = canonical.geometry || {}, site = g.siteBoundary, foot = g.buildingFootprint;
-    if (!canonical.valid || !validPolygon(site) || !validPolygon(foot)) return null;
+    if (!canonical.valid || !validPolygon(site) || !validPolygon(foot) || !footprintWithinSite(foot, site)) return null;
     if (latest && latest.plotGeometrySpecified === false) return null;
     const all = site.concat(foot), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
     const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1);
@@ -144,7 +230,12 @@
   function snapshotMatchesFloorModule(snapshot, floorSnapshot) {
     const m = floorSnapshot && floorSnapshot.model, s = snapshot && snapshot.model;
     if (!m || !s) return false;
-    if (m.createdAt && s.createdAt && m.createdAt !== s.createdAt) return false;
+    for (const key of ['createdAt','modelRevision','revision']) {
+      const mv=m[key], sv=s[key];
+      if ((mv != null || sv != null) && asText(mv || '') !== asText(sv || '')) return false;
+    }
+    const moduleProject=asText(m.projectId || m.id || ''), snapshotProject=asText(s.projectId || snapshot.projectId || s.id || '');
+    if (moduleProject && snapshotProject && moduleProject !== snapshotProject) return false;
     return Number(m.floors) === Number(s.floors) && Math.abs(Number(m.floorHeight) - Number(s.floorHeightM)) < 1e-7 && asText(m.projectTitle) === asText(s.projectTitle);
   }
   function moduleError(result) { return result && result.__error ? result.__error : ''; }
@@ -173,9 +264,23 @@
     const reportMatches = !!reportModel && asText(reportModel.title) === asText(model.title) && Number(reportModel.nodeCount) === model.nodes.length && Number(reportModel.memberCount) === model.members.length && Array.isArray(report.results) && report.results.length > 0 && structuralInputFingerprint(reportModel) === structuralInputFingerprint(model);
     if (!reportMatches) return {available:false, reason:'Structural analysis report is absent, empty or does not match the current node/member model; regenerate the analysis before export.', model:null, report:null};
     const nodeIds = new Set(model.nodes.map(n => String(n.id)));
-    const coordinatesValid = model.nodes.every(n => finite(n.x) && finite(n.y));
-    const valid = coordinatesValid && model.nodes.length >= 2 && model.members.length > 0 && model.members.every(m => nodeIds.has(String(m.ni)) && nodeIds.has(String(m.nj)));
-    if (!valid) return {available:false, reason:'Structural model coordinates or member connectivity are invalid / incomplete.', model:null, report:null};
+    const memberIds = new Set(model.members.map(m => String(m.id)));
+    const coordinatesValid = model.nodes.every(n => n.id != null && finite(n.x) && finite(n.y) && Math.abs(Number(n.x)) <= 1e7 && Math.abs(Number(n.y)) <= 1e7 && Array.isArray(n.loads || []) && (n.loads || []).every(l => finite(l.fx ?? 0) && finite(l.fy ?? 0) && finite(l.mz ?? 0)));
+    const uniqueNodes = nodeIds.size === model.nodes.length && !nodeIds.has('undefined') && !nodeIds.has('');
+    const uniqueMembers = memberIds.size === model.members.length && !memberIds.has('undefined') && !memberIds.has('');
+    const nodeById = new Map(model.nodes.map(n => [String(n.id),n]));
+    const membersValid = model.members.every(m => {
+      if (m.id == null || !nodeIds.has(String(m.ni)) || !nodeIds.has(String(m.nj)) || String(m.ni) === String(m.nj)) return false;
+      const ni=nodeById.get(String(m.ni)), nj=nodeById.get(String(m.nj));
+      if (!ni || !nj || Math.hypot(Number(nj.x)-Number(ni.x),Number(nj.y)-Number(ni.y)) < 1e-8) return false;
+      if (![m.E_GPa,m.A_mm2,m.I_mm4].every(finite) || Number(m.E_GPa)<=0 || Number(m.A_mm2)<=0 || Number(m.I_mm4)<=0) return false;
+      if (m.depth_mm != null && (!finite(m.depth_mm) || Number(m.depth_mm)<=0)) return false;
+      if (m.udl && !['D','L','W'].every(k=>finite(m.udl[k] ?? 0))) return false;
+      if (!Array.isArray(m.pointLoads || []) || (m.pointLoads || []).some(l=>!finite(l.P)||!finite(l.ratio)||Number(l.ratio)<0||Number(l.ratio)>1)) return false;
+      return true;
+    });
+    const valid = coordinatesValid && uniqueNodes && uniqueMembers && model.nodes.length >= 2 && model.members.length > 0 && membersValid;
+    if (!valid) return {available:false, reason:'Structural model coordinates, unique IDs, positive member properties, load values, member lengths or connectivity are invalid / incomplete.', model:null, report:null};
     return {available:true, model:stripSensitive(model), report:stripSensitive(report), reason:'User / project structural model with a matching successful analysis report. It is a 2D frame reference, not a full-building design check.'};
   }
   function buildFrameDxf(model) {
@@ -229,9 +334,9 @@
           artifacts.push({name:'06-FIELD-EXECUTION/01-SITE-BUILDING-SET-OUT-LOCAL-XY-R12-METRES.dxf',content:setout.content,type:'application/dxf',source:'TERRAVEX_ENGINEERING_STUDIO.getUnifiedProjectModel() current canonical geometry',validation:'AC1009_R12_METRES · VERTEX_MARKS · EDGE_DIMENSIONS · LOCAL_XY_ONLY · NOT_SURVEY_CONTROL'});
           status.settingOut = 'GENERATED · ' + canonical.sourceBasis + ' · SURVEY VALIDATION REQUIRED';
           drawings.push({drawingNo:'TVX-FE-100',title:'Site / building set-out local XY reference',file:'06-FIELD-EXECUTION/01-SITE-BUILDING-SET-OUT-LOCAL-XY-R12-METRES.dxf',status:'REFERENCE ONLY',source:canonical.sourceBasis,unit:'m'});
-        }
+        } else gaps.push({area:'Site / building set-out',status:'BLOCKED / INVALID GEOMETRY',reason:'Building footprint must be a simple, non-self-intersecting polygon fully contained inside the declared site boundary.'});
       } catch (e) { gaps.push({area:'Site / building set-out DXF',status:'GENERATION FAILED',reason:asText(e.message||e)}); }
-    } else gaps.push({area:'Site / building set-out',status:'BLOCKED / NOT AVAILABLE',reason:canonical && canonical.sourceBasis==='NO-GEOMETRY-PROXY'?'Project has no actual plot / footprint geometry; no set-out drawing is produced.':'Valid current canonical site and building polygons are unavailable.'});
+    } else gaps.push({area:'Site / building set-out',status:'BLOCKED / NOT AVAILABLE',reason:canonical && canonical.sourceBasis==='NO-GEOMETRY-PROXY'?'Project has no actual plot / footprint geometry; no set-out drawing is produced.':canonical && canonical.geometry && validPolygon(canonical.geometry.siteBoundary) && validPolygon(canonical.geometry.buildingFootprint) && !footprintWithinSite(canonical.geometry.buildingFootprint,canonical.geometry.siteBoundary)?'Building footprint crosses or lies outside the declared site boundary; correct geometry before set-out export.':'Valid current canonical site and building polygons are unavailable.'});
 
     // Floor-coordination module has the richest genuine floor geometry available in this baseline.
     const floorApi = root.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111;
@@ -247,15 +352,16 @@
         });
         artifacts.push(csvArtifact('03-SCHEDULES/FLOOR-BY-FLOOR-ROOM-PROGRAMME-v159.csv', floorRows, 'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.getSnapshot() current floor/room schedule'));
         const audit = safeCall(floorApi, 'floorAudit');
-        if (audit && !moduleError(audit)) artifacts.push({name:'05-ENGINEERING-EVIDENCE/FLOOR-GEOMETRY-AUDIT-v111.json',content:json(audit),type:'application/json',source:'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.floorAudit()',validation:'SOURCE_FLOOR_GEOMETRY_AUDIT'});
+        if (audit && !moduleError(audit)) addOptionalJsonArtifact(artifacts,gaps,'05-ENGINEERING-EVIDENCE/FLOOR-GEOMETRY-AUDIT-v111.json',audit,'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.floorAudit()','SOURCE_FLOOR_GEOMETRY_AUDIT');
         const bundle = safeCall(floorApi, 'getRoomGeometryBundle');
-        if (bundle && !moduleError(bundle)) artifacts.push({name:'05-ENGINEERING-EVIDENCE/ROOM-GEOMETRY-BUNDLE-v111.json',content:json(bundle),type:'application/json',source:'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.getRoomGeometryBundle()',validation:'ROOM_ZONE_GEOMETRY_AND_PROGRAM_STATUS · SCHEMATIC_LIMITATIONS_RETAINED'});
+        if (bundle && !moduleError(bundle)) addOptionalJsonArtifact(artifacts,gaps,'05-ENGINEERING-EVIDENCE/ROOM-GEOMETRY-BUNDLE-v111.json',bundle,'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.getRoomGeometryBundle()','ROOM_ZONE_GEOMETRY_AND_PROGRAM_STATUS · SCHEMATIC_LIMITATIONS_RETAINED');
         const plans = safeCall(floorApi, 'buildAllFloorPlansDXF');
         const planContent = plans && plans.content;
         if (typeof planContent === 'string') {
           try {
-            const auditPlan = validateDxf(planContent);
-            artifacts.push({name:'06-FIELD-EXECUTION/02-ALL-FLOOR-PLANS-COORDINATION-R12-METRES.dxf',content:planContent,type:'application/dxf',source:'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.buildAllFloorPlansDXF()',validation:'AC1009_R12_METRES · '+auditPlan.polylines+' POLYLINES · '+auditPlan.texts+' TEXTS · SCHEMATIC_ROOM_COORDINATION'});
+            const normalizedPlan = withExpectedDxfUnits(planContent,'m');
+            const auditPlan = validateDxf(normalizedPlan);
+            artifacts.push({name:'06-FIELD-EXECUTION/02-ALL-FLOOR-PLANS-COORDINATION-R12-METRES.dxf',content:normalizedPlan,type:'application/dxf',source:'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.buildAllFloorPlansDXF()',validation:'AC1009_R12_METRES · '+auditPlan.polylines+' POLYLINES · '+auditPlan.texts+' TEXTS · SCHEMATIC_ROOM_COORDINATION'});
             const complete = (fs.floors || []).length === targetFloors;
             status.floorPlans = 'GENERATED · ' + (fs.floors || []).length + '/' + targetFloors + ' model storeys' + (complete ? '' : ' · PARTIAL; FLOOR MODULE LIMIT / MISMATCH');
             drawings.push({drawingNo:'TVX-FE-110',title:'All-floor 2D coordination plan',file:'06-FIELD-EXECUTION/02-ALL-FLOOR-PLANS-COORDINATION-R12-METRES.dxf',status:complete?'COORDINATION / SCHEMATIC':'PARTIAL COORDINATION',source:'V111',unit:'m'});
@@ -265,8 +371,9 @@
         const exploded = safeCall(floorApi, 'buildMainBuildingDXF');
         if (exploded && typeof exploded.content === 'string') {
           try {
-            const a = validateDxf(exploded.content);
-            artifacts.push({name:'06-FIELD-EXECUTION/03-BUILDING-EXPLODED-3D-COORDINATION-R12-METRES.dxf',content:exploded.content,type:'application/dxf',source:'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.buildMainBuildingDXF()',validation:'AC1009_R12_METRES · '+a.faces+' 3DFACE · '+a.lineEntities+' LINE · SCHEMATIC_3D_COORDINATION'});
+            const normalizedExploded = withExpectedDxfUnits(exploded.content,'m');
+            const a = validateDxf(normalizedExploded);
+            artifacts.push({name:'06-FIELD-EXECUTION/03-BUILDING-EXPLODED-3D-COORDINATION-R12-METRES.dxf',content:normalizedExploded,type:'application/dxf',source:'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.buildMainBuildingDXF()',validation:'AC1009_R12_METRES · '+a.faces+' 3DFACE · '+a.lineEntities+' LINE · SCHEMATIC_3D_COORDINATION'});
             status.model3D = 'GENERATED · EXPLODED LEVELS';
             drawings.push({drawingNo:'TVX-FE-120',title:'Exploded 3D building level coordination model',file:'06-FIELD-EXECUTION/03-BUILDING-EXPLODED-3D-COORDINATION-R12-METRES.dxf',status:'3D COORDINATION ONLY',source:'V111',unit:'m'});
           } catch (e) { gaps.push({area:'Exploded 3D model DXF',status:'INVALID SOURCE DXF',reason:asText(e.message||e)}); }
@@ -274,8 +381,9 @@
         const assembled = safeCall(floorApi, 'buildAssembledBuildingDXF');
         if (assembled && typeof assembled.content === 'string') {
           try {
-            const a = validateDxf(assembled.content);
-            artifacts.push({name:'06-FIELD-EXECUTION/04-BUILDING-ASSEMBLED-3D-COORDINATION-R12-METRES.dxf',content:assembled.content,type:'application/dxf',source:'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.buildAssembledBuildingDXF()',validation:'AC1009_R12_METRES · '+a.faces+' 3DFACE · ASSEMBLED_TRUE_Z · SCHEMATIC_3D'});
+            const normalizedAssembled = withExpectedDxfUnits(assembled.content,'m');
+            const a = validateDxf(normalizedAssembled);
+            artifacts.push({name:'06-FIELD-EXECUTION/04-BUILDING-ASSEMBLED-3D-COORDINATION-R12-METRES.dxf',content:normalizedAssembled,type:'application/dxf',source:'TERRAVEX_BUILDING_FLOOR_COORDINATION_V111.buildAssembledBuildingDXF()',validation:'AC1009_R12_METRES · '+a.faces+' 3DFACE · ASSEMBLED_TRUE_Z · SCHEMATIC_3D'});
             drawings.push({drawingNo:'TVX-FE-121',title:'Assembled 3D building true-Z coordination model',file:'06-FIELD-EXECUTION/04-BUILDING-ASSEMBLED-3D-COORDINATION-R12-METRES.dxf',status:'3D COORDINATION ONLY',source:'V111',unit:'m'});
           } catch (e) { gaps.push({area:'Assembled 3D model DXF',status:'INVALID SOURCE DXF',reason:asText(e.message||e)}); }
         } else gaps.push({area:'Assembled 3D model DXF',status:'NOT GENERATED',reason:moduleError(assembled)||'V111 did not return a content string.'});
@@ -293,9 +401,11 @@
       if (pkg && current && linked) {
         const cad = safeCall(rebar, 'getCadOutputsForDesign', [selected]);
         if (cad && cad.twoD && cad.threeD && typeof cad.twoD.content === 'string' && typeof cad.threeD.content === 'string') {
-          validateDxf(cad.twoD.content); validateDxf(cad.threeD.content);
-          artifacts.push({name:'06-FIELD-EXECUTION/05-LINKED-REINFORCEMENT-MEMBER-DETAIL-2D-R12-MM.dxf',content:cad.twoD.content,type:'application/dxf',source:'TERRAVEX_REINFORCEMENT_STUDIO.getCadOutputsForDesign(current selected design)',validation:'CURRENT MODEL SIGNATURE · SELECTED DESIGN LINK · MEMBER-SPECIFIC GEOMETRY/BBS ONLY'});
-          artifacts.push({name:'06-FIELD-EXECUTION/06-LINKED-REINFORCEMENT-MEMBER-DETAIL-3D-CENTRELINE-R12-MM.dxf',content:cad.threeD.content,type:'application/dxf',source:'TERRAVEX_REINFORCEMENT_STUDIO.getCadOutputsForDesign(current selected design)',validation:'CURRENT MODEL SIGNATURE · 3D CENTRELINE WIREFRAME · NOT SOLID BENT BARS'});
+          const rebar2D = withExpectedDxfUnits(cad.twoD.content,cad.twoD.units || 'mm');
+          const rebar3D = withExpectedDxfUnits(cad.threeD.content,cad.threeD.units || 'mm');
+          validateDxf(rebar2D); validateDxf(rebar3D);
+          artifacts.push({name:'06-FIELD-EXECUTION/05-LINKED-REINFORCEMENT-MEMBER-DETAIL-2D-R12-MM.dxf',content:rebar2D,type:'application/dxf',source:'TERRAVEX_REINFORCEMENT_STUDIO.getCadOutputsForDesign(current selected design)',validation:'CURRENT MODEL SIGNATURE · SELECTED DESIGN LINK · MEMBER-SPECIFIC GEOMETRY/BBS ONLY'});
+          artifacts.push({name:'06-FIELD-EXECUTION/06-LINKED-REINFORCEMENT-MEMBER-DETAIL-3D-CENTRELINE-R12-MM.dxf',content:rebar3D,type:'application/dxf',source:'TERRAVEX_REINFORCEMENT_STUDIO.getCadOutputsForDesign(current selected design)',validation:'CURRENT MODEL SIGNATURE · 3D CENTRELINE WIREFRAME · NOT SOLID BENT BARS'});
           const html = safeCall(rebar, 'buildReportHtml');
           if (typeof html === 'string' && html.length > 100) artifacts.push({name:'04-REPORTS/LINKED-REINFORCEMENT-MEMBER-DETAIL-REPORT.html',content:html,type:'text/html;charset=utf-8',source:'Current linked reinforcement package report',validation:'HTML_REPORT_PRESENT'});
           status.reinforcement = 'GENERATED · CURRENT MODEL SIGNATURE · LINKED MEMBER ONLY';
@@ -313,7 +423,7 @@
       sm.members.forEach(m => structuralRows.push(['MEMBER',m.id,m.ni,m.nj,'','','',m.E_GPa,m.A_mm2,m.I_mm4,m.depth_mm,`UDL D/L/W=${m.udl?.D}/${m.udl?.L}/${m.udl?.W}`]));
       const frame = buildFrameDxf(sm); validateDxf(frame);
       artifacts.push({name:'06-FIELD-EXECUTION/07-USER-STRUCTURAL-2D-FRAME-REFERENCE-R12-METRES.dxf',content:frame,type:'application/dxf',source:'TERRAVEX_STRUCTURAL_ANALYSIS_V92 current non-demo model + successful report',validation:'USER-DEFINED 2D FRAME CENTRELINES / NODES / SUPPORTS · PRELIMINARY ONLY'});
-      artifacts.push({name:'05-ENGINEERING-EVIDENCE/USER-STRUCTURAL-ANALYSIS-REPORT-v92.json',content:json(structural.report),type:'application/json',source:'TERRAVEX_STRUCTURAL_ANALYSIS_V92.getReport() current report',validation:'2D_LINEAR_ELASTIC_FRAME_ANALYSIS_NOT_CONSTRUCTION_APPROVAL'});
+      addOptionalJsonArtifact(artifacts,gaps,'05-ENGINEERING-EVIDENCE/USER-STRUCTURAL-ANALYSIS-REPORT-v92.json',structural.report,'TERRAVEX_STRUCTURAL_ANALYSIS_V92.getReport() current report','2D_LINEAR_ELASTIC_FRAME_ANALYSIS_NOT_CONSTRUCTION_APPROVAL');
       status.structuralFrame = 'GENERATED · CURRENT USER MODEL / ANALYSIS REPORT · 2D FRAME ONLY';
       drawings.push({drawingNo:'TVX-FE-300',title:'User-defined 2D structural analysis frame reference',file:'06-FIELD-EXECUTION/07-USER-STRUCTURAL-2D-FRAME-REFERENCE-R12-METRES.dxf',status:'PRELIMINARY ANALYSIS REFERENCE ONLY',source:'V92',unit:'m'});
     } else gaps.push({area:'Project structural frame member drawing',status:'NOT INCLUDED',reason:structural.reason});
@@ -333,7 +443,7 @@
     }
     artifacts.push(csvArtifact('03-SCHEDULES/LIVE-MODEL-WINDOW-GEOMETRY-SCHEDULE-v159.csv', windowRows, 'Live 3D monitor windowGeometrySchedule only when canonical geometry link status is PASS'));
     const architecturalElements = {doorGeometryAudit:liveLinked?view.doorGeometryAudit||null:null,stairPlacement:liveLinked?view.stairPlacement||null:null,structuralGridStatus:liveLinked?view.structuralGridStatus||'NOT REPORTED':'NOT VERIFIED',structuralGridSource:liveLinked?view.structuralGridSource||'NOT REPORTED':'NOT VERIFIED',unifiedModelRevision:canonical && canonical.revision || null,liveModelLink:liveLinked?'PASS':'NOT VERIFIED',limitation:'A geometry audit or placement summary is not a room-by-room door/stair construction schedule unless explicit coordinates, dimensions and approved details are supplied.'};
-    artifacts.push({name:'05-ENGINEERING-EVIDENCE/ARCHITECTURAL-OPENING-STAIR-GRID-AUDIT-v159.json',content:json(architecturalElements),type:'application/json',source:'Live 3D monitor geometry only when linked to the current canonical revision',validation:'SOURCE_AUDIT_ONLY · MISSING_SPATIAL_DETAILS_REMAIN_GAPS'});
+    addOptionalJsonArtifact(artifacts,gaps,'05-ENGINEERING-EVIDENCE/ARCHITECTURAL-OPENING-STAIR-GRID-AUDIT-v159.json',architecturalElements,'Live 3D monitor geometry only when linked to the current canonical revision','SOURCE_AUDIT_ONLY · MISSING_SPATIAL_DETAILS_REMAIN_GAPS');
 
     // Field-ready checklist templates: project-specific criteria remain blank/approval-controlled.
     const itp = [
@@ -402,7 +512,7 @@
     artifacts.push({name:'00-START-HERE/FIELD-EXECUTION-DETAIL-INDEX-v159.json',content:json(index),type:'application/json',source:'v159 generated field execution package index',validation:'FILE_INDEX_WITH_SOURCE_STATUS_AND_BYTE_COUNTS'});
     return {artifacts,status,drawings,gaps,stats:{version:VERSION,artifactCount:artifacts.length,drawingCount:drawings.length,gapCount:gaps.length,dxfCount:artifacts.filter(a=>a.name.toLowerCase().endsWith('.dxf')).length}};
   }
-  const api = {version:VERSION,build,validateDxf,buildSettingOutReference:buildSettingOut};
+  const api = {version:VERSION,build,validateDxf,withExpectedDxfUnits,buildSettingOutReference:buildSettingOut,validPolygon,footprintWithinSite};
   root.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159 = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null));

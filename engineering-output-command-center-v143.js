@@ -1,15 +1,16 @@
-/* TERRAVEX APEX v159 — One-click Field Delivery & Integrated Field Execution Detail Pack
+/* TERRAVEX APEX v159.1 — One-click Field Delivery & Integrated Field Execution Detail Pack
  * Preserves the v143 one-click package while adding source-traceable field engineering drawing sheets.
  * Preserves project state; does not invent unavailable designs or overwrite source data.
  */
 (function () {
   'use strict';
-  const VERSION = '159.0.0';
+  const VERSION = '159.1.0';
   const $ = (id) => document.getElementById(id);
   const state = {
     busy: false,
     token: 0,
     worker: null,
+    workerToken: 0,
     cache: null,
     lastFingerprint: '',
     lastManifest: null,
@@ -244,6 +245,24 @@
     bucket.register.push({ path: filename, bytes: size, type: type || 'text/plain;charset=utf-8', source: source || 'Existing Terravex module', validation: validation || 'SOURCE_RETURNED' });
     return true;
   }
+  function validatePackageFiles(files) {
+    if(!Array.isArray(files) || !files.length) throw new Error('Output package is empty.');
+    if(files.length>65535) throw new Error('Output package exceeds the supported ZIP entry count.');
+    const seen=new Set(); let total=0;
+    for(const file of files) {
+      if(!file || typeof file.name!=='string' || typeof file.content!=='string' || !file.content.length) throw new Error('Output package contains an empty or invalid artifact record.');
+      const normalized=file.name.replace(/\\/g,'/');
+      if(normalized.startsWith('/') || /^[A-Za-z]:/.test(normalized) || normalized.split('/').some(part=>!part || part==='.' || part==='..')) throw new Error('Unsafe ZIP path rejected: '+file.name);
+      if(safeName(normalized)!==normalized) throw new Error('Non-canonical ZIP path rejected: '+file.name);
+      if(seen.has(normalized)) throw new Error('Duplicate ZIP path rejected: '+normalized);
+      seen.add(normalized);
+      const size=bytesOf(file.content);
+      if(size>LIMITS.artifactBytes) throw new Error('Artifact exceeds the 24 MB safety limit: '+normalized);
+      total+=size;
+      if(total>LIMITS.totalBytes) throw new Error('Output package exceeds the 80 MB total safety limit.');
+    }
+    return {fileCount:files.length,totalBytes:total};
+  }
   function noteGap(bucket, artifact, statusText, source, action) {
     bucket.gaps.push({ artifact, status: statusText, source: source || 'TERRAVEX capability register', action: action || 'Supply verified project data and run the relevant design module.' });
   }
@@ -364,6 +383,46 @@
       if (!s) return null;
       return { version:s.version, workerReady:s.workerReady, workerError:s.workerError, queueLength:s.queueLength, activeJob:s.activeJob, stale:s.stale, revision:s.revision, jobs:(s.jobs||[]).map(j=>({id:j.id,engineId:j.engineId,discipline:j.discipline,status:j.status,verificationStatus:j.verificationStatus,releaseStatus:j.releaseStatus,createdAt:j.createdAt,completedAt:j.completedAt,error:j.error || null})) };
     } catch (_) { return null; }
+  }
+  function validateAndNormalizeDxfArtifacts(bucket, mode) {
+    const engine=window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159;
+    if(!engine || typeof engine.validateDxf!=='function' || typeof engine.withExpectedDxfUnits!=='function') {
+      bucket.warnings.push('Package-wide DXF unit validation was unavailable; v159.1 field execution engine is not loaded.');
+      return {checked:0,normalized:0,omitted:0};
+    }
+    let checked=0,normalized=0,omitted=0;
+    for(let i=bucket.files.length-1;i>=0;i--) {
+      const file=bucket.files[i];
+      if(!file || !/\.dxf$/i.test(file.name)) continue;
+      const expected=/-R12-METRES\.dxf$/i.test(file.name)?'m':/-R12-MM\.dxf$/i.test(file.name)?'mm':null;
+      let content=file.content, unitWasAdded=false;
+      try {
+        if(expected) {
+          const before=content;
+          content=engine.withExpectedDxfUnits(content,expected);
+          unitWasAdded=content!==before;
+          if(unitWasAdded) normalized++;
+        }
+        const audit=engine.validateDxf(content);
+        if(!audit.unitsCode || !['m','mm'].includes(audit.units)) throw new Error('Explicit supported DXF units were not declared and the file name provides no trusted unit metadata.');
+        file.content=content;
+        const record=bucket.register.find(r=>r.path===file.name);
+        if(record) {
+          record.bytes=bytesOf(content);
+          record.validation=(record.validation||'')+' · AC1009_DXF_VALIDATED · INSUNITS_'+String(audit.units).toUpperCase();
+          if(unitWasAdded) record.validation+=' · UNIT_METADATA_NORMALIZED_FROM_FILENAME_METADATA';
+        }
+        checked++;
+      } catch(error) {
+        const critical=mode==='field' && (file.name==='01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf'||file.name==='02-FIELD-SHEETS/00-FIELD-ENGINEERING-CONSTRUCTION-SHEETS-R12-MM.dxf');
+        if(critical) throw new Error('Critical DXF failed package validation: '+file.name+' · '+text(error.message||error));
+        bucket.gaps.push({artifact:file.name,status:'DXF_OMITTED_VALIDATION_FAILED',source:'v159.1 package-wide DXF validation',action:text(error.message||error)+' · Regenerate this source drawing with explicit unit metadata and a valid R12 structure.'});
+        bucket.files.splice(i,1);
+        bucket.register=bucket.register.filter(r=>r.path!==file.name);
+        omitted++;
+      }
+    }
+    return {checked,normalized,omitted};
   }
   async function collectArtifacts(mode, token, fieldSnapshot) {
     const model = getModel();
@@ -688,6 +747,8 @@
 
     await doStep(91,'Running consistency checks and finalizing the issue register…',() => {
       createCapabilityGaps(bucket,apis,model,catalogPack,mansionReport,reinforcementPackage);
+      const dxfAudit=validateAndNormalizeDxfArtifacts(bucket,mode);
+      bucket.warnings.push('DXF package gate: '+dxfAudit.checked+' files validated, '+dxfAudit.normalized+' unit headers normalized from trusted filename metadata, '+dxfAudit.omitted+' invalid / unit-unknown files omitted and recorded.');
       const initialSize = bucket.files.reduce((n,f)=>n+bytesOf(f.content),0);
       if (initialSize > LIMITS.totalBytes) throw new Error('Generated files exceed the safe package size limit ('+Math.round(initialSize/1048576)+' MB). Export the largest drawing separately.');
       const afterFingerprint = fingerprint(getModel());
@@ -724,16 +785,20 @@
       let worker;
       try { worker = new Worker('./engineering-output-zip-worker-v138.js?v=138.0.0'); } catch (e) { reject(e); return; }
       state.worker = worker;
-      const timer = setTimeout(() => { worker.terminate(); if (state.worker===worker) state.worker=null; reject(new Error('ZIP worker timed out')); }, LIMITS.workerTimeoutMs);
+      state.workerToken = token;
+      const clearOwnedWorker = () => { if(state.worker===worker && state.workerToken===token){state.worker=null;state.workerToken=0;} };
+      const stopWorker = () => { try { worker.terminate(); } catch (_) {} clearOwnedWorker(); };
+      const timer = setTimeout(() => { stopWorker(); reject(new Error('ZIP worker timed out')); }, LIMITS.workerTimeoutMs);
       worker.onmessage = (event) => {
-        if (token !== state.token) { clearTimeout(timer); worker.terminate(); reject(new Error('Generation cancelled.')); return; }
+        if (token !== state.token) { clearTimeout(timer); stopWorker(); reject(new Error('Generation cancelled.')); return; }
         const d = event.data || {};
         if (d.type === 'progress') { progress(90 + Math.round(9 * (d.done / Math.max(1,d.total))), 'Assembling ZIP in background… '+d.done+'/'+d.total); return; }
-        if (d.type === 'done' && d.blob) { clearTimeout(timer); worker.terminate(); if (state.worker===worker) state.worker=null; resolve(d.blob); }
-        if (d.type === 'error') { clearTimeout(timer); worker.terminate(); if (state.worker===worker) state.worker=null; reject(new Error(d.message || 'ZIP worker failed')); }
+        if (d.type === 'done' && d.blob) { clearTimeout(timer); stopWorker(); resolve(d.blob); }
+        if (d.type === 'error') { clearTimeout(timer); stopWorker(); reject(new Error(d.message || 'ZIP worker failed')); }
       };
-      worker.onerror = (event) => { clearTimeout(timer); worker.terminate(); if (state.worker===worker) state.worker=null; reject(new Error(event.message || 'ZIP worker execution failed')); };
-      worker.postMessage({ type:'BUILD_TVX_ZIP', release:VERSION, files:files.map(f=>({name:f.name,content:f.content})) });
+      worker.onerror = (event) => { clearTimeout(timer); stopWorker(); reject(new Error(event.message || 'ZIP worker execution failed')); };
+      try { worker.postMessage({ type:'BUILD_TVX_ZIP', release:VERSION, files:files.map(f=>({name:f.name,content:f.content})) }); }
+      catch(error) { clearTimeout(timer); stopWorker(); reject(error); }
     });
   }
   async function crc32Async(bytes, token) {
@@ -760,11 +825,13 @@
     }
     const centralSize=central.reduce((n,a)=>n+a.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);return new Blob([...parts,...central,end],{type:'application/zip'});
   }
-  function setBusy(flag) {
+  function setBusy(flag, ownerToken) {
+    if(ownerToken != null && ownerToken !== state.token) return false;
     state.busy = flag;
     ['tvxOutGenerateFieldDelivery','tvxOutRunPreflight'].forEach(id => { const b=$(id); if(b)b.disabled=flag; });
     const cancel=$('tvxOutCancel'); if(cancel)cancel.disabled=!flag;
     const card=$('tvxEngineeringOutputCommandCenter'); if(card)card.dataset.busy=flag?'true':'false';
+    return true;
   }
   async function runPreflight() {
     const model=getModel(); const errors=modelReadiness(model); const api=snapshotApis();
@@ -776,7 +843,7 @@
       ['Room-aware floor coordination',!!api.floors,'Optional separate floor-coordination model; absence will be reported, not fabricated.'],
       ['Reinforcement/BBS module',!!api.reinforcement,'Availability does not mean a linked verified member design exists.'],
       ['Field engineering sheet engine',!!(window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.build && window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.version === '158.1.0'),'Required for the v158.1 full multi-page discipline register sheets.'],
-      ['Field Execution Detail Engine',!!(window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.build && window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.version === '159.0.0'),'Required for current floor-coordination CAD, local set-out reference, specialist member CAD and field execution registers.'],
+      ['Field Execution Detail Engine',!!(window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.build && window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.version === '159.1.0'),'Required for current floor-coordination CAD, local set-out reference, specialist member CAD and field execution registers.'],
       ['Web Worker for ZIP',('Worker' in window),'If unavailable, an asynchronous main-thread ZIP fallback is used.']
     ];
     const host=$('tvxOutPreflight');
@@ -788,25 +855,27 @@
   function uniqueDownloadStamp() { const iso=new Date().toISOString().replace(/[-:]/g,'').replace(/\.(\d{3})Z$/,'-$1Z'); state.downloadSequence++; return iso+'-'+String(state.downloadSequence).padStart(4,'0'); }
   async function generate(mode) {
     if(state.busy) return;
-    setBusy(true);
     const token=++state.token;
+    setBusy(true,token);
     const start=performance.now();
     let startFingerprint='';
     try {
       if(mode==='field') {
         if(!window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.build || window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.version !== '158.1.0') throw new Error('Field package blocked: v158.1 full detail sheet engine is missing or stale. Upload every application file from the v158.1 patch and hard-refresh the app.');
-        if(!window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.build || window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.version !== '159.0.0') throw new Error('Field package blocked: v159 Field Execution Detail Engine is missing or stale. Upload the v159 patch files and hard-refresh the app.');
+        if(!window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.build || window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.version !== '159.1.0') throw new Error('Field package blocked: v159.1 Field Execution Detail Engine is missing or stale. Upload the complete v159.1 patch files and hard-refresh the app.');
         status('Refreshing Section 01 from the current form inputs before packaging…','info');
         const studio=window.TERRAVEX_ENGINEERING_STUDIO;
         const refreshed=studio?.calculate?.();
         if(!refreshed) throw new Error('Field package blocked: Section 01 recalculation failed. Correct the current input errors first.');
         await yieldUi();
+        if(token!==state.token) throw new Error('Generation cancelled.');
       }
       let fieldSnapshot = null;
       try {
         const bridge = window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149;
         if (bridge?.refreshSnapshot) fieldSnapshot = await bridge.refreshSnapshot({model:getModel(),reason:'pre-output-fingerprint'});
-      } catch (e) { status('Field input capture warning: '+text(e.message||e)+' · legacy outputs remain available with a recorded gap.','warn'); }
+      } catch (e) { if(token===state.token) status('Field input capture warning: '+text(e.message||e)+' · legacy outputs remain available with a recorded gap.','warn'); }
+      if(token!==state.token) throw new Error('Generation cancelled.');
       startFingerprint=fingerprint();
       if(!startFingerprint) { await runPreflight(); throw new Error('Output not generated: no current Section 01 model.'); }
       if(mode !== 'field' && state.cache && state.cache.fingerprint===startFingerprint && state.cache.mode===mode && state.cache.blob) {
@@ -818,6 +887,7 @@
       progress(1,'Starting model-consistent output generation…');
       status(mode==='field'?'Capturing master CAD, discipline sheets, source-module floor drawings, linked member details and field execution records…':'Capturing one model revision. Existing solvers will not be rerun automatically.','info');
       const bucket=await collectArtifacts(mode,token,fieldSnapshot);
+      if(token!==state.token) throw new Error('Generation cancelled.');
       if(mode==='field'&&!bucket.files.some(file=>file.name==='02-FIELD-SHEETS/00-FIELD-ENGINEERING-CONSTRUCTION-SHEETS-R12-MM.dxf')) throw new Error('Field package blocked: the multi-discipline Field Engineering DXF sheet set was not generated. Review the bridge/sheet-engine status and retry.');
       if(token!==state.token) throw new Error('Generation cancelled.');
       const endFingerprint=fingerprint(); if(endFingerprint!==bucket.manifest.modelFingerprint) throw new Error('Project inputs changed during generation. Package cancelled to prevent mixed revisions.');
@@ -832,7 +902,9 @@
         if(readmeFile) readmeFile.content=makeReadme(getModel(),bucket.manifest);
       }
       const zipFiles=mode==='field' ? bucket.files.map(f=>({...f,name:packageFolder+'/'+f.name})) : bucket.files;
+      validatePackageFiles(zipFiles);
       progress(90,'Sending output files to ZIP worker…'); await yieldUi();
+      if(token!==state.token) throw new Error('Generation cancelled.');
       let blob;
       try { blob=await buildZipWithWorker(zipFiles,token); }
       catch(workerError) { if(token!==state.token) throw workerError; status('Worker unavailable; using safe asynchronous ZIP fallback.','warn'); blob=await buildZipFallback(zipFiles,token); }
@@ -847,9 +919,16 @@
       status(mode==='field'?'Complete Field Package downloaded. Open '+packageFolder+'/01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf for the model, '+packageFolder+'/06-FIELD-EXECUTION/ for field CAD details and '+packageFolder+'/02-FIELD-SHEETS/ for discipline sheets. Review FIELD-DETAIL-COMPLETENESS-AND-BLOCKERS-v159.json before execution.':'Output ZIP generated. Open 00-START-HERE/README-OPEN-FIRST.html and review OUTPUT-GAP-REGISTER.csv.','success');
       window.dispatchEvent(new CustomEvent('terravex:engineering-output-generated',{detail:{version:VERSION,fingerprint:startFingerprint,mode,fileCount:bucket.files.length,bytes:blob.size,elapsedSeconds:Number(elapsed),gaps:bucket.manifest.gaps.length}}));
     } catch (error) {
-      progress(0,'Not completed'); status(error.message || 'Engineering output generation failed.','error');
-      const summary=$('tvxOutSummary'); if(summary)summary.textContent='No ZIP was issued. Existing model files and project state were not changed.';
-    } finally { if(state.worker){try{state.worker.terminate();}catch(_){}state.worker=null;} setBusy(false); }
+      if(token===state.token) {
+        progress(0,'Not completed'); status(error.message || 'Engineering output generation failed.','error');
+        const summary=$('tvxOutSummary'); if(summary)summary.textContent='No ZIP was issued. Existing model files and project state were not changed.';
+      }
+    } finally {
+      if(token===state.token) {
+        if(state.worker && state.workerToken===token) { try{state.worker.terminate();}catch(_){} state.worker=null; state.workerToken=0; }
+        setBusy(false,token);
+      }
+    }
   }
   function invalidate(reason) {
     state.cache=null;
@@ -882,7 +961,7 @@
     }
     $('tvxOutGenerateFieldDelivery')?.addEventListener('click',()=>generate('field'));
     $('tvxOutRunPreflight')?.addEventListener('click',runPreflight);
-    $('tvxOutCancel')?.addEventListener('click',()=>{state.token++; if(state.worker){state.worker.terminate();state.worker=null;} state.cache=null; setBusy(false); progress(0,'Cancelled'); status('Generation cancelled. No package was issued.','warn');});
+    $('tvxOutCancel')?.addEventListener('click',()=>{state.token++; if(state.worker){try{state.worker.terminate();}catch(_){} state.worker=null; state.workerToken=0;} state.cache=null; setBusy(false); progress(0,'Cancelled'); status('Generation cancelled. No package was issued.','warn');});
     const engineeringPage=$('page-engineering');
     engineeringPage?.addEventListener('input',e=>{if(e.target?.matches?.('input,select,textarea')){clearTimeout(state.changeTimer);state.changeTimer=setTimeout(()=>invalidate('Engineering input changed. Cached output invalidated.'),180);}},true);
     engineeringPage?.addEventListener('change',e=>{if(e.target?.matches?.('input,select,textarea'))invalidate('Engineering selection changed. Cached output invalidated.');},true);
@@ -891,7 +970,7 @@
     $('tvxPdfCatalogGeneratePack')?.addEventListener('click',()=>setTimeout(()=>invalidate('Design composition committed. Generate a new output package.'),0),true);
     runPreflight();
   }
-  const api={version:VERSION,fingerprint,runPreflight,generate,generateFieldDelivery:()=>generate('field'),buildMasterCadDxf,makeCadOpeningGuide,invalidate,getLastManifest:()=>state.lastManifest,getCacheInfo:()=>state.cache?{fingerprint:state.cache.fingerprint,mode:state.cache.mode,createdAt:state.cache.createdAt,bytes:state.cache.blob.size}:null,limits:{...LIMITS}};
+  const api={version:VERSION,fingerprint,runPreflight,generate,generateFieldDelivery:()=>generate('field'),buildMasterCadDxf,makeCadOpeningGuide,invalidate,getLastManifest:()=>state.lastManifest,getCacheInfo:()=>state.cache?{fingerprint:state.cache.fingerprint,mode:state.cache.mode,createdAt:state.cache.createdAt,bytes:state.cache.blob.size}:null,limits:{...LIMITS},validatePackageFiles};
   window.TERRAVEX_ENGINEERING_OUTPUT_V143=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V148=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V149=api;

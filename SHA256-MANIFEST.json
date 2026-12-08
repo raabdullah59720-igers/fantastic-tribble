@@ -1,0 +1,125 @@
+{
+  "release": "159.1.0",
+  "files": [
+    {
+      "path": "PATCH/engineering-output-command-center-v143.js",
+      "bytes": 100449,
+      "sha256": "f26ad266f35ff7679ae001805b4ad88773a6c5016ef64260127ba0b9f497dfef"
+    },
+    {
+      "path": "PATCH/field-design-input-bridge-v149.js",
+      "bytes": 52895,
+      "sha256": "1400e7c8877530645a6d13ad0545ad1dc62cd3190eb76e4343e6fc1b09e4f145"
+    },
+    {
+      "path": "PATCH/field-execution-detail-engine-v159.js",
+      "bytes": 55335,
+      "sha256": "4d8f3f54431bdaf605ad82b87a9e6a063cb9db492d212320f476f0e8d0948b30"
+    },
+    {
+      "path": "PATCH/index.html",
+      "bytes": 553549,
+      "sha256": "1ab39e24cea904bf28de0c10754b4275a377219de4d8a8aba7fd642de5bced79"
+    },
+    {
+      "path": "PATCH/sw.js",
+      "bytes": 10633,
+      "sha256": "5d5c8449b2801400cf0d37ce066fb50e9e8910291b66df5c517e0da376ceb3fe"
+    },
+    {
+      "path": "QA/README-QA-BN.md",
+      "bytes": 1757,
+      "sha256": "39972763476271e5f7e6266454d24600b15c26ff3636d44784985ab64e3ad720"
+    },
+    {
+      "path": "QA/RESULT-bridge-integration.json",
+      "bytes": 392,
+      "sha256": "16719591ff956ae331088c53300901fa9ce94e7c8f9d4ce4117a2a13f22d15ef"
+    },
+    {
+      "path": "QA/RESULT-dxf-zip-audit.json",
+      "bytes": 211,
+      "sha256": "40b1a1cfefa06f75961b02c3ee59e6639f69e7a9736e938cc122765cd8e33cca"
+    },
+    {
+      "path": "QA/RESULT-existing-workspace.json",
+      "bytes": 252,
+      "sha256": "eea1bb2ccb1ea8410ed926d1c129fbc729304c4ca8d1451a3c136937a3329e16"
+    },
+    {
+      "path": "QA/RESULT-field-engine.json",
+      "bytes": 678,
+      "sha256": "72bce5070c0fe11003dcaef384f1bdd6ecebbe96934da7fe5ed86fb623d39e31"
+    },
+    {
+      "path": "QA/RESULT-full-package-runtime.json",
+      "bytes": 1050,
+      "sha256": "2a9715930f4b56494b426b6409fc921889f262fd7562479d9733e2dbee45b2ec"
+    },
+    {
+      "path": "QA/RESULT-full-package-runtime.log",
+      "bytes": 6066,
+      "sha256": "495593b35500dfa109254659e524d81cf767b9eaf819a98a0673b35086ba3c91"
+    },
+    {
+      "path": "QA/RESULT-output-stability.json",
+      "bytes": 266,
+      "sha256": "85c2a9bede6266d9dd7eae7acd984cc127b8153de34638cd145ef7f942a886b0"
+    },
+    {
+      "path": "QA/engineering-field-construction-sheets-v158.js",
+      "bytes": 34263,
+      "sha256": "d6e7f71f7aa2c293ce61c96261807cdf71d9dfd6ee185aea500faee4b2e8a68d"
+    },
+    {
+      "path": "QA/test-existing-workspace-regression-v159.1.cjs",
+      "bytes": 2037,
+      "sha256": "d684914152584355ed8400924c7b2de3a3e45f9bb71e5daed6e9e22ffb06d217"
+    },
+    {
+      "path": "QA/test-field-execution-bridge-integration-v159.1.cjs",
+      "bytes": 7692,
+      "sha256": "e7a4fba478e9a711817452f0c6bee0661da9c1f0d735441f0df6fae8bf8fd23d"
+    },
+    {
+      "path": "QA/test-field-execution-detail-engine-v159.1.cjs",
+      "bytes": 15386,
+      "sha256": "e1e866ac666ba7ce4e1855d1072857d0e8cca4d944a9cb3a25246c7a0226af18"
+    },
+    {
+      "path": "QA/test-field-package-runtime-v159.1.cjs",
+      "bytes": 12351,
+      "sha256": "53c6106aed1c3d403e5f99b28c9e8284067d809b8f56d1e5dfb5bfc6594b7f16"
+    },
+    {
+      "path": "QA/test-output-command-center-stability-v159.1.cjs",
+      "bytes": 2061,
+      "sha256": "e72a5b6f213697356933d2eb733bac9f0cdc85505f4a7a1c9a1d6df82c480ba0"
+    },
+    {
+      "path": "PATCH-MANIFEST-v159.1.0.json",
+      "bytes": 1170,
+      "sha256": "ed1c964b821dfc837e9d26b71509d95f7197bb62632900eb774b3aad475434bb"
+    },
+    {
+      "path": "INSTALL-UPGRADE-v159.1.0-BN.md",
+      "bytes": 4315,
+      "sha256": "b94a982626e3aa7cc81ae5b90a0cb61a637ce04447161cf3460302d71e143596"
+    },
+    {
+      "path": "QA-REPORT-v159.1.0-BN.md",
+      "bytes": 6591,
+      "sha256": "fbe4e97096c084dc136ce30208c6c9384506fadfbe98a792158cea0013b17cfe"
+    },
+    {
+      "path": "DEVILS-ADVOCATE-v159.1.0-BN.md",
+      "bytes": 3502,
+      "sha256": "12b8661a569ab00ad433e4027445dfb7036e0a9df87a3df681af6a7e098a9adc"
+    },
+    {
+      "path": "README-v159.1.0-BN.md",
+      "bytes": 1040,
+      "sha256": "49d345795240aabaa2ca519db2f78da0d8fdd0099b541daa210c5fbee0546a60"
+    }
+  ]
+}

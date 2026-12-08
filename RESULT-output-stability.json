@@ -1,0 +1,10 @@
+{
+  "stability": "PASS",
+  "version": "159.1.0",
+  "packagePathValidation": "PASS",
+  "duplicatePathRejected": true,
+  "pathTraversalRejected": true,
+  "emptyArtifactRejected": true,
+  "workerOwnershipRegressionChecks": "PASS",
+  "staleRunUiWriteProtection": true
+}

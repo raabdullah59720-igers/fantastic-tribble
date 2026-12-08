@@ -469,7 +469,7 @@
   }
   function buildV159ExecutionArtifacts(snapshot) {
     const engine=root.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159;
-    if(!engine||typeof engine.build!=='function'||engine.version!=='159.0.0')throw new Error('v159 Field Execution Detail Engine is missing or stale. Upload field-execution-detail-engine-v159.js, index.html and sw.js, then hard-refresh.');
+    if(!engine||typeof engine.build!=='function'||engine.version!=='159.1.0')throw new Error('v159.1 Field Execution Detail Engine is missing or stale. Upload field-execution-detail-engine-v159.js, index.html and sw.js, then hard-refresh.');
     const result=engine.build(snapshot);
     if(!result||!Array.isArray(result.artifacts)||!result.artifacts.length)throw new Error('v159 Field Execution Detail Engine returned no artifacts.');
     return result.artifacts;

@@ -1,0 +1,40 @@
+{
+  "product": "TERRAVEX",
+  "release": "159.1.0",
+  "upgradeType": "incremental-patch",
+  "previousRelease": "159.0.0",
+  "sourceBaseline": "fantastic-tribble-main (25).zip",
+  "dependency": {
+    "fieldConstructionSheetsEngine": "158.1.0",
+    "requiredExistingAppModules": true
+  },
+  "applicationFiles": {
+    "replace": [
+      "index.html",
+      "sw.js",
+      "field-design-input-bridge-v149.js",
+      "engineering-output-command-center-v143.js",
+      "field-execution-detail-engine-v159.js"
+    ],
+    "add": [],
+    "delete": []
+  },
+  "preservation": {
+    "existingPanelsRebuilt": false,
+    "existingStaticDomIds": 2095,
+    "existingStaticDomIdOrderChanged": false,
+    "serviceWorkerShellEntries": 163
+  },
+  "verification": {
+    "javascriptSyntax": "PASS",
+    "fieldEngineRegression": "PASS",
+    "bridgeIntegration": "PASS",
+    "outputLifecycleAndZipValidation": "PASS",
+    "existingWorkspaceAndServiceWorkerRegression": "PASS",
+    "fullFieldPackageRuntime": "PASS_WITH_RECORDED_GAPS",
+    "dxfParserAudit": "20_OF_20_PASS",
+    "zipIntegrity": "PASS",
+    "hostedBrowserRuntime": "NOT_VERIFIED",
+    "nativeAutoCADDesktop": "NOT_VERIFIED"
+  }
+}
