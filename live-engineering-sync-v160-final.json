@@ -1,0 +1,17 @@
+{
+  "test": "TERRAVEX v160 live engineering model sync",
+  "result": "PASS",
+  "revision": "TVX157-qa-rev-01",
+  "initialLineCount": 6,
+  "dxfLines": 6,
+  "dxfTexts": 11,
+  "mergedMonitorSegments": 7,
+  "providerValid": true,
+  "disciplineProviderStatus": true,
+  "geotechnicalProviderSupported": true,
+  "staleRevisionRejected": true,
+  "wrongUnitsRejected": true,
+  "invalidProviderAtomicReject": true,
+  "staleMonitorRevisionBlocked": true,
+  "noPlotProxyBlocked": true
+}

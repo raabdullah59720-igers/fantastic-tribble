@@ -1,0 +1,45 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const assert = require('assert');
+const rootDir = process.env.TVX_ROOT || path.resolve(__dirname, '..');
+const rows = (prefix, n, extra={}) => Array.from({length:n}, (_,i)=>({mark:prefix+'-'+String(i+1).padStart(4,'0'),member:'MEMBER-'+(i+1),quantity:i+2,diameterMm:16+(i%3)*4,cutLengthMm:5600+i,unit:'mm',...extra}));
+const csvRows = rows('BAR',80);
+const csv = ['mark,member,quantity,diameterMm,cutLengthMm,unit',...csvRows.map(x=>[x.mark,x.member,x.quantity,x.diameterMm,x.cutLengthMm,x.unit].join(','))].join('\n');
+const window = {
+ TERRAVEX_REINFORCEMENT_STUDIO:{getBbsCsv:()=>csv,status:()=>({release:'USER-SPECIFIED / REVIEW REQUIRED'}),getPackage:()=>({memberDesignLinked:true,source:'QA fixture',barCount:csvRows.length})},
+ TERRAVEX_BOQ_BBS_DOCS_V93:{getSnapshot:()=>({project:{currency:'BDT'},boq:{totalItems:70,pricedCount:40,unpricedCount:30,subtotal:123456.78,rows:rows('BOQ-ITEM',70,{description:'QA concrete / structural construction quantity',rate:123.45})}})}
+};
+const source=fs.readFileSync(path.join(rootDir,'engineering-field-construction-sheets-v158.js'),'utf8');
+const context={window,globalThis:window,module:{exports:{}},TextEncoder,Number,String,Object,Array,Map,Math,RegExp,Error,JSON};
+vm.runInNewContext(source,context,{filename:'engineering-field-construction-sheets-v158.js'});
+const api=window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158;
+assert.equal(api.version,'158.1.0');
+const fields=Array.from({length:18},(_,i)=>({id:'memberField'+i,label:(i%2?'Structural beam member span ':'Column member size ')+i,value:'UNIQUE-FIELD-INPUT-'+String(i+1).padStart(3,'0'),unit:'m',provided:true,page:'page-structural',pageTitle:'Structural Design Workspace',group:'structural-design'}));
+const snapshot={projectName:'Full Detail QA Tower',projectId:'QA-FD-159',inputFingerprint:'QA-FULL-DETAIL-1581',capturedAt:'2026-12-08T03:00:00Z',fields,enteredFieldCount:fields.length,model:{projectTitle:'Full Detail QA Tower',buildingUse:'Commercial',shape:'rectangle',floors:100,floorHeightM:3.6,totalHeightM:360,dimensionA:40,dimensionB:30,plotAreaM2:1200,footprintAreaM2:500,grossFloorAreaM2:50000,coveragePercent:42,far:4.1},fieldReadiness:[{id:'structural-design',title:'Structural system, grids & loads',status:'INPUTS CAPTURED - NOT VERIFIED',inputCount:18,evidenceCount:0}],criticalChecklist:[{item:'Adopted code',status:'NOT RECORDED IN CURRENT INPUTS'}],evidenceSummary:{recordCount:24,byCategory:{structural_load_register:1}},materials:rows('MATERIAL',15),evidence:rows('EVIDENCE',24),spatialPlotting:{features:[],blocked:[]},projectBasis:{designCode:'QA-CODE-ONLY-NOT-APPROVED',loads:{wind:'NOT CALCULATED'}},moduleSnapshots:{solver:{status:'NOT RUN'}}};
+const result=api.build(snapshot);
+assert(result.stats.pages>14,'more than one discipline page set is emitted');
+assert.equal(result.stats.levels,101,'all 100 floors plus origin are scheduled');
+assert.equal(result.stats.bbsRows,80,'all BBS rows were read');
+assert.equal(result.stats.boqRows,70,'all BOQ rows were read');
+assert.equal(result.stats.enteredFields,18,'all source inputs retained');
+assert(result.content.includes('BAR-0080'),'last BBS row must be in combined DXF');
+assert(result.content.includes('BOQ-ITEM-0070'),'last BOQ row must be in combined DXF');
+assert(result.content.includes('MATERIAL-0015'),'last material record must be in combined DXF');
+assert(result.content.includes('EVIDENCE-0024'),'last evidence record must be in combined DXF');
+assert(result.content.includes('L100'),'100th floor must be visible in DXF');
+assert(result.content.includes('UNIQUE-FIELD-INPUT-018'),'last structural input must be in DXF');
+const rebarFiles=result.disciplineFiles.filter(f=>f.id==='TVX-FE-05');
+const boqFiles=result.disciplineFiles.filter(f=>f.id==='TVX-FE-07');
+const structFiles=result.disciplineFiles.filter(f=>f.id==='TVX-FE-03');
+assert(rebarFiles.some(f=>f.content.includes('BAR-0080')),'a single-page reinforcement DXF contains the final BBS row');
+assert(boqFiles.some(f=>f.content.includes('BOQ-ITEM-0070')),'a single-page BOQ DXF contains the final BOQ row');
+assert(structFiles.some(f=>f.content.includes('UNIQUE-FIELD-INPUT-018')),'a single-page structural DXF contains the final matched input');
+assert(result.index.disciplineDrawings.length>=14,'individual DXF file is created for every A0 page');
+const outDir=process.env.TVX_OUT_DIR||path.join(__dirname,'..','..','..','test-output-v1581');fs.mkdirSync(outDir,{recursive:true});
+fs.writeFileSync(path.join(outDir,'field-detail-set-v1581.dxf'),result.content,'utf8');
+for(const file of result.disciplineFiles)fs.writeFileSync(path.join(outDir,path.basename(file.name)),file.content,'utf8');
+fs.writeFileSync(path.join(outDir,'field-detail-index-v1581.json'),JSON.stringify(result.index,null,2));
+fs.writeFileSync(path.join(outDir,'relative-levels-v1581.csv'),result.levelsCsv,'utf8');
+console.log(JSON.stringify({ok:true,version:result.stats.version,pages:result.stats.pages,disciplineFiles:result.stats.disciplineFiles,sourceFields:result.stats.sourceFields,enteredFields:result.stats.enteredFields,bbsRows:result.stats.bbsRows,boqRows:result.stats.boqRows,levels:result.stats.levels,combinedBytes:result.stats.bytes,outputDirectory:outDir},null,2));

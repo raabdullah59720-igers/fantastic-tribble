@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v159.1.0 service worker · Field Execution Stability Pack. */
-const CACHE_NAME = 'terravex-apex-shell-v159-1-0-field-execution-detail-stability-pack';
+/* TERRAVEX APEX v160.0.0 service worker · Live Engineering / Master DXF Sync. */
+const CACHE_NAME = 'terravex-apex-shell-v160-0-0-live-engineering-model-sync';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -54,6 +54,7 @@ const REQUIRED_SHELL = [
   "./live3d-output-fidelity-v148.css",
   "./engineering-field-construction-sheets-v158.js",
   "./field-execution-detail-engine-v159.js",
+  "./engineering-live-model-sync-v160.js",
   "./field-design-input-bridge-v149.js",
   "./field-design-input-bridge-v149.css",
   "./terravex-final-release-assurance-v117.js",

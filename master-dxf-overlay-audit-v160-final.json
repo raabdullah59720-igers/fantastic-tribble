@@ -1,0 +1,30 @@
+{
+  "test": "TERRAVEX v160 Master DXF overlay package audit",
+  "result": "PASS",
+  "zip": "TERRAVEX-v143-field-package-runtime-test-1796717849631.zip",
+  "zipEntries": 56,
+  "dxfFilesAudited": 21,
+  "zipCrc": "PASS",
+  "syncRevision": "TVX157-db2af803",
+  "monitorSegmentsApplied": 44,
+  "masterMergedGridLines": 44,
+  "masterSyncTexts": 11,
+  "standaloneOverlayLines": 44,
+  "standaloneOverlayTexts": 11,
+  "parserAudit": {
+    "overlay": {
+      "lines": 44,
+      "texts": 11,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "insunits": 6
+    },
+    "master": {
+      "lines": 476,
+      "texts": 98,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "insunits": 6
+    }
+  }
+}

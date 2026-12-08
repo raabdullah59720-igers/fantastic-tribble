@@ -66,10 +66,15 @@ assert(result.content.includes('Concrete formwork'), 'linked BOQ row included');
 assert(result.content.includes('NOT RECORDED / REVIEW REQUIRED') || result.content.includes('MISSING / NOT ENTERED'), 'missing status displayed');
 assert(result.content.includes('MODEL ORIGIN') || result.index.levels[0].level.includes('MODEL ORIGIN'), 'relative floor level basis included');
 assert(!/(?:^|\n)(?:NaN|Infinity|-Infinity)(?:\n|$)/.test(result.content), 'no invalid numeric tokens');
-assert.equal(result.index.sections.length, 12, 'all twelve discipline panels indexed');
+assert.equal(result.index.sections.length, 12, 'all twelve disciplines indexed');
+assert.equal(result.index.version, '158.1.0', 'multi-sheet release version');
+assert(result.stats.pages >= 14, 'project basis, 12 disciplines and full input register are separate A0 pages or page groups');
+assert(result.disciplineFiles.length >= 14, 'separate DXF output is created for each discipline plus overview/input register');
+assert(result.index.levels.length === 11, 'all model-relative levels are included in JSON index');
 assert.equal(result.stats.textEntities, (result.content.match(/^0\nTEXT\n/gm) || []).length, 'text entity count reconciles');
 assert.equal(result.index.levels[1].relativeElevationM, 3.2, 'relative level schedule calculation');
 assert(result.index.limitations.some(x => /not a signed IFC/.test(x)), 'approval boundary disclosed');
+assert(result.disciplineFiles.some(x => x.name.includes('COMPLETE-INPUT-REGISTER')), 'complete input appendix DXF exists');
 
 // Regression: the app supports up to 100 storeys, so its CSV/JSON level schedule
 // must contain every floor and not collapse floors 13-100 into one placeholder.

@@ -1,10 +1,10 @@
-/* TERRAVEX APEX v159.1 — One-click Field Delivery & Integrated Field Execution Detail Pack
+/* TERRAVEX APEX v160.0.0 — Live Engineering Model / Master DXF Synchronization
  * Preserves the v143 one-click package while adding source-traceable field engineering drawing sheets.
  * Preserves project state; does not invent unavailable designs or overwrite source data.
  */
 (function () {
   'use strict';
-  const VERSION = '159.1.0';
+  const VERSION = '160.0.0';
   const $ = (id) => document.getElementById(id);
   const state = {
     busy: false,
@@ -159,7 +159,67 @@
     const safe = String(content || '').normalize('NFKD').replace(/[^\x20-\x7E]/g, ' ').replace(/[\r\n]+/g, ' ').replace(/[^A-Za-z0-9 _.,()/%:+-]/g, '').slice(0, 150);
     return '0\nTEXT\n8\n' + layer + '\n7\nSTANDARD_TXT\n10\n' + Number(x).toFixed(4) + '\n20\n' + Number(y).toFixed(4) + '\n30\n' + Number(z || 0).toFixed(4) + '\n40\n' + Number(height).toFixed(4) + '\n1\n' + safe + '\n';
   }
-  function buildMasterCadDxf(planDxf, massDxf, modelFingerprint, fieldSummaryRows) {
+  function dxfEntityBounds(records) {
+    const points = [];
+    for (const record of records || []) {
+      const values = new Map(record.map(([code, value]) => [code, Number(value)]));
+      [[10,20,30],[11,21,31],[12,22,32],[13,23,33],[14,24,34],[15,25,35]].forEach(([x,y,z]) => {
+        if (values.has(x) && values.has(y)) {
+          const point = [values.get(x), values.get(y), values.has(z) ? values.get(z) : 0];
+          if (point.every(Number.isFinite)) points.push(point);
+        }
+      });
+    }
+    if (!points.length) return null;
+    return {
+      minX: Math.min(...points.map(p=>p[0])), minY: Math.min(...points.map(p=>p[1])), minZ: Math.min(...points.map(p=>p[2])),
+      maxX: Math.max(...points.map(p=>p[0])), maxY: Math.max(...points.map(p=>p[1])), maxZ: Math.max(...points.map(p=>p[2]))
+    };
+  }
+  function updateDxfHeaderExtents(source, ext) {
+    const s = text(source), n = value => (Math.abs(value) < 1e-9 ? 0 : value).toFixed(4);
+    const headerEnd = s.indexOf('0\nENDSEC\n');
+    if (headerEnd < 0) throw new Error('DXF header ENDSEC is missing while updating merged overlay extents.');
+    let header = s.slice(0, headerEnd), rest = s.slice(headerEnd);
+    const update = (name, x, y, z) => {
+      const block = '9\n\\$' + name + '\n10\n[^\n]+\n20\n[^\n]+\n30\n[^\n]+';
+      const replacement = '9\n$' + name + '\n10\n' + n(x) + '\n20\n' + n(y) + '\n30\n' + n(z);
+      const re = new RegExp(block);
+      if (re.test(header)) header = header.replace(re, replacement);
+      else header += replacement + '\n';
+    };
+    update('EXTMIN', ext.minX, ext.minY, ext.minZ);
+    update('EXTMAX', ext.maxX, ext.maxY, ext.maxZ);
+    return header + rest;
+  }
+  function appendDxfEntitySection(baseDxf, overlayDxf) {
+    if (!dxfLooksValid(baseDxf) || !dxfLooksValid(overlayDxf)) throw new Error('Cannot merge a non-R12 or incomplete engineering overlay DXF.');
+    const baseRecords = dxfReadEntityRecords(baseDxf);
+    const overlayRecords = dxfReadEntityRecords(overlayDxf);
+    if (!overlayRecords.length) throw new Error('Engineering overlay DXF contains no entities.');
+    if (overlayRecords.some(record => !['LINE','TEXT'].includes(String(record[0]?.[1] || '').trim()))) throw new Error('Engineering overlay contains an entity type outside the safe R12 LINE/TEXT contract.');
+    const overlayBounds = dxfEntityBounds(overlayRecords);
+    if (!overlayBounds) throw new Error('Engineering overlay has no finite coordinate bounds.');
+    const baseBounds = dxfReadExtents(baseDxf);
+    const mergedBounds = {
+      minX: Math.min(baseBounds.minX, overlayBounds.minX), minY: Math.min(baseBounds.minY, overlayBounds.minY), minZ: Math.min(baseBounds.minZ, overlayBounds.minZ),
+      maxX: Math.max(baseBounds.maxX, overlayBounds.maxX), maxY: Math.max(baseBounds.maxY, overlayBounds.maxY), maxZ: Math.max(baseBounds.maxZ, overlayBounds.maxZ)
+    };
+    const lines = text(baseDxf).replace(/\r/g, '').split('\n');
+    let entityStart = -1, entityEnd = -1;
+    for (let i=0; i<lines.length-3; i++) {
+      if (lines[i].trim()==='0' && lines[i+1].trim()==='SECTION' && lines[i+2].trim()==='2' && lines[i+3].trim()==='ENTITIES') { entityStart=i+4; break; }
+    }
+    if (entityStart < 0) throw new Error('Base DXF ENTITIES section is missing.');
+    for (let i=entityStart; i<lines.length-1; i++) if (lines[i].trim()==='0' && lines[i+1].trim()==='ENDSEC') { entityEnd=i; break; }
+    if (entityEnd < 0) throw new Error('Base DXF ENTITIES section terminator is missing.');
+    const extra = overlayRecords.map(record => record.map(([code,value]) => String(code)+'\n'+String(value)+'\n').join('')).join('');
+    let merged = lines.slice(0,entityEnd).join('\n') + '\n' + extra + lines.slice(entityEnd).join('\n');
+    merged = updateDxfHeaderExtents(merged, mergedBounds);
+    if (!dxfLooksValid(merged) || dxfReadEntityRecords(merged).length !== baseRecords.length + overlayRecords.length) throw new Error('Merged DXF entity count or structure validation failed.');
+    return { content: merged, baseEntityCount: baseRecords.length, overlayEntityCount: overlayRecords.length, mergedEntityCount: baseRecords.length + overlayRecords.length, extents: mergedBounds };
+  }
+  function buildMasterCadDxf(planDxf, massDxf, modelFingerprint, fieldSummaryRows, liveEngineeringSync) {
     if (!dxfLooksValid(planDxf) || !dxfLooksValid(massDxf)) throw new Error('Both canonical Section 01 DXF builders must return valid drawings.');
     const pe = dxfReadExtents(planDxf), me = dxfReadExtents(massDxf);
     const planSpan = Math.max(1, pe.maxX - pe.minX);
@@ -196,17 +256,18 @@
     if (!/(?:^|\n)0\n(?:LINE|POLYLINE|TEXT)\n/.test(planEntities)) throw new Error('Master CAD has no usable 2D plan entities.');
     if (!/(?:^|\n)0\n3DFACE\n/.test(massEntities)) throw new Error('Master CAD has no 3D face geometry.');
     const minX = Math.min(pe.minX, me.minX + massOffsetX), baseMinY = Math.min(pe.minY, me.minY);
-    const fieldRows = Array.isArray(fieldSummaryRows) ? fieldSummaryRows.slice(0,12) : [];
+    const fieldRows = Array.isArray(fieldSummaryRows) ? fieldSummaryRows.slice(0,14) : [];
+    if (liveEngineeringSync) fieldRows.push('LIVE ENGINEERING OVERLAY | ' + (liveEngineeringSync.drawingEligible ? 'INTEGRATED' : 'NOT AVAILABLE') + ' | MODEL REV ' + (liveEngineeringSync.modelRevision || 'UNAVAILABLE') + ' | ' + (liveEngineeringSync.stats?.lineCount || 0) + ' SOURCE SEGMENTS');
     const minY = baseMinY - (fieldRows.length ? fieldRows.length * 1.0 + 3.0 : 0);
     const maxX = Math.max(pe.maxX, me.maxX + massOffsetX), maxY = Math.max(pe.maxY, me.maxY);
     const minZ = Math.min(0, pe.minZ, me.minZ), maxZ = Math.max(pe.maxZ, me.maxZ);
     const titleY = maxY + 5.0;
     const guide = dxfMasterEntityText('TEXT', 'TVX_MASTER_GUIDE', minX, titleY, 0, 1.15,
-      'TERRAVEX MASTER CAD | LEFT: 2D PLAN | RIGHT: 3D MASSING | UNITS: METRES | REV ' + (modelFingerprint || 'CURRENT'))
+      'TERRAVEX MASTER CAD | LEFT: 2D PLAN | RIGHT: 3D MASSING + LIVE ENGINEERING OVERLAY | UNITS: METRES | REV ' + (modelFingerprint || 'CURRENT'))
       + dxfMasterEntityText('TEXT', 'TVX_MASTER_GUIDE', minX, titleY - 1.8, 0, 0.75,
       'OPEN IN DESKTOP AUTOCAD OR AUTODESK VIEWER | TOP VIEW DEFAULT | USE SW ISOMETRIC TO INSPECT 3D | LAYERS P2D_ AND M3D_')
       + dxfMasterEntityText('TEXT', 'TVX_MASTER_GUIDE', minX, titleY - 3.0, 0, 0.62,
-      'CONCEPT / COORDINATION GEOMETRY ONLY | CHECK FIELD DIMENSIONS AND PROFESSIONAL APPROVAL BEFORE CONSTRUCTION');
+      'LIVE OVERLAY: ' + (liveEngineeringSync?.drawingEligible ? 'SOURCE-LINKED' : 'NOT AVAILABLE / SEE GAP REGISTER') + ' | CONCEPT / COORDINATION ONLY | PROFESSIONAL REVIEW REQUIRED');
     const fieldSummary = fieldRows.map((row,i)=>dxfMasterEntityText('TEXT','TVX_FIELD_INPUT_SUMMARY',minX,baseMinY-2.2-i*1.0,0,.48,'FIELD INPUT / DESIGN BASIS | '+row)).join('');
     if(fieldRows.length)types.set('TEXT',(types.get('TEXT')||0)+fieldRows.length);
     const viewCx = (minX + maxX) / 2, viewCy = (minY + maxY) / 2;
@@ -222,11 +283,11 @@
     const faceCount = (master.match(/^0\n3DFACE\n/gm) || []).length;
     const planCount = (master.match(/^0\n(?:LINE|POLYLINE|TEXT)\n/gm) || []).length;
     if (master.length < 500 || !master.startsWith('0\nSECTION\n2\nHEADER') || !master.endsWith('0\nEOF\n') || faceCount < 1 || planCount < 1 || /(?:^|\n)(?:NaN|Infinity|-Infinity)(?:\n|$)/.test(master)) throw new Error('Unified master CAD preflight failed.');
-    return { content: master, stats: { bytes: bytesOf(master), entityRecords: Object.values(Object.fromEntries(types)).reduce((a,b)=>a+b,0) + 3, modelSpaceEntities: Object.values(Object.fromEntries(types)).reduce((a,b)=>a+b,0) - (types.get('VERTEX') || 0) - (types.get('SEQEND') || 0) + 3, layers: layers.size, threeDFaces: faceCount, planEntities: planCount, removedRepeated3dGridLines: removedRepeatedGrid, fieldSummaryRows: fieldRows.length, massingOffsetX: massOffsetX, extents: { minX, minY, minZ, maxX, maxY:maxY+5.5, maxZ }, sourceFingerprint: modelFingerprint || null } };
+    return { content: master, stats: { bytes: bytesOf(master), entityRecords: Object.values(Object.fromEntries(types)).reduce((a,b)=>a+b,0) + 3, modelSpaceEntities: Object.values(Object.fromEntries(types)).reduce((a,b)=>a+b,0) - (types.get('VERTEX') || 0) - (types.get('SEQEND') || 0) + 3, layers: layers.size, threeDFaces: faceCount, planEntities: planCount, removedRepeated3dGridLines: removedRepeatedGrid, fieldSummaryRows: fieldRows.length, liveEngineeringOverlay: liveEngineeringSync ? { drawingEligible: !!liveEngineeringSync.drawingEligible, modelRevision: liveEngineeringSync.modelRevision || null, lineCount: liveEngineeringSync.stats?.lineCount || 0, byCategory: liveEngineeringSync.byCategory || {}, classification: liveEngineeringSync.classification || null } : null, massingOffsetX: massOffsetX, extents: { minX, minY, minZ, maxX, maxY:maxY+5.5, maxZ }, sourceFingerprint: modelFingerprint || null } };
   }
   function makeCadOpeningGuide(model, stats) {
     const p = model || {};
-    return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TERRAVEX v159 Master CAD - Open First</title><style>body{font:15px/1.6 Arial,sans-serif;max-width:880px;margin:28px auto;padding:0 20px;color:#173042}h1,h2{color:#0c566b}.warn{padding:14px;background:#fff2dc;border-left:4px solid #bf7b27}code{background:#eff4f6;padding:2px 5px}li{margin:7px 0}</style><h1>TERRAVEX MASTER CAD — OPEN THIS DRAWING FIRST</h1><p><b>Project:</b> ${esc(p.projectTitle || 'Current Section 01 project')} · <b>Storeys:</b> ${esc(p.floors || '—')} · <b>Height:</b> ${esc(p.height || '—')} m · <b>Units:</b> metres</p><div class="warn"><b>Important Autodesk compatibility note</b><p>This file is a standards-based ASCII DXF (AC1009/R12), not a native DWG. Autodesk Viewer lists DXF as supported. AutoCAD Web can open DXF in view-only mode; DXF cannot be edited there. For an editable AutoCAD Web workflow, open this DXF in desktop AutoCAD and run SAVEAS, choose DWG, then upload the DWG. Autodesk Viewer supports DXF for browser viewing.</p></div><h2>Primary model drawing</h2><p>Open <code>01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf</code>. The 2D plan is at the left and 3D concept massing at the right, in one model-space file. The first view is Top so the plan remains readable. The master drawing includes a field-sheet file reference on its summary layer.</p><h2>Field engineering information sheets</h2><p>Open <code>02-FIELD-SHEETS/00-FIELD-ENGINEERING-CONSTRUCTION-SHEETS-R12-MM.dxf</code> for the combined multi-page A0 source-information register. Separate full-detail drawings for every discipline are in <code>02-FIELD-SHEETS/DISCIPLINE/</code>; open the relevant discipline DXF to view it alone. All captured source-input rows, every returned BBS/BOQ row, all captured material/evidence records and all model-relative level rows are carried onto sheets without the previous short preview limits. Missing values remain flagged instead of being guessed. In the combined DXF use <code>ZOOM</code> → <code>EXTENTS</code>, then zoom into one page; separate discipline files open as compact sheet sets.</p><ol><li>In desktop AutoCAD: use <code>OPEN</code> and select the required DXF, then run <code>ZOOM</code> → <code>EXTENTS</code>.</li><li>To inspect the 3D massing: choose <b>SW Isometric</b> from ViewCube / View controls, then run <code>3DORBIT</code> if needed.</li><li>Layers beginning <code>P2D_</code> belong to the 2D plan. Layers beginning <code>M3D_</code> belong to the 3D massing. Field-sheet layers use <code>TVX_</code> names.</li><li>Use <code>03-SCHEDULES/ALL-BUILDING-DESIGN-INPUTS-v149.csv</code> and <code>FIELD-DESIGN-READINESS-REGISTER-v149.csv</code> for full machine-readable input and readiness detail; the separate input-register DXF is a long-form text register.</li><li>For AutoCAD Web: DXF is view-only and cannot be edited. Open it in desktop AutoCAD, run <code>SAVEAS</code>, select DWG, then upload the DWG. For browser-only DXF viewing, use Autodesk Viewer.</li></ol><h2>Field execution CAD &amp; specialist details</h2><p>Open <code>06-FIELD-EXECUTION/</code> for the source-module execution drawings: site/building local-XY reference, all-floor 2D coordination plans, exploded and assembled 3D floor models, and (only when current and linked) member-specific reinforcement and user-defined structural frame references. The site reference uses metres and is not a survey control drawing. The V111 room/partition geometry is schematic coordination, not approved wall or opening set-out. Reinforcement 2D/3D output is limited to the linked current member; the 3D is a centreline wireframe.</p><p>Open <code>03-SCHEDULES/</code> for room-by-floor, window geometry, structural node/member, BOQ/BBS, quantity and input registers. Open <code>06-FIELD-EXECUTION/FIELD-INSPECTION-TEST-PLAN-HOLDPOINT-TEMPLATE-v159.csv</code> and <code>CONSTRUCTION-SEQUENCE-AND-DEPENDENCY-TEMPLATE-v159.csv</code> as blank project-tailored templates. Check <code>02-FIELD-SHEETS/FIELD-DETAIL-COMPLETENESS-AND-BLOCKERS-v159.json</code> and the HTML completeness report before field use.</p><ol><li>Do not use local XY or auto-assumed geometry for legal site set-out; confirm survey datum, CRS, benchmarks and control points with the surveyor.</li><li>Do not use schematic room partitions, concept openings or a preliminary analysis frame as approved construction geometry.</li><li>Only approved and signed discipline drawings, ITP criteria and method statements can be used as execution instructions.</li></ol><h2>Fast-open preparation</h2><p>The drawing uses R12-compatible LINE, POLYLINE, TEXT and 3DFACE entities, one text style, metres, bounded extents and a clean initial viewport. Repeated 3D floor-grid overlay lines were omitted from this master file to reduce load; the plan grid and full source model / analysis snapshots remain in the package.</p><p><b>Master CAD statistics:</b> ${esc(stats?.bytes || 0)} bytes · ${esc(stats?.threeDFaces || 0)} 3DFACE entities · ${esc(stats?.layers || 0)} layers · revision ${esc(stats?.sourceFingerprint || '—')}.</p><div class="warn"><b>Engineering issue status:</b> Concept / coordination drawing, not an approved IFC/BIM, signed construction drawing or professional certification. See the Engineering Report, OUTPUT-GAP-REGISTER and discipline evidence before field use.</div></html>`;
+    return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TERRAVEX v160 Master CAD - Open First</title><style>body{font:15px/1.6 Arial,sans-serif;max-width:880px;margin:28px auto;padding:0 20px;color:#173042}h1,h2{color:#0c566b}.warn{padding:14px;background:#fff2dc;border-left:4px solid #bf7b27}code{background:#eff4f6;padding:2px 5px}li{margin:7px 0}</style><h1>TERRAVEX MASTER CAD — OPEN THIS DRAWING FIRST</h1><p><b>Project:</b> ${esc(p.projectTitle || 'Current Section 01 project')} · <b>Storeys:</b> ${esc(p.floors || '—')} · <b>Height:</b> ${esc(p.height || '—')} m · <b>Units:</b> metres</p><div class="warn"><b>Important Autodesk compatibility note</b><p>This file is a standards-based ASCII DXF (AC1009/R12), not a native DWG. Autodesk Viewer lists DXF as supported. AutoCAD Web can open DXF in view-only mode; DXF cannot be edited there. For an editable AutoCAD Web workflow, open this DXF in desktop AutoCAD and run SAVEAS, choose DWG, then upload the DWG. Autodesk Viewer supports DXF for browser viewing.</p></div><h2>Primary model drawing</h2><p>Open <code>01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf</code>. The 2D plan is at the left and 3D concept massing at the right, in one model-space file. The first view is Top so the plan remains readable. The master drawing includes a field-sheet file reference on its summary layer.</p><h2>Field engineering information sheets</h2><p>Open <code>02-FIELD-SHEETS/00-FIELD-ENGINEERING-CONSTRUCTION-SHEETS-R12-MM.dxf</code> for the combined multi-page A0 source-information register. Separate full-detail drawings for every discipline are in <code>02-FIELD-SHEETS/DISCIPLINE/</code>; open the relevant discipline DXF to view it alone. All captured source-input rows, every returned BBS/BOQ row, all captured material/evidence records and all model-relative level rows are carried onto sheets without the previous short preview limits. Missing values remain flagged instead of being guessed. In the combined DXF use <code>ZOOM</code> → <code>EXTENTS</code>, then zoom into one page; separate discipline files open as compact sheet sets.</p><ol><li>In desktop AutoCAD: use <code>OPEN</code> and select the required DXF, then run <code>ZOOM</code> → <code>EXTENTS</code>.</li><li>To inspect the 3D massing: choose <b>SW Isometric</b> from ViewCube / View controls, then run <code>3DORBIT</code> if needed.</li><li>Layers beginning <code>P2D_</code> belong to the 2D plan. Layers beginning <code>M3D_</code> belong to the 3D massing. Field-sheet layers use <code>TVX_</code> names.</li><li>Use <code>03-SCHEDULES/ALL-BUILDING-DESIGN-INPUTS-v149.csv</code> and <code>FIELD-DESIGN-READINESS-REGISTER-v149.csv</code> for full machine-readable input and readiness detail; the separate input-register DXF is a long-form text register.</li><li>For AutoCAD Web: DXF is view-only and cannot be edited. Open it in desktop AutoCAD, run <code>SAVEAS</code>, select DWG, then upload the DWG. For browser-only DXF viewing, use Autodesk Viewer.</li></ol><h2>Field execution CAD &amp; specialist details</h2><p>Open <code>06-FIELD-EXECUTION/</code> for the source-module execution drawings: site/building local-XY reference, all-floor 2D coordination plans, exploded and assembled 3D floor models, and (only when current and linked) member-specific reinforcement and user-defined structural frame references. The site reference uses metres and is not a survey control drawing. The V111 room/partition geometry is schematic coordination, not approved wall or opening set-out. Reinforcement 2D/3D output is limited to the linked current member; the 3D is a centreline wireframe.</p><p>Open <code>03-SCHEDULES/</code> for room-by-floor, window geometry, structural node/member, BOQ/BBS, quantity and input registers. Open <code>06-FIELD-EXECUTION/FIELD-INSPECTION-TEST-PLAN-HOLDPOINT-TEMPLATE-v159.csv</code> and <code>CONSTRUCTION-SEQUENCE-AND-DEPENDENCY-TEMPLATE-v159.csv</code> as blank project-tailored templates. Check <code>02-FIELD-SHEETS/FIELD-DETAIL-COMPLETENESS-AND-BLOCKERS-v159.json</code> and the HTML completeness report before field use.</p><ol><li>Do not use local XY or auto-assumed geometry for legal site set-out; confirm survey datum, CRS, benchmarks and control points with the surveyor.</li><li>Do not use schematic room partitions, concept openings or a preliminary analysis frame as approved construction geometry.</li><li>Only approved and signed discipline drawings, ITP criteria and method statements can be used as execution instructions.</li></ol><h2>Fast-open preparation</h2><p>The drawing uses R12-compatible LINE, POLYLINE, TEXT and 3DFACE entities, one text style, metres, bounded extents and a clean initial viewport. The current-revision v160 live engineering coordination overlay is merged into the 3D massing on its own M3D_TVX_* layers when eligible; it may include model grid references, returned room-partition centrelines and validated source-provider geometry. Grid references are coordination lines only, not survey control or legal column set-out. The exact overlay count, source categories and model revision are recorded in 06-FIELD-EXECUTION/09-LIVE-ENGINEERING-MODEL-SYNC-v160.json. Unsupported disciplines remain listed as required inputs/providers rather than being drawn from guesses.</p><p><b>Master CAD statistics:</b> ${esc(stats?.bytes || 0)} bytes · ${esc(stats?.threeDFaces || 0)} 3DFACE entities · ${esc(stats?.layers || 0)} layers · revision ${esc(stats?.sourceFingerprint || '—')}.</p><div class="warn"><b>Engineering issue status:</b> Concept / coordination drawing, not an approved IFC/BIM, signed construction drawing or professional certification. See the Engineering Report, OUTPUT-GAP-REGISTER and discipline evidence before field use.</div></html>`;
   }
   function svgLooksValid(value) { return /<svg\b/i.test(text(value)) && /<\/svg>\s*$/i.test(text(value).trim()); }
   function htmlLooksValid(value) { return /<!doctype html>|<html\b/i.test(text(value)) && /<\/html>\s*$/i.test(text(value).trim()); }
@@ -497,9 +558,39 @@
           throw new Error('A single master CAD file cannot be issued because both the 2D plan and 3D massing must pass validation.');
         }
         const fieldSummaryRows = bucket.fieldDesignSnapshot && window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149?.buildMasterCadSummary ? window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149.buildMasterCadSummary(bucket.fieldDesignSnapshot) : [];
-        const master = buildMasterCadDxf(canonicalPlanDxf, canonicalMassingDxf, modelFingerprint, fieldSummaryRows);
-        addArtifact(bucket,'01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf',master.content,'application/dxf','Canonical Section 01 2D plan + 3D massing merged from one captured model fingerprint','R12_AC1009_METRES · 2D_AND_3D_ENTITIES · FIELD_INPUT_SUMMARY_LAYER · 3DFACE_PRESENT · VIEWPORT_AND_EXTENTS_PASS');
-        addArtifact(bucket,'00-START-HERE/CAD-MASTER-OPENING-GUIDE.html',makeCadOpeningGuide(model,master.stats),'text/html;charset=utf-8','TERRAVEX v159 CAD opening guide','HTML_DOCUMENT_PASS');
+        let liveEngineeringSync = null;
+        let massingWithEngineeringOverlay = canonicalMassingDxf;
+        const liveSyncApi = window.TERRAVEX_ENGINEERING_LIVE_MODEL_SYNC_V160;
+        if (!liveSyncApi || typeof liveSyncApi.captureForExport !== 'function') {
+          noteGap(bucket,'Live Engineering Model ↔ 3D Monitor ↔ Master DXF Synchronization','MODULE UNAVAILABLE','TERRAVEX_ENGINEERING_LIVE_MODEL_SYNC_V160','Install engineering-live-model-sync-v160.js and hard-refresh the application.');
+        } else {
+          try {
+            liveEngineeringSync = liveSyncApi.captureForExport(model);
+            const syncSummary = {
+              schema: liveEngineeringSync.schema, version: liveEngineeringSync.version, capturedAt: liveEngineeringSync.capturedAt,
+              projectId: liveEngineeringSync.projectId, modelRevision: liveEngineeringSync.modelRevision, viewRevision: liveEngineeringSync.viewRevision,
+              drawingEligible: liveEngineeringSync.drawingEligible, classification: liveEngineeringSync.classification,
+              units: liveEngineeringSync.units, statuses: liveEngineeringSync.statuses, byCategory: liveEngineeringSync.byCategory,
+              blockers: liveEngineeringSync.blockers, warnings: liveEngineeringSync.warnings, stats: liveEngineeringSync.stats,
+              limitations: liveEngineeringSync.limitations
+            };
+            addArtifact(bucket,'06-FIELD-EXECUTION/09-LIVE-ENGINEERING-MODEL-SYNC-v160.json',jsonText(syncSummary),'application/json','Canonical Section 01 model revision + existing 03 Live 3D monitor + source-registered discipline providers','JSON_SYNC_DIAGNOSTIC_PASS');
+            if (liveEngineeringSync.drawingEligible && typeof liveEngineeringSync.dxf === 'string' && dxfLooksValid(liveEngineeringSync.dxf)) {
+              const merge = appendDxfEntitySection(canonicalMassingDxf, liveEngineeringSync.dxf);
+              massingWithEngineeringOverlay = merge.content;
+              addArtifact(bucket,'06-FIELD-EXECUTION/08-LIVE-ENGINEERING-MODEL-OVERLAY-R12-METRES.dxf',liveEngineeringSync.dxf,'application/dxf','Current canonical room partition centre-lines + model grid references + revision-matched registered world-coordinate providers','R12_AC1009_METRES · SOURCE_REVISION_MATCH · LINE/TEXT_ENTITY_PREFLIGHT · '+merge.overlayEntityCount+' ENTITIES');
+              liveEngineeringSync.mergeAudit = { baseMassingEntityCount: merge.baseEntityCount, overlayEntityCount: merge.overlayEntityCount, mergedMassingEntityCount: merge.mergedEntityCount, extents: merge.extents };
+              bucket.warnings.push('Live Engineering overlay integrated into the Master DXF. It contains only source-linked coordination geometry; room lines are schematic centrelines and grid references are not surveyed site control.');
+            } else {
+              noteGap(bucket,'Live Engineering Model Overlay in Master DXF','NOT INTEGRATED · '+(liveEngineeringSync.blockers||[]).concat(Object.values(liveEngineeringSync.statuses||{}).map(x=>x.status||'')).filter(Boolean).slice(0,8).join(' | '),'Live 3D monitor + canonical model revision + discipline geometry providers','Resolve model/live revision mismatch or provide the required source geometry. Unsupported disciplines remain explicitly unavailable; do not infer construction geometry.');
+            }
+          } catch (liveSyncError) {
+            noteGap(bucket,'Live Engineering Model Overlay in Master DXF','CAPTURE / MERGE FAILED: '+text(liveSyncError.message||liveSyncError),'TERRAVEX_ENGINEERING_LIVE_MODEL_SYNC_V160.captureForExport / appendDxfEntitySection','Inspect the source model, monitor revision and overlay entity validation. Original 2D/3D master drawings remain available without the failed overlay.');
+          }
+        }
+        const master = buildMasterCadDxf(canonicalPlanDxf, massingWithEngineeringOverlay, modelFingerprint, fieldSummaryRows, liveEngineeringSync);
+        addArtifact(bucket,'01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf',master.content,'application/dxf','Canonical Section 01 2D plan + 3D massing + revision-matched live engineering overlay when validated','R12_AC1009_METRES · 2D_AND_3D_ENTITIES · LIVE_ENGINEERING_OVERLAY_IF_VALID · FIELD_INPUT_SUMMARY_LAYER · 3DFACE_PRESENT · VIEWPORT_AND_EXTENTS_PASS');
+        addArtifact(bucket,'00-START-HERE/CAD-MASTER-OPENING-GUIDE.html',makeCadOpeningGuide(model,master.stats),'text/html;charset=utf-8','TERRAVEX v160 CAD opening guide','HTML_DOCUMENT_PASS');
         addArtifact(bucket,'00-START-HERE/MASTER-CAD-STATISTICS.json',jsonText(master.stats),'application/json','TERRAVEX v143 master CAD entity audit','JSON_SERIALIZATION_PASS');
         bucket.warnings.push('Master CAD is a single R12 DXF containing the 2D plan and 3D massing side-by-side. Repeated 3D floor-grid overlay lines are omitted for faster opening; 2D grid and full model / analysis records remain in this field package.');
       },token);
@@ -965,7 +1056,7 @@
     const engineeringPage=$('page-engineering');
     engineeringPage?.addEventListener('input',e=>{if(e.target?.matches?.('input,select,textarea')){clearTimeout(state.changeTimer);state.changeTimer=setTimeout(()=>invalidate('Engineering input changed. Cached output invalidated.'),180);}},true);
     engineeringPage?.addEventListener('change',e=>{if(e.target?.matches?.('input,select,textarea'))invalidate('Engineering selection changed. Cached output invalidated.');},true);
-    ['terravex:design-catalog-selected','terravex:reinforcement-package-updated','terravex:engineering-audit-updated','terravex:engineering-workflow-updated','terravex:engineering-solver-job-updated','terravex:engineering-job-completed','terravex:floor-coordination-updated','terravex:footprint-selection-applied'].forEach(name=>window.addEventListener(name,()=>invalidate('A linked design or engineering result changed. Cached output invalidated.')));
+    ['terravex:design-catalog-selected','terravex:reinforcement-package-updated','terravex:engineering-audit-updated','terravex:engineering-workflow-updated','terravex:engineering-solver-job-updated','terravex:engineering-job-completed','terravex:floor-coordination-updated','terravex:footprint-selection-applied','terravex:live-engineering-sync-updated'].forEach(name=>window.addEventListener(name,()=>invalidate('A linked design or engineering result changed. Cached output invalidated.')));
     $('engCalculate')?.addEventListener('click',()=>setTimeout(()=>{invalidate('Section 01 calculation completed. Generate a new output package.');runPreflight();},0),true);
     $('tvxPdfCatalogGeneratePack')?.addEventListener('click',()=>setTimeout(()=>invalidate('Design composition committed. Generate a new output package.'),0),true);
     runPreflight();
@@ -975,6 +1066,7 @@
   window.TERRAVEX_ENGINEERING_OUTPUT_V148=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V149=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V158=api;
+  window.TERRAVEX_ENGINEERING_OUTPUT_V160=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V138=api;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();

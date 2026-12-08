@@ -1,0 +1,46 @@
+{
+  "release": "TERRAVEX v160.0.0",
+  "result": "AUTOMATED_INTEGRATION_QA_PASS_WITH_SCOPE_LIMITATIONS",
+  "baseline": "fantastic-tribble-main (25).zip",
+  "previousLine": "v159.1.0",
+  "existingHtmlIds": 2095,
+  "htmlIdSequencePreserved": true,
+  "serviceWorkerRequiredShellAssets": 164,
+  "serviceWorkerMissingAssets": 0,
+  "existingLive3dStageCount": 1,
+  "existingEngineeringPageCount": 1,
+  "runtimeFieldPackageEntries": 56,
+  "runtimeStoreys": 10,
+  "runtimeProjectDimensionsM": [52, 29],
+  "runtimeFloorHeightM": 3.6,
+  "runtimeModelRevision": "TVX157-db2af803",
+  "runtimeOverlay": {
+    "monitorSegmentsApplied": 44,
+    "masterMergedGridReferenceSegments": 44,
+    "syncTextAnnotations": 11,
+    "architectureRoomGeometry": "SOURCE GEOMETRY UNAVAILABLE",
+    "gridClassification": "MODEL COORDINATION REFERENCE ONLY",
+    "unresolvedGapCount": 45
+  },
+  "dxfAudit": {
+    "filesAudited": 21,
+    "parserErrors": 0,
+    "parserRepairs": 0,
+    "allFilesHaveExplicitUnits": true,
+    "zipCrcPass": true
+  },
+  "syntheticProviderContractTests": {
+    "structuralProvider": "PASS",
+    "geotechnicalProvider": "PASS",
+    "staleRevisionRejected": true,
+    "wrongUnitsRejected": true,
+    "invalidGeometryAtomicReject": true
+  },
+  "notVerified": [
+    "Hosted production browser live interaction",
+    "Desktop AutoCAD open/plot/print preview",
+    "Revit CAD linking/import visual validation",
+    "Native RVT or IFC generation"
+  ],
+  "scopeWarning": "This release synchronizes supported source-linked coordination geometry. It does not implement all 15 discipline calculation/design engines or certify construction drawings."
+}

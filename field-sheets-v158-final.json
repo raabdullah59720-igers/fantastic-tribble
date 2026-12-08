@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "version": "158.1.0",
+  "bytes": 49245,
+  "entities": 377,
+  "textEntities": 279,
+  "lineEntities": 98,
+  "sections": 12,
+  "levels": 11,
+  "highRiseLevels": 101,
+  "highRiseTopElevationM": 360,
+  "handoverStatus": "INPUTS CAPTURED - NOT VERIFIED"
+}

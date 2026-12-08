@@ -1,0 +1,12 @@
+{
+  "test": "TERRAVEX v160 output command center",
+  "result": "PASS",
+  "version": "160.0.0",
+  "packagePathValidation": "PASS",
+  "duplicateAndTraversalPathsRejected": true,
+  "masterDxfMerge": "SOURCE-LINKED OVERLAY",
+  "extentsUpdate": "PRESENT",
+  "syncAuditJson": "PRESENT",
+  "standaloneOverlayDxf": "PRESENT",
+  "workerOwnershipGuards": "PASS"
+}

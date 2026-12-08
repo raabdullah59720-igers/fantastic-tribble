@@ -1,0 +1,14 @@
+{
+  "test": "TERRAVEX v160 source preservation",
+  "result": "PASS",
+  "baseline": "fantastic-tribble-main (25).zip",
+  "existingStaticElementIds": 2095,
+  "elementIdSequenceUnchanged": true,
+  "requiredServiceWorkerAssets": 164,
+  "missingShellAssets": 0,
+  "newSyncModulePrecached": true,
+  "fieldSheetDependencyPrecached": true,
+  "live3dStageCount": 1,
+  "engineeringPageCount": 1,
+  "cacheRelease": "v160.0.0"
+}

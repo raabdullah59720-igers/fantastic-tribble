@@ -1,0 +1,40 @@
+{
+  "release": "TERRAVEX v160.0.0",
+  "package": "LIVE-ENGINEERING-DXF-SYNC-UPGRADE",
+  "sourceBaseline": "fantastic-tribble-main (25).zip",
+  "upgradeFrom": "v159.1.0",
+  "deliveryType": "incremental patch only",
+  "applicationFiles": [
+    {
+      "path": "engineering-live-model-sync-v160.js",
+      "action": "ADD",
+      "purpose": "Live engineering geometry / source provider / revision sync adapter",
+      "sha256": "4510231d454ec509408671b6abfe2a0602bcb67e37fcfb778b8622edba6e170c"
+    },
+    {
+      "path": "engineering-output-command-center-v143.js",
+      "action": "REPLACE",
+      "purpose": "Merge source-linked live overlay into the existing Master DXF workflow and update extents",
+      "sha256": "78b79f0922e9aeb4681128d68218d58ee52f8c1fcb583a5bd5680da8e41a7ca5"
+    },
+    {
+      "path": "index.html",
+      "action": "REPLACE",
+      "purpose": "Load the new v160 adapter and cache-busted output manager in the existing script order",
+      "sha256": "c87f7d646a861446dfcada3ce861a98b7ac320fea363245735084d419684924b"
+    },
+    {
+      "path": "sw.js",
+      "action": "REPLACE",
+      "purpose": "v160 service-worker cache release and required shell asset list",
+      "sha256": "7d4a90403a554289c88292f47eed63a48d992f3dab95f0544de06fa7ef76e0f0"
+    },
+    {
+      "path": "engineering-field-construction-sheets-v158.js",
+      "action": "ADD_OR_REPLACE_SUPPORT_FILE",
+      "purpose": "Supply the v158.1 field-sheet dependency already referenced by the baseline index/service worker but absent from the supplied baseline ZIP",
+      "sha256": "d6e7f71f7aa2c293ce61c96261807cdf71d9dfd6ee185aea500faee4b2e8a68d"
+    }
+  ],
+  "qaAndDocumentationUploadRequired": false
+}

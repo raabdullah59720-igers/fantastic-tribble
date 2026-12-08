@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "version": "158.1.0",
+  "pages": 27,
+  "disciplineFiles": 27,
+  "sourceFields": 18,
+  "enteredFields": 18,
+  "bbsRows": 80,
+  "boqRows": 70,
+  "levels": 101,
+  "combinedBytes": 255121,
+  "outputDirectory": "/mnt/data/test-output-v1581"
+}
