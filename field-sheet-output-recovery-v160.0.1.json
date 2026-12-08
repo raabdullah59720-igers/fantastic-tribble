@@ -1,0 +1,14 @@
+{
+  "test": "Field Engineering Sheet Engine recovery + Output Command Center separation",
+  "result": "PASS",
+  "preflightDependencies": {
+    "fieldSheets": true,
+    "fieldExecution": true,
+    "fieldBridge": true
+  },
+  "coreArtifacts": 6,
+  "fieldSheetArtifacts": 17,
+  "fieldExecutionArtifacts": 10,
+  "legacyCombinedApi": "PASS",
+  "selfHealingMissingSheetEngine": "PASS"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "TERRAVEX Field Engineering Sheet Output Hotfix",
+  "version": "160.0.1",
+  "target_baseline": "TERRAVEX v160.0.0",
+  "patch_type": "incremental-only",
+  "scope": "Repair Field Engineering Sheet Engine dependency recovery and Output Command Center artifact generation/integration.",
+  "files": [
+    {"path": "engineering-output-command-center-v143.js", "action": "replace", "purpose": "Preflight dependency loading, explicit readiness, independent Field Sheet generation and package validation."},
+    {"path": "field-design-input-bridge-v149.js", "action": "replace", "purpose": "Separate core-register, field-sheet and optional field-execution artifact builders while preserving combined API."},
+    {"path": "index.html", "action": "replace", "purpose": "Cache-bust updated bridge and output-manager scripts."},
+    {"path": "sw.js", "action": "replace", "purpose": "Refresh service-worker shell cache version."},
+    {"path": "engineering-field-construction-sheets-v158.js", "action": "replace-or-add", "purpose": "Supply the expected v158.1.0 Field Sheet Engine dependency for recovery."}
+  ],
+  "compatibility": {
+    "output_manager_api": "160.0.1",
+    "field_bridge_api": "149.0.0",
+    "field_sheet_engine_api": "158.1.0",
+    "field_execution_engine_api": "159.1.0"
+  },
+  "preservation": {
+    "new_panels": false,
+    "existing_panels_removed_or_moved": false,
+    "full_app_repackage": false
+  }
+}

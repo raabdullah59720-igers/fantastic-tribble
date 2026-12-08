@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v160.0.0 service worker · Live Engineering / Master DXF Sync. */
-const CACHE_NAME = 'terravex-apex-shell-v160-0-0-live-engineering-model-sync';
+/* TERRAVEX APEX v160.0.1 service worker · Live Engineering / Master DXF Sync. */
+const CACHE_NAME = 'terravex-apex-shell-v160-0-1-field-sheet-output-repair';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",

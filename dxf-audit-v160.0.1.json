@@ -1,0 +1,159 @@
+{
+  "test": "independent DXF parse + audit",
+  "zip": "TERRAVEX-v143-field-package-runtime-test-1796718724584.zip",
+  "zip_entries": 56,
+  "dxf_count": 21,
+  "audited": 21,
+  "bad_count": 0,
+  "bad": [],
+  "dxf": [
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/01-DRAWINGS/FIELD-DESIGN-INPUT-REGISTER-R12-METRES-v149.dxf",
+      "insunits": 6,
+      "modelspace_entities": 40,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/00-FIELD-ENGINEERING-CONSTRUCTION-SHEETS-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 395,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-OVERVIEW-PROJECT-OVERVIEW-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 45,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-00-PROJECT-DESIGN-BASIS-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 46,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-01-SITE-SURVEY-SETTING-OUT-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 23,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-02-ARCHITECTURE-LIFE-SAFETY-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 22,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-03-STRUCTURAL-MEMBER-DATA-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 21,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-04-GEOTECHNICAL-FOUNDATION-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 22,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-05-REINFORCEMENT-BBS-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 24,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-06-MEP-ELECTRICAL-FIRE-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 21,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-07-QUANTITY-BOQ-PROCUREMENT-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 25,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-08-SITE-EXECUTION-TEMPORARY-WORKS-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 22,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-09-QAQC-MATERIALS-TESTING-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 25,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-10-BIM-CAD-CLASH-DOCUMENT-CONTROL-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 22,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-11-COMMISSIONING-HANDOVER-FM-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 21,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/02-FIELD-SHEETS/DISCIPLINE/TVX-FE-12-COMPLETE-INPUT-REGISTER-PAGE-001-R12-MM.dxf",
+      "insunits": 4,
+      "modelspace_entities": 56,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/06-FIELD-EXECUTION/01-SITE-BUILDING-SET-OUT-LOCAL-XY-R12-METRES.dxf",
+      "insunits": 6,
+      "modelspace_entities": 90,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/06-FIELD-EXECUTION/08-LIVE-ENGINEERING-MODEL-OVERLAY-R12-METRES.dxf",
+      "insunits": 6,
+      "modelspace_entities": 55,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf",
+      "insunits": 6,
+      "modelspace_entities": 604,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/01-DRAWINGS/LIVE-MONITOR-STYLE-MATCHED-3D-GLASS-LEVEL-00-R12-METRES.dxf",
+      "insunits": 6,
+      "modelspace_entities": 4343,
+      "errors": 0,
+      "repairs": 0
+    },
+    {
+      "file": "TERRAVEX-FIELD-DELIVERY-TVX143-ceefef1e-20261208T083204-418Z-0001/01-DRAWINGS/LIVE-MONITOR-SELECTED-FLOOR-PLAN-GLASS-LEVEL-00-R12-METRES.dxf",
+      "insunits": 6,
+      "modelspace_entities": 70,
+      "errors": 0,
+      "repairs": 0
+    }
+  ],
+  "result": "PASS"
+}

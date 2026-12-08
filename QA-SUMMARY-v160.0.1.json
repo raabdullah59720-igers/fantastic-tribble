@@ -1,0 +1,24 @@
+{
+  "release": "TERRAVEX v160.0.1 Field Engineering Sheet Output Hotfix",
+  "scope": "Field Engineering Sheet Engine dependency recovery and Engineering Output Command Center file-output integration",
+  "tests": {
+    "javascript_syntax": "PASS",
+    "missing_sheet_engine_self_recovery": "PASS",
+    "preflight_dependency_readiness": "PASS",
+    "separate_core_sheet_execution_artifact_builders": "PASS",
+    "backward_compatible_combined_bridge_api": "PASS",
+    "full_field_package_runtime": "PASS",
+    "generated_package_entries": 56,
+    "generated_dxf_count": 21,
+    "independent_dxf_parse_audit": "21/21 PASS; 0 parser errors; 0 repairs; explicit INSUNITS present",
+    "zip_integrity": "PASS",
+    "html_element_ids": "2095/2095 preserved in identical order",
+    "service_worker_shell_assets": "164/164 present"
+  },
+  "runtime_output_status": "Complete Field Package downloaded",
+  "limitations": [
+    "Hosted production-browser acceptance test was not performed in this environment.",
+    "AutoCAD desktop plotting and visual inspection were not performed.",
+    "Engineering completeness still depends on actual project inputs and source discipline engines."
+  ]
+}

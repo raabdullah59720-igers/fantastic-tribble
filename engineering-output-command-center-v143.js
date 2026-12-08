@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '160.0.0';
+  const VERSION = '160.0.1';
   const $ = (id) => document.getElementById(id);
   const state = {
     busy: false,
@@ -17,6 +17,7 @@
     lastProgress: 0,
     changeTimer: 0,
     downloadSequence: 0,
+    dependencyLoads: Object.create(null),
   };
   const LIMITS = { artifactBytes: 24 * 1024 * 1024, totalBytes: 80 * 1024 * 1024, workerTimeoutMs: 120000 };
 
@@ -45,6 +46,51 @@
       part.replace(/[:*?"<>|\u0000-\u001f]/g, '-').replace(/\.\.+/g, '.').replace(/^\.+/, '').slice(0, 120) || 'unnamed-file'
     );
     return (parts.join('/') || 'unnamed-file').slice(0, 240);
+  }
+  function dependencyApi(key) { return window[key] || null; }
+  function dependencyReady(key, version, requiredMethods) {
+    const api=dependencyApi(key);
+    return !!api && api.version===version && requiredMethods.every(name=>typeof api[name]==='function');
+  }
+  function loadDependencyScript(globalKey, fileName, version, methods) {
+    if(dependencyReady(globalKey,version,methods)) return Promise.resolve(dependencyApi(globalKey));
+    const existing=dependencyApi(globalKey);
+    if(existing) return Promise.reject(new Error(globalKey+' is already registered as version '+text(existing.version||'unknown')+'; expected '+version+'. Reload the deployed app after replacing the dependency file.'));
+    if(state.dependencyLoads[globalKey]) return state.dependencyLoads[globalKey];
+    const promise=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      const base=(fileName||'').replace(/^\.\//,'');
+      script.async=true;
+      script.src='./'+base+'?v='+encodeURIComponent(version)+'&tvx-retry='+Date.now();
+      script.setAttribute?.('data-tvx-dependency',globalKey);
+      let settled=false;
+      const timer=setTimeout(()=>finish(new Error('Timed out loading '+base+'. Confirm that the file exists in the deployed repository root and that the service-worker cache is updated.')),15000);
+      function finish(error){
+        if(settled)return; settled=true; clearTimeout(timer);
+        script.onload=null; script.onerror=null;
+        if(error){try{script.remove?.();}catch(_){} reject(error);return;}
+        const api=dependencyApi(globalKey);
+        if(!api || api.version!==version || !methods.every(name=>typeof api[name]==='function')){
+          reject(new Error(base+' loaded but did not register the expected API '+globalKey+' v'+version+'.'));
+          return;
+        }
+        resolve(api);
+      }
+      script.onload=()=>finish(null);
+      script.onerror=()=>finish(new Error('Failed to load '+base+'. Upload this support file to the same repository root as index.html, then redeploy.'));
+      const host=document.head||document.body||document.documentElement;
+      if(!host||typeof host.appendChild!=='function'){finish(new Error('Cannot load '+base+': document script host is unavailable.'));return;}
+      host.appendChild(script);
+    }).finally(()=>{delete state.dependencyLoads[globalKey];});
+    state.dependencyLoads[globalKey]=promise;
+    return promise;
+  }
+  async function ensureFieldPackageDependencies() {
+    const results={};
+    results.fieldSheets=await loadDependencyScript('TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158','engineering-field-construction-sheets-v158.js','158.1.0',['build']);
+    results.fieldExecution=await loadDependencyScript('TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159','field-execution-detail-engine-v159.js','159.1.0',['build','validateDxf','withExpectedDxfUnits']);
+    results.fieldBridge=await loadDependencyScript('TERRAVEX_FIELD_DESIGN_BRIDGE_V149','field-design-input-bridge-v149.js','149.0.0',['captureSnapshot','refreshSnapshot','buildCorePackageArtifacts','buildFieldSheetArtifacts','buildFieldExecutionArtifacts']);
+    return results;
   }
   function stable(value) {
     if (value === null || typeof value !== 'object') return JSON.stringify(value);
@@ -508,27 +554,68 @@
       addArtifact(bucket,'00-START-HERE/PROJECT-IDENTITY.json',jsonText(basis),'application/json','Current Section 01 inputs + active catalog selection','JSON_SERIALIZATION_PASS');
     },token);
 
-    await doStep(12,'Capturing all building design inputs, field evidence and discipline readiness…',async () => {
-      const bridge = window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149;
-      if (!bridge || typeof bridge.buildPackageArtifacts !== 'function') {
-        noteGap(bucket,'Complete Building Design Input / Monitor / Output bridge','MODULE UNAVAILABLE','TERRAVEX_FIELD_DESIGN_BRIDGE_V149','Restore the v149 input bridge and regenerate the package.');
-        bucket.warnings.push('No v149 input snapshot was available; only legacy form fields were captured.');
-        return;
-      }
+    await doStep(12,'Capturing inputs, then independently building field sheets and execution files…',async () => {
+      const bridge=window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149;
+      if(!bridge || typeof bridge.captureSnapshot!=='function') throw new Error('Field input bridge is unavailable. Reload the updated application and confirm field-design-input-bridge-v149.js is deployed.');
+      const captured=fieldSnapshot || await bridge.captureSnapshot({model,reason:'field-delivery-package'});
+      if(!captured) throw new Error('The field input bridge did not return a current snapshot.');
+      bucket.fieldDesignSnapshot=captured;
+      bucket.fieldDesign={version:captured.version,inputFingerprint:captured.inputFingerprint,projectId:captured.projectId,fieldCount:captured.allFieldCount,enteredFieldCount:captured.enteredFieldCount,evidenceCount:captured.evidenceSummary?.recordCount||0,spatialMarkers:captured.spatialPlotting?.features?.length||0,heldSpatialMarkers:captured.spatialPlotting?.blocked?.length||0,readiness:captured.fieldReadiness?.map(x=>({id:x.id,status:x.status,inputCount:x.inputCount,evidenceCount:x.evidenceCount}))||[],checklistGaps:(captured.criticalChecklist||[]).filter(x=>String(x.status||'').startsWith('NOT RECORDED')).length};
+
+      // Core input/evidence registers are independent from the CAD sheet builder.
       try {
-        const captured = fieldSnapshot || await bridge.captureSnapshot({model,reason:'field-delivery-package'});
-        if (!captured) throw new Error('The bridge did not return a current input snapshot.');
-        bucket.fieldDesignSnapshot = captured;
-        bucket.fieldDesign = {version:captured.version,inputFingerprint:captured.inputFingerprint,projectId:captured.projectId,fieldCount:captured.allFieldCount,enteredFieldCount:captured.enteredFieldCount,evidenceCount:captured.evidenceSummary?.recordCount||0,spatialMarkers:captured.spatialPlotting?.features?.length||0,heldSpatialMarkers:captured.spatialPlotting?.blocked?.length||0,readiness:captured.fieldReadiness?.map(x=>({id:x.id,status:x.status,inputCount:x.inputCount,evidenceCount:x.evidenceCount}))||[],checklistGaps:captured.criticalChecklist?.filter(x=>x.status.startsWith('NOT RECORDED')).length||0};
-        const artifacts = bridge.buildPackageArtifacts(captured) || [];
-        artifacts.forEach(item => addArtifact(bucket,item.name,item.content,item.type,item.source,item.validation));
-        (captured.fieldReadiness||[]).filter(x=>x.status.startsWith('MISSING')||x.status.includes('CONFLICT REVIEW')).forEach(x=>noteGap(bucket,'Field design information · '+x.title,x.status,'v149 input / evidence readiness screen','Enter applicable project information and attach primary evidence; confirm applicability with the responsible discipline engineer.'));
-        (captured.criticalChecklist||[]).filter(x=>x.status.startsWith('NOT RECORDED')).forEach(x=>noteGap(bucket,'Project field check · '+x.item,x.status,'v149 project-essential information checklist','Confirm project applicability, then record the current verified value or mark not applicable with a reason.'));
-        if (!artifacts.length) noteGap(bucket,'Building design input register files','NO ARTIFACTS RETURNED','TERRAVEX_FIELD_DESIGN_BRIDGE_V149','Inspect the v149 artifact builder.');
-      } catch (e) {
-        bucket.warnings.push('Building design input bridge capture: '+text(e.message||e));
-        noteGap(bucket,'Complete building design input / field readiness register','CAPTURE FAILED: '+text(e.message||e),'TERRAVEX_FIELD_DESIGN_BRIDGE_V149','Review the bridge capture and regenerate from a current model revision.');
+        if(typeof bridge.buildCorePackageArtifacts!=='function') throw new Error('Updated field bridge is missing buildCorePackageArtifacts(). Replace field-design-input-bridge-v149.js using this hotfix.');
+        const coreArtifacts=bridge.buildCorePackageArtifacts(captured);
+        if(!Array.isArray(coreArtifacts)) throw new Error('Core field-input artifact builder returned a non-array result.');
+        coreArtifacts.forEach(item=>addArtifact(bucket,item.name,item.content,item.type,item.source,item.validation));
+      } catch(coreError) {
+        bucket.warnings.push('Field input-register build failed independently of Field Engineering sheets: '+text(coreError.message||coreError));
+        noteGap(bucket,'Building design input / field readiness core registers','CORE REGISTER BUILD FAILED: '+text(coreError.message||coreError),'TERRAVEX_FIELD_DESIGN_BRIDGE_V149.buildCorePackageArtifacts','Repair the core input-register builder; the field sheet engine will still be run independently.');
       }
+
+      // Required full-detail field DXF sheets are built explicitly and are never hidden inside the bridge's all-or-nothing builder.
+      const sheetEngine=window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158;
+      if(!sheetEngine||typeof sheetEngine.build!=='function'||sheetEngine.version!=='158.1.0') throw new Error('Field Engineering Sheet Engine is still unavailable after dependency recovery. Confirm engineering-field-construction-sheets-v158.js is in the deployed repository root.');
+      let sheetArtifacts;
+      try {
+        sheetArtifacts=typeof bridge.buildFieldSheetArtifacts==='function'
+          ? bridge.buildFieldSheetArtifacts(captured)
+          : null;
+        if(!Array.isArray(sheetArtifacts)||!sheetArtifacts.length) {
+          const sheets=sheetEngine.build(captured);
+          if(!sheets||typeof sheets.content!=='string'||!sheets.index||!Array.isArray(sheets.disciplineFiles)||typeof sheets.levelsCsv!=='string') throw new Error('The field sheet engine returned an incomplete result.');
+          sheetArtifacts=[
+            {name:'02-FIELD-SHEETS/00-FIELD-ENGINEERING-CONSTRUCTION-SHEETS-R12-MM.dxf',content:sheets.content,type:'application/dxf',source:'v158.1 Field Engineering Sheet Engine + captured v149 snapshot',validation:'AC1009_R12_MM · MULTI_PAGE_SOURCE_DETAIL_SET'},
+            {name:'02-FIELD-SHEETS/FIELD-ENGINEERING-SHEETS-INDEX-v158.1.json',content:jsonText(sheets.index),type:'application/json',source:'v158.1 Field Engineering Sheet Engine',validation:'JSON_INDEX_PASS'},
+            {name:'03-SCHEDULES/RELATIVE-FLOOR-LEVEL-SCHEDULE-v158.1.csv',content:sheets.levelsCsv,type:'text/csv;charset=utf-8',source:'Section 01 model-relative levels',validation:'ALL_GENERATED_LEVELS_INCLUDED'},
+            ...sheets.disciplineFiles.map(file=>({name:file.name,content:file.content,type:'application/dxf',source:'v158.1 discipline sheet: '+file.title,validation:'AC1009_R12_MM · '+file.stats.pages+' PAGE(S)'}))
+          ];
+        }
+        const hasCombined=sheetArtifacts.some(x=>x.name==='02-FIELD-SHEETS/00-FIELD-ENGINEERING-CONSTRUCTION-SHEETS-R12-MM.dxf'&&typeof x.content==='string'&&x.content.includes('0\nEOF'));
+        const hasIndex=sheetArtifacts.some(x=>/FIELD-ENGINEERING-SHEETS-INDEX-v158\.1\.json$/.test(x.name));
+        const hasLevel=sheetArtifacts.some(x=>/RELATIVE-FLOOR-LEVEL-SCHEDULE-v158\.1\.csv$/.test(x.name));
+        const hasDiscipline=sheetArtifacts.some(x=>/^02-FIELD-SHEETS\/DISCIPLINE\/.+\.dxf$/i.test(x.name));
+        if(!hasCombined||!hasIndex||!hasLevel||!hasDiscipline) throw new Error('Field sheet builder returned an incomplete set: combined DXF='+hasCombined+', index='+hasIndex+', level schedule='+hasLevel+', discipline DXF='+hasDiscipline+'.');
+        sheetArtifacts.forEach(item=>addArtifact(bucket,item.name,item.content,item.type,item.source,item.validation));
+        bucket.fieldSheetEngine={version:sheetEngine.version,artifactCount:sheetArtifacts.length,dxfCount:sheetArtifacts.filter(x=>/\.dxf$/i.test(x.name)).length,combinedDxf:hasCombined,disciplineDxf:hasDiscipline,index:hasIndex,levelSchedule:hasLevel};
+      } catch(sheetError) {
+        noteGap(bucket,'Field Engineering multi-discipline DXF sheet set','BUILD FAILED: '+text(sheetError.message||sheetError),'TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158.build / TERRAVEX_FIELD_DESIGN_BRIDGE_V149.buildFieldSheetArtifacts','Resolve this exact engine error before issuing a Field Package.');
+        throw new Error('Field Engineering sheets could not be generated: '+text(sheetError.message||sheetError));
+      }
+
+      // Field-execution extras are optional add-ons; their failure must not erase a valid full field-sheet set.
+      try {
+        if(typeof bridge.buildFieldExecutionArtifacts!=='function') throw new Error('Updated bridge does not expose buildFieldExecutionArtifacts().');
+        const executionArtifacts=bridge.buildFieldExecutionArtifacts(captured);
+        if(!Array.isArray(executionArtifacts)||!executionArtifacts.length) throw new Error('Field execution engine returned no artifacts.');
+        executionArtifacts.forEach(item=>addArtifact(bucket,item.name,item.content,item.type,item.source,item.validation));
+      } catch(executionError) {
+        bucket.warnings.push('Field execution add-ons unavailable; base field sheets were retained: '+text(executionError.message||executionError));
+        noteGap(bucket,'Additional Field Execution Detail add-ons','NOT GENERATED: '+text(executionError.message||executionError),'TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159.build','The required multi-discipline Field Engineering DXF sheet set is already generated; repair this optional add-on separately.');
+      }
+
+      (captured.fieldReadiness||[]).filter(x=>String(x.status||'').startsWith('MISSING')||String(x.status||'').includes('CONFLICT REVIEW')).forEach(x=>noteGap(bucket,'Field design information · '+x.title,x.status,'v149 input / evidence readiness screen','Enter applicable project information and attach primary evidence; confirm applicability with the responsible discipline engineer.'));
+      (captured.criticalChecklist||[]).filter(x=>String(x.status||'').startsWith('NOT RECORDED')).forEach(x=>noteGap(bucket,'Project field check · '+x.item,x.status,'v149 project-essential information checklist','Confirm project applicability, then record the current verified value or mark not applicable with a reason.'));
     },token);
 
     await doStep(16,'Generating native Section 01 2D plan DXF…',() => {
@@ -926,6 +1013,14 @@
   }
   async function runPreflight() {
     const model=getModel(); const errors=modelReadiness(model); const api=snapshotApis();
+    const dependencyResults={fieldSheets:false,fieldExecution:false,fieldBridge:false};
+    const dependencyErrors=[];
+    try {
+      await ensureFieldPackageDependencies();
+      dependencyResults.fieldSheets=dependencyReady('TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158','158.1.0',['build']);
+      dependencyResults.fieldExecution=dependencyReady('TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159','159.1.0',['build','validateDxf','withExpectedDxfUnits']);
+      dependencyResults.fieldBridge=dependencyReady('TERRAVEX_FIELD_DESIGN_BRIDGE_V149','149.0.0',['captureSnapshot','refreshSnapshot','buildCorePackageArtifacts','buildFieldSheetArtifacts','buildFieldExecutionArtifacts']);
+    } catch(e) { dependencyErrors.push(text(e&&e.message||e)); }
     const checks=[
       ['Section 01 calculated model',!errors.length,errors.join(' ') || 'Current model API returned a project model.'],
       ['Native 2D/3D DXF builders',!!(api.studio?.buildPlanDxf&&api.studio?.buildDxf),'Checks that existing model-based CAD builders are exposed.'],
@@ -933,15 +1028,18 @@
       ['Automated review module',!!api.automation,'Review readiness is evidence-based, not a design approval.'],
       ['Room-aware floor coordination',!!api.floors,'Optional separate floor-coordination model; absence will be reported, not fabricated.'],
       ['Reinforcement/BBS module',!!api.reinforcement,'Availability does not mean a linked verified member design exists.'],
-      ['Field engineering sheet engine',!!(window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.build && window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.version === '158.1.0'),'Required for the v158.1 full multi-page discipline register sheets.'],
-      ['Field Execution Detail Engine',!!(window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.build && window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.version === '159.1.0'),'Required for current floor-coordination CAD, local set-out reference, specialist member CAD and field execution registers.'],
+      ['Field engineering sheet engine',dependencyResults.fieldSheets,'Expected v158.1.0; the output centre will try a cache-busted same-origin load if the API is missing.'],
+      ['Field Execution Detail Engine',dependencyResults.fieldExecution,'Expected v159.1.0; current field execution outputs are generated separately from the sheet set.'],
+      ['Field input bridge',dependencyResults.fieldBridge,'Expected v149 bridge with separate core-input, field-sheet and field-execution builders.'],
       ['Web Worker for ZIP',('Worker' in window),'If unavailable, an asynchronous main-thread ZIP fallback is used.']
     ];
     const host=$('tvxOutPreflight');
     if(host)host.innerHTML=checks.map(x=>`<div class="tvx-out-check ${x[1]?'pass':'warn'}"><b>${x[1]?'PASS':'CHECK'}</b><span>${esc(x[0])}</span><small>${esc(x[2])}</small></div>`).join('');
-    const ok=!errors.length;
-    status(ok?'Preflight complete. The current model is ready for a source-derived output bundle.':'Preflight blocked: calculate a valid Section 01 model first.',''+(ok?'success':'warn'));
-    return {ok,checks,errors};
+    const dependencyOk=dependencyResults.fieldSheets&&dependencyResults.fieldExecution&&dependencyResults.fieldBridge;
+    const ok=!errors.length&&dependencyOk;
+    const errorText=[...errors,...dependencyErrors].filter(Boolean).join(' ');
+    status(ok?'Preflight complete. Section 01 and all mandatory field-output engines are ready.':(!dependencyOk?'Preflight blocked: a required field-output dependency is unavailable. '+(errorText||'See the CHECK row for the exact dependency status.'):'Preflight blocked: calculate a valid Section 01 model first. '+errorText),ok?'success':'warn');
+    return {ok,checks,errors,dependencyErrors,dependencies:dependencyResults};
   }
   function uniqueDownloadStamp() { const iso=new Date().toISOString().replace(/[-:]/g,'').replace(/\.(\d{3})Z$/,'-$1Z'); state.downloadSequence++; return iso+'-'+String(state.downloadSequence).padStart(4,'0'); }
   async function generate(mode) {
@@ -952,8 +1050,10 @@
     let startFingerprint='';
     try {
       if(mode==='field') {
-        if(!window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.build || window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.version !== '158.1.0') throw new Error('Field package blocked: v158.1 full detail sheet engine is missing or stale. Upload every application file from the v158.1 patch and hard-refresh the app.');
-        if(!window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.build || window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.version !== '159.1.0') throw new Error('Field package blocked: v159.1 Field Execution Detail Engine is missing or stale. Upload the complete v159.1 patch files and hard-refresh the app.');
+        status('Checking and recovering the Field Engineering output dependencies…','info');
+        await ensureFieldPackageDependencies();
+        if(!window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.build || window.TERRAVEX_FIELD_CONSTRUCTION_SHEETS_V158?.version !== '158.1.0') throw new Error('Field package blocked: Field Engineering Sheet Engine v158.1.0 is not registered after dependency recovery. Check the support-file path and deployment response.');
+        if(!window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.build || window.TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159?.version !== '159.1.0') throw new Error('Field package blocked: Field Execution Detail Engine v159.1.0 is not registered after dependency recovery.');
         status('Refreshing Section 01 from the current form inputs before packaging…','info');
         const studio=window.TERRAVEX_ENGINEERING_STUDIO;
         const refreshed=studio?.calculate?.();
@@ -1059,7 +1159,7 @@
     ['terravex:design-catalog-selected','terravex:reinforcement-package-updated','terravex:engineering-audit-updated','terravex:engineering-workflow-updated','terravex:engineering-solver-job-updated','terravex:engineering-job-completed','terravex:floor-coordination-updated','terravex:footprint-selection-applied','terravex:live-engineering-sync-updated'].forEach(name=>window.addEventListener(name,()=>invalidate('A linked design or engineering result changed. Cached output invalidated.')));
     $('engCalculate')?.addEventListener('click',()=>setTimeout(()=>{invalidate('Section 01 calculation completed. Generate a new output package.');runPreflight();},0),true);
     $('tvxPdfCatalogGeneratePack')?.addEventListener('click',()=>setTimeout(()=>invalidate('Design composition committed. Generate a new output package.'),0),true);
-    runPreflight();
+    runPreflight().catch(e=>status('Preflight dependency recovery failed: '+text(e&&e.message||e),'warn'));
   }
   const api={version:VERSION,fingerprint,runPreflight,generate,generateFieldDelivery:()=>generate('field'),buildMasterCadDxf,makeCadOpeningGuide,invalidate,getLastManifest:()=>state.lastManifest,getCacheInfo:()=>state.cache?{fingerprint:state.cache.fingerprint,mode:state.cache.mode,createdAt:state.cache.createdAt,bytes:state.cache.blob.size}:null,limits:{...LIMITS},validatePackageFiles};
   window.TERRAVEX_ENGINEERING_OUTPUT_V143=api;
