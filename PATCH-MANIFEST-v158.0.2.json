@@ -1,0 +1,84 @@
+{
+  "release": "158.0.2",
+  "package": "TERRAVEX-v158.0.2-FIELD-ENGINEERING-SHEETS-UPGRADE",
+  "source_baseline_archive": "fantastic-tribble-main (25).zip",
+  "patch_type": "incremental upgrade only; apply at application repository root",
+  "existing_files_replaced": [
+    "index.html",
+    "sw.js",
+    "field-design-input-bridge-v149.js",
+    "engineering-output-command-center-v143.js"
+  ],
+  "new_runtime_file": "engineering-field-construction-sheets-v158.js",
+  "qa_scripts": [
+    "test-field-construction-sheets-v158.cjs",
+    "test-field-design-input-bridge-v158.cjs",
+    "test-field-package-runtime-v158.cjs"
+  ],
+  "preservation_checks": {
+    "html_element_ids_baseline": 2095,
+    "html_element_ids_patched": 2095,
+    "ids_order_identical": true
+  },
+  "qa_disposition": {
+    "node_syntax": "PASS",
+    "sheet_engine_tests": "PASS",
+    "input_bridge_fixture": "PASS",
+    "virtual_runtime_export": "PASS",
+    "zip_integrity": "PASS",
+    "dxf_parser_audit": "0 errors / 0 fixes for tested files",
+    "browser_live_smoke": "NOT VERIFIED",
+    "autodesk_desktop": "NOT VERIFIED",
+    "ifc_or_approved_for_construction": false
+  },
+  "files": [
+    {
+      "path": "PATCH/QA/test-field-construction-sheets-v158.cjs",
+      "bytes": 8368,
+      "sha256": "1bdac8a91ee0ab434c7f04926b0ab4097c83e83478ee4dd336819c1e76ccd7ae",
+      "role": "QA test only"
+    },
+    {
+      "path": "PATCH/QA/test-field-design-input-bridge-v158.cjs",
+      "bytes": 10342,
+      "sha256": "e225bbe29224c1a66ec5066c8bc9e3069010ba5e7aecb061f684bc0147d923d8",
+      "role": "QA test only"
+    },
+    {
+      "path": "PATCH/QA/test-field-package-runtime-v158.cjs",
+      "bytes": 12543,
+      "sha256": "d8230b5bf0b7da8dbc16341aff2d35279290b55b28b352d3343fa49204e81da7",
+      "role": "QA test only"
+    },
+    {
+      "path": "PATCH/engineering-field-construction-sheets-v158.js",
+      "bytes": 29373,
+      "sha256": "abe64c10513880d719ad3bd4370d58b09e41d1c0425ad3b5ef0d1c3554298e4a",
+      "role": "new runtime engine"
+    },
+    {
+      "path": "PATCH/engineering-output-command-center-v143.js",
+      "bytes": 91941,
+      "sha256": "7fbaf220d0cae9a05277014966947e8a7063e5d54ec2bef00bda2c3c7733740c",
+      "role": "application patch file"
+    },
+    {
+      "path": "PATCH/field-design-input-bridge-v149.js",
+      "bytes": 51920,
+      "sha256": "9dfa7d99ef5903d3a0dce7055ca7d3d0e63e2a5dfc0169ed79aca02d7379f382",
+      "role": "application patch file"
+    },
+    {
+      "path": "PATCH/index.html",
+      "bytes": 553446,
+      "sha256": "81c275ce190de9618b1d32b86b73041f6d759cf66b109405ae6aca60a08a0ca7",
+      "role": "application patch file"
+    },
+    {
+      "path": "PATCH/sw.js",
+      "bytes": 10578,
+      "sha256": "d3bc7c28589fb5aac55a89acbf6dfb3eb5bb31fc7e57c582426acefcc5c51da3",
+      "role": "application patch file"
+    }
+  ]
+}
