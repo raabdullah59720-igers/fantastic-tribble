@@ -1,0 +1,46 @@
+{
+  "package": "TERRAVEX-v161.0.0-APEX-GEOSPATIAL-INTELLIGENCE-UPGRADE",
+  "version": "161.0.0",
+  "type": "incremental-github-patch",
+  "target": "TerraVex current deployment with v160.0.1 Output Hotfix and prior engineering dependencies installed",
+  "patch_file_count": 5,
+  "patch_files": [
+    {
+      "path": "PATCH/app.js",
+      "size_bytes": 112704,
+      "sha256": "68f90747a9c41da93be1a9c194f370bcf45fb99214ce0226140eaf43fffa5d18"
+    },
+    {
+      "path": "PATCH/index.html",
+      "size_bytes": 568356,
+      "sha256": "66b82d4c6f94cf24f396910cc79b7e9448daa4d4f2ad68cffafa08c928416c90"
+    },
+    {
+      "path": "PATCH/sw.js",
+      "size_bytes": 10746,
+      "sha256": "789c5af6fb880a344379576fee45202eb938689d78c1817b9f4b8d095a220262"
+    },
+    {
+      "path": "PATCH/terravex-apex-geospatial-v161.css",
+      "size_bytes": 7920,
+      "sha256": "19e8509d3c6d1f34fa3c60fe243246fc21927a76f3938f76577a6afc39dfc4dc"
+    },
+    {
+      "path": "PATCH/terravex-apex-geospatial-v161.js",
+      "size_bytes": 79156,
+      "sha256": "0a6e157522bc6f541ea9afd6453d175ac193743e8fe40a7f8bbe30bbed35b6c4"
+    }
+  ],
+  "module_tabs": [
+    "site",
+    "terrain",
+    "hydro",
+    "sar",
+    "design"
+  ],
+  "notes": [
+    "Upload only files under PATCH/ to the GitHub repository root.",
+    "DOCS and QA are supporting material and are not app assets.",
+    "This release is a functional first-stage geospatial/DXF visualization module, not complete InSAR, calibrated hydrology, native BIM or construction survey software."
+  ]
+}

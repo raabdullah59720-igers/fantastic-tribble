@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "parser": "ezdxf 1.4.4",
+  "file": "georef-test-v161.dxf",
+  "modelspaceEntities": 83,
+  "layerCount": 5,
+  "insunits": 6,
+  "extmin": [
+    230382.13736363495,
+    2621854.181561628,
+    0.0
+  ],
+  "extmax": [
+    230396.9688882199,
+    2621872.7659642524,
+    3.0
+  ],
+  "errors": 0
+}

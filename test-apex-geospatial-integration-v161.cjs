@@ -1,0 +1,27 @@
+const fs=require('fs'),path=require('path');
+const root=path.resolve(process.argv[2]||'.');
+const read=n=>fs.readFileSync(path.join(root,n),'utf8');
+const html=read('index.html'),app=read('app.js'),sw=read('sw.js'),js=read('terravex-apex-geospatial-v161.js'),css=read('terravex-apex-geospatial-v161.css');
+function assert(v,m){if(!v)throw new Error(m);}
+const nav=(html.match(/data-page="apexgeo"/g)||[]).length;
+const page=(html.match(/id="page-apexgeo"/g)||[]).length;
+assert(nav===1,'Expected exactly one APEX geospatial navigation entry');
+assert(page===1,'Expected exactly one APEX geospatial page root');
+assert((html.match(/terravex-apex-geospatial-v161\.js\?v=161\.0\.0/g)||[]).length===1,'Geospatial JS must be included exactly once');
+assert((html.match(/terravex-apex-geospatial-v161\.css\?v=161\.0\.0/g)||[]).length===1,'Geospatial CSS must be included exactly once');
+const tabs=[...html.matchAll(/data-tvxa-tab="([^"]+)"/g)].map(x=>x[1]);
+assert(JSON.stringify(tabs)===JSON.stringify(['site','terrain','hydro','sar','design']),'Expected exactly five modules in required order');
+for(const id of ['tvxAgDxfFile','tvxAgMap','tvxAg3dStage','tvxAgUseGps','tvxAgLatitude','tvxAgLongitude','tvxAgDownloadPackage','tvxAgSearchS2','tvxAgSearchS1','tvxAgLoadTerrain','tvxAgRunHydrology']) assert(html.includes(`id="${id}"`),'Missing required UI control: '+id);
+assert(app.includes("apexgeo:'APEX Satellite Engineering Intelligence'"),'Page title missing from app navigation registry');
+assert(app.includes("if(name==='apexgeo')window.TERRAVEX_APEX_GEOSPATIAL?.enter?.()"),'APEX page enter hook missing');
+assert(app.includes("else window.TERRAVEX_APEX_GEOSPATIAL?.leave?.()"),'APEX page leave hook missing');
+assert(sw.includes('terravex-apex-shell-v161-0-0-apex-geospatial-intelligence'),'Service-worker cache version missing');
+assert(sw.includes('"./terravex-apex-geospatial-v161.js"'),'New JS missing from service-worker shell');
+assert(sw.includes('"./terravex-apex-geospatial-v161.css"'),'New CSS missing from service-worker shell');
+assert(js.includes('window.TERRAVEX_LIBRARIES?.loadLeaflet?.()'),'Must reuse existing Leaflet loader');
+assert(js.includes('window.TERRAVEX_LIBRARIES?.loadThree?await window.TERRAVEX_LIBRARIES.loadThree()'),'Must reuse existing Three.js loader');
+assert(js.includes('request georeferencing')||js.includes('control-point')||js.includes('Control-point'),'Georeferencing workflow unavailable');
+assert(js.includes('TERRAVEX_APEX_GEOSPATIAL'),'Global API missing');
+assert(css.includes('.tvxag-page')&&css.includes('@media'),'Responsive panel styling missing');
+const result={status:'PASS',navEntries:nav,pageRoots:page,moduleTabs:tabs,serviceWorkerCache:'v161.0.0',requiredControls:11,existingLibraryLoaderReuse:true,liveMonitorHooks:true};
+console.log(JSON.stringify(result,null,2));

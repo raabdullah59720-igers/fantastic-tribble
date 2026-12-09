@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v160.0.1 service worker · Live Engineering / Master DXF Sync. */
-const CACHE_NAME = 'terravex-apex-shell-v160-0-1-field-sheet-output-repair';
+/* TERRAVEX APEX v161.0.0 service worker · APEX Geospatial Intelligence. */
+const CACHE_NAME = 'terravex-apex-shell-v161-0-0-apex-geospatial-intelligence';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -55,6 +55,8 @@ const REQUIRED_SHELL = [
   "./engineering-field-construction-sheets-v158.js",
   "./field-execution-detail-engine-v159.js",
   "./engineering-live-model-sync-v160.js",
+  "./terravex-apex-geospatial-v161.js",
+  "./terravex-apex-geospatial-v161.css",
   "./field-design-input-bridge-v149.js",
   "./field-design-input-bridge-v149.css",
   "./terravex-final-release-assurance-v117.js",

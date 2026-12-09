@@ -1,0 +1,13 @@
+{
+  "apiVersion": "v161.0.0",
+  "parsedEntities": 3,
+  "segments": 43,
+  "faces": 1,
+  "bulgeSamples": 36,
+  "utmRoundTrip": true,
+  "zeroCoordinateRoundTrip": true,
+  "similarityRmsM": 7.598071807400829e-8,
+  "collinearRejected": true,
+  "terrainSamples": 81,
+  "zipBytes": 222
+}

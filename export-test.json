@@ -1,0 +1,15 @@
+{
+  "exportBytes": 10953,
+  "outputEntities": 83,
+  "outputLayers": [
+    "0",
+    "TVX_GEOREFERENCE",
+    "TVX_SITE_FOOTPRINT",
+    "WALL _ A"
+  ],
+  "segments": 84,
+  "faces": 1,
+  "insunits": 6,
+  "rotationDeg": 35,
+  "scale": 1
+}

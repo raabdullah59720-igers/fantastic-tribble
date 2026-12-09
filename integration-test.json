@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "navEntries": 1,
+  "pageRoots": 1,
+  "moduleTabs": [
+    "site",
+    "terrain",
+    "hydro",
+    "sar",
+    "design"
+  ],
+  "serviceWorkerCache": "v161.0.0",
+  "requiredControls": 11,
+  "existingLibraryLoaderReuse": true,
+  "liveMonitorHooks": true
+}
