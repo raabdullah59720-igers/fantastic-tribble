@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "profile": "TERRAVEX 01B → 03 catalog classification v167",
+  "sourceRecordCount": 225,
+  "pileOptionCount": 20,
+  "totalSelectableRecords": 245,
+  "groupCounts": {
+    "building": 32,
+    "architecture": 33,
+    "staircase": 20,
+    "window": 20,
+    "future-structural": 120,
+    "pile-foundation": 20
+  },
+  "allRecordsMapped": true,
+  "namedBuildingProfiles": 32,
+  "focusedChecks": [
+    "front elevation → facade",
+    "exterior wall → facade",
+    "floor plan → interior",
+    "ceiling → ceiling",
+    "swimming pool → pool",
+    "green building → green"
+  ],
+  "selectionIdentityGate": true,
+  "fullSelectionManifest": true
+}

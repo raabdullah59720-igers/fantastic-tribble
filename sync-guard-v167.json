@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "profile": "TERRAVEX v167 sync guard and selector event-path regression",
+  "checks": 8,
+  "passed": [
+    "shared card/basket preview publisher",
+    "basket chip removal resynchronizes",
+    "full normalized component snapshot identity gate",
+    "manifest count and ordered component IDs",
+    "full selector manifest mounted in 03",
+    "HTML script cache-bust",
+    "service worker cache version",
+    "renderer precached"
+  ]
+}

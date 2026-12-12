@@ -1,4 +1,4 @@
-/* TERRAVEX v157 UNIFIED PARAMETRIC MODEL + LIVE 3D LINK — existing runtime retained. */
+/* TERRAVEX v167 CATEGORY-SELECTOR / LIVE-3D SAME-SELECTION SYNCHRONIZATION UPGRADE. */
 /* TERRAVEX APEX v157 — embedded native WebGL monitor linked to the canonical Section 01 parametric model.
  * No CDN, Three.js, remote import, or external renderer dependency.
  * Conceptual visualization only; this is not BIM, FEM, or a construction model.
@@ -27,6 +27,21 @@
   function el(id) { return document.getElementById(id); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function finite(v, fallback) { v = Number(v); return Number.isFinite(v) ? v : fallback; }
+  // v167: stable catalog snapshots make the category selector and live monitor share one identity.
+  function stableCatalogValue(value){
+    if(value===null||typeof value!=='object')return value;
+    if(Array.isArray(value))return value.map(stableCatalogValue);
+    var out={};Object.keys(value).sort().forEach(function(key){if(key==='selectedAt'||key==='appliedOn')return;var v=value[key];if(typeof v!=='function'&&typeof v!=='undefined')out[key]=stableCatalogValue(v);});return out;
+  }
+  function catalogSelectionSnapshot(components){
+    return JSON.stringify((Array.isArray(components)?components:[]).map(stableCatalogValue));
+  }
+  function catalogSelectionFingerprint(components){
+    // Compact display/cache key only. Exact snapshot comparison is also required before SYNCED.
+    var text=catalogSelectionSnapshot(components),hash=2166136261;
+    for(var i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,16777619);}
+    return 'TVX01B-'+('00000000'+(hash>>>0).toString(16)).slice(-8)+'-'+(Array.isArray(components)?components.length:0);
+  }
 
   /* v146: one validated inward-offset footprint builder shared by live 3D, 2D plan,
      catalogue 3D and export geometry. Invalid/collapsed offsets fail closed. */
@@ -185,10 +200,23 @@
     if(entries.length>3)label+=' · +'+(entries.length-3)+' MORE';
     put('tvxLive3dModelName', label|| (rec && rec.name ? rec.name : 'SECTION 01 · BASE MASSING'));
     var syncNode=el('tvxCategoryDesignSyncStatus');
+    var selectionFingerprint=catalogSelectionFingerprint(entries),manifest=state.model&&Array.isArray(state.model.componentVisualManifest)?state.model.componentVisualManifest:[];
     if(syncNode){
       var groups=[...new Set(entries.map(function(x){return String(x&&x.category||x&&x.group||'DESIGN').trim();}).filter(Boolean))];
-      syncNode.textContent=entries.length?'01B → 03 SYNCED · '+entries.length+' COMPONENT'+(entries.length===1?'':'S')+' · '+groups.slice(0,4).join(' / ')+(groups.length>4?' +'+(groups.length-4)+' MORE':''):'01B → 03 · BASE SECTION 01 MASSING';
-      syncNode.dataset.syncState='synced';syncNode.dataset.componentCount=String(entries.length);
+      syncNode.textContent=entries.length?'01B → 03 RENDERED · '+entries.length+' COMPONENT'+(entries.length===1?'':'S')+' · '+groups.slice(0,4).join(' / ')+(groups.length>4?' +'+(groups.length-4)+' MORE':''):'01B → 03 · BASE SECTION 01 MASSING';
+      syncNode.dataset.syncState=entries.length?'pending':'synced';syncNode.dataset.componentCount=String(entries.length);syncNode.dataset.selectionFingerprint=selectionFingerprint;
+    }
+    var detailHost=el('tvxCategoryDesignSyncDetails');
+    if(detailHost){
+      detailHost.replaceChildren();
+      var head=document.createElement('div');head.className='tvx-category-design-sync-head';head.textContent=entries.length?'01B SELECTION MANIFEST · '+entries.length+' / '+manifest.length+' COMPONENTS':'01B SELECTION MANIFEST · BASE SECTION 01';detailHost.appendChild(head);
+      entries.forEach(function(component,index){
+        var info=manifest[index]||{},card=document.createElement('div');card.className='tvx-category-design-sync-item';
+        var nameNode=document.createElement('b');nameNode.textContent=String(component&&component.name||'UNNAMED DESIGN');
+        var meta=document.createElement('small');meta.textContent=[component&&component.category||component&&component.group||'DESIGN',info.renderStatus||'RENDER STATUS NOT REPORTED',info.pdfPage?'SOURCE PAGE '+info.pdfPage:null].filter(Boolean).join(' · ');
+        card.appendChild(nameNode);card.appendChild(meta);detailHost.appendChild(card);
+      });
+      detailHost.dataset.componentCount=String(entries.length);detailHost.dataset.selectionFingerprint=selectionFingerprint;
     }
   }
 
@@ -255,10 +283,12 @@
     // The source catalogue contains 32 building names, 20 staircase names and 20 window names.
     // Most entries are name-only records, so these are explicit schematic archetype generators,
     // not claimed reproductions of undocumented original drawings or construction details.
-    var selectedComponents=rec&&Array.isArray(rec.components)&&rec.components.length?rec.components:(rec?[rec]:[]);
+    var selectedComponents=rec&&Array.isArray(rec.components)?rec.components:(rec?[rec]:[]);
     function pickComponent(group){return selectedComponents.find(function(x){return String(x&&x.group||'').toLowerCase()===group;})||null;}
     function cleanKey(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
-    var buildingRec=pickComponent('building'), stairRec=pickComponent('staircase'), windowRec=pickComponent('window');
+    var buildingRec=pickComponent('building'), stairRec=selectedComponents.find(function(x){return String(x&&x.group||'').toLowerCase()==='staircase'||String(x&&x.generatorFamily||'').toLowerCase()==='structural-staircase';})||null;
+    // Prefer the explicit Window Design Types choice over the generic architecture "Window Design" category marker.
+    var windowRec=selectedComponents.find(function(x){return String(x&&x.group||'').toLowerCase()==='window';})||selectedComponents.find(function(x){return String(x&&x.group||'').toLowerCase()==='architecture'&&/window|skylight|clerestory/i.test(String(x&&x.name||''));})||null;
     var buildingName=buildingRec?buildingRec.name:(rec&&rec.group==='building'?rec.name:'');
     var stairName=stairRec?stairRec.name:(typeof document!=='undefined'?(document.getElementById('tvxMansionStairType')?.value||'Dog-Legged Staircase'):'Dog-Legged Staircase');
     var windowName=windowRec?windowRec.name:(typeof document!=='undefined'?(document.getElementById('tvxWindowType')?.value||'Casement Window'):'Casement Window');
@@ -307,7 +337,7 @@
       if(k.includes('geometric'))return 'geometric'; if(k.includes('open riser'))return 'open-riser';
       if(k.includes('winder'))return 'winder'; if(k.includes('split'))return 'split';
       if(k.includes('suspended'))return 'suspended'; if(k.includes('smart modular'))return 'smart-modular';
-      if(k.includes('glass'))return 'glass'; return 'dog-leg';
+      if(k.includes('glass'))return 'glass'; if(k.includes('folded plate'))return 'geometric'; if(k.includes('cable suspended'))return 'suspended'; if(k.includes('space frame'))return 'geometric'; if(k.includes('modular precast'))return 'smart-modular'; if(k.includes('robotic fabricated'))return 'zigzag'; if(k.includes('adaptive kinetic'))return 'smart-modular'; if(k.includes('exoskeleton'))return 'cantilever'; if(k.includes('timber steel hybrid'))return 'mono-stringer'; if(k.includes('seismic isolated')||k.includes('egress optimized'))return 'dog-leg'; if(k.includes('cantilevered spiral'))return 'spiral'; if(k.includes('parametric curved'))return 'curved'; return 'dog-leg';
     }
     var stairType=matchStairStyle(stairKey), windowType=matchWindowStyle(windowKey);
     // v156: classify selected components before facade generation so real door openings
@@ -475,35 +505,63 @@
     }
     function designKinds(design) {
       var entries=design&&Array.isArray(design.components)&&design.components.length?design.components:(design?[design]:[]),kinds=[];
+      function add(k){if(k&&kinds.indexOf(k)<0)kinds.push(k);}
       entries.forEach(function(item){
         var family=String(item.generatorFamily||'').toLowerCase(),group=String(item.group||'').toLowerCase();
-        var name=String(item.name||'').toLowerCase(),category=String(item.category||'').toLowerCase(),token=group+' '+name+' '+category+' '+family,kind='';
+        var name=String(item.name||'').toLowerCase(),category=String(item.category||'').toLowerCase(),categoryId=String(item.categoryId||'').toLowerCase(),token=group+' '+name+' '+category+' '+family;
+        if(group==='building'){add('building');return;}
+        // The curated pile library has three different semantics: construction type, load-transfer annotation, and group layout.
+        // Do not turn annotation-only / specialist-blocked choices into false physical geometry.
+        if(group==='pile-foundation'){
+          if(categoryId==='pile-construction-system')add('foundation');
+          else if(categoryId==='pile-group-layout'){
+            if(item.engineering&&item.engineering.drawingSupport==='SUPPORTED_CONCEPT')add('foundation');
+            else add('pile-hold');
+          }else add('pile-annotation');
+          return;
+        }
         if(group==='future-structural'){
-          if(family==='structural')kind='frame';
-          else if(family==='structural-staircase')kind='stair-support';
-          else if(['foundation','column','beam','slab','roof'].indexOf(family)>=0)kind=family;
-          else if(family==='retaining-wall')kind='retaining';
+          if(family==='structural')add('frame');
+          else if(family==='structural-staircase'){add('stair');add('stair-support');}
+          else if(['foundation','column','beam','slab','roof'].indexOf(family)>=0)add(family);
+          else if(family==='retaining-wall')add('retaining');
         }
-        if(!kind){
-          if(group==='staircase'||/staircase|stairs/.test(token))kind='stair';
-          else if(group==='window'||/window|skylight|clerestory/.test(token))kind='window';
-          else if(/foundation|pile|caisson|raft|underpinning/.test(token))kind='foundation';
-          else if(/retaining wall|soil-nailed|gabion|mechanically stabilized earth|diaphragm wall|secant pile wall|contiguous pile wall/.test(token))kind='retaining';
-          else if(/balcony/.test(token))kind='balcony';
-          else if(/living room|bedroom|kitchen|bathroom|dining room|office room|interior wall|floor plan|ceiling/.test(token))kind='interior';
-          else if(/door|main gate/.test(token))kind='door';
-          else if(/pool|garden|landscape|parking|driveway|boundary wall/.test(token))kind='site';
-          else if(/elevator|lift/.test(token))kind='core';
-          else if(/hvac|ventilation|cctv|security|lighting|fire safety|soundproof|smart home|rainwater/.test(token))kind='systems';
-          else if(/roof|canopy|dome|gridshell|terrace|solar panel/.test(token))kind='roof';
-          else if(/diagrid|exoskeleton|mega.?frame|tube|outrigger|braced|tensile|cable|space.?frame|truss|grid.?shell/.test(token))kind='frame';
-          else if(/column/.test(token))kind='column';
-          else if(/beam|girder/.test(token))kind='beam';
-          else if(/slab|floor system/.test(token))kind='slab';
-          else if(group==='architecture')kind='facade';
-          else if(group==='building')kind='building';
+        if(group==='architecture'){
+          if(/window|skylight|clerestory/.test(token))add('window');
+          if(/door|main gate/.test(token))add('door');
+          if(/front elevation|exterior wall|facade|façade|building elevation/.test(token))add('facade');
+          if(/floor plan|interior wall|living room|bedroom|kitchen|bathroom|dining room|office room/.test(token))add('interior');
+          if(/ceiling/.test(token))add('ceiling');
+          if(/balcony/.test(token))add('balcony');
+          if(/terrace/.test(token)) {add('roof');add('balcony');}
+          if(/lighting|hvac|ventilation|cctv|security|fire safety|soundproof|smart home|rainwater/.test(token))add('systems');
+          if(/swimming pool/.test(token)) {add('pool');add('site');}
+          if(/garden|landscape|parking|driveway|boundary wall/.test(token))add('site');
+        if(/boundary wall/.test(token))add('boundary');
+        if(/main gate/.test(token))add('gate');
+          if(/elevator|lift/.test(token))add('core');
+          if(/solar panel/.test(token))add('roof');
+          if(/green building/.test(token)) {add('green');add('roof');add('systems');}
+          if(!kinds.length||(!/window|skylight|clerestory|door|main gate|front elevation|exterior wall|facade|façade|building elevation|floor plan|interior wall|living room|bedroom|kitchen|bathroom|dining room|office room|ceiling|balcony|terrace|lighting|hvac|ventilation|cctv|security|fire safety|soundproof|smart home|rainwater|swimming pool|garden|landscape|parking|driveway|boundary wall|elevator|lift|solar panel|green building/.test(token)))add('facade');
         }
-        if(kind&&kind!=='building'&&kind!=='facade'&&kinds.indexOf(kind)<0)kinds.push(kind);
+        if(group==='staircase'||/staircase|stairs/.test(token)){add('stair');}
+        if(group==='window'||/window|skylight|clerestory/.test(token)){add('window');}
+        if(/foundation|pile|caisson|raft|underpinning/.test(token))add('foundation');
+        if(/retaining wall|soil-nailed|gabion|mechanically stabilized earth|diaphragm wall|secant pile wall|contiguous pile wall/.test(token))add('retaining');
+        if(/balcony/.test(token))add('balcony');
+        if(/living room|bedroom|kitchen|bathroom|dining room|office room|interior wall|floor plan/.test(token))add('interior');
+        if(/ceiling/.test(token))add('ceiling');
+        if(/door|main gate/.test(token))add('door');
+        if(/pool/.test(token))add('pool');
+        if(/garden|landscape|parking|driveway|boundary wall/.test(token))add('site');
+        if(/elevator|lift/.test(token))add('core');
+        if(/hvac|ventilation|cctv|security|lighting|fire safety|soundproof|smart home|rainwater/.test(token))add('systems');
+        if(/roof|canopy|dome|gridshell|terrace|solar panel/.test(token))add('roof');
+        if(/diagrid|exoskeleton|mega.?frame|tube|outrigger|braced|tensile|cable|space.?frame|truss|grid.?shell/.test(token))add('frame');
+        if(/column/.test(token))add('column');
+        if(/beam|girder/.test(token))add('beam');
+        if(/slab|floor system/.test(token))add('slab');
+        if(group==='architecture'&&kinds.indexOf('facade')<0&&kinds.indexOf('window')<0&&kinds.indexOf('door')<0&&kinds.indexOf('interior')<0&&kinds.indexOf('site')<0&&kinds.indexOf('systems')<0&&kinds.indexOf('core')<0&&kinds.indexOf('roof')<0&&kinds.indexOf('balcony')<0&&kinds.indexOf('ceiling')<0&&kinds.indexOf('green')<0)add('facade');
       });
       return kinds;
     }
@@ -761,14 +819,21 @@
 
     // Add selected catalogue components as restrained schematic overlays while keeping
     // Section 01 as the governing live massing envelope.
-    var kinds=designKinds(rec), edge=edgeInfo[0]||{a:footprint[0],b:footprint[1],dx:1,dy:0,len:1,nx:0,ny:1,angle:0};
+    var kinds=designKinds(rec),poolOverlayStatus='NOT_SELECTED', edge=edgeInfo[0]||{a:footprint[0],b:footprint[1],dx:1,dy:0,len:1,nx:0,ny:1,angle:0};
     var edgeMidX=(edge.a[0]+edge.b[0])/2,edgeMidY=(edge.a[1]+edge.b[1])/2;
     var span=Math.max(Math.min(sx,sy),4),has=function(k){return kinds.indexOf(k)>=0;};
     // Capture only explicitly selected concept components; never infer a foundation/frame from massing.
     var foundationMeshStart=mesh.length,foundationLineStart=lines.length;
     if(has('foundation')){
+      var foundationChoice=selectedComponents.find(function(c){return String(c&&c.generatorFamily||'').toLowerCase()==='foundation'||/pile|micropile|barrette|caisson|drilled shaft|foundation/i.test(String(c&&c.name||''));});
+      var foundationName=String(foundationChoice&&foundationChoice.name||'').toLowerCase();
       addFootprintPrism(-.63,-.21,[.49,.58,.66,.96]);
-      addInteriorSupportBoxes(-1.10,.30,.30,1.20,[.43,.55,.65,.95],9);
+      if(/pile|micropile|barrette|caisson|drilled shaft|suction bucket/.test(foundationName)){
+        var pilePoints=interiorCandidates.slice(0,Math.min(12,interiorCandidates.length));
+        pilePoints.forEach(function(pp){addCylinder(pp.center[0],pp.center[1],-3.2,.16,2.8,[.48,.61,.69,.95],10);});
+      }else if(/raft|floating|ground improved/.test(foundationName)){
+        for(var rgf=1;rgf<5;rgf++){var rfx=minX+(maxX-minX)*rgf/5,rfy=minY+(maxY-minY)*rgf/5;lineSegmentsInPolygon(0,rfx,footprint).forEach(function(seg){line([seg[0][0],seg[0][1],-.34],[seg[1][0],seg[1][1],-.34],[.75,.83,.91,.76]);});lineSegmentsInPolygon(1,rfy,footprint).forEach(function(seg){line([seg[0][0],seg[0][1],-.34],[seg[1][0],seg[1][1],-.34],[.75,.83,.91,.76]);});}
+      }else addInteriorSupportBoxes(-1.10,.30,.30,1.20,[.43,.55,.65,.95],9);
     }
     var foundationMesh=new Float32Array(mesh.slice(foundationMeshStart)),foundationLines=new Float32Array(lines.slice(foundationLineStart));
     var structuralMeshStart=mesh.length,structuralLineStart=lines.length,structuralGridNodeCount=0,structuralGridSource='NOT_SELECTED',structuralGridStatus='NOT_SELECTED';
@@ -806,6 +871,17 @@
       if(acceptedNodes.length)structuralGridStatus='PASS · '+acceptedNodes.length+' FOOTPRINT-VALIDATED COLUMN CENTRES';
       else structuralGridStatus='PARTIAL · NO COLUMN ENVELOPE FITS THE CURRENT FOOTPRINT';
     }
+    // Dedicated slab/beam cues ensure these selected future-structural records are not reduced to the generic column grid.
+    if(has('slab')){
+      for(var slv=1;slv<=floors;slv++){
+        var slabZ=slv*floorH-.075;
+        fillPolygon2D(footprint,slabZ,[.58,.72,.82,.23],footprintTessellation);
+        polyLine(footprint,slabZ+.012,[.88,.91,.94,.86],true);
+      }
+    }
+    if(has('beam')||has('frame')){
+      for(var blv=1;blv<=floors;blv++)edgeInfo.forEach(function(be){line([be.a[0],be.a[1],blv*floorH],[be.b[0],be.b[1],blv*floorH],[.98,.66,.33,.92]);});
+    }
     var structuralMesh=new Float32Array(mesh.slice(structuralMeshStart)),structuralLines=new Float32Array(lines.slice(structuralLineStart));
     var stairFitStatus='NOT_SELECTED',stairPlacement=null,stairFloorCount=0,stairStepCount=Math.max(10,Math.min(22,Math.round(floorH/.17))),stairGeometryContained=null;
     if(has('stair')||has('stair-support')){
@@ -835,6 +911,49 @@
       addFootprintPrism(h+.12,h+.32,[.18,.55,.68,.92]);
       addInteriorSupportBoxes(h+.42,.30,.24,.09,[.79,.73,.52,.98],9);
     }
+    // Architecture catalogue entries now receive a visible, footprint-conforming facade treatment.
+    // This is a schematic facade language, not a reproduction of missing name-only source CAD.
+    if(has('facade')){
+      edgeInfo.forEach(function(fe,fei){
+        for(var ff=1;ff<=floors;ff++){
+          var fz=ff*floorH;
+          line(addFacadePoint(fe,0,fz,.055),addFacadePoint(fe,1,fz,.055),[.96,.73,.39,.88]);
+        }
+        var bays=Math.max(2,Math.min(10,Math.floor(fe.len/2.8)));
+        for(var fb=0;fb<=bays;fb++){
+          var ft=fb/bays;
+          line(addFacadePoint(fe,ft,0,.055),addFacadePoint(fe,ft,h,.055),[.68,.87,.94,.68]);
+        }
+        for(var fr=0;fr<floors;fr++){
+          var z0=fr*floorH+floorH*.13,z1=fr*floorH+floorH*.84;
+          for(var fj=0;fj<bays;fj++)addFacadeFrame(fe,fj/bays+.025/bays,(fj+1)/bays-.025/bays,z0,z1,.072,[.39,.72,.83,.34]);
+        }
+      });
+    }
+    // Selected structural archetypes receive distinct coordination cues while retaining the same base building.
+    selectedComponents.filter(function(c){return c&&c.group==='future-structural'&&c.generatorFamily==='structural';}).forEach(function(c){
+      var key=String(c.name||'').toLowerCase(),frameColor=[.96,.61,.28,.92],levels=Math.max(2,Math.min(floors,12));
+      if(/diagrid|exoskeleton|tube|bundled tube/.test(key)){
+        edgeInfo.forEach(function(fe){for(var flg=0;flg<levels;flg++){var z0=flg*floorH,z1=Math.min(h,(flg+1)*floorH),t0=flg%2?0:1,t1=flg%2?1:0;line(addFacadePoint(fe,t0,z0,.10),addFacadePoint(fe,t1,z1,.10),frameColor);}});
+      }else if(/outrigger|mega-frame|braced/.test(key)){
+        for(var ol=1;ol<=floors;ol++){if(ol%Math.max(2,Math.floor(floors/3))===0)edgeInfo.forEach(function(fe){line(addFacadePoint(fe,0,ol*floorH,.12),addFacadePoint(fe,1,ol*floorH,.12),frameColor);});}
+      }else if(/cable|tensile|deployable/.test(key)){
+        var roofCentre=[safeCenter[0],safeCenter[1],h+.28];edgeInfo.forEach(function(fe){line(roofCentre,[fe.a[0],fe.a[1],h+.10],[.88,.83,.59,.92]);line(roofCentre,[fe.b[0],fe.b[1],h+.10],[.88,.83,.59,.92]);});
+      }else if(/grid.?shell|space.?frame/.test(key)){
+        for(var rg=0;rg<=4;rg++){var rx=minX+(maxX-minX)*rg/4,ry=minY+(maxY-minY)*rg/4;lineSegmentsInPolygon(0,rx,footprint).forEach(function(seg){line([seg[0][0],seg[0][1],h+.16],[seg[1][0],seg[1][1],h+.16],frameColor);});lineSegmentsInPolygon(1,ry,footprint).forEach(function(seg){line([seg[0][0],seg[0][1],h+.16],[seg[1][0],seg[1][1],h+.16],frameColor);});}
+      }else if(/modular|3d.print|adaptive|kinetic/.test(key)){
+        for(var ml=1;ml<floors;ml++)edgeInfo.forEach(function(fe){line(addFacadePoint(fe,0,ml*floorH,.085),addFacadePoint(fe,1,ml*floorH,.085),[.51,.91,.78,.86]);});
+      }
+    });
+    if(has('pool')){
+      var poolW=Math.max(1.4,Math.min(sx*.22,8)),poolD=Math.max(1.2,Math.min(sy*.16,5));
+      poolOverlayStatus=addSafeBox(sx*.40,-sy*.36,.10,poolW,poolD,.12,[.14,.57,.82,.86],plot)?'SCHEMATIC POOL PLACED INSIDE PLOT':'OMITTED · POOL ENVELOPE DOES NOT FIT PLOT';
+    }
+    if(has('green')){
+      var greenCount=0,greenW=Math.max(.7,Math.min(sx*.13,3.2)),greenD=Math.max(.55,Math.min(sy*.10,2.4));
+      interiorCandidates.slice(0,12).forEach(function(gc){if(greenCount>=6)return;if(addSafeBox(gc.center[0],gc.center[1],h+.48,greenW,greenD,.30,[.20,.59,.34,.90]))greenCount++;});
+      for(var ge=0;ge<edgeInfo.length;ge++){var gedge=edgeInfo[ge];line(addFacadePoint(gedge,0,h+.12,.08),addFacadePoint(gedge,1,h+.12,.08),[.35,.83,.48,.92]);}
+    }
     if(has('balcony')){
       for(var bf=1;bf<=floors;bf++)addSafeOrientedBox(edgeMidX+edge.nx*span*.07,edgeMidY+edge.ny*span*.07,bf*floorH*.92,edge.len*.46,span*.12,.16,edge.angle,[.39,.67,.76,.96],plot);
     }
@@ -844,9 +963,45 @@
     }
     if(has('core'))addSafeBox(0,0,h/2,sx*.18,sy*.18,h*.98,[.32,.48,.65,.92]);
     if(has('systems'))for(var hv=0;hv<3;hv++)addSafeBox((hv-1)*sx*.15,0,h+.48,sx*.10,sy*.12,.78,[.76,.62,.39,.98]);
+    // Architecture service-system choices receive different 3D coordination symbols instead of one interchangeable roof-box graphic.
+    selectedComponents.filter(function(c){return c&&String(c.group||'').toLowerCase()==='architecture';}).forEach(function(c){
+      var sk=String(c.name||'').toLowerCase();
+      if(/lighting/.test(sk)){
+        edgeInfo.forEach(function(se){for(var lf=1;lf<=floors;lf+=Math.max(1,Math.floor(floors/5))){var lp=addFacadePoint(se,.5,lf*floorH-.18,.14);addCylinder(lp[0],lp[1],lp[2],.10,.16,[1,.78,.32,.96],8);}});
+      }
+      if(/fire safety/.test(sk)){
+        edgeInfo.forEach(function(se){line(addFacadePoint(se,.08,.55,.12),addFacadePoint(se,.08,h-.35,.12),[.98,.36,.29,.95]);for(var fls=1;fls<=floors;fls++){var zzs=fls*floorH-.28;line(addFacadePoint(se,.08,zzs,.12),addFacadePoint(se,.92,zzs,.12),[.98,.42,.32,.78]);}});
+      }
+      if(/hvac|ventilation/.test(sk)){
+        for(var hvf=1;hvf<=floors;hvf++){var hvz=hvf*floorH-.22;line([-sx*.22,-sy*.16,hvz],[sx*.22,-sy*.16,hvz],[.46,.82,.90,.82]);line([0,-sy*.16,hvz],[0,sy*.20,hvz],[.46,.82,.90,.82]);}
+        addSafeBox(0,0,h+.92,Math.max(.8,sx*.16),Math.max(.7,sy*.12),.48,[.70,.66,.54,.96]);
+      }
+      if(/cctv|security/.test(sk)){
+        edgeInfo.forEach(function(se){var cp=addFacadePoint(se,.08,h-.45,.16);addCylinder(cp[0],cp[1],cp[2],.12,.20,[.55,.82,.93,.96],8);line(cp,[cp[0]+se.nx*.55,cp[1]+se.ny*.55,cp[2]-.08],[.78,.91,.96,.75]);});
+      }
+      if(/rainwater/.test(sk)){
+        edgeInfo.forEach(function(se){line(addFacadePoint(se,.92,h,.10),addFacadePoint(se,.92,0,.10),[.31,.69,.93,.92]);});
+        addSafeBox(sx*.23,sy*.20,.58,Math.max(.65,sx*.10),Math.max(.65,sy*.10),1.05,[.26,.55,.79,.94]);
+      }
+      if(/smart home/.test(sk)){
+        for(var sf=1;sf<=floors;sf++){var sp=[0,0,sf*floorH-.22];addBox(sp[0],sp[1],sp[2],.22,.22,.22,[.27,.86,.69,.98]);}
+      }
+      if(/soundproof/.test(sk)){
+        edgeInfo.forEach(function(se){for(var sfp=1;sfp<floors;sfp++)line(addFacadePoint(se,0,sfp*floorH-.08,.09),addFacadePoint(se,1,sfp*floorH-.08,.09),[.65,.68,.91,.62]);});
+      }
+    });
     if(has('site')){
       addSafeBox(sx*.43,-sy*.32,.08,sx*.22,sy*.17,.12,[.18,.48,.61,.96],plot);
       for(var tr=0;tr<3;tr++)addSafeBox(-sx*.44+tr*sx*.12,-sy*.43,.48,.34,.34,.84,[.23,.47,.37,.95],plot);
+    }
+    if(has('boundary')){
+      for(var bw=0;bw<plot.length;bw++){var bwa=plot[bw],bwb=plot[(bw+1)%plot.length];line([bwa[0],bwa[1],0],[bwa[0],bwa[1],2.2],[.74,.77,.81,.96]);line([bwa[0],bwa[1],2.2],[bwb[0],bwb[1],2.2],[.74,.77,.81,.96]);}
+    }
+    if(has('gate')&&plot.length>=2){
+      var gateEdge=plot.reduce(function(best,pt,i){var next=plot[(i+1)%plot.length],len=Math.hypot(next[0]-pt[0],next[1]-pt[1]);return !best||len>best.len?{a:pt,b:next,len:len}:best;},null);
+      if(gateEdge&&gateEdge.len>1.8){var gateT=.5,gateCx=gateEdge.a[0]+(gateEdge.b[0]-gateEdge.a[0])*gateT,gateCy=gateEdge.a[1]+(gateEdge.b[1]-gateEdge.a[1])*gateT,gateHalf=Math.min(1.2,gateEdge.len*.18),gateUx=(gateEdge.b[0]-gateEdge.a[0])/gateEdge.len,gateUy=(gateEdge.b[1]-gateEdge.a[1])/gateEdge.len,gateL=[gateCx-gateUx*gateHalf,gateCy-gateUy*gateHalf],gateR=[gateCx+gateUx*gateHalf,gateCy+gateUy*gateHalf];
+        line([gateL[0],gateL[1],0],[gateL[0],gateL[1],2.8],[.93,.75,.43,.98]);line([gateR[0],gateR[1],0],[gateR[0],gateR[1],2.8],[.93,.75,.43,.98]);line([gateL[0],gateL[1],2.8],[gateR[0],gateR[1],2.8],[.93,.75,.43,.98]);
+      }
     }
     if(has('retaining')){
       var wallH=Math.min(h*.15,2.6);addSafeOrientedBox(edgeMidX,edgeMidY,.16,edge.len,.42,wallH,edge.angle,[.57,.51,.43,.97],plot);
@@ -881,6 +1036,17 @@
         if(pointInPolygonBoundary(mid,poly)&&segmentInsidePolygonBoundary(a,b,poly))segments.push([a.slice(),b.slice()]);
       }
       return segments;
+    }
+    if(has('ceiling')){
+      var ceilingLevels=Math.max(1,Math.min(floors,20));
+      for(var cl=0;cl<ceilingLevels;cl++){
+        var cz=(cl+1)*floorH-.12;
+        for(var cg=1;cg<5;cg++){
+          var cxLine=minX+(maxX-minX)*cg/5,cyLine=minY+(maxY-minY)*cg/5;
+          lineSegmentsInPolygon(0,cxLine,footprint).forEach(function(seg){line([seg[0][0],seg[0][1],cz],[seg[1][0],seg[1][1],cz],[.74,.82,.91,.52]);});
+          lineSegmentsInPolygon(1,cyLine,footprint).forEach(function(seg){line([seg[0][0],seg[0][1],cz],[seg[1][0],seg[1][1],cz],[.74,.82,.91,.52]);});
+        }
+      }
     }
     var floorPlateMeshes=[],floorOutlineLines=[],explodedFloorMeshes=[],explodedFloorLines=[],
         floorProgramMeshes=[],floorProgramLines=[],explodedProgramMeshes=[],explodedProgramLines=[],
@@ -995,24 +1161,43 @@
     function appendTypedArray(dst,src){for(var ai=0;ai<src.length;ai++)dst.push(src[ai]);}
     roomInteriorMeshes.forEach(function(a){appendTypedArray(mesh,a);});roomInteriorLines.forEach(function(a){appendTypedArray(lines,a);});
     function canonicalPolyList(list){return (list||[]).map(function(x){var p=Array.isArray(x)?x:(x&&x.points)||[];return p.map(function(v){return [Number(Number(v[0]).toFixed(6)),Number(Number(v[1]).toFixed(6))];});});}
-    var recParts=selectedComponents.map(function(c){return [c&&c.id||'',c&&c.name||'',c&&c.group||'',c&&c.category||'',c&&c.code||''];});
+    var catalogComponents=selectedComponents.map(function(c){return stableCatalogValue(c||{});});
+    var catalogSelectionRevision=catalogSelectionFingerprint(catalogComponents);
+    var componentVisualManifest=selectedComponents.map(function(c){
+      var oneKinds=designKinds({components:[c]}),sourceStatus=String(c&&c.sourceStatus||'NOT_STATED'),family=String(c&&c.generatorFamily||'');
+      var renderStatus=oneKinds.length?'SCHEMATIC OVERLAY MAPPED':'CATALOG RECORD RETAINED · NO GEOMETRY FAMILY';
+      if(c&&c.group==='building')renderStatus='BUILDING PROFILE MAPPED';
+      if(c&&c.group==='pile-foundation'){
+        if(c.categoryId==='pile-load-transfer')renderStatus='ANNOTATION ONLY · NO PILE GEOMETRY GENERATED';
+        else if(c.categoryId==='pile-group-layout'&&c.engineering&&c.engineering.drawingSupport!=='SUPPORTED_CONCEPT')renderStatus='HOLD · SPECIALIST / GLOBAL FOUNDATION MODEL REQUIRED';
+        else if(c.categoryId==='pile-group-layout')renderStatus='SCHEMATIC PILE-GROUP OVERLAY · NOT CAPACITY DESIGN';
+        else renderStatus='SCHEMATIC PILE-TYPE OVERLAY · NOT CONSTRUCTION DETAIL';
+      }
+      if(sourceStatus.indexOf('NAME_ONLY')>=0)renderStatus+=' · SOURCE DIMENSIONS NOT PROVIDED';
+      if(c&&c.group==='future-structural')renderStatus+=' · COORDINATION VISUAL ONLY';
+      return {id:String(c&&c.id||''),name:String(c&&c.name||'UNNAMED DESIGN'),group:String(c&&c.group||''),category:String(c&&c.category||''),categoryId:String(c&&c.categoryId||''),generatorFamily:family,sourceStatus:sourceStatus,source:String(c&&c.source||''),sourceSection:String(c&&c.sourceSection||''),pdfPage:c&&c.pdfPage!=null?c.pdfPage:null,visualKinds:oneKinds,renderStatus:renderStatus,renderBasis:'Current Section 01 canonical footprint, storey and layout geometry; schematic catalog-family overlay.'};
+    });
+    var recParts=catalogComponents;
     var nameOnlySourceCount=selectedComponents.filter(function(c){return String(c&&c.sourceStatus||'').indexOf('NAME_ONLY')>=0;}).length;
     var designGeometryWarnings=[];
     if(nameOnlySourceCount)designGeometryWarnings.push(nameOnlySourceCount+' selected catalogue record(s) are name-only; exact source dimensions / CAD details were not supplied.');
+    if(poolOverlayStatus.indexOf('OMITTED')===0)designGeometryWarnings.push('Selected swimming pool schematic could not be placed inside the current plot boundary.');
     if(selectedComponents.some(function(c){return c&&c.group==='future-structural';}))designGeometryWarnings.push('Future structural catalogue geometry is a coordination visualization only; member sizing, FEM and code checks are not inferred.');
+    if(selectedComponents.some(function(c){return c&&c.group==='pile-foundation';}))designGeometryWarnings.push('Pile catalogue choices are selection metadata / schematic overlays only; pile capacity, spacing, battered geometry and pile-cap design are not inferred by the Live 3D monitor.');
+    if(selectedComponents.some(function(c){return c&&c.group==='pile-foundation'&&c.categoryId==='pile-group-layout'&&c.engineering&&c.engineering.drawingSupport!=='SUPPORTED_CONCEPT';}))designGeometryWarnings.push('Selected pile-group arrangement is blocked pending a specialist or global foundation model; no arrangement geometry is represented for that option.');
     if(r.plotGeometrySpecified===false)designGeometryWarnings.push('No plot / footprint geometry is specified; internal proxy geometry is visual-only.');
     if(stairFitStatus.indexOf('OMITTED')===0)designGeometryWarnings.push('Selected staircase was omitted because a complete generated stair model could not be verified inside the current footprint.');
     if(doorGeometryAudit.selected&&doorGeometryAudit.status.indexOf('APPLIED')!==0)designGeometryWarnings.push('Selected door opening could not be generated at the current facade / storey dimensions.');
     var designGeometryAudit={status:designGeometryWarnings.length?'PARTIAL · SOURCE / INPUT LIMITATIONS':'GEOMETRY CHECK PASS · CONCEPT ONLY',sourceNameOnlyRecordCount:nameOnlySourceCount,sourceRecordCount:selectedComponents.length,facade:{wallPanelsGenerated:true,windowOpeningCount:windowGeometrySchedule.length,windowWidthRangeM:windowGeometrySchedule.length?{min:Math.min.apply(null,windowGeometrySchedule.map(function(x){return x.widthM;})),max:Math.max.apply(null,windowGeometrySchedule.map(function(x){return x.widthM;}))}:null,windowHeightRangeM:windowGeometrySchedule.length?{min:Math.min.apply(null,windowGeometrySchedule.map(function(x){return x.heightM;})),max:Math.max.apply(null,windowGeometrySchedule.map(function(x){return x.heightM;}))}:null,door:doorGeometryAudit},staircase:{fitStatus:stairFitStatus,actualVerticesWithinFootprint:stairGeometryContained,placement:stairPlacement},structural:{status:structuralGridStatus,source:structuralGridSource,validatedColumnCentreCount:structuralGridNodeCount},warnings:designGeometryWarnings,classification:'PARAMETRIC CONCEPT GEOMETRY · NOT BIM / FEM / CONSTRUCTION APPROVAL'};
     var revisionPayload={
-      schema:'TVX_MODEL_REVISION_157_CANONICAL_PARAMETRIC_GEOMETRY',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,footprintEngineeringFingerprint:r.footprintEngineeringAnalysis?.geometryFingerprint||'',footprintEngineeringStatus:r.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',
+      schema:'TVX_MODEL_REVISION_167_CANONICAL_PARAMETRIC_GEOMETRY',shape:r.shape||'',modelGeometry:r.modelGeometry||'',plotGeometrySpecified:r.plotGeometrySpecified!==false,footprintEngineeringFingerprint:r.footprintEngineeringAnalysis?.geometryFingerprint||'',footprintEngineeringStatus:r.footprintEngineeringAnalysis?.status||'NOT_ASSESSED',
       sitePoints:points.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),generatedFootprint:footprint.map(function(p){return [Number(p[0].toFixed(6)),Number(p[1].toFixed(6))];}),coverage:Number(coverage.toFixed(6)),footprintCoverageActual:Number(footprintBuild.coverageActual.toFixed(6)),insetDistanceM:Number(footprintBuild.insetDistanceM.toFixed(6)),
       floors:floors,inputDimensions:{a:r.dimA??null,b:r.dimB??null,unit:r.unit||'m'},plotAreaM2:Number.isFinite(Number(r.plotArea))?Number(r.plotArea):null,plotPerimeterM:Number.isFinite(Number(r.perimeter))?Number(r.perimeter):null,grossFloorAreaM2:Number.isFinite(Number(r.gfa))?Number(r.gfa):null,far:Number.isFinite(Number(r.far))?Number(r.far):null,floorHeightM:Number(floorH.toFixed(6)),heightM:Number(h.toFixed(6)),buildingUse:r.buildingUse||'',layoutStyle:r.layoutStyle||'',
-      dimensionSource:r.autoAssumptions&&r.autoAssumptions.source||'UNSPECIFIED',components:recParts,designGeometryAudit:designGeometryAudit,
+      dimensionSource:r.autoAssumptions&&r.autoAssumptions.source||'UNSPECIFIED',components:recParts,catalogSelectionRevision:catalogSelectionRevision,componentVisualManifest:componentVisualManifest,designGeometryAudit:designGeometryAudit,
       profile:{buildingProfile:buildingProfile,appliedBuildingProfile:appliedBuildingProfile,conformingProfileStatus:conformingProfileStatus,stairType:stairType,stairName:stairName,windowType:windowType,windowName:windowName},
       layout:planLayout?{footprint:canonicalPolyList([planLayout.footprintPoints])[0],zones:(planLayout.zones||[]).map(function(z){return [z.label||'',z.role||'',canonicalPolyList([z.points||[]])[0]];}),cores:(planLayout.corePolygons||[]).map(function(z){return [z.label||'',canonicalPolyList([z.points||[]])[0]];}),corridors:(planLayout.corridorPolygons||[]).map(function(z){return [z.label||'',canonicalPolyList([z.points||[]])[0]];}),voids:(planLayout.voids||[]).map(function(z){return [z.label||'',canonicalPolyList([z.points||[]])[0]];}),green:(planLayout.greenPolygons||[]).map(function(z){return [z.label||'',canonicalPolyList([z.points||[]])[0]];}),grid:(planLayout.gridLines||[]).map(function(pair){return (pair||[]).map(function(v){return [Number(Number(v[0]).toFixed(6)),Number(Number(v[1]).toFixed(6))];});})}:null
     };
-    var revisionText=JSON.stringify(revisionPayload),hash=2166136261;for(var ri=0;ri<revisionText.length;ri++){hash^=revisionText.charCodeAt(ri);hash=Math.imul(hash,16777619);}var modelRevision='TVX116-'+('00000000'+(hash>>>0).toString(16)).slice(-8);
+    var revisionText=JSON.stringify(revisionPayload),hash=2166136261;for(var ri=0;ri<revisionText.length;ri++){hash^=revisionText.charCodeAt(ri);hash=Math.imul(hash,16777619);}var modelRevision='TVX167-'+('00000000'+(hash>>>0).toString(16)).slice(-8);
     var geometrySignature=modelRevision;
     return {mesh:new Float32Array(mesh),lines:new Float32Array(lines),height:h,floors:floors,plot:plot,footprint:footprint,componentKinds:kinds,
       foundationMesh:foundationMesh,foundationLines:foundationLines,structuralMesh:structuralMesh,structuralLines:structuralLines,
@@ -1021,7 +1206,7 @@
       floorProgramMeshes:floorProgramMeshes,floorProgramLines:floorProgramLines,explodedProgramMeshes:explodedProgramMeshes,explodedProgramLines:explodedProgramLines,
       roomInteriorMeshes:roomInteriorMeshes,roomInteriorLines:roomInteriorLines,explodedRoomInteriorMeshes:explodedRoomInteriorMeshes,explodedRoomInteriorLines:explodedRoomInteriorLines,roomGeometryFloors:roomGeometryFloors,roomGeometryAvailable:roomGeometryFloors.length>0,roomGeometryStatus:roomGeometryFloors.length?'SCHEMATIC INTERIOR ROOM GEOMETRY LOADED':'ROOM GEOMETRY HOLD · FRESH FLOOR PROGRAMME REQUIRED',
       sectionCutLines:new Float32Array(sectionCutLines),referenceGridLines:new Float32Array(referenceGridLines),
-      buildingProfile:buildingProfile,appliedBuildingProfile:appliedBuildingProfile,buildingConceptApplied:!!buildingName,conformingProfileStatus:conformingProfileStatus,buildingName:buildingName||'SECTION 01 BASE MASSING',staircaseType:stairType,staircaseName:stairName,windowType:windowType,windowName:windowName,designGeometryAudit:designGeometryAudit,stairPlacement:stairPlacement,structuralGridNodeCount:structuralGridNodeCount,structuralGridSource:structuralGridSource,structuralGridStatus:structuralGridStatus,doorGeometryAudit:doorGeometryAudit,windowGeometrySchedule:windowGeometrySchedule,
+      buildingProfile:buildingProfile,appliedBuildingProfile:appliedBuildingProfile,buildingConceptApplied:!!buildingName,catalogSelectionRevision:catalogSelectionRevision,catalogComponents:catalogComponents,componentVisualManifest:componentVisualManifest,conformingProfileStatus:conformingProfileStatus,buildingName:buildingName||'SECTION 01 BASE MASSING',staircaseType:stairType,staircaseName:stairName,windowType:windowType,windowName:windowName,designGeometryAudit:designGeometryAudit,stairPlacement:stairPlacement,structuralGridNodeCount:structuralGridNodeCount,structuralGridSource:structuralGridSource,structuralGridStatus:structuralGridStatus,doorGeometryAudit:doorGeometryAudit,windowGeometrySchedule:windowGeometrySchedule,
       geometrySignature:geometrySignature,modelRevision:modelRevision,sourceCreatedAt:String(r.createdAt||''),unifiedModelRevision:canonicalModel&&canonicalModel.revision||null,unifiedModelSchemaVersion:canonicalModel&&canonicalModel.schemaVersion||null,unifiedModelSourceBasis:canonicalModel&&canonicalModel.sourceBasis||null,unifiedModelValidation:canonicalModel&&canonicalModel.validation||null,unifiedModelGeometryLink:canonicalModel?canonicalGeometryLink:{status:'LEGACY FALLBACK · CANONICAL MODEL API UNAVAILABLE'},programLayoutAvailable:!!(planLayout&&planLayout.footprintPoints&&planLayout.footprintPoints.length===footprint.length),programZoneCount:planLayout&&planLayout.zones?planLayout.zones.length:0,
       footprintShape:String(r.shape||r.modelGeometry||'rectangle'),footprintVertexCount:footprint.length,footprintEngineeringAnalysis:r.footprintEngineeringAnalysis||null,
       footprintGeometryValidation:'PASS · '+footprintBuild.method,stairFitStatus:stairFitStatus,podiumFitStatus:podiumFitStatus,clippedOverlayTriangles:clippedOverlayTriangles,clippedOverlayLines:clippedOverlayLines,rejectedProgramPolygons:rejectedProgramPolygons,rejectedRoomWallSegments:rejectedRoomWallSegments,footprintCoverageTarget:footprintBuild.coverageTarget,footprintCoverageActual:footprintBuild.coverageActual,footprintAreaM2:footprintBuild.footprintArea,footprintTargetAreaM2:footprintBuild.targetFootprintArea,footprintInsetDistanceM:footprintBuild.insetDistanceM,footprintInsetAreaError:footprintBuild.areaRelativeError,
@@ -1353,7 +1538,7 @@
     function n(v){return Number.isFinite(Number(v))?Number(v).toFixed(6):String(v==null?'':v);}
     var points=Array.isArray(result.sitePoints)?result.sitePoints.map(function(p){return [n(p&&p[0]),n(p&&p[1])];}):[];
     var components=Array.isArray(rec&&rec.components)&&rec.components.length?rec.components:[rec].filter(Boolean);
-    var componentKeys=components.map(function(c){return [c&&c.id||'',c&&c.name||'',c&&c.group||'',c&&c.category||'',c&&c.code||'',c&&c.generatorFamily||''];});
+    var componentKeys=components.map(function(c){return stableCatalogValue(c||{});});
     var analysis=result.footprintEngineeringAnalysis||{};
     return JSON.stringify([
       result.geometrySignature||result.modelRevision||'',result.shape||'',result.modelGeometry||'',result.plotGeometrySpecified!==false,
@@ -1394,7 +1579,7 @@
   var VIEW_MODES=['glass','solid','wire','xray','section-cut','exploded-floor','structural-grid','material-facade','foundation','engineering-analysis','construction-sequence','individual-floor','structural-frame','mep-coordination','reinforcement-detail','digital-twin'];
   function setMode(mode){state.mode=VIEW_MODES.indexOf(mode)>=0?mode:'glass';state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();var n=el('tvxLive3dModeBadge');if(n)n.textContent=state.mode.toUpperCase().replace(/-/g,' ')+' VIEW';draw();status('LIVE '+state.mode.toUpperCase().replace(/-/g,' ')+' · '+modeAvailability(state.mode));emitSelection();return state.mode;}
   function setFloorIndex(index){if(!state.model)return false;var n=Number(index);if(!Number.isFinite(n))return false;state.floorIndex=clamp(Math.round(n),0,state.model.floors);state.selection=null;state.measureArmed=false;state.measureStartPoint=null;state.measurement=null;applyViewBuffers();draw();emitSelection();return state.floorIndex;}
-  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,inputDimensionA:m.inputDimensionA??null,inputDimensionB:m.inputDimensionB??null,dimensionUnits:m.dimensionUnits||'m',plotAreaM2:m.plotAreaM2??null,plotPerimeterM:m.plotPerimeterM??null,grossFloorAreaM2:m.grossFloorAreaM2??null,far:m.far??null,glazingRatioPercent:m.glazingRatioPercent??null,footprintShape:m.footprintShape,footprintVertexCount:m.footprintVertexCount,footprintGeometryValidation:m.footprintGeometryValidation,stairFitStatus:m.stairFitStatus||'NOT REPORTED',stairPlacement:m.stairPlacement||null,structuralGridNodeCount:m.structuralGridNodeCount||0,structuralGridSource:m.structuralGridSource||'NOT REPORTED',structuralGridStatus:m.structuralGridStatus||'NOT REPORTED',doorGeometryAudit:m.doorGeometryAudit||null,windowGeometrySchedule:(m.windowGeometrySchedule||[]).map(function(x){return Object.assign({},x);}),designGeometryAudit:m.designGeometryAudit||null,podiumFitStatus:m.podiumFitStatus||'NOT REPORTED',clippedOverlayTriangles:m.clippedOverlayTriangles||0,clippedOverlayLines:m.clippedOverlayLines||0,rejectedProgramPolygons:m.rejectedProgramPolygons||0,rejectedRoomWallSegments:m.rejectedRoomWallSegments||0,footprintCoverageTarget:m.footprintCoverageTarget,footprintCoverageActual:m.footprintCoverageActual,footprintAreaM2:m.footprintAreaM2,footprintTargetAreaM2:m.footprintTargetAreaM2,footprintInsetDistanceM:m.footprintInsetDistanceM,footprintInsetAreaError:m.footprintInsetAreaError,footprintTessellationStatus:m.footprintTessellationStatus,footprintEngineeringAnalysis:m.footprintEngineeringAnalysis||null,plotTessellationStatus:m.plotTessellationStatus,roofTessellationStatus:m.roofTessellationStatus,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),sourceLineVertices:Array.from(state.sourceActiveLines||[]),displayLineVertices:Array.from(concatFloatArrays([state.activeLines||EMPTY_FLOAT_ARRAY,state.interactionLines||EMPTY_FLOAT_ARRAY])),cameraState:{yaw:state.yaw,pitch:state.pitch,zoom:state.zoom,target:(state.focusTarget||m.target||[0,0,0]).slice()},autoRotate:!!state.autoRotate,componentKinds:m.componentKinds.slice(),buildingProfile:m.buildingProfile,appliedBuildingProfile:m.appliedBuildingProfile||m.buildingProfile,buildingConceptApplied:!!m.buildingConceptApplied,conformingProfileStatus:m.conformingProfileStatus||'NOT REPORTED',buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,unifiedModelRevision:m.unifiedModelRevision||null,unifiedModelSchemaVersion:m.unifiedModelSchemaVersion||null,unifiedModelSourceBasis:m.unifiedModelSourceBasis||null,unifiedModelValidation:m.unifiedModelValidation||null,unifiedModelGeometryLink:m.unifiedModelGeometryLink||null,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null,fieldDesignOverlay:state.fieldDesignOverlay,fieldSpatialMarkerSegments:(state.fieldOverlayLines||[]).length/14};}
+  function getViewGeometry(){if(!state.model)return null;var m=state.model;return {style:state.mode,floorIndex:state.floorIndex,units:'m',floors:m.floors,floorHeightM:m.floorHeight,totalHeightM:m.height,inputDimensionA:m.inputDimensionA??null,inputDimensionB:m.inputDimensionB??null,dimensionUnits:m.dimensionUnits||'m',plotAreaM2:m.plotAreaM2??null,plotPerimeterM:m.plotPerimeterM??null,grossFloorAreaM2:m.grossFloorAreaM2??null,far:m.far??null,glazingRatioPercent:m.glazingRatioPercent??null,footprintShape:m.footprintShape,footprintVertexCount:m.footprintVertexCount,footprintGeometryValidation:m.footprintGeometryValidation,stairFitStatus:m.stairFitStatus||'NOT REPORTED',stairPlacement:m.stairPlacement||null,structuralGridNodeCount:m.structuralGridNodeCount||0,structuralGridSource:m.structuralGridSource||'NOT REPORTED',structuralGridStatus:m.structuralGridStatus||'NOT REPORTED',doorGeometryAudit:m.doorGeometryAudit||null,windowGeometrySchedule:(m.windowGeometrySchedule||[]).map(function(x){return Object.assign({},x);}),designGeometryAudit:m.designGeometryAudit||null,podiumFitStatus:m.podiumFitStatus||'NOT REPORTED',clippedOverlayTriangles:m.clippedOverlayTriangles||0,clippedOverlayLines:m.clippedOverlayLines||0,rejectedProgramPolygons:m.rejectedProgramPolygons||0,rejectedRoomWallSegments:m.rejectedRoomWallSegments||0,footprintCoverageTarget:m.footprintCoverageTarget,footprintCoverageActual:m.footprintCoverageActual,footprintAreaM2:m.footprintAreaM2,footprintTargetAreaM2:m.footprintTargetAreaM2,footprintInsetDistanceM:m.footprintInsetDistanceM,footprintInsetAreaError:m.footprintInsetAreaError,footprintTessellationStatus:m.footprintTessellationStatus,footprintEngineeringAnalysis:m.footprintEngineeringAnalysis||null,plotTessellationStatus:m.plotTessellationStatus,roofTessellationStatus:m.roofTessellationStatus,footprint:m.footprint.map(function(p){return p.slice();}),plot:m.plot.map(function(p){return p.slice();}),meshVertices:Array.from(state.sourceActiveMesh||[]),lineVertices:Array.from(state.sourceActiveLines||[]),sourceLineVertices:Array.from(state.sourceActiveLines||[]),displayLineVertices:Array.from(concatFloatArrays([state.activeLines||EMPTY_FLOAT_ARRAY,state.interactionLines||EMPTY_FLOAT_ARRAY])),cameraState:{yaw:state.yaw,pitch:state.pitch,zoom:state.zoom,target:(state.focusTarget||m.target||[0,0,0]).slice()},autoRotate:!!state.autoRotate,componentKinds:m.componentKinds.slice(),catalogSelectionRevision:m.catalogSelectionRevision||null,catalogComponents:(m.catalogComponents||[]).map(function(c){return stableCatalogValue(c);}),componentVisualManifest:(m.componentVisualManifest||[]).map(function(c){return stableCatalogValue(c);}),buildingProfile:m.buildingProfile,appliedBuildingProfile:m.appliedBuildingProfile||m.buildingProfile,buildingConceptApplied:!!m.buildingConceptApplied,conformingProfileStatus:m.conformingProfileStatus||'NOT REPORTED',buildingName:m.buildingName,geometrySignature:m.geometrySignature,modelRevision:m.modelRevision,unifiedModelRevision:m.unifiedModelRevision||null,unifiedModelSchemaVersion:m.unifiedModelSchemaVersion||null,unifiedModelSourceBasis:m.unifiedModelSourceBasis||null,unifiedModelValidation:m.unifiedModelValidation||null,unifiedModelGeometryLink:m.unifiedModelGeometryLink||null,sourceCreatedAt:m.sourceCreatedAt,plotGeometrySpecified:m.plotGeometrySpecified,dimensionSource:m.dimensionSource,programLayoutAvailable:m.programLayoutAvailable,programZoneCount:m.programZoneCount,roomGeometryAvailable:!!m.roomGeometryAvailable,roomGeometryStatus:m.roomGeometryStatus||'NOT AVAILABLE',roomGeometryFloors:(m.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};}),geometryBasis:m.geometryBasis,availability:modeAvailability(state.mode),engine:state.engine,selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null,fieldDesignOverlay:state.fieldDesignOverlay,fieldSpatialMarkerSegments:(state.fieldOverlayLines||[]).length/14};}
   function setAutoRotate(value){state.autoRotate=!!value;if(state.autoRotate)startLoop();else stopLoop();}
   function reset(){state.yaw=-.78;state.pitch=.62;state.zoom=1;state.focusTarget=null;draw();}
   function pause(){state.entered=false;stopLoop();}
@@ -1434,7 +1619,7 @@
       footprintTessellationStatus:state.model&&state.model.footprintTessellationStatus||'NOT RENDERED',plotTessellationStatus:state.model&&state.model.plotTessellationStatus||'NOT RENDERED',roofTessellationStatus:state.model&&state.model.roofTessellationStatus||'NOT RENDERED',
       componentKinds:state.model&&state.model.componentKinds||[],selection:getSelection(),measurement:state.measurement?Object.assign({},state.measurement):null,measureArmed:state.measureArmed,modeAvailability:modeAvailability(state.mode),buildingProfile:state.model&&state.model.buildingProfile||null,appliedBuildingProfile:state.model&&state.model.appliedBuildingProfile||null,buildingConceptApplied:!!(state.model&&state.model.buildingConceptApplied),conformingProfileStatus:state.model&&state.model.conformingProfileStatus||'NOT REPORTED',unifiedModelRevision:state.model&&state.model.unifiedModelRevision||null,unifiedModelSchemaVersion:state.model&&state.model.unifiedModelSchemaVersion||null,unifiedModelSourceBasis:state.model&&state.model.unifiedModelSourceBasis||null,unifiedModelGeometryLink:state.model&&state.model.unifiedModelGeometryLink||null,
       selectedDesignId:state.activeRecord&&state.activeRecord.id||null,selectedDesignName:state.activeRecord&&state.activeRecord.name||null,selectedDesignComponentCount:state.activeRecord&&state.activeRecord.id==='tvx-section01-base-massing'?0:(state.activeRecord&&Array.isArray(state.activeRecord.components)?state.activeRecord.components.length:(state.activeRecord?1:0)),
-      selectedDesignComponentIds:state.activeRecord&&state.activeRecord.id==='tvx-section01-base-massing'?[]:(state.activeRecord&&Array.isArray(state.activeRecord.components)?state.activeRecord.components.map(function(c){return c.id;}):state.activeRecord?[state.activeRecord.id]:[]),
+      selectedDesignComponentIds:state.activeRecord&&state.activeRecord.id==='tvx-section01-base-massing'?[]:(state.activeRecord&&Array.isArray(state.activeRecord.components)?state.activeRecord.components.map(function(c){return c.id;}):state.activeRecord?[state.activeRecord.id]:[]),catalogSelectionRevision:state.model&&state.model.catalogSelectionRevision||null,componentVisualManifest:state.model&&state.model.componentVisualManifest||[],
       buildingName:state.model&&state.model.buildingName||null,staircaseType:state.model&&state.model.staircaseType||null,
       staircaseName:state.model&&state.model.staircaseName||null,windowType:state.model&&state.model.windowType||null,
       windowName:state.model&&state.model.windowName||null,designGeometryAudit:state.model&&state.model.designGeometryAudit||null,stairPlacement:state.model&&state.model.stairPlacement||null,structuralGridNodeCount:state.model&&state.model.structuralGridNodeCount||0,structuralGridStatus:state.model&&state.model.structuralGridStatus||'NOT_REPORTED',doorGeometryAudit:state.model&&state.model.doorGeometryAudit||null,geometrySignature:state.model&&state.model.geometrySignature||null,modelRevision:state.model&&state.model.modelRevision||null,sourceCreatedAt:state.model&&state.model.sourceCreatedAt||null,plotGeometrySpecified:state.model&&state.model.plotGeometrySpecified,programLayoutAvailable:state.model&&state.model.programLayoutAvailable,programZoneCount:state.model&&state.model.programZoneCount,
@@ -1464,10 +1649,12 @@
         var active=window.TERRAVEX_ACTIVE_CATALOG_DESIGN||null,components=Array.isArray(d.components)?d.components:null,modelRecord=null;
         if(d.clearPreview){
           modelRecord=active||{id:'tvx-section01-base-massing',name:'SECTION 01 BASE MASSING',group:'base-massing',category:'Base project massing',components:[]};
-        }else if(d.previewOnly&&components&&components.length){
-          modelRecord={id:d.id||'tvx-live-preview',name:d.name||'STAGED DESIGN PREVIEW',group:'composition',category:d.category||'Multi-category preview',components:components};
+        }else if(components){
+          // A selector event is the source of truth. Never substitute an older committed basket
+          // when the current event carries a newer staged/generated component list.
+          modelRecord={id:d.id||'tvx-live-preview',name:d.name||'SELECTED CATEGORY DESIGN',group:d.group||'composition',category:d.category||'Multi-category preview',components:components};
         }else{
-          modelRecord=active||((components&&components.length)?{id:d.id,name:d.name,group:'composition',category:d.category,components:components}:null);
+          modelRecord=active||null;
         }
         if(!modelRecord){modelRecord={id:'tvx-section01-base-massing',name:'SECTION 01 BASE MASSING',group:'base-massing',category:'Base project massing',components:[]};}
         if(!Array.isArray(result.sitePoints)||result.sitePoints.length<3||!Number.isFinite(Number(result.height))||!Number.isFinite(Number(result.floors))){
@@ -1475,10 +1662,15 @@
         }
         var sequence=catalogSyncSequence;
         if(!render(result,modelRecord)){setCategorySyncStatus('01B DESIGN SELECTED · LIVE 3D MONITOR NOT READY','blocked');return;}
-        var count=Array.isArray(modelRecord.components)?modelRecord.components.length:(modelRecord.id==='tvx-section01-base-massing'?0:1);
-        var groups=[...new Set((modelRecord.components||[]).map(function(c){return String(c.category||c.group||'DESIGN');}))];
-        setCategorySyncStatus(count?'01B → 03 SYNCED · '+count+' DESIGN COMPONENT'+(count===1?'':'S')+' · '+groups.slice(0,4).join(' / ')+(groups.length>4?' +'+(groups.length-4)+' MORE':''):'01B → 03 SYNCED · BASE SECTION 01 MASSING','synced');
-        var stage=el('engThreeModelStage');if(stage){stage.dataset.tvxCategorySyncSequence=String(sequence);stage.dataset.tvxCategorySyncState='synced';}
+        var expectedComponents=Array.isArray(modelRecord.components)?modelRecord.components:[],expectedFingerprint=catalogSelectionFingerprint(expectedComponents),view=window.TERRAVEX_LIVE_3D_MONITOR&&window.TERRAVEX_LIVE_3D_MONITOR.getViewGeometry?window.TERRAVEX_LIVE_3D_MONITOR.getViewGeometry():null;
+        var expectedSnapshot=catalogSelectionSnapshot(expectedComponents),renderedSnapshot=view&&catalogSelectionSnapshot(view.catalogComponents||[]),renderedManifest=view&&Array.isArray(view.componentVisualManifest)?view.componentVisualManifest:[];
+        var manifestMatches=renderedManifest.length===expectedComponents.length&&renderedManifest.every(function(entry,index){return String(entry&&entry.id||'')===String(expectedComponents[index]&&expectedComponents[index].id||'');});
+        if(!view||view.catalogSelectionRevision!==expectedFingerprint||!Array.isArray(view.catalogComponents)||view.catalogComponents.length!==expectedComponents.length||renderedSnapshot!==expectedSnapshot||!manifestMatches){
+          setCategorySyncStatus('01B → 03 SYNC BLOCKED · SELECTOR / RENDERED MODEL IDENTITY MISMATCH','blocked');var failedStage=el('engThreeModelStage');if(failedStage)failedStage.dataset.tvxCategorySyncState='blocked';return;
+        }
+        var count=expectedComponents.length,groups=[...new Set(expectedComponents.map(function(c){return String(c.category||c.group||'DESIGN');}))];
+        setCategorySyncStatus(count?'01B → 03 SYNCED · VERIFIED IDENTITY · '+count+' DESIGN COMPONENT'+(count===1?'':'S')+' · '+groups.slice(0,4).join(' / ')+(groups.length>4?' +'+(groups.length-4)+' MORE':''):'01B → 03 SYNCED · VERIFIED · BASE SECTION 01 MASSING','synced');
+        var stage=el('engThreeModelStage');if(stage){stage.dataset.tvxCategorySyncSequence=String(sequence);stage.dataset.tvxCategorySyncState='synced';stage.dataset.tvxCatalogSelectionFingerprint=expectedFingerprint;stage.dataset.tvxCatalogComponentCount=String(count);}
       }catch(e){state.error=String(e&&e.message||e);setCategorySyncStatus('01B → 03 SYNC ERROR · '+state.error,'error');status('DESIGN REBUILD ERROR · '+state.error);}
     });
   }
@@ -5876,21 +6068,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(state){const prefix=items.length?`${items.length} category selections staged`:'No category selections yet';state.textContent=prefix+' · '+(status.ready?'SECTION 01 CURRENT':status.reason);state.dataset.section01Ready=status.ready?'true':'false';}
   if(gen){gen.disabled=!items.length||generationInProgress;gen.textContent=generationInProgress?'Validating / applying…':items.length?`Generate Output Pack · ${items.length} component${items.length===1?'':'s'}`:'Generate Output Pack';}
  }
+ function publishCompositionPreview(staged,status,source){
+  const preview=staged.length&&status.ready?makeComposition(staged):null;
+  window.TERRAVEX_DESIGN_PREVIEW=preview;
+  if(preview){window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{id:preview.id,name:preview.name,components:preview.components,group:'composition',category:preview.category,previewOnly:true,source:source||'01B_COMPOSITION_CHANGE'}}));}
+  else if(staged.length){window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{previewPending:true,stagedCount:staged.length,source:source||'01B_COMPOSITION_CHANGE'}}));}
+  else{window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{clearPreview:true,source:source||'01B_COMPOSITION_CHANGE'}}));}
+  return preview;
+ }
  function toggleCompositionItem(id){
   const rec=CATALOG.find(x=>x.id===id);if(!rec)return false;
   const key=categorySlotKey(rec),existing=compositionBasket.get(key);
   if(existing?.id===rec.id)compositionBasket.delete(key);else compositionBasket.set(key,rec);
   renderResults();renderCompositionBasket();
   const staged=basketSelection(),status=section01ModelStatus();
-  // Never stage a preview using a stale Section 01 snapshot.
-  window.TERRAVEX_DESIGN_PREVIEW=staged.length&&status.ready?makeComposition(staged):null;
+  // Every selector mutation uses the same preview publication path.
   const note=$('tvxPdfCatalogApplyNote');
   if(note)note.textContent=compositionBasket.size?`${compositionBasket.size} category selections staged · ${status.ready?'current model preview is shown':'preview is waiting for a valid current Section 01 calculation'}. Press Generate Output Pack to validate and commit the composition.`:'Composition preview cleared. The committed design remains active until cleared.';
-  try{
-   if(staged.length&&window.TERRAVEX_DESIGN_PREVIEW){const preview=window.TERRAVEX_DESIGN_PREVIEW;window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{id:preview.id,name:preview.name,components:preview.components,group:'composition',category:preview.category,previewOnly:true}}));}
-   else if(staged.length){window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{previewPending:true,stagedCount:staged.length}}));}
-   else{window.dispatchEvent(new CustomEvent('terravex:design-catalog-selected',{detail:{clearPreview:true}}));}
-  }catch(e){if(note)note.textContent+=' Live preview update failed: '+String(e.message||e);}
+  try{publishCompositionPreview(staged,status,'01B_CARD_SELECTION');}catch(e){if(note)note.textContent+=' Live preview update failed: '+String(e.message||e);}
   try{if(status.ready){const studio=window.TERRAVEX_ENGINEERING_STUDIO,latest=studio?.getLatest?.();if(latest)studio?.drawFloorPlan?.(latest);}}catch(_){}
   return true;
  }
@@ -6290,7 +6485,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   host.innerHTML=siteHtml+`<div class="tvx-pile-advisor-note"><b>${esc(result.status)}</b><p>${esc(result.note)}</p></div><div class="tvx-pile-candidate-list">${result.ranked.map((x,i)=>`<article class="tvx-pile-candidate"><div><b>${i+1}. ${esc(x.name)}</b><p>${esc(x.reasons.join(' '))}</p>${x.cautions.length?`<small>CAUTIONS · ${esc(x.cautions.join(' '))}</small>`:''}</div><div><span>Screen score ${x.score}</span><button type="button" data-tvxpile-add="${esc(x.id)}" data-load-case="${esc(result.inputs.loadCase)}">Add to design pack</button></div></article>`).join('')||'<p>No candidates ranked from these selected conditions. Seek geotechnical review.</p>'}</div>`;
  }
  function init(){if(!$('tvxPdfDesignCatalog'))return;window.addEventListener('terravex:reinforcement-package-updated',()=>{if(selected){try{renderSelected(selected);}catch(_){updateOutputDock(selected);}}});dockExistingEngineeringViews();bindDockActions();renderCategoryFilter();renderCatalogResultsAndInfo();renderResults();renderCompositionBasket();$('tvxPdfCatalogSearch')?.addEventListener('input',()=>{pageLimit=24;renderResults()});$('tvxPdfCatalogGroup')?.addEventListener('change',()=>{pageLimit=24;renderCategoryFilter();renderResults()});$('tvxPdfCatalogCategory')?.addEventListener('change',()=>{pageLimit=24;renderResults()});$('tvxPdfCatalogMore')?.addEventListener('click',()=>{pageLimit+=24;renderResults()});$('tvxPdfCatalogResults')?.addEventListener('click',e=>{const b=e.target.closest('[data-tvxc-add]');if(b){window.TERRAVEX_PILE_ADVISOR_CONTEXT=null;toggleCompositionItem(b.dataset.tvxcAdd)}});
-  const advisorHost=$('tvxPileAdvisorResults');$('tvxPileAdvisorRun')?.addEventListener('click',runPileAdvisor);$('tvxPileAdvisorReset')?.addEventListener('click',()=>{['tvxPileAdvisorSoil','tvxPileAdvisorGroundwater','tvxPileAdvisorVibration','tvxPileAdvisorAccess','tvxPileAdvisorLoad'].forEach(id=>{const el=$(id);if(el)el.selectedIndex=0;});if(advisorHost)advisorHost.textContent='Screening reset. Select site conditions and run the preliminary shortlist.';});advisorHost?.addEventListener('click',e=>{const b=e.target.closest('[data-tvxpile-add]');if(b){const rec=PILE_CATALOG?.find?.(b.dataset.tvxpileAdd);if(rec){window.TERRAVEX_PILE_ADVISOR_CONTEXT={systemId:rec.pileOptionId,loadCase:b.dataset.loadCase||'compression',source:'PRELIMINARY_SITE_SCREEN',selectedAt:new Date().toISOString()};const group=$('tvxPdfCatalogGroup');if(group)group.value='pile-foundation';renderCategoryFilter();pageLimit=50;renderResults();toggleCompositionItem(rec.id);$('tvxPdfCatalogResults')?.scrollIntoView({behavior:'smooth',block:'start'});}}});$('tvxPdfCompositionBasket')?.addEventListener('click',e=>{const rm=e.target.closest('[data-tvxc-remove-slot]');if(rm){compositionBasket.delete(rm.dataset.tvxcRemoveSlot);renderResults();renderCompositionBasket();}if(e.target.closest('[data-tvxc-clear-composition]')){clearComposition({restore:true});}});$('tvxPdfCatalogClear')?.addEventListener('click',()=>{if(selectedRefreshTimer)clearTimeout(selectedRefreshTimer);selectedRefreshTimer=null;clearComposition({restore:true});bindDockActions();const note=$('tvxPdfCatalogApplyNote');if(note)note.textContent='Composition cleared. The base Section 01 building model is restored.';});['engFloors','engUse','engGeometry','engLayoutStyle','tvxManualDimensionsEnabled','tvxManualDimA','tvxManualDimB','tvxManualFloorHeight','tvxManualCoverage'].forEach(id=>{const el=$(id);el?.addEventListener('input',scheduleSelectedRefresh);el?.addEventListener('change',scheduleSelectedRefresh)});['engCalculate','engRunScenario','engReset'].forEach(id=>$(id)?.addEventListener('click',()=>scheduleSelectedRefresh()));const gate=$('tvxDesignCatalogSourceGate');if(gate)gate.innerHTML='<b>DESIGN CATALOG STATUS: 225 PDF-DERIVED RECORDS + '+PILE_RECORDS.length+' CURATED PILE OPTIONS</b><p>Choose one design from each category. For pile foundation, select one pile construction system, optionally one load-transfer behaviour, and one pile-group arrangement. These are independent choice slots and are combined only when Generate Output Pack is pressed.</p><div>Multi-category composition: IMPLEMENTED · Pile option screening: RULE-BASED PRELIMINARY ONLY · Pile plan / typical section: VALIDATED INPUT GATE · FEM / full code compliance / professional approval: NOT PROVIDED BY THIS CATALOG COMPOSER</div>';renderCatalogResultsAndInfo();}
+  const advisorHost=$('tvxPileAdvisorResults');$('tvxPileAdvisorRun')?.addEventListener('click',runPileAdvisor);$('tvxPileAdvisorReset')?.addEventListener('click',()=>{['tvxPileAdvisorSoil','tvxPileAdvisorGroundwater','tvxPileAdvisorVibration','tvxPileAdvisorAccess','tvxPileAdvisorLoad'].forEach(id=>{const el=$(id);if(el)el.selectedIndex=0;});if(advisorHost)advisorHost.textContent='Screening reset. Select site conditions and run the preliminary shortlist.';});advisorHost?.addEventListener('click',e=>{const b=e.target.closest('[data-tvxpile-add]');if(b){const rec=PILE_CATALOG?.find?.(b.dataset.tvxpileAdd);if(rec){window.TERRAVEX_PILE_ADVISOR_CONTEXT={systemId:rec.pileOptionId,loadCase:b.dataset.loadCase||'compression',source:'PRELIMINARY_SITE_SCREEN',selectedAt:new Date().toISOString()};const group=$('tvxPdfCatalogGroup');if(group)group.value='pile-foundation';renderCategoryFilter();pageLimit=50;renderResults();toggleCompositionItem(rec.id);$('tvxPdfCatalogResults')?.scrollIntoView({behavior:'smooth',block:'start'});}}});$('tvxPdfCompositionBasket')?.addEventListener('click',e=>{const rm=e.target.closest('[data-tvxc-remove-slot]');if(rm){compositionBasket.delete(rm.dataset.tvxcRemoveSlot);renderResults();renderCompositionBasket();const staged=basketSelection(),modelStatus=section01ModelStatus();try{publishCompositionPreview(staged,modelStatus,'01B_BASKET_CHIP_REMOVE');}catch(error){const note=$('tvxPdfCatalogApplyNote');if(note)note.textContent='Live preview update failed: '+String(error.message||error);}}if(e.target.closest('[data-tvxc-clear-composition]')){clearComposition({restore:true});}});$('tvxPdfCatalogClear')?.addEventListener('click',()=>{if(selectedRefreshTimer)clearTimeout(selectedRefreshTimer);selectedRefreshTimer=null;clearComposition({restore:true});bindDockActions();const note=$('tvxPdfCatalogApplyNote');if(note)note.textContent='Composition cleared. The base Section 01 building model is restored.';});['engFloors','engUse','engGeometry','engLayoutStyle','tvxManualDimensionsEnabled','tvxManualDimA','tvxManualDimB','tvxManualFloorHeight','tvxManualCoverage'].forEach(id=>{const el=$(id);el?.addEventListener('input',scheduleSelectedRefresh);el?.addEventListener('change',scheduleSelectedRefresh)});['engCalculate','engRunScenario','engReset'].forEach(id=>$(id)?.addEventListener('click',()=>scheduleSelectedRefresh()));const gate=$('tvxDesignCatalogSourceGate');if(gate)gate.innerHTML='<b>DESIGN CATALOG STATUS: 225 PDF-DERIVED RECORDS + '+PILE_RECORDS.length+' CURATED PILE OPTIONS</b><p>Choose one design from each category. For pile foundation, select one pile construction system, optionally one load-transfer behaviour, and one pile-group arrangement. These are independent choice slots and are combined only when Generate Output Pack is pressed.</p><div>Multi-category composition: IMPLEMENTED · Pile option screening: RULE-BASED PRELIMINARY ONLY · Pile plan / typical section: VALIDATED INPUT GATE · FEM / full code compliance / professional approval: NOT PROVIDED BY THIS CATALOG COMPOSER</div>';renderCatalogResultsAndInfo();}
  const api={release:'v142-unified-engineering-model-cad',source:SOURCE,records:CATALOG,counts:GROUP_COUNTS,find:id=>CATALOG.find(x=>x.id===id)||null,search:(q='',group='all',category='all')=>CATALOG.filter(r=>(group==='all'||r.group===group)&&(category==='all'||r.category===category)&&(!q||[r.name,r.description,r.category,r.group].join(' ').toLowerCase().includes(String(q).toLowerCase()))),select:selectDesign,addToComposition:toggleCompositionItem,generateComposition,clearComposition,getComposition:()=>basketSelection(),getSelected:()=>selected,getSection01Status:section01ModelStatus,refreshForCurrentInputs:scheduleSelectedRefresh,renderView,selectedPack,exportSvgSheet,exportHtmlReport,exportJson,exportCsv,status:{implementationStatus:'PARTIALLY_IMPLEMENTED',verificationStatus:'PRELIMINARY',approvalStatus:'PENDING_PROFESSIONAL_REVIEW'}};
  window.TERRAVEX_DESIGN_CATALOG_V58=api;window.TERRAVEX_DESIGN_CATALOG_V60=api;window.TERRAVEX_DESIGN_CATALOG_V61=api;window.TERRAVEX_DESIGN_CATALOG_V62=api;window.TERRAVEX_DESIGN_CATALOG_V63=api;window.TERRAVEX_DESIGN_CATALOG_V64=api;window.TERRAVEX_DESIGN_CATALOG_V65=api;window.TERRAVEX_DESIGN_CATALOG_V66=api;window.TERRAVEX_DESIGN_CATALOG_V67=api;
  const old=window.TERRAVEX_BACKGROUND_ORCHESTRATOR;if(old)old.catalogStatus=api.status;

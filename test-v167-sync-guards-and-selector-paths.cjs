@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const src=fs.readFileSync(path.join(root,'advanced-workbench.js'),'utf8');
+const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+assert.match(src,/function publishCompositionPreview\(staged,status,source\)/,'card and basket changes share one preview publisher');
+assert.match(src,/01B_BASKET_CHIP_REMOVE/,'basket chip removal dispatches a category sync event');
+assert.match(src,/catalogSelectionSnapshot\(view\.catalogComponents\|\|\[\]\)/,'exact normalized selector snapshot is compared before SYNCED');
+assert.match(src,/manifestMatches=renderedManifest\.length===expectedComponents\.length/,'manifest count and ordered IDs are checked');
+assert.match(index,/tvxCategoryDesignSyncDetails/,'all selected components have a visible monitor manifest');
+assert.match(index,/advanced-workbench\.js\?v=167\.0\.0/,'HTML cache-bust points to v167 script');
+assert.match(sw,/terravex-apex-shell-v167-0-0-category-selector-live3d-sync/,'service worker cache version is advanced');
+assert.match(sw,/\.\/advanced-workbench\.js/,'new renderer remains in precache shell');
+console.log(JSON.stringify({ok:true,profile:'TERRAVEX v167 sync guard and selector event-path regression',checks:8,passed:['shared card/basket preview publisher','basket chip removal resynchronizes','full normalized component snapshot identity gate','manifest count and ordered component IDs','full selector manifest mounted in 03','HTML script cache-bust','service worker cache version','renderer precached']},null,2));

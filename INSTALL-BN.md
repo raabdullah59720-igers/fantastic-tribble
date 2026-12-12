@@ -1,27 +1,38 @@
-# v166.0.0 ইনস্টলেশন নির্দেশনা
+# v167.0.0 Installation Guide (Bangla)
 
 ## পূর্বশর্ত
-এই patch **v165.0.0-এর ওপর** প্রয়োগ করতে হবে। v162, v163, v164 এবং v165-এর পূর্ববর্তী dependency JS/CSS ফাইলগুলো repository-তে আগে থেকেই থাকতে হবে। এটি standalone app নয়।
 
-## GitHub-এ প্রয়োগ
+এই patch-টি TerraVex-এর v166.0.0 পর্যন্ত upgrade chain ইনস্টল করা repository-এর জন্য তৈরি। মূল source ZIP-এ সরাসরি শুধু v167 বসালে v162–v166-এর প্রয়োজনীয় dependency অনুপস্থিত থাকতে পারে।
+
+## GitHub Upload
+
 1. ZIP Extract করুন।
-2. Extract করা `PATCH` folder খুলুন।
-3. এর ৫টি ফাইল আপনার TerraVex GitHub repository root-এ upload করুন—যে folder-এ `index.html` আছে।
-4. একই নামের ফাইল Replace করুন: `index.html`, `sw.js`, `engineering-computational-design-accuracy-core-v113.js`, `engineering-detail-drawing-pack-v165.js`, `engineering-output-command-center-v143.js`।
-5. Commit করুন এবং GitHub Pages deployment সম্পন্ন হলে app refresh করুন।
-6. Browser-এ Ctrl+F5 দিন। Service Worker পুরোনো থাকলে DevTools → Application → Service Workers থেকে পুরোনো registration unregister করে page reload করুন।
-
-**গুরুত্বপূর্ণ:** GitHub-এ ZIP ফাইলটি শুধু upload করলে source update হবে না। `PATCH` folder-এর ভেতরের ৫টি file repository root-এ বসাতে হবে। `PATCH` folder নিজে nested folder হিসেবে upload করবেন না।
-
-## Rollback
-Upgrade-এর আগে উপরোক্ত ৫টি মূল ফাইলের backup রাখুন। সমস্যা হলে backup থেকে একই ৫টি ফাইল restore করে commit করুন। v162–v165 dependency ফাইল মুছবেন না।
+2. `PATCH/` folder খুলুন।
+3. এর ৩টি ফাইল GitHub repository-এর root-এ একই path-এ upload/replace করুন:
+   - `index.html`
+   - `advanced-workbench.js`
+   - `sw.js`
+4. v162–v166 থেকে আসা আগের addon files (বিশেষ করে Engineering Verification / Computational Design / Output files) delete করবেন না।
+5. GitHub-এ Commit changes / Push করুন এবং Pages deployment complete হলে site hard refresh করুন (`Ctrl + Shift + R`)।
+6. পুরোনো Service Worker cache থাকলে site-এর browser storage থেকে পুরোনো cache clear করে পুনরায় load করুন; নতুন cache name `terravex-apex-shell-v167-0-0-category-selector-live3d-sync`।
 
 ## ব্যবহার
-1. Engineering Project Workspace খুলুন।
-2. Engineering Analysis & Verification Center-এ একটি structural model load করুন।
-3. v164 Load Combination Matrix analysis পুনরায় চালান।
-4. `07 · COMPUTATIONAL DESIGN CORE & TRUSTED ENGINEERING OUTPUT`-এ Build / Refresh চালান।
-5. Audit status-এ BLOCKED থাকলে issue package তৈরি হবে না; CHECK থাকলে তা review hold হিসেবে report/manifest-এ থাকবে।
-6. Trusted Delivery ZIP download করুন। এর মধ্যে master DXF, প্রতিটি পৃথক A3 DXF, CSV/HTML, model/analysis evidence, manifest এবং SHA256SUMS থাকবে।
 
-SHA-256 ব্যবহারের জন্য GitHub Pages-এর HTTPS/secure context প্রয়োজন। Hash API unavailable হলে evidence ZIP issuance বন্ধ থাকবে।
+1. Section 01-এর plot/building inputs সম্পূর্ণ করে Calculation চালান।
+2. `01B / CATEGORY-BASED DESIGN SELECTOR` খুলুন।
+3. প্রয়োজনীয় category cards থেকে design যোগ করুন; composition basket-এ নির্বাচিত item দেখুন।
+4. `03 / LIVE 3D CONCEPT MASSING` monitor-এ model update দেখুন।
+5. status-এ `01B → 03 SYNCED · VERIFIED IDENTITY` না আসা পর্যন্ত selection-কে synchronized ধরে নেবেন না। `PENDING`, `BLOCKED` বা `ERROR` এলে Section 01 model / input / monitor readiness পরীক্ষা করুন।
+6. Basket chip-এর `×` দিয়ে কোনো design remove করলেও monitor নতুন composition-এ synchronize হবে।
+7. `Clear` দিলে staged/committed selection clear হয়ে Section 01 base massing restore হবে।
+
+## Troubleshooting
+
+- `PREVIEW HELD`: Section 01-এর current model অনুপস্থিত বা stale; Section 01 calculate করুন।
+- `SYNC BLOCKED`: selector snapshot ও renderer manifest এক নয়; page reload করে আবার selection দিন।
+- পুরোনো design দেখা গেলে: `Ctrl + Shift + R` দিন এবং Service Worker cache update হয়েছে কি না দেখুন।
+- 3D WebGL unavailable হলে 2.5D fallback দৃশ্য থাকবে; sync identity gate একইভাবে কাজ করার কথা।
+
+## Rollback
+
+GitHub commit history থেকে আগের `index.html`, `advanced-workbench.js` ও `sw.js` restore করুন। অন্য v162–v166 files সরানোর প্রয়োজন নেই।

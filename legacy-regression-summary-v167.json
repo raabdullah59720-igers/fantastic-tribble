@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "legacyProfiles": [
+    {
+      "profile": "TERRAVEX LIVE 3D + 01B CATEGORY SYNC v155",
+      "engineProfiles": [
+        "NATIVE WEBGL \u00b7 60HZ DISPLAY",
+        "NATIVE WEBGL \u00b7 75HZ DISPLAY",
+        "NATIVE WEBGL \u00b7 120HZ DISPLAY",
+        "2.5D FALLBACK \u00b7 60HZ DISPLAY"
+      ],
+      "pass": true
+    },
+    {
+      "profile": "TERRAVEX v157 UNIFIED PARAMETRIC MODEL + DESIGN GEOMETRY ACCURACY",
+      "engineProfiles": [
+        "NATIVE WEBGL \u00b7 60HZ DISPLAY",
+        "NATIVE WEBGL \u00b7 75HZ DISPLAY",
+        "NATIVE WEBGL \u00b7 120HZ DISPLAY",
+        "2.5D FALLBACK \u00b7 60HZ DISPLAY"
+      ],
+      "pass": true
+    },
+    {
+      "profile": "TERRAVEX LIVE 3D STABILITY v152",
+      "engineProfiles": [
+        "NATIVE WEBGL \u00b7 60HZ DISPLAY",
+        "NATIVE WEBGL \u00b7 75HZ DISPLAY",
+        "NATIVE WEBGL \u00b7 120HZ DISPLAY",
+        "2.5D FALLBACK \u00b7 60HZ DISPLAY"
+      ],
+      "pass": true
+    },
+    {
+      "profile": "TERRAVEX LIVE 3D STABILITY v153",
+      "engineProfiles": [
+        "NATIVE WEBGL \u00b7 60HZ DISPLAY",
+        "NATIVE WEBGL \u00b7 75HZ DISPLAY",
+        "NATIVE WEBGL \u00b7 120HZ DISPLAY",
+        "2.5D FALLBACK \u00b7 60HZ DISPLAY"
+      ],
+      "pass": true
+    },
+    {
+      "profile": "TERRAVEX v157 CANONICAL PARAMETRIC MODEL",
+      "checks": 22,
+      "pass": true
+    }
+  ]
+}

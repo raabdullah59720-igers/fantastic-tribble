@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v166.0.0 service worker · Trusted Engineering Evidence & Sheet-wise CAD Delivery. */
-const CACHE_NAME = 'terravex-apex-shell-v166-0-0-trusted-engineering-evidence';
+/* TERRAVEX APEX v167.0.0 service worker · Category Selector / Live 3D Synchronization. */
+const CACHE_NAME = 'terravex-apex-shell-v167-0-0-category-selector-live3d-sync';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",

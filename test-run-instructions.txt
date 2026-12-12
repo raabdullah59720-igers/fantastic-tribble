@@ -1,0 +1,7 @@
+Run from the TerraVex repository root after applying this patch:
+
+node QA/test-catalog-classification-v167.cjs
+node QA/test-live3d-full-catalog-coverage-v167.cjs
+node QA/test-v167-sync-guards-and-selector-paths.cjs
+
+These scripts use the repository's existing advanced-workbench.js, footprint-render-geometry-v130.js and pile-foundation-catalog-v107.js files.
