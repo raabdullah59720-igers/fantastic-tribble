@@ -1,0 +1,75 @@
+{
+  "package": "TERRAVEX-TRUSTED-ENGINEERING-OUTPUT-UPGRADE",
+  "release": "166.0.0",
+  "upgrade_only": true,
+  "base_release": "165.0.0",
+  "requires": [
+    "v162.0.0 Engineering Analysis & Verification Center",
+    "v163.0.0 Parametric Structural Frame Model Builder",
+    "v164.0.0 Load Combination & Response Envelope",
+    "v165.0.0 Computational Design Core & Detailed DXF"
+  ],
+  "repository_patch_file_count": 5,
+  "archive_file_count_including_manifest_and_checksums": 13,
+  "files": [
+    {
+      "path": "DOCS/INSTALL-BN.md",
+      "bytes": 2875,
+      "sha256": "ba957934b8492302a501adfb40151acd04be4a5aebfa60d22cc041faa0fd6efc"
+    },
+    {
+      "path": "DOCS/TECHNICAL-COVERAGE-AND-LIMITS-BN.md",
+      "bytes": 3392,
+      "sha256": "273fc72364b6abfc56288968cf6925b578b68ae7d317965a040d2f4fa9feedc2"
+    },
+    {
+      "path": "PATCH/engineering-computational-design-accuracy-core-v113.js",
+      "bytes": 77596,
+      "sha256": "16bfe25c6a8330691cfb151a413e9ef534fd5da4380c5fb439f058a040b3a18c"
+    },
+    {
+      "path": "PATCH/engineering-detail-drawing-pack-v165.js",
+      "bytes": 22063,
+      "sha256": "82332eb712834e69c66c601e18e82674a852646ca4b618064da32cc5f048dd28"
+    },
+    {
+      "path": "PATCH/engineering-output-command-center-v143.js",
+      "bytes": 127668,
+      "sha256": "a4fae60ab21f692ea1da5382f0120d0838929be3bb6f8d4ae54f4097df3b7060"
+    },
+    {
+      "path": "PATCH/index.html",
+      "bytes": 586163,
+      "sha256": "7cb0b6346c8fb214e8c8c5bcef5a00e04494ea3c20d09a5514f6a464421315c0"
+    },
+    {
+      "path": "PATCH/sw.js",
+      "bytes": 11200,
+      "sha256": "69fe57bb7e7001dd03de8a14d56bb8a954485e1573290c60963701e364c64de2"
+    },
+    {
+      "path": "QA/DXF-PARSER-VERIFICATION-v166.md",
+      "bytes": 499,
+      "sha256": "d2a9e1faccab44aaed9ed4aafcc6df572e380bcd734bbc9ff59fcb6bd45d9db7"
+    },
+    {
+      "path": "QA/QA-RESULTS-v166.md",
+      "bytes": 3347,
+      "sha256": "a014a721e284343fdba1679360387cb21f49a3b18e9b0ba92f0c683cd7047c57"
+    },
+    {
+      "path": "QA/run-v166-tests.cjs",
+      "bytes": 10622,
+      "sha256": "09414810de5d2ab1837624204eaa1ee95d936f53475fb07e01e94750662865e0"
+    },
+    {
+      "path": "README-BN.md",
+      "bytes": 1964,
+      "sha256": "f9ea1a4c6da6cbd167f98f3fbf8e1cfabb3e2a6bde71f8796a11b2815066c1ad"
+    }
+  ],
+  "notes": [
+    "SHA-256 hashes verify file identity only, not engineering correctness.",
+    "Full browser/GitHub Pages and AutoCAD Desktop acceptance are not claimed."
+  ]
+}

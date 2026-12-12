@@ -1,23 +1,18 @@
-# TERRAVEX — Engineering Load Combination & Envelope Upgrade v164.0.0
+# TERRAVEX — TRUSTED ENGINEERING OUTPUT UPGRADE v166.0.0
 
-v164 হলো v162 + v163 Engineering Analysis & Verification Center-এর ওপর additive upgrade। এটি নতুন Top-Level Panel তৈরি করে না; existing `ENGINEERING ANALYSIS & VERIFICATION CENTER` internal builder subpanel-এ `06 · LOAD COMBINATION MATRIX & RESPONSE ENVELOPES` যোগ করে।
+এটি v165.0.0-এর ওপর একটি incremental upgrade-only patch। সম্পূর্ণ app ZIP নয়।
 
-## নতুন capability
-- v163 Frame Builder-এর current model load করা অথবা schema-valid 2D frame JSON import করা।
-- বিদ্যমান v92 solver-এর ১২-combination ceiling পর্যন্ত custom D/L/W factor matrix।
-- Negative W factor দিয়ে entered wind load-এর reverse sign response।
-- Model topology/property/support screening।
-- Combination-wise equilibrium verification।
-- Member demand envelope: V, M, axial force, displacement, elastic stress estimate।
-- Inter-storey horizontal drift demand।
-- CSV + HTML/Print-PDF report export।
-- Builder বা Project Workspace পরিবর্তিত হলে stale-result invalidation; reload ছাড়া পুরোনো ফলাফল export বন্ধ।
+## মূল উন্নয়ন
+- Source model এবং solver response-এর Node/Member/Combination identity যাচাই।
+- Member endpoints, length এবং ordered diagram sample stations source geometry-র সঙ্গে মিলিয়ে দেখা।
+- Raw applied load/reaction থেকে global equilibrium residual পুনর্গণনা।
+- Member response envelope এবং inter-storey drift পুনর্গণনা করে supplied schedule-এর সঙ্গে মিল।
+- Mismatch হলে detailed DXF/evidence manifest generation fail-closed।
+- Combined multi-sheet master DXF-এর পাশাপাশি প্রতিটি A3 sheet-এর পৃথক R12 DXF।
+- Source model, analysis snapshot, CSV, HTML report, sheet index, SHA-256 evidence manifest এবং SHA256SUMS-সহ delivery ZIP।
+- Existing Engineering Output Command Center-এ evidence এবং sheet-wise CAD integration।
 
-## Install
-`DOCS/INSTALL-BN.md` অনুসরণ করো। v162 ও v163 patch আগে install থাকতে হবে। `PATCH` folder-এর চারটি file repository root-এ একই path-এ copy/replace করো।
+## সীমা
+এটি বিদ্যমান v92 planar 2D first-order linear-elastic frame solver-এর result ও source-data integrity পরীক্ষা করে। এটি নতুন 3D FEM বা RCC/Steel code-design solver নয়। SHA-256 কেবল bytes-এর identity/integrity যাচাই করে; engineering correctness, structural safety বা code compliance প্রমাণ করে না।
 
-## QA
-`QA/run-v164-tests.cjs`-এর ২৩টি automated test PASS করেছে। Full browser/GitHub Pages deployment এবং AutoCAD Desktop acceptance এই package build-এ সম্পন্ন হয়নি।
-
-## সীমাবদ্ধতা
-এটি v92-এর planar 2D linear-elastic solver পুনর্ব্যবহার করে। পূর্ণ 3D FEM, code-derived combination automation, RCC/Steel capacity design, geotechnical, MEP/fire, native BIM বা ৯০%+ global accuracy claim নেই। বিস্তারিত: `DOCS/FEATURE-SCOPE-AND-LIMITS-BN.md`।
+প্রতিটি DXF-এ preliminary / engineer-review notice থাকে। পৃথক A3 DXF-গুলো 420 x 297 mm model-space sheet coordinates-এ তৈরি; preconfigured paper-space Layout, plot style বা native associative DIMENSION entity নয়। AutoCAD Desktop open/plot acceptance test এই release-এ সম্পন্ন হয়নি।

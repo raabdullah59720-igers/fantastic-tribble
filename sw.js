@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v164.0.0 service worker · Multi-Combination Structural Envelopes. */
-const CACHE_NAME = 'terravex-apex-shell-v164-0-0-engineering-load-combination-envelope';
+/* TERRAVEX APEX v166.0.0 service worker · Trusted Engineering Evidence & Sheet-wise CAD Delivery. */
+const CACHE_NAME = 'terravex-apex-shell-v166-0-0-trusted-engineering-evidence';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -85,6 +85,8 @@ const REQUIRED_SHELL = [
   "./terravex-advanced-engineering-design-basis-v127.css",
   "./engineering-evidence-schema-v126.json",
   "./engineering-knowledge-registry-v112.json",
+  "./engineering-computational-design-accuracy-core-v113.js",
+  "./engineering-computational-design-accuracy-core-v113.css",
   "./engineering-structural-analysis-engine-v92.js",
   "./engineering-structural-analysis-engine-v92.css",
   "./engineering-material-section-intelligence-v96.js",
@@ -105,6 +107,8 @@ const REQUIRED_SHELL = [
   "./engineering-analysis-verification-center-v163.css",
   "./engineering-load-combination-envelope-v164.js",
   "./engineering-load-combination-envelope-v164.css",
+  "./engineering-detail-drawing-pack-v165.js",
+  "./engineering-detail-drawing-pack-v165.css",
   "./engineering-ai-workbench.css",
   "./engineering-ai-workbench.js",
   "./engineering-cad-geometry-engine.css",
@@ -179,8 +183,6 @@ const REQUIRED_SHELL = [
 const OPTIONAL_ASSETS = [
   "./design-output-fidelity-v136.js",
   "./design-output-fidelity-v136.css",
-  "./engineering-computational-design-accuracy-core-v113.js",
-  "./engineering-computational-design-accuracy-core-v113.css",
   "./storm-to-fusion-research-chamber-v123.js",
   "./storm-to-fusion-research-chamber-v123.css",
   "./sw.js",
