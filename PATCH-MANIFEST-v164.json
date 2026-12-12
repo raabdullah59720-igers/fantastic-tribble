@@ -1,0 +1,49 @@
+{
+  "package": "TERRAVEX-ENGINEERING-LOAD-COMBINATION-ENVELOPE-UPGRADE",
+  "version": "164.0.0",
+  "package_type": "upgrade_only_patch",
+  "required_base_source": "fantastic-tribble-main (26).zip",
+  "required_installed_patches": [
+    "TERRAVEX-ENGINEERING-ANALYSIS-VERIFICATION-UPGRADE-v162.0.0",
+    "TERRAVEX-ENGINEERING-ANALYSIS-VERIFICATION-UPGRADE-v163.0.0"
+  ],
+  "repository_file_count": 4,
+  "package_file_count": 11,
+  "repository_target_paths": [
+    { "path": "index.html", "operation": "replace" },
+    { "path": "sw.js", "operation": "replace" },
+    { "path": "engineering-load-combination-envelope-v164.js", "operation": "add" },
+    { "path": "engineering-load-combination-envelope-v164.css", "operation": "add" }
+  ],
+  "preserved_dependencies": [
+    "engineering-analysis-verification-center-v162.js",
+    "engineering-analysis-verification-center-v162.css",
+    "engineering-analysis-verification-center-v163.js",
+    "engineering-analysis-verification-center-v163.css",
+    "engineering-structural-analysis-engine-v92.js"
+  ],
+  "new_capability": [
+    "Load up to 12 custom D/L/W factor combinations in one existing v92 2D frame solver run.",
+    "Allow signed W factor to reverse the sign of the wind load already present in the model.",
+    "Screen model topology, node/member references, finite geometry, section analysis properties, supports and load-case presence.",
+    "Produce per-combination relative equilibrium evidence.",
+    "Produce governing member shear, moment, axial force, displacement and elastic stress demand envelopes.",
+    "Produce inter-storey horizontal drift demand from matched adjacent-level frame nodes.",
+    "Export combination-envelope CSV and traceable HTML report."
+  ],
+  "qa": {
+    "automated_tests": 23,
+    "result": "PASS",
+    "browser_runtime_test": "NOT_COMPLETED",
+    "github_pages_deployment": "NOT_PERFORMED",
+    "autocad_desktop_acceptance": "NOT_PERFORMED"
+  },
+  "explicit_non_claims": [
+    "No global 90%+ engineering accuracy claim.",
+    "No full 3D structural FEM or whole-building model.",
+    "No automatically code-prescribed BNBC/ACI/ASCE/AISC/EN load combinations.",
+    "No RCC/steel member capacity or detailing certification.",
+    "No complete geotechnical, foundation, MEP, fire or native BIM solver.",
+    "No engineering certificate, statutory approval or construction approval."
+  ]
+}

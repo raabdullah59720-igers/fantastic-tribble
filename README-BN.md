@@ -1,28 +1,23 @@
-# QA bundle ব্যবহার
+# TERRAVEX — Engineering Load Combination & Envelope Upgrade v164.0.0
 
-এই folder-এর test files GitHub application repository-তে upload করার প্রয়োজন নেই।
+v164 হলো v162 + v163 Engineering Analysis & Verification Center-এর ওপর additive upgrade। এটি নতুন Top-Level Panel তৈরি করে না; existing `ENGINEERING ANALYSIS & VERIFICATION CENTER` internal builder subpanel-এ `06 · LOAD COMBINATION MATRIX & RESPONSE ENVELOPES` যোগ করে।
 
-## Automated tests
+## নতুন capability
+- v163 Frame Builder-এর current model load করা অথবা schema-valid 2D frame JSON import করা।
+- বিদ্যমান v92 solver-এর ১২-combination ceiling পর্যন্ত custom D/L/W factor matrix।
+- Negative W factor দিয়ে entered wind load-এর reverse sign response।
+- Model topology/property/support screening।
+- Combination-wise equilibrium verification।
+- Member demand envelope: V, M, axial force, displacement, elastic stress estimate।
+- Inter-storey horizontal drift demand।
+- CSV + HTML/Print-PDF report export।
+- Builder বা Project Workspace পরিবর্তিত হলে stale-result invalidation; reload ছাড়া পুরোনো ফলাফল export বন্ধ।
 
-Node.js 18+ ব্যবহার করে extracted package root থেকে চালান:
+## Install
+`DOCS/INSTALL-BN.md` অনুসরণ করো। v162 ও v163 patch আগে install থাকতে হবে। `PATCH` folder-এর চারটি file repository root-এ একই path-এ copy/replace করো।
 
-```bash
-node QA/tests/test-apex-geospatial-core-v161.cjs PATCH/terravex-apex-geospatial-v161.js
-node QA/tests/test-apex-geospatial-export-v161.cjs PATCH/terravex-apex-geospatial-v161.js
-node QA/tests/test-apex-geospatial-integration-v161.cjs PATCH
-```
+## QA
+`QA/run-v164-tests.cjs`-এর ২৩টি automated test PASS করেছে। Full browser/GitHub Pages deployment এবং AutoCAD Desktop acceptance এই package build-এ সম্পন্ন হয়নি।
 
-Independent DXF parser test-এর জন্য Python ও `ezdxf` প্রয়োজন:
-
-```bash
-python -m pip install ezdxf
-python QA/tests/verify-dxf-v161.py QA/results/georef-test-v161.dxf
-```
-
-Original HTML ID comparison-এর জন্য original baseline-এর `index.html` এবং `PATCH/index.html` দিন:
-
-```bash
-python QA/tests/audit-html-ids-v161.py ORIGINAL/index.html PATCH/index.html
-```
-
-`QA/results/`-এ এই release build-এর recorded test outputs রাখা হয়েছে। এগুলো এই build-এর test evidence, user-এর live production deployment-এর test নয়।
+## সীমাবদ্ধতা
+এটি v92-এর planar 2D linear-elastic solver পুনর্ব্যবহার করে। পূর্ণ 3D FEM, code-derived combination automation, RCC/Steel capacity design, geotechnical, MEP/fire, native BIM বা ৯০%+ global accuracy claim নেই। বিস্তারিত: `DOCS/FEATURE-SCOPE-AND-LIMITS-BN.md`।

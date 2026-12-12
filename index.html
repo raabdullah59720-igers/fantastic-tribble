@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="tvx-release" content="v157.0.0-unified-parametric-model"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}.tvx-category-design-sync{margin:6px 0 10px;padding:8px 11px;border:1px solid #29485d;border-radius:8px;background:#0a1b2b;color:#8fdde9;font:700 10px/1.45 ui-monospace,Consolas,monospace;letter-spacing:.035em;overflow-wrap:anywhere}.tvx-category-design-sync[data-sync-state="synced"]{border-color:#276e5c;color:#8dffda}.tvx-category-design-sync[data-sync-state="pending"]{border-color:#8b6a39;color:#ffd69a}.tvx-category-design-sync[data-sync-state="blocked"],.tvx-category-design-sync[data-sync-state="error"]{border-color:#8c4c4c;color:#ffb5aa}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
+<meta name="tvx-release" content="v162.0.0-engineering-analysis-verification-center"><script>document.documentElement.classList.add('tvx-lock-pending');</script><style>html.tvx-lock-pending .shell,html.tvx-lock-pending body>.toast{display:none!important}.tvx-category-design-sync{margin:6px 0 10px;padding:8px 11px;border:1px solid #29485d;border-radius:8px;background:#0a1b2b;color:#8fdde9;font:700 10px/1.45 ui-monospace,Consolas,monospace;letter-spacing:.035em;overflow-wrap:anywhere}.tvx-category-design-sync[data-sync-state="synced"]{border-color:#276e5c;color:#8dffda}.tvx-category-design-sync[data-sync-state="pending"]{border-color:#8b6a39;color:#ffd69a}.tvx-category-design-sync[data-sync-state="blocked"],.tvx-category-design-sync[data-sync-state="error"]{border-color:#8c4c4c;color:#ffb5aa}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TERRAVEX APEX"><meta name="application-name" content="TERRAVEX APEX"><meta name="description" content="TERRAVEX APEX: Earth intelligence, environmental monitoring, disaster planning and IGERS energy engineering simulations.">
 <title>TERRAVEX APEX | Earth Intelligence</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="external-library-loader.css?v=54">
@@ -32,6 +32,9 @@
 <link rel="stylesheet" href="site-plotting-animation-studio-v124.css?v=124.0.0">
 <link rel="stylesheet" href="reinforcement-detail-studio.css?v=69.5">
 <link rel="stylesheet" href="engineering-project-workspace.css?v=71">
+<link rel="stylesheet" href="engineering-analysis-verification-center-v162.css?v=162.0.0">
+<link rel="stylesheet" href="engineering-analysis-verification-center-v163.css?v=163.0.0">
+<link rel="stylesheet" href="engineering-load-combination-envelope-v164.css?v=164.0.0">
 <link rel="stylesheet" href="engineering-ai-workbench.css?v=89">
 <link rel="stylesheet" href="engineering-cad-geometry-engine.css?v=89">
 <link rel="stylesheet" href="engineering-project-component-studio.css?v=86">
@@ -2015,7 +2018,7 @@
 <section class="page tvx-epw-page" id="page-engworkspace" aria-labelledby="tvxEpwTitle">
   <div class="tvx-epw-hero">
     <div><div class="eyebrow">TERRAVEX / ENGINEERING SECTOR / PROJECT WORKSPACE</div><h2 id="tvxEpwTitle">Engineering Project Workspace</h2><p>Bring your Engineering Studio 2D/3D exports and project reports into one review workspace. Inspect supported CAD geometry, catalogue project evidence, identify remaining discipline work packages and export a traceable intake report.</p></div>
-    <div class="tvx-epw-hero-actions"><span id="tvxEpwProjectStatus" class="tvx-epw-status ready">WORKSPACE READY</span><button class="btn" id="tvxEpwClear" type="button">Clear session</button></div>
+    <div class="tvx-epw-hero-actions"><span id="tvxEpwProjectStatus" class="tvx-epw-status ready">WORKSPACE READY</span><button class="btn primary" id="tvxEavOpen" type="button">Open Analysis &amp; Verification Center ↓</button><button class="btn" id="tvxEpwClear" type="button">Clear session</button></div>
   </div>
   <div class="tvx-epw-safety"><b>DEVIL'S ADVOCATE / ENGINEERING RELEASE BOUNDARY</b> This workspace is an upload, source-review, geometry-preview and missing-work-package coordinator. It does not silently convert an uploaded drawing into a verified structural model. Full PDF/DWG/Revit/IFC extraction and discipline solvers are not connected in this release. A detected file is evidence availability, not proof of correctness. No output from this page is approved for construction.</div>
   <div class="tvx-epw-toolbar">
@@ -2082,6 +2085,147 @@
     <div class="tvx-solver-subcard" style="margin-top:12px"><div class="tvx-solver-rowhead"><h4>EXTERNAL SOLVER SERVICE CONNECTOR</h4><span class="tvx-solver-chip offline">OPTIONAL · NOT INSTALLED</span></div><p class="tvx-epw-sub">Connect a separately hosted, compatible solver backend for 3D FEM, nonlinear/dynamic structural, geotechnical, CFD and other large analyses. The endpoint must implement the included v1 health/solve contract. This is not provided by GitHub Pages.</p><label>Solver service base URL<input id="tvxSolverEndpoint" type="url" placeholder="https://your-authorized-solver.example/api/engineering"></label><div class="tvx-solver-toolbar"><button class="btn" id="tvxSolverConnect" type="button">TEST SOLVER SERVICE</button><label class="tvx-solver-toggle"><input type="checkbox" id="tvxSolverRemoteConsent"> I approve sending the current JSON input + project name to this external endpoint</label><button class="btn" id="tvxSolverSendRemote" type="button">SEND SELECTED JSON JOB</button></div><p class="tvx-epw-sub">Uploaded source-file bytes are not transmitted by this connector. Only the JSON input and project name are sent after explicit consent and button click. Confirm backend ownership, privacy, authentication and data residency before use.</p></div>
     <div class="tvx-solver-columns" style="margin-top:12px"><div class="tvx-solver-subcard"><h4>RECENT JOB HISTORY</h4><div id="tvxSolverJobs" class="tvx-solver-jobs"></div></div><div class="tvx-solver-subcard"><h4>SELECTED RESULT / DIAGNOSTICS</h4><div id="tvxSolverLatest" class="tvx-epw-sub">No analysis output yet.</div><pre id="tvxSolverOutput" class="tvx-solver-output">No solver result yet. Run an eligible analysis or a local calculation kernel.</pre></div></div>
     <p class="tvx-solver-footnote">BACKGROUND RUNTIME LIMIT: browser Worker computation stops when the page/process is closed or the browser terminates it. Job summaries are saved locally for later review. Guaranteed 24/7 execution requires a separately hosted backend/queue, which must be deployed and monitored independently.</p>
+  </section>
+  <section class="tvx-eav-panel" id="tvxEngineeringAnalysisVerification" aria-labelledby="tvxEavTitle">
+    <header class="tvx-eav-hero">
+      <div><div class="tvx-eav-kicker">TERRAVEX / ENGINEERING PROJECT WORKSPACE / INTERNAL SUBPANEL · v163</div><h3 id="tvxEavTitle">ENGINEERING ANALYSIS &amp; VERIFICATION CENTER</h3><p>Upload design files, inspect supported CAD geometry, generate a parameterized 2D frame from verified user inputs, run the available bounded structural solver, review open discipline checks, and download frame-coordinate DXFs plus traceable reports. Uploaded files are linked to the existing Project Workspace intake.</p></div>
+      <span class="tvx-eav-status" id="tvxEavStatus" data-tone="good">INITIALIZING</span>
+    </header>
+    <div class="tvx-eav-safety"><b>ENGINEERING RELEASE BOUNDARY</b> A drawing file is not a complete engineering model. The module will not infer loads, supports, member sizes, material grades, soil properties, design codes or building height from an ordinary floor-plan DXF. Structural FEM runs only from the documented 2D frame JSON schema. The output remains preliminary and is not a permit, engineer's certificate or construction approval.</div>
+    <nav class="tvx-eav-tabs" aria-label="Engineering Analysis Center sections" role="tablist">
+      <button type="button" class="active" data-eav-tab="intake" role="tab" aria-selected="true">01 · DESIGN INTAKE</button>
+      <button type="button" data-eav-tab="builder" role="tab" aria-selected="false">02 · FRAME MODEL BUILDER</button>
+      <button type="button" data-eav-tab="analysis" role="tab" aria-selected="false">03 · ANALYSIS &amp; CHECKS</button>
+      <button type="button" data-eav-tab="cad" role="tab" aria-selected="false">04 · 2D / 3D CAD</button>
+      <button type="button" data-eav-tab="reports" role="tab" aria-selected="false">05 · REPORTS</button>
+    </nav>
+    <div class="tvx-eav-body">
+      <section class="tvx-eav-panel" data-eav-panel="intake">
+        <div class="tvx-eav-grid">
+          <article class="tvx-eav-card">
+            <h4>UPLOAD DESIGN / ENGINEERING MODEL</h4>
+            <div class="tvx-eav-upload" id="tvxEavDrop" tabindex="0" role="button" aria-label="Drop or choose engineering source files">
+              <div style="font-size:25px">⇧</div><strong>Drag &amp; drop design files here</strong><span>ASCII DXF · 2D / 3D drawing · Structural model JSON · IFC / PDF / CSV / reports as evidence. Files are linked to the existing Workspace and remain in this browser session.</span>
+              <button class="btn primary" type="button" id="tvxEavChoose">＋ UPLOAD DESIGN / DATA</button>
+            </div>
+            <input id="tvxEavFiles" type="file" hidden multiple accept=".dxf,.json,.ifc,.pdf,.csv,.txt,.svg,.dwg,.rvt,.rfa,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.docx,.xml,.html,.htm,.zip">
+            <div class="tvx-eav-muted" id="tvxEavUploadState" aria-live="polite">No files linked yet.</div>
+            <div class="tvx-eav-filelist" id="tvxEavFileList"><div class="tvx-eav-empty">No design files uploaded yet.</div></div>
+            <div class="tvx-eav-actions"><button class="btn" type="button" id="tvxEavTemplate">↓ DOWNLOAD 2D FRAME MODEL JSON TEMPLATE</button><button class="btn" type="button" id="tvxEavClear">CLEAR THIS SUBPANEL SESSION</button></div>
+          </article>
+          <article class="tvx-eav-card">
+            <h4>SELECTED SOURCE / GEOMETRY SUMMARY</h4>
+            <div id="tvxEavGeometrySummary"><div class="tvx-eav-empty">Select a parsed ASCII DXF to inspect units, extents, coordinate data and entity counts.</div></div>
+            <div class="tvx-eav-viewgrid">
+              <div class="tvx-eav-view"><div class="tvx-eav-viewhead"><span>2D TOP VIEW</span><small>UPLOADED GEOMETRY</small></div><canvas id="tvxEavPlanCanvas" class="tvx-eav-canvas" aria-label="Uploaded drawing top-view geometry preview"></canvas><div class="tvx-eav-viewfoot">Only supported extracted source paths are displayed.</div></div>
+              <div class="tvx-eav-view"><div class="tvx-eav-viewhead"><span>3D WIRE VIEW</span><small>DRAG TO ORBIT · WHEEL TO ZOOM</small></div><canvas id="tvxEavWireCanvas" class="tvx-eav-canvas" aria-label="Uploaded source coordinates in axonometric view"></canvas><div class="tvx-eav-viewfoot">Source Z coordinates only. No artificial building extrusion or BIM solids are generated.</div></div>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="tvx-eav-panel" data-eav-panel="builder" hidden>
+        <div class="tvx-eav-safety"><b>MODEL SCOPE</b> This tool creates one user-defined 2D rigid-jointed frame elevation. It does not extract columns or beams from an uploaded floor-plan DXF and does not represent a complete 3D building. Starter values are illustrative only; replace them with verified project dimensions, member properties, loads and load factors.</div>
+        <div class="tvx-eav-grid tvx-eav-v163-form-grid">
+          <article class="tvx-eav-card">
+            <h4>01 · FRAME GEOMETRY &amp; PROJECT</h4>
+            <label>Project reference<input id="tvxEavBProject" data-eav-builder-input type="text" maxlength="120" value="Engineering Frame Example"></label>
+            <label>Frame model title<input id="tvxEavBTitle" data-eav-builder-input type="text" maxlength="120" value="Parametric 2D Building Frame"></label>
+            <label>Prepared by<input id="tvxEavBPreparedBy" data-eav-builder-input type="text" maxlength="120" placeholder="Enter responsible preparer"></label>
+            <div class="tvx-eav-v163-fieldgrid">
+              <label>Number of bays<input id="tvxEavBBays" data-eav-builder-input type="number" min="1" max="8" step="1" value="2"></label>
+              <label>Number of storeys<input id="tvxEavBStoreys" data-eav-builder-input type="number" min="1" max="8" step="1" value="2"></label>
+              <label>Typical bay width (m)<input id="tvxEavBBayWidth" data-eav-builder-input type="number" min="0.1" max="100" step="0.01" value="5"></label>
+              <label>Typical storey height (m)<input id="tvxEavBStoreyHeight" data-eav-builder-input type="number" min="0.1" max="20" step="0.01" value="3.2"></label>
+            </div>
+            <label>Base support condition<select id="tvxEavBSupport" data-eav-builder-input><option value="fixed" selected>FIXED</option><option value="pin">PIN</option></select></label>
+            <p class="tvx-eav-muted">Solver limits for this workflow: maximum 20 input nodes, 24 frame members and 12 load combinations. The initial factors generate a starter model. Use the v164 Load Combination Matrix below to analyse up to 12 separately named user-defined D/L/W factor sets.</p>
+          </article>
+          <article class="tvx-eav-card">
+            <h4>02 · COLUMN MEMBER PROPERTIES</h4>
+            <div class="tvx-eav-v163-fieldgrid">
+              <label>Elastic modulus E (GPa)<input id="tvxEavColE" data-eav-builder-input type="number" min="0.001" step="any" value="25"></label>
+              <label>Area A (mm²)<input id="tvxEavColA" data-eav-builder-input type="number" min="0.001" step="any" value="300000"></label>
+              <label>Second moment I (mm⁴)<input id="tvxEavColI" data-eav-builder-input type="number" min="0.001" step="any" value="900000000"></label>
+              <label>Section depth (mm)<input id="tvxEavColDepth" data-eav-builder-input type="number" min="0.001" step="any" value="600"></label>
+            </div>
+            <p class="tvx-eav-muted">Use verified elastic modulus and gross/effective section properties appropriate to the analysis model. The solver does not perform RCC or steel capacity design.</p>
+          </article>
+          <article class="tvx-eav-card">
+            <h4>03 · BEAM MEMBER PROPERTIES</h4>
+            <div class="tvx-eav-v163-fieldgrid">
+              <label>Elastic modulus E (GPa)<input id="tvxEavBeamE" data-eav-builder-input type="number" min="0.001" step="any" value="25"></label>
+              <label>Area A (mm²)<input id="tvxEavBeamA" data-eav-builder-input type="number" min="0.001" step="any" value="250000"></label>
+              <label>Second moment I (mm⁴)<input id="tvxEavBeamI" data-eav-builder-input type="number" min="0.001" step="any" value="500000000"></label>
+              <label>Section depth (mm)<input id="tvxEavBeamDepth" data-eav-builder-input type="number" min="0.001" step="any" value="500"></label>
+            </div>
+            <p class="tvx-eav-muted">Illustrative values are prefilled for interface testing only. They are not approved building member sizes or material specifications.</p>
+          </article>
+          <article class="tvx-eav-card">
+            <h4>04 · LOADS &amp; USER-DEFINED FACTORS</h4>
+            <div class="tvx-eav-v163-fieldgrid">
+              <label>Dead beam UDL (kN/m, downward)<input id="tvxEavBQd" data-eav-builder-input type="number" min="0" step="any" value="20"></label>
+              <label>Live beam UDL (kN/m, downward)<input id="tvxEavBQl" data-eav-builder-input type="number" min="0" step="any" value="10"></label>
+              <label>Wind Fx per elevated joint (kN)<input id="tvxEavBWind" data-eav-builder-input type="number" step="any" value="5"></label>
+              <span class="tvx-eav-muted">Positive wind Fx acts in global +X; negative acts in global −X. It is applied at every elevated frame joint.</span>
+              <label>Initial combination factor D<input id="tvxEavBFactorD" data-eav-builder-input type="number" min="0" step="any" value="1"></label>
+              <label>Initial combination factor L<input id="tvxEavBFactorL" data-eav-builder-input type="number" min="0" step="any" value="0"></label>
+              <label>Initial combination factor W<input id="tvxEavBFactorW" data-eav-builder-input type="number" min="0" step="any" value="0"></label>
+            </div>
+            <p class="tvx-eav-safety"><b>LOAD COMBINATION WARNING</b> Factors above are user-defined input only. They are not automatically BNBC/ACI/ASCE/AISC/EN combinations. Verify the governing code and every applicable combination independently.</p>
+          </article>
+        </div>
+        <article class="tvx-eav-card tvx-eav-v163-preview-card">
+          <div class="tvx-eav-v163-preview-head"><div><h4>05 · GENERATED FRAME PREVIEW</h4><p class="tvx-eav-muted" id="tvxEavBModelMeta">No model generated. Review all starter inputs before generation.</p></div><span class="tvx-eav-status" id="tvxEavV163Status" data-tone="partial">BUILDER READY</span></div>
+          <div class="tvx-eav-v163-preview" id="tvxEavBPreview"><div class="tvx-eav-empty">Generate the model to display the frame elevation and member labels.</div></div>
+          <div id="tvxEavBPreviewSummary"><div class="tvx-eav-empty">No current generated model.</div></div>
+          <div class="tvx-eav-actions">
+            <button class="btn primary" id="tvxEavBGenerate" type="button">GENERATE / UPDATE FRAME MODEL</button>
+            <button class="btn primary" id="tvxEavBGenerateAdd" type="button">GENERATE + ADD TO PROJECT WORKSPACE</button>
+            <button class="btn" id="tvxEavBDownloadJson" type="button">DOWNLOAD MODEL JSON</button>
+            <button class="btn" id="tvxEavBClear" type="button">CLEAR BUILDER</button>
+          </div>
+          <div class="tvx-eav-v163-runbar"><button class="btn primary" id="tvxEavV163RunFrame" type="button">RUN FRAME ANALYSIS + VERIFICATION</button><button class="btn" id="tvxEavV163Bench" type="button">RUN INDEPENDENT SOLVER BENCHMARKS</button></div>
+          <div id="tvxEavV163Results" class="tvx-eav-v163-results"><div class="tvx-eav-empty">Generate and add a frame model, verify its inputs, then run the analysis.</div></div>
+          <div id="tvxEavV163BenchResults" class="tvx-eav-v163-bench"><div class="tvx-eav-empty">The built-in reference benchmark suite has not been run yet.</div></div>
+        </article>
+      </section>
+      <section class="tvx-eav-panel" data-eav-panel="analysis" hidden>
+        <div class="tvx-eav-grid">
+          <article class="tvx-eav-card">
+            <h4>PROJECT REVIEW SETTINGS</h4>
+            <label class="tvx-epw-sub" for="tvxEavProject">Project name / reference</label>
+            <input id="tvxEavProject" type="text" maxlength="120" value="Engineering Analysis Review" style="width:100%;margin:6px 0 12px">
+            <div class="tvx-eav-muted">Structural model source: <b id="tvxEavModelStatus">NO STRUCTURAL MODEL SELECTED</b></div>
+            <label class="tvx-eav-ack"><input type="checkbox" id="tvxEavInputAck"><span>I confirm that the uploaded structural model's coordinates, support conditions, material and section properties, loads and combinations have been checked against approved / verified project records. This is an input provenance acknowledgement, not an approval of solver results.</span></label>
+            <div class="tvx-eav-actions"><button class="btn primary" id="tvxEavRun" type="button">⚙ RUN ANALYSIS &amp; VERIFICATION</button></div>
+            <p class="tvx-eav-muted">DXF-only review performs drawing geometry checks. Run the existing v92 2D frame FEM using a supplied schema-valid JSON model or one generated in the internal Frame Model Builder. Other disciplines remain explicitly blocked until complete calculation engines and required input models are connected.</p>
+          </article>
+          <article class="tvx-eav-card">
+            <h4>REVIEW RESULT SUMMARY</h4>
+            <div class="tvx-eav-result"><h4 id="tvxEavResultHeadline">AWAITING DESIGN INPUT</h4><p id="tvxEavResultSub">Upload a drawing and/or a schema-valid structural model, then run the review.</p><div class="tvx-eav-fresh" id="tvxEavFreshness">NOT RUN</div></div>
+            <div class="tvx-eav-metrics" style="margin-top:10px"><div><b id="tvxEavCheckCount">0</b><small>CHECK ITEMS</small></div><div><b id="tvxEavPassCount">0</b><small>PASS</small></div><div><b id="tvxEavOpenCount">0</b><small>OPEN / BLOCKED</small></div><div><b>NO %</b><small>UNVALIDATED SCORE</small></div></div>
+          </article>
+        </div>
+        <div id="tvxEavCheckResults" class="tvx-eav-checks"><div class="tvx-eav-empty">No analysis results yet.</div></div>
+        <p class="tvx-eav-foot">Changing the linked Engineering Studio / Workspace model after a review marks the previous review STALE. Re-run before downloading a current report.</p>
+      </section>
+      <section class="tvx-eav-panel" data-eav-panel="cad" hidden>
+        <article class="tvx-eav-card">
+          <h4>DOWNLOAD IMPORTED-DESIGN REVIEW DRAWINGS</h4>
+          <p class="tvx-eav-muted">Exports are generated from supported geometry parsed from the selected ASCII DXF. The 2D export flattens Z to zero. The 3D export preserves source Z values; a planar source remains planar. Unsupported blocks, annotations and complex entities are omitted from the normalized copy and remain available in the original source file.</p>
+          <div class="tvx-eav-output-grid"><button class="btn primary" type="button" id="tvxEavExport2D">↓ DOWNLOAD 2D AUTOCAD DXF · R12</button><button class="btn primary" type="button" id="tvxEavExport3D">↓ DOWNLOAD 3D COORDINATE DXF · R12</button><button class="btn" type="button" id="tvxEavPlanFit">↻ REFRESH 2D / 3D VIEW</button><button class="btn" type="button" id="tvxEavV163Frame2D">↓ GENERATED FRAME ELEVATION · 2D DXF</button><button class="btn" type="button" id="tvxEavV163Frame3D">↓ FRAME XZ COORDINATE PLANE · 3D DXF</button></div>
+          <p class="tvx-eav-muted" id="tvxEavCadExportNote" aria-live="polite">Select a parsed ASCII DXF in Design Intake to enable geometry review exports.</p>
+        </article>
+      </section>
+      <section class="tvx-eav-panel" data-eav-panel="reports" hidden>
+        <article class="tvx-eav-card">
+          <h4>TRACEABLE ENGINEERING REVIEW OUTPUTS</h4>
+          <p class="tvx-eav-muted">Run a current analysis first. Reports include source inventory, geometry review, supported structural FEM results (when a valid 2D frame model is supplied), open discipline requirements, assumptions and limitations.</p>
+          <div class="tvx-eav-output-grid"><button class="btn primary" type="button" id="tvxEavReport">↓ ENGINEERING REPORT · HTML / PRINT PDF</button><button class="btn" type="button" id="tvxEavJson">↓ REVIEW MANIFEST · JSON</button><button class="btn" type="button" id="tvxEavCsv">↓ CHECK REGISTER · CSV</button><button class="btn primary" type="button" id="tvxEavV163Report">↓ STRUCTURAL FRAME ANALYSIS REPORT · HTML / PRINT PDF</button><button class="btn" type="button" id="tvxEavV163Csv">↓ STRUCTURAL RESULTS · CSV</button></div>
+          <p class="tvx-eav-foot">HTML report can be opened in the browser and printed / saved as PDF. Downloading an output does not constitute engineering approval. Stale results are blocked from export until a new review is run.</p>
+        </article>
+      </section>
+    </div>
   </section>
 </section>
 
@@ -2544,4 +2688,7 @@
 <script src="field-design-input-bridge-v149.js?v=160.0.1" defer></script>
 <script src="engineering-output-command-center-v143.js?v=160.0.1" defer></script>
 <script src="terravex-apex-geospatial-v161.js?v=161.0.0" defer></script>
+<script src="engineering-analysis-verification-center-v162.js?v=162.0.0" defer></script>
+<script src="engineering-analysis-verification-center-v163.js?v=163.0.0" defer></script>
+<script src="engineering-load-combination-envelope-v164.js?v=164.0.0" defer></script>
 </body></html>

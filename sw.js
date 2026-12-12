@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v161.0.0 service worker · APEX Geospatial Intelligence. */
-const CACHE_NAME = 'terravex-apex-shell-v161-0-0-apex-geospatial-intelligence';
+/* TERRAVEX APEX v164.0.0 service worker · Multi-Combination Structural Envelopes. */
+const CACHE_NAME = 'terravex-apex-shell-v164-0-0-engineering-load-combination-envelope';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -99,6 +99,12 @@ const REQUIRED_SHELL = [
   "./reinforcement-detail-studio.js",
   "./engineering-project-workspace.css",
   "./engineering-project-workspace.js",
+  "./engineering-analysis-verification-center-v162.js",
+  "./engineering-analysis-verification-center-v162.css",
+  "./engineering-analysis-verification-center-v163.js",
+  "./engineering-analysis-verification-center-v163.css",
+  "./engineering-load-combination-envelope-v164.js",
+  "./engineering-load-combination-envelope-v164.css",
   "./engineering-ai-workbench.css",
   "./engineering-ai-workbench.js",
   "./engineering-cad-geometry-engine.css",
