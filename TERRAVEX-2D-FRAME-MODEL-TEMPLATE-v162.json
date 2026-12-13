@@ -1,0 +1,37 @@
+{
+  "schema": "TERRAVEX-2D-FRAME-1.0",
+  "units": "m-kN",
+  "title": "Replace with verified project frame model",
+  "sourceBasis": {
+    "project": "Enter project reference",
+    "drawing": "Enter drawing number and revision",
+    "preparedBy": "Enter responsible preparer",
+    "verifiedInputs": false
+  },
+  "nodes": [
+    { "id": "N1", "x": 0, "y": 0, "support": "pin", "loads": [] },
+    { "id": "N2", "x": 6, "y": 0, "support": "rollerY", "loads": [] }
+  ],
+  "members": [
+    {
+      "id": "M1",
+      "ni": "N1",
+      "nj": "N2",
+      "E_GPa": 200,
+      "A_mm2": 10000,
+      "I_mm4": 8000000,
+      "depth_mm": 300,
+      "udl": { "D": -10, "L": 0, "W": 0 },
+      "pointLoads": []
+    }
+  ],
+  "combos": [
+    { "id": "C1", "name": "1.0D", "D": 1, "L": 0, "W": 0 },
+    { "id": "C2", "name": "1.2D + 1.6L", "D": 1.2, "L": 1.6, "W": 0 },
+    { "id": "C3", "name": "1.2D + 1.0L + 0.5W", "D": 1.2, "L": 1, "W": 0.5 }
+  ],
+  "notes": [
+    "ILLUSTRATIVE TEMPLATE ONLY. Replace every coordinate, support, load, material property, section property and load combination with project-verified inputs before analysis.",
+    "The connected solver is a bounded first-order linear-elastic 2D frame solver only. This file does not describe a complete building or constitute a design recommendation."
+  ]
+}

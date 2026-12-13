@@ -1,61 +1,59 @@
-# TERRAVEX APEX v168.0.0 — ইনস্টলেশন নির্দেশিকা
+# v170.0.0 — বাংলা Installation Guide
 
-## প্যাকেজের উদ্দেশ্য
+## এই ZIP কোন Source-এর জন্য
 
-এই incremental patch বিদ্যমান `Storm-to-Fusion Research Chamber` প্যানেলকে browser-local research workspace হিসেবে চালু করে। এটি TerraVex-এর v167.0.0 chain-এর ওপর তৈরি। নতুন top-level panel তৈরি করা হয়নি; বিদ্যমান `stormfusion` route-ই ব্যবহার করা হয়েছে।
+- Base: `fantastic-tribble-main (26).zip`
+- Cumulative target: v170.0.0
+- Patch content: ২২টি Repository file (১৬ ADD + ৬ REPLACE)
+- Deleted repository files: ০
 
-## GitHub Repository-তে প্রয়োগ
+এই ZIP-টি original (26) base repository থেকে v170-এ এক ধাপে যেতে cumulative করা হয়েছে। ইতিমধ্যে v169 পর্যন্ত upgrade করা repository-তেও একই cumulative file set apply করা যায়; তবে আগে নিজের স্থানীয়/custom change backup করো।
 
-1. বর্তমান GitHub repository-এর একটি backup/commit তৈরি করুন।
-2. ZIP extract করুন।
-3. প্যাকেজের `PATCH/` ফোল্ডারের ভেতরের ছয়টি ফাইল repository root-এ একই path-এ copy করুন।
-4. একই নামের ফাইল replace করুন; নতুন v168 JS/CSS file-ও root-এ add হবে।
-5. Commit ও push করুন। GitHub Pages deploy শেষ হলে app hard-refresh করুন (`Ctrl+Shift+R`)।
-6. Service Worker আপডেটের পর app একবার close/reopen করুন; প্রয়োজনে browser site data/cache clear করে আবার খুলুন।
+## Installation
 
-## PATCH-এ থাকা ফাইল
+1. GitHub Repository-এর একটি backup branch বা ZIP backup রাখো।
+2. এই ZIP extract করো।
+3. `PATCH/` folder-এর ভেতরের ২২টি file-ই upload করো। Folder structure অক্ষত রাখবে।
+4. `PATCH-MANIFEST-v170.json` অনুযায়ী:
+   - `ADD`: নতুন file হিসেবে যোগ হবে।
+   - `REPLACE`: ওই exact source file-এর cumulative v170 version বসবে।
+5. কোনো পুরোনো repository file delete করবে না।
+6. সব file একসঙ্গে commit/push করো। GitHub Pages deployment শেষ হলে browser hard refresh করো।
 
-- `index.html` — SFC connection desk ও source labels, v168 stylesheet/script reference
-- `app.js` — `stormfusion` route title registration
-- `sw.js` — v168 cache version এবং নতুন runtime asset precache
-- `thunderstorm-energy-lab.js` — same-origin parent-এ synthetic pulse event bridge
-- `storm-to-fusion-research-chamber-v168.js` — connection, local simulation, 3D view, report ও evidence logic
-- `storm-to-fusion-research-chamber-v168.css` — panel styling
+GitHub-এর সাধারণ web upload flow-তে ZIP archive-টি সরাসরি repository root-এ রেখে দিলে source file extract/merge হয় না। Extract করে `PATCH/`-এর contents repository root-এ একই relative path-এ upload করতে হবে।
 
-## Dependency
+## পরিবর্তিত Integration Files
 
-এই patch v167.0.0 application chain-এর ওপর নির্ভরশীল। আগের v162–v167 package থেকে install করা ফাইল delete/rename করবেন না। বিশেষত `external-library-loader.js`, `thunderstorm-energy-lab.html`, `thunderstorm-energy-lab.css`, `advanced-workbench.js` এবং আগের Engineering package files বজায় রাখুন।
+`REPLACE` operation-এ ৬টি file আছে:
 
-এই package-এ সম্পূর্ণ app archive নেই; এটি শুধু প্রয়োজনীয় পরিবর্তিত/নতুন ফাইল ও documentation।
+- `advanced-workbench.js`
+- `app.js`
+- `engineering-output-command-center-v143.js`
+- `index.html`
+- `sw.js`
+- `thunderstorm-energy-lab.js`
 
-## প্রথমবার চালু করা
+এগুলোতে আগের feature ও upgrade integration-সহ cumulative source আছে। তবু customized local changes থাকলে compare/merge ছাড়া সরাসরি replace কোরো না।
 
-1. TerraVex খুলুন।
-2. Sidebar → Laboratories → `Storm-to-Fusion Research Chamber` নির্বাচন করুন।
-3. Panel active হলে এবং browser online থাকলে default Dhaka coordinates (`23.8103, 90.4125`) দিয়ে Open-Meteo read-only forecast connection স্বয়ংক্রিয়ভাবে চেষ্টা হবে।
-4. `CONNECTED · MODEL FEED` দেখা গেলে provider response সফলভাবে parse হয়েছে। কেবল browser-এর `ONLINE` লেখা provider connection প্রমাণ করে না।
-5. `CONNECT / TEST FEED` দিয়ে manual connection বা `REFRESH MODEL` দিয়ে নতুন response নিন। Location/timezone বদলালে পুনরায় connect করুন।
-6. Device location ব্যবহার করতে `USE DEVICE LOCATION` বাটন চাপুন এবং browser permission দিন। অনুমতি ছাড়া geolocation চাওয়া হয় না।
-7. Panel বন্ধ বা browser tab hidden হলে 3D rendering ও periodic refresh pause হয়। Panel আবার visible/active হলে auto-refresh enabled থাকলে resume হয়। Default interval 15 মিনিট।
-8. `DISCONNECT` চাপলে automatic refresh বন্ধ হয়। পরে `CONNECT / TEST FEED` চাপলে manual reconnect করা যায়।
+## নতুন Dependency Files
 
-## Connection না হলে
+v162, v163, v164, v165, v168, v169 এবং v170-এর JS/CSS/JSON dependencies একত্রে `PATCH/`-এ রাখা হয়েছে। আলাদা পুরোনো patch ZIP থেকে ফাইল খুঁজে যোগ করার দরকার নেই।
 
-- Browser online কিনা পরীক্ষা করুন।
-- GitHub Pages HTTPS URL-এ app খুলুন।
-- Latitude −90..+90, Longitude −180..+180 এবং অনুমোদিত timezone দিন।
-- Provider HTTP error, timeout, CORS/network error বা rate limit হলে `CONNECTION FAILED` দেখাবে; cached values live হিসেবে দেখানো হবে না।
-- `CAPE` provider থেকে না এলে সেটি `NOT RETURNED` থাকবে; কোনো synthetic value বসানো হবে না।
-- WebGL/Three.js library load না হলে local conceptual canvas fallback থাকবে; retry control ব্যবহার করা যাবে।
-- Thunderstorm Energy Lab iframe lazy-load হওয়ায় সেটি প্রথমবার চালু না থাকলে `Sync Thunderstorm Lab`-এ lab data পাওয়া নাও যেতে পারে। Direct Open-Meteo connector আলাদাভাবে কাজ করে।
+## Output Generate
 
-## Output
+1. App খুলে Project-এর Section 01 canonical model update/calculate করো।
+2. প্রয়োজনীয় floor coordination, Live 3D, Mansion/Structural, Foundation এবং Reinforcement report নতুন model revision-এর সঙ্গে refresh করো।
+3. Engineering Output Command Center খুলে `GENERATE COMPLETE OUTPUT + DETAILING` চালাও।
+4. Main output ZIP-এ `10-DISCIPLINE-DETAILS-v170/` folder খুঁজে দেখো।
+5. `05-REGISTERS/`-এর Coverage, Drawing Index, Source Evidence ও gap register পড়ো।
 
-- `Export JSON` — scenario, direct forecast snapshot, separate Lab snapshot, simulated pulse ledger, state ও local event evidence
-- `Export CSV` — scenario, feed snapshot fields ও event history
-
-সব output browser-generated local research evidence। এটি কোনো engineering approval, reactor readiness certificate বা physical system telemetry নয়।
+কোনো required provider/report unavailable বা stale হলে corresponding detailed drawing block হবে; explicit HOLD sheet/gap register আসবে।
 
 ## Rollback
 
-GitHub-এর আগের commit restore করুন অথবা backup থেকে পূর্বের `index.html`, `app.js`, `sw.js` ও `thunderstorm-energy-lab.js` ফিরিয়ে দিন। নতুন v168 JS/CSS ফাইল remove করার আগে নিশ্চিত করুন যে `index.html` আর সেগুলো reference করছে না।
+- GitHub commit history থেকে আগের commit-এ revert করো, অথবা backup branch restore করো।
+- শুধু কয়েকটি JS file delete করে rollback কোরো না; `index.html`, `sw.js` এবং integration source-ও একই version-এ ফিরতে হবে।
+
+## Deployment Note
+
+এই session-এ full GitHub Pages runtime / user browser acceptance test করা যায়নি। Upload-এর পর browser devtools console, Service Worker update, main output generation এবং sample DXF open/plot manually যাচাই করো।

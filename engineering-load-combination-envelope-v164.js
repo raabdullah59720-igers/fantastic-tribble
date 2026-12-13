@@ -349,6 +349,7 @@
       const rows=readRows();
       const result=analyzeCombinationMatrix(state.model,rows,solver,root.TERRAVEX_ENGINEERING_ANALYSIS_VERIFICATION_V162);
       state.analysis=result;
+      root.dispatchEvent?.(new CustomEvent('tvx:engineering-analysis-envelope-updated',{detail:{version:VERSION,status:result.status,combinationCount:result.report.results.length,memberCount:result.memberEnvelopes.length}}));
       const eqRows=result.equilibrium.map(e=>`<tr><td>${esc(e.combo)}</td><td><span class="tvx-eav-v164-pill ${e.status.toLowerCase()}">${esc(e.status)}</span></td><td>${e.evidenceComplete?Number(e.forceResidual).toExponential(3):'N/A'}</td><td>${e.evidenceComplete?Number(e.momentResidual).toExponential(3):'N/A'}</td></tr>`).join('');
       const envRows=result.memberEnvelopes.map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.ni)}–${esc(m.nj)}</td><td>${fmt(m.shearKN?.value,5)}<small>${esc(m.shearKN?.combination||'')}</small></td><td>${fmt(m.momentKNm?.value,5)}<small>${esc(m.momentKNm?.combination||'')}</small></td><td>${fmt((m.displacementM?.value||0)*1000,5)}</td><td>${fmt(m.elasticStressMPa?.value,5)}</td><td>${fmt(m.axialKN?.value,5)}</td></tr>`).join('');
       const driftRows=result.storeyDrift.map(d=>`<tr><td>${d.storey}</td><td>${fmt(d.xM,3)}</td><td>${fmt(d.driftM*1000,5)}</td><td>${d.driftRatio>0?`1 / ${fmt(1/d.driftRatio,2)}`:'0'}</td><td>${esc(d.combination)}</td></tr>`).join('');
@@ -392,7 +393,7 @@
     card.querySelector('#tvxEavV164WorkspaceFile')?.addEventListener('focus',loadWorkspaceChoices);
     card.querySelector('#tvxEavV164WorkspaceFile')?.addEventListener('click',loadWorkspaceChoices);
     card.querySelector('#tvxEavV164ComboRows')?.addEventListener('input',()=>{state.analysis=null;updateButtons();setStatus('COMBINATION INPUT CHANGED · RE-RUN REQUIRED','partial');});
-    root.TERRAVEX_ENGINEERING_LOAD_COMBINATION_ENVELOPE_V164={version:VERSION,auditModel,validateCombinationRows,modelWithCombinations,equilibriumAudit,buildMemberEnvelopes,buildStoreyDriftDemand,analyzeCombinationMatrix,envelopeCsv,combinationReportHtml,getState:()=>({version:VERSION,modelLoaded:!!state.model,source:state.source,combinationCount:state.rows.length,stale:state.stale,analysisStatus:state.analysis?.status||'NOT_RUN'})};
+    root.TERRAVEX_ENGINEERING_LOAD_COMBINATION_ENVELOPE_V164={version:VERSION,auditModel,validateCombinationRows,modelWithCombinations,equilibriumAudit,buildMemberEnvelopes,buildStoreyDriftDemand,analyzeCombinationMatrix,envelopeCsv,combinationReportHtml,getState:()=>({version:VERSION,modelLoaded:!!state.model,source:state.source,combinationCount:state.rows.length,stale:state.stale,analysisStatus:state.analysis?.status||'NOT_RUN'}),getAnalysisSnapshot:()=>state.analysis&&!state.stale?clone(state.analysis):null,getModelSnapshot:()=>state.model?clone(state.model):null};
     return true;
   }
 

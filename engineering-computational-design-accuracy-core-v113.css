@@ -1,0 +1,8 @@
+/* TERRAVEX Computational Design Core v113.1 compatibility resource.
+   Detailed drawing panel presentation is defined by engineering-detail-drawing-pack-v165.css. */
+:root {
+  --tvx-cdac-border: rgba(105, 151, 184, .22);
+  --tvx-cdac-muted: #94aabe;
+  --tvx-cdac-ink: #d8e7f3;
+  --tvx-cdac-panel: #0b1928;
+}

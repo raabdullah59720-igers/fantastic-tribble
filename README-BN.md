@@ -1,27 +1,28 @@
-# TERRAVEX APEX — Storm-to-Fusion Research Chamber Ready Runtime v168.0.0
+# TERRAVEX — Consolidated Engineering CAD Detailing Upgrade v170.0.0
 
-**Upgrade only.** This is a GitHub-uploadable patch for a TerraVex repository already upgraded through v167.0.0. It does not contain the full app.
+একটি cumulative GitHub patch ZIP। এই প্যাকেজে v162–v170 Engineering Analysis, Load Combination, Detailed CAD, Trusted Output, 01B→03 sync, Storm-to-Fusion runtime এবং Unified CAD Detail supplement-এর প্রয়োজনীয় source dependencies একত্র করা হয়েছে।
 
-## What is implemented
+## কীভাবে ব্যবহার করবে
 
-- Restores the previously missing Storm-to-Fusion runtime JS/CSS for the existing `page-stormfusion` route.
-- Adds a read-only Open-Meteo forecast connection desk with automatic connect on panel entry, manual test/refresh/disconnect, coordinate/timezone inputs, optional explicit geolocation, stale/error states and 15-minute refresh while visible/active.
-- Loads the shared Three.js renderer on panel entry and uses a conceptual canvas fallback when WebGL/Three.js is unavailable.
-- Adds local simulation controls, pre-check, hold/resume, safe shutdown and software-only fault test.
-- Separates direct forecast cache from the Thunderstorm Energy Lab model snapshot.
-- Adds a same-origin, source-validated `MODEL` and synthetic `PULSE` iframe bridge.
-- Adds JSON/CSV evidence exports and explicit safety/data-source disclaimers.
-- Invalidates old connection state after coordinate/timezone edits; pauses render and refresh when panel/tab is not visible.
+1. আগে বর্তমান GitHub Repository-এর backup/branch তৈরি করো।
+2. ZIP Extract করো।
+3. `PATCH/`-এর ভেতরের সব ফাইল তাদের একই relative path-এ Repository Root-এ একসঙ্গে যোগ/প্রতিস্থাপন করো।
+4. `PATCH-MANIFEST-v170.json`-এ `ADD` ও `REPLACE` তালিকা মিলিয়ে নাও।
+5. এক commit-এ সব file push করো; তারপর GitHub Pages redeploy ও hard refresh করো।
+6. QA script চালাতে Node.js ব্যবহার করে ZIP root থেকে: `node QA/test-discipline-detailing-v170.js`
 
-## Verification
+`PATCH/`-এর ২২টি file: ১৬টি নতুন (`ADD`) এবং ৬টি cumulative integration source file (`REPLACE`)। কোনো repository file delete করা হয়নি। এই ৬টি source replacement হলো পূর্ববর্তী upgrades-সহ cumulative version; তাই পুরোনো আলাদা v162–v169 patch ZIP আবার আলাদাভাবে apply করার প্রয়োজন নেই।
 
-- Node syntax checks passed for modified JavaScript files.
-- `QA/test-sfc-v168.cjs`: 49/49 automated unit and static contract checks passed.
-- Full `index.html` static ID audit: 2,262 IDs, no duplicates.
-- Browser end-to-end deployment/interaction acceptance was not completed in this environment. External API connectivity, CDN availability, GitHub Pages, and on-device geolocation must be confirmed after deployment.
+## Output কোথায় পাওয়া যাবে
 
-## Non-goals / limits
+`Engineering Output Command Center`-এর `GENERATE COMPLETE OUTPUT + DETAILING` workflow শেষ হলে নতুন additive folder তৈরি হবে:
 
-This is not a fusion reactor interface, validated plasma model, real lightning detector, lightning energy recovery device or plant digital twin. Weather forecast fields are environmental context only. The energy balance is an illustrative arithmetic scenario; temperature is metadata only. No physical hardware or facility-control endpoint exists.
+`10-DISCIPLINE-DETAILS-v170/`
 
-See `DOCS/INSTALL-BN.md` and `DOCS/CONNECTION-AND-SAFETY-BN.md` before deployment.
+যদি ওই path-এ কোনো artifact আগে থেকেই থাকে, generator নতুনটি skip করে collision/gap record করবে; পুরোনো file replace করবে না। v169 folder, v166 structural CAD, Field Sheets, BOQ/BBS এবং অন্য আগের output file-এর path/নাম পরিবর্তন করা হয়নি।
+
+## গুরুত্বপূর্ণ সীমা
+
+সব Discipline-এর পূর্ণ Construction Design এই source-এ নেই। যেখানে fresh source geometry বা verified calculation নেই, সেখানে DXF-এ `HOLD / INPUT REQUIRED / NOT VERIFIED` sheet তৈরি হয়। Hold sheet কোনো design detail বা approval নয়। এই package 90%+ overall engineering accuracy, BNBC/ACI/ASCE compliance, construction approval, full 3D FEM, complete RCC/Steel design, MEP/Fire solver বা native BIM/IFC capability দাবি করে না।
+
+সকল generated drawing-এর source revision, classification ও gap report পরীক্ষা করতে হবে; নির্মাণের আগে সংশ্লিষ্ট qualified discipline engineer-এর independent review/approval প্রয়োজন।

@@ -1,0 +1,31 @@
+/* TERRAVEX v163 — Parametric frame builder, benchmark and reporting extensions */
+.tvx-eav-v163-form-grid{align-items:stretch}
+.tvx-eav-v163-form-grid>.tvx-eav-card{min-width:0}
+.tvx-eav-v163-form-grid label{display:flex;flex-direction:column;gap:6px;margin:8px 0;color:var(--text,#dce8f3);font-size:12px;font-weight:650}
+.tvx-eav-v163-form-grid input,.tvx-eav-v163-form-grid select{box-sizing:border-box;width:100%;min-height:38px;padding:8px 10px;border:1px solid rgba(126,165,197,.28);border-radius:8px;background:rgba(2,13,24,.65);color:inherit;font:inherit}
+.tvx-eav-v163-fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.tvx-eav-v163-fieldgrid label{margin:3px 0}
+.tvx-eav-v163-fieldgrid .tvx-eav-muted{align-self:end;padding:5px 0}
+.tvx-eav-v163-preview-card{margin-top:12px}
+.tvx-eav-v163-preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tvx-eav-v163-preview{width:100%;min-height:240px;overflow:hidden;border:1px solid rgba(126,165,197,.2);border-radius:10px;background:#061321}
+.tvx-eav-v163-preview svg{display:block;width:100%;height:auto;min-height:240px;max-height:520px}
+.tvx-eav-v163-preview .grid{stroke:rgba(126,165,197,.15);stroke-width:1}
+.tvx-eav-v163-preview .column{stroke:#54c9e8;stroke-width:4;stroke-linecap:round}
+.tvx-eav-v163-preview .beam{stroke:#c2a0ff;stroke-width:4;stroke-linecap:round}
+.tvx-eav-v163-preview circle{fill:#f5c96a;stroke:#071321;stroke-width:1.5}
+.tvx-eav-v163-preview .member-label{fill:#d9e7f4;font:10px ui-monospace,monospace}
+.tvx-eav-v163-preview .node-label{fill:#f5c96a;font:10px ui-monospace,monospace}
+.tvx-eav-v163-preview .dimension{fill:#93aac0;font:11px ui-monospace,monospace}
+.tvx-eav-v163-runbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tvx-eav-v163-results,.tvx-eav-v163-bench{margin-top:12px}
+.tvx-eav-table{width:100%;border-collapse:collapse;font-size:11px;margin:10px 0;overflow-wrap:anywhere}
+.tvx-eav-table th,.tvx-eav-table td{padding:7px;border:1px solid rgba(126,165,197,.22);text-align:left;vertical-align:top}
+.tvx-eav-table th{color:#dce8f3;background:rgba(70,110,145,.18)}
+.tvx-eav-v163-bench .tvx-eav-check-group{margin-top:10px}
+#tvxEavV163Status[data-tone="good"]{color:#8ce4b8}
+#tvxEavV163Status[data-tone="warn"]{color:#ffd08b}
+#tvxEavV163Status[data-tone="partial"]{color:#9db6cd}
+@media(max-width:760px){.tvx-eav-v163-fieldgrid{grid-template-columns:1fr}.tvx-eav-v163-preview-head{display:block}.tvx-eav-table{display:block;overflow-x:auto;white-space:nowrap}}
+/* Keep the expanded CAD/report action set responsive without forcing narrow buttons. */
+.tvx-eav-output-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}

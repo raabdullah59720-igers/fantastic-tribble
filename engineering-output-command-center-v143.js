@@ -693,6 +693,174 @@
       }
     },token);
 
+    await doStep(22.5,'Adding source-derived unified architectural / engineering CAD detail sheets without replacing existing outputs…',async () => {
+      const detailing = window.TERRAVEX_UNIFIED_CAD_DETAILING_V169;
+      if (!detailing || typeof detailing.buildArtifacts !== 'function') {
+        bucket.unifiedCadDetailing = { status:'BLOCKED', version:'169.0.0', artifactCount:0, reason:'DETAILING MODULE UNAVAILABLE' };
+        noteGap(bucket,'Unified architectural / engineering CAD detail supplement','MODULE UNAVAILABLE · EXISTING OUTPUTS RETAINED','TERRAVEX_UNIFIED_CAD_DETAILING_V169','Upload engineering-unified-cad-detailing-v169.js and its CSS support file, refresh the app, then regenerate.');
+        return;
+      }
+      try {
+        const canonical = studio.getUnifiedProjectModel?.(model);
+        if (!canonical || canonical.valid !== true) {
+          const reason = (canonical?.errors || ['Current Section 01 canonical model is unavailable or invalid.']).join(' ');
+          bucket.unifiedCadDetailing = { status:'BLOCKED', version:detailing.version, artifactCount:0, modelRevision:canonical?.revision || null, reason };
+          noteGap(bucket,'Unified architectural / engineering CAD detail supplement','BLOCKED · '+reason,'TERRAVEX_ENGINEERING_STUDIO.getUnifiedProjectModel(model)','Correct the Section 01 model errors and recalculate. Existing plan, massing, field and structural outputs are kept.');
+          return;
+        }
+        const result = detailing.buildArtifacts(canonical,{existingArtifactPaths:bucket.files.map(file=>file.name)});
+        const folder = '09-UNIFIED-DESIGN-DETAILS-v169/';
+        let added = 0, collisions = 0, addFailures = 0;
+        for (const artifact of (result.artifacts || [])) {
+          const path = folder + artifact.name;
+          if (bucket.files.some(file => file.name === path)) {
+            collisions++;
+            noteGap(bucket,path,'PATH COLLISION · FILE NOT REPLACED','v169 additive CAD detail supplement','The existing artifact was retained unchanged. Rename the new supplement path in a future release before issuing.');
+            continue;
+          }
+          if (addArtifact(bucket,path,artifact.content,artifact.type,artifact.source,artifact.validation)) added++;
+          else addFailures++;
+        }
+        (result.gaps || []).forEach(gap => noteGap(bucket,'v169 detail coverage · '+gap.artifact,gap.status,gap.source,gap.action));
+        bucket.unifiedCadDetailing = {
+          status: added > 0 ? ((collisions || addFailures) ? 'ADDED_WITH_HOLDS' : 'ADDED') : 'BLOCKED',
+          version: result.version || detailing.version, modelRevision: result.modelRevision || canonical.revision,
+          artifactCount: added, drawingCount: (result.artifacts || []).filter(item => /\.dxf$/i.test(item.name)).length,
+          gapCount: (result.gaps || []).length, collisions, addFailures, folder, additiveOnly:true,
+          scope:'Site/set-out reference, typical schematic zoning, envelope edge elevations/sections, level/footprint/zone/component schedules, CAD detail coverage register and source model evidence.'
+        };
+        if (added) {
+          const core = window.TERRAVEX_COMPUTATIONAL_DESIGN_ACCURACY_CORE_V113;
+          if (typeof core?.sha256Hex === 'function') {
+            try {
+              const detailFiles = bucket.files.filter(file => file.name.startsWith(folder) && !/DETAILING-ARTIFACT-MANIFEST-v169\.json$|DETAILING-SHA256SUMS-v169\.txt$/i.test(file.name));
+              const records = [];
+              for (const file of detailFiles) records.push({path:file.name,bytes:bytesOf(file.content),sha256:await core.sha256Hex(file.content),type:file.type||'text/plain'});
+              const evidenceManifest = {schema:'terravex.unified-cad-detailing-evidence.v169',version:'169.0.0',generatedAt:nowIso(),modelRevision:bucket.unifiedCadDetailing.modelRevision,artifactCount:records.length,additiveOnly:true,artifacts:records,scope:bucket.unifiedCadDetailing.scope,notice:'SHA-256 verifies file identity, not engineering correctness or approval.'};
+              const evidenceText = jsonText(evidenceManifest);
+              const manifestPath = folder+'00-EVIDENCE/DETAILING-ARTIFACT-MANIFEST-v169.json';
+              const checksumPath = folder+'00-EVIDENCE/DETAILING-SHA256SUMS-v169.txt';
+              let manifestHash = null, evidenceAdded = 0;
+              if (bucket.files.some(file => file.name === manifestPath)) noteGap(bucket,manifestPath,'PATH COLLISION · MANIFEST NOT REPLACED','v169 detail evidence','The existing manifest was retained unchanged.');
+              else if (addArtifact(bucket,manifestPath,evidenceText,'application/json;charset=utf-8','v169 SHA-256 manifest for the unified CAD detail supplement','JSON_SHA256_EVIDENCE_MANIFEST')) { evidenceAdded++; manifestHash = await core.sha256Hex(evidenceText); }
+              if (manifestHash) {
+                const sumText = records.map(item=>item.sha256+'  '+item.path).concat([manifestHash+'  '+manifestPath]).join('\r\n')+'\r\n';
+                if (bucket.files.some(file => file.name === checksumPath)) noteGap(bucket,checksumPath,'PATH COLLISION · CHECKSUM FILE NOT REPLACED','v169 detail evidence','The existing checksum file was retained unchanged.');
+                else if (addArtifact(bucket,checksumPath,sumText,'text/plain;charset=utf-8','v169 SHA-256 checksum list for the unified CAD detail supplement','SHA256_CHECKSUM_LIST')) evidenceAdded++;
+              }
+              bucket.unifiedCadDetailing.evidence = manifestHash ? 'SHA256_MANIFEST_AND_CHECKSUMS_ADDED' : 'PARTIAL_OR_COLLISION_HOLD';
+              bucket.unifiedCadDetailing.artifactCount += evidenceAdded;
+              bucket.unifiedCadDetailing.evidenceArtifactCount = evidenceAdded;
+            } catch (hashError) {
+              bucket.unifiedCadDetailing.evidence = 'NOT_GENERATED · '+text(hashError && hashError.message || hashError);
+              noteGap(bucket,'v169 unified CAD detail SHA-256 evidence','NOT GENERATED','Existing Computational Design Core SHA-256 API','Retain the generated CAD and review the v169 source/coverage register; regenerate in a secure browser context with the SHA-256 API available.');
+            }
+          } else {
+            bucket.unifiedCadDetailing.evidence = 'UNAVAILABLE · SHA256 API MISSING';
+            noteGap(bucket,'v169 unified CAD detail SHA-256 evidence','UNAVAILABLE','TERRAVEX_COMPUTATIONAL_DESIGN_ACCURACY_CORE_V113.sha256Hex','Keep the existing outputs; deploy the v166 Computational Design Core to enable the integrity manifest.');
+          }
+          bucket.warnings.push('v169 unified CAD detailing was added under '+folder+' as a separate supplement. Existing master CAD, field sheets, v166 structural DXF, BBS/BOQ and other source artifacts were not replaced. Unsupported details remain in the coverage / gap registers.');
+        }
+      } catch (error) {
+        bucket.unifiedCadDetailing = { status:'BLOCKED', version:detailing.version || '169.0.0', artifactCount:0, reason:text(error && error.message || error) };
+        noteGap(bucket,'Unified architectural / engineering CAD detail supplement','BUILD BLOCKED · '+text(error && error.message || error),'TERRAVEX_UNIFIED_CAD_DETAILING_V169.buildArtifacts','Review the canonical model and the v169 CAD supplement test report. Existing artifacts remain unchanged.');
+      }
+    },token);
+
+    await doStep(22.6,'Adding source-traceable discipline detail DXF sheets without replacing any prior output…',async () => {
+      const detailEngine = window.TERRAVEX_ENGINEERING_DISCIPLINE_DETAILING_V170;
+      const folder = '10-DISCIPLINE-DETAILS-v170/';
+      if (!detailEngine || typeof detailEngine.buildArtifacts !== 'function') {
+        bucket.disciplineDetailingV170 = { status:'BLOCKED', version:'170.0.0', artifactCount:0, folder, reason:'DETAILING ENGINE NOT LOADED' };
+        noteGap(bucket,'Consolidated discipline detailing v170','MODULE UNAVAILABLE · EXISTING OUTPUTS RETAINED','TERRAVEX_ENGINEERING_DISCIPLINE_DETAILING_V170','Deploy engineering-discipline-detailing-v170.js and refresh the application.');
+        return;
+      }
+      try {
+        const sectionModel = studio.getLatest?.() || model;
+        if (fingerprint(sectionModel) !== modelFingerprint) throw new Error('Section 01 model identity changed during output generation; v170 detail issuance is stopped to avoid mixing drawing revisions.');
+        const canonical = studio.getUnifiedProjectModel?.(sectionModel);
+        if (!canonical || canonical.valid !== true) {
+          const reason = (canonical?.errors || ['Current canonical building model is invalid.']).join(' ');
+          bucket.disciplineDetailingV170 = { status:'BLOCKED', version:detailEngine.version, artifactCount:0, folder, reason };
+          noteGap(bucket,'Consolidated discipline detailing v170','BLOCKED · '+reason,'TERRAVEX_ENGINEERING_STUDIO.getUnifiedProjectModel(getLatest())','Recalculate and correct the current Section 01 model. Existing output artifacts remain unchanged.');
+          return;
+        }
+        if (bucket.unifiedCadDetailing?.modelRevision && canonical.revision !== bucket.unifiedCadDetailing.modelRevision) throw new Error('v169 and v170 canonical model revisions differ; regenerate from one unchanged Section 01 model.');
+        let currentMansionReport = null, currentRoomBundle = null, currentLive3DView = null, currentReinforcementPackage = null, reinforcementStatus = null;
+        try { currentMansionReport = apis.mansionApi?.getReport?.() || null; } catch (e) { bucket.warnings.push('v170 Mansion report unavailable: '+text(e.message||e)); }
+        try { currentRoomBundle = apis.floors?.getRoomGeometryBundle?.() || null; } catch (e) { bucket.warnings.push('v170 room programme unavailable: '+text(e.message||e)); }
+        try { currentLive3DView = window.TERRAVEX_LIVE_3D_MONITOR?.getViewGeometry?.() || null; } catch (e) { bucket.warnings.push('v170 Live 3D geometry unavailable: '+text(e.message||e)); }
+        try { currentReinforcementPackage = apis.reinforcement?.getPackage?.() || null; } catch (e) { bucket.warnings.push('v170 reinforcement package unavailable: '+text(e.message||e)); }
+        try { reinforcementStatus = apis.reinforcement?.status?.() || null; } catch (_) { reinforcementStatus = null; }
+        const result = detailEngine.buildArtifacts(canonical, {
+          sectionModel,
+          mansionReport:currentMansionReport,
+          roomBundle:currentRoomBundle,
+          live3dView:currentLive3DView,
+          reinforcementPackage:currentReinforcementPackage,
+          reinforcementStatus
+        });
+        const existing = new Set(bucket.files.map(file=>file.name));
+        let added=0,collisions=0,addFailures=0;
+        const issued=[];
+        for (const artifact of (result.artifacts||[])) {
+          const path = folder + artifact.name;
+          if (existing.has(path)) {
+            collisions++;
+            noteGap(bucket,path,'PATH COLLISION · EXISTING FILE NOT OVERWRITTEN','v170 additive discipline detail supplement','The existing artifact was retained unchanged. Review the collision register; this package never replaces an existing path.');
+            continue;
+          }
+          if (addArtifact(bucket,path,artifact.content,artifact.type,artifact.source,artifact.validation)) {
+            existing.add(path); added++; issued.push({path,bytes:bytesOf(artifact.content),type:artifact.type||'text/plain',validation:artifact.validation||'SOURCE_DERIVED'});
+          } else addFailures++;
+        }
+        (result.gaps||[]).forEach(gap=>noteGap(bucket,'v170 discipline detail · '+gap.discipline,gap.status,gap.source,gap.action));
+        bucket.disciplineDetailingV170 = {
+          status: added>0 ? ((collisions||addFailures||result.gaps?.length) ? 'ADDED_WITH_EXPLICIT_HOLDS' : 'ADDED') : 'BLOCKED',
+          version:result.version||detailEngine.version, modelRevision:result.modelRevision||canonical.revision,
+          folder, additiveOnly:true, artifactCount:added, dxfCount:issued.filter(x=>/\.dxf$/i.test(x.path)).length,
+          gapCount:(result.gaps||[]).length, collisions, addFailures,
+          summary:result.summary||null,
+          sourceGate:'CURRENT SECTION 01 MODEL + FRESH MANSION REPORT + FRESH FLOOR BUNDLE + LIVE 3D OPENING RECONCILIATION'
+        };
+        if (added) {
+          const core = window.TERRAVEX_COMPUTATIONAL_DESIGN_ACCURACY_CORE_V113;
+          if (typeof core?.sha256Hex === 'function') {
+            try {
+              const records=[];
+              for (const item of issued) {
+                const file=bucket.files.find(x=>x.name===item.path);
+                if (file) records.push({path:item.path,bytes:bytesOf(file.content),sha256:await core.sha256Hex(file.content),type:file.type||item.type,validation:item.validation});
+              }
+              const manifest={schema:'terravex.discipline-detail-evidence.v170',version:'170.0.0',generatedAt:nowIso(),modelRevision:bucket.disciplineDetailingV170.modelRevision,additiveOnly:true,artifactCount:records.length,artifacts:records,summary:result.summary||null,gaps:result.gaps||[],notice:'SHA-256 verifies artifact identity, not engineering correctness, design-code compliance or construction approval.'};
+              const manifestPath=folder+'00-EVIDENCE/DISCIPLINE-DETAIL-MANIFEST-v170.json';
+              const checksumPath=folder+'00-EVIDENCE/DISCIPLINE-DETAIL-SHA256SUMS-v170.txt';
+              let manifestHash=null;
+              if (!existing.has(manifestPath)) {
+                const manifestText=jsonText(manifest);
+                if (addArtifact(bucket,manifestPath,manifestText,'application/json;charset=utf-8','v170 source-traceable discipline detail evidence manifest','JSON_SHA256_EVIDENCE_MANIFEST')) { existing.add(manifestPath); manifestHash=await core.sha256Hex(manifestText); bucket.disciplineDetailingV170.artifactCount++; }
+              } else noteGap(bucket,manifestPath,'PATH COLLISION · MANIFEST NOT OVERWRITTEN','v170 evidence manifest','Existing manifest retained unchanged.');
+              if (manifestHash && !existing.has(checksumPath)) {
+                const sums=records.map(r=>r.sha256+'  '+r.path).concat([manifestHash+'  '+manifestPath]).join('\r\n')+'\r\n';
+                if (addArtifact(bucket,checksumPath,sums,'text/plain;charset=utf-8','v170 SHA-256 checksum list','SHA256_CHECKSUM_LIST')) { existing.add(checksumPath); bucket.disciplineDetailingV170.artifactCount++; }
+              } else if (existing.has(checksumPath)) noteGap(bucket,checksumPath,'PATH COLLISION · CHECKSUM NOT OVERWRITTEN','v170 checksum list','Existing checksum file retained unchanged.');
+              bucket.disciplineDetailingV170.evidence=manifestHash?'SHA256_MANIFEST_AND_CHECKSUMS_ADDED':'PARTIAL_OR_COLLISION_HOLD';
+            } catch (hashError) {
+              bucket.disciplineDetailingV170.evidence='NOT GENERATED · '+text(hashError.message||hashError);
+              noteGap(bucket,'v170 discipline detail integrity evidence','NOT GENERATED','TERRAVEX_COMPUTATIONAL_DESIGN_ACCURACY_CORE_V113.sha256Hex','Deploy the existing SHA-256 core over a secure browser context and regenerate; CAD outputs are retained.');
+            }
+          } else {
+            bucket.disciplineDetailingV170.evidence='UNAVAILABLE · SHA256 API MISSING';
+            noteGap(bucket,'v170 discipline detail integrity evidence','UNAVAILABLE','TERRAVEX_COMPUTATIONAL_DESIGN_ACCURACY_CORE_V113.sha256Hex','Deploy the existing Computational Design Core SHA-256 API; no existing output is modified.');
+          }
+          bucket.warnings.push('v170 added a separate 10-DISCIPLINE-DETAILS-v170 supplement. Existing master CAD, v169 details, v166 structural CAD, BBS/BOQ and all prior artifacts were retained. Schematic, preliminary and HOLD drawings are classified individually.');
+        }
+      } catch (error) {
+        bucket.disciplineDetailingV170 = {status:'BLOCKED',version:detailEngine.version||'170.0.0',artifactCount:0,folder,reason:text(error&&error.message||error),additiveOnly:true};
+        noteGap(bucket,'Consolidated discipline detailing v170','BUILD BLOCKED · '+text(error&&error.message||error),'TERRAVEX_ENGINEERING_DISCIPLINE_DETAILING_V170.buildArtifacts','Inspect the source-derived evidence and current model. Existing output files remain untouched.');
+      }
+    },token);
+
     if (mode === 'field') {
       await doStep(23,'Combining the canonical 2D plan and 3D massing into one master CAD drawing…',() => {
         if (!canonicalPlanDxf || !canonicalMassingDxf) {
@@ -992,12 +1160,12 @@
 
     const manifest = {
       schema:'terravex.engineering-field-delivery-package.v159', monitorDetailFidelity:'148.0.0', buildingDesignInputBridge:'149.0.0', fieldConstructionSheets:'158.1.0', packageId:'TVX-ENG-'+modelFingerprint.replace(/[^A-Z0-9-]/gi,'')+'-'+(mode.toUpperCase()), release:VERSION,
-      generatedAt:nowIso(), capturedAt:bucket.startedAt, modelFingerprint, mode, fieldDesign:bucket.fieldDesign||{status:'UNAVAILABLE'},
+      generatedAt:nowIso(), capturedAt:bucket.startedAt, modelFingerprint, mode, fieldDesign:bucket.fieldDesign||{status:'UNAVAILABLE'}, unifiedCadDetailing:bucket.unifiedCadDetailing||{status:'NOT_GENERATED',version:'169.0.0',artifactCount:0},
       project: { title:model.projectTitle || 'Untitled project', buildingUse:model.buildingUse || null, shape:model.shape || null, floors:model.floors, floorHeightM:model.floorHeight, plotAreaM2:model.plotArea, footprintM2:model.footprint, grossFloorAreaM2:model.gfa, conceptHeightM:model.height },
       classification: mode==='field' ? 'FIELD COORDINATION ISSUE · SOURCE-DERIVED CAD + AVAILABLE ENGINEERING EVIDENCE · NOT FOR CONSTRUCTION' : 'MODEL-DERIVED CONCEPT / AVAILABLE EVIDENCE PACKAGE · NOT FOR CONSTRUCTION',
       fileCount:bucket.files.length+2, files:bucket.register.slice(), generatedControlFiles:['00-START-HERE/OUTPUT-MANIFEST.json','00-START-HERE/README-OPEN-FIRST.html'], gaps:bucket.gaps, warnings:bucket.warnings,
-      sizeBytes:bucket.files.reduce((n,f)=>n+bytesOf(f.content),0), sourceFingerprintRule:'Section 01 model + all accessible non-sensitive engineering input controls + v125/v126 basis/evidence registry + active catalog selection + current linked model identifiers', generationStrategy:'One captured model fingerprint including selected Live 3D style/floor/revision; includes colour-aware monitor mesh/line R12 DXF, selected-floor plan with room partition projections, room/selection/measurement evidence and monitor detail report when monitor-to-Section-01 parity passes; FIELD mode combines canonical 2D plan + 3D massing into one master CAD and adds a multi-page A0 full field-detail DXF set plus independent discipline DXFs; all captured matching inputs, all returned BBS/BOQ rows, all material/evidence records and all model-relative levels are rendered without the prior per-card preview limits; missing or unsupported values remain explicitly missing and are not fabricated as design geometry; model-relative levels are not survey RLs; When a current v164 structural response snapshot exists, the v113.2 Computational Design Core adds a source/response-reconciled multi-sheet A3 structural detail DXF, a separate model-space A3 DXF per sheet, planar XZ wire DXF, complete combination/member/node response schedules, source model and analysis snapshots, SHA-256 evidence manifest and checksum list; when unavailable or mismatched, the exact blocker is recorded. ZIP assembly uses the existing Web Worker/fallback.',
-      validationBoundary:['The primary field CAD is one master R12 DXF with the 2D plan and 3D massing on separate prefixed layers; optional specialist DXFs are grouped under 08-SPECIALIST-REFERENCE-CAD.','Syntax/container checks only. No external AutoCAD/Revit round-trip is certified by this browser package.','DXF text checks do not prove drawing completeness, native DIMENSION entities, scale, design adequacy or compliance.','Solver snapshots retain each source module verification/release status; they are not promoted to approved status.','Missing and unsupported discipline outputs are listed in OUTPUT-GAP-REGISTER.csv. v158.1 adds a multi-page A0 field engineering detail set, separate full-detail DXFs for each discipline, a complete captured-input appendix, BBS/BOQ/material/evidence rows without the prior preview limits, a sheet index JSON and a full model-relative floor-level CSV. These remain source-derived information sheets, not approved construction drawings.','The monitor-specific CAD/metadata bundle is issued only when monitor and Section 01 timestamps, selected style/floor, footprint and geometry buffers pass the v148 consistency gate. v159 adds source-module all-floor 2D / exploded / assembled 3D CAD, survey-unverified local XY set-out reference, current linked reinforcement / user structural-frame references, schedules, ITP and field log templates, and explicit blocked-detail reporting. Floor geometry is limited by the source V111 module to 60 storeys; it is never claimed as 100-storey complete.','R12 colour mapping approximates monitor RGBA to nearest AutoCAD indexed colour; browser shader lighting/camera pose is not exactly reproduced in CAD. v166 structural detail sheets require source/response ID, geometry, equilibrium, demand envelope and drift reconciliation; every A3 sheet is a separate R12 model-space DXF, not a preconfigured paper-space Layout. A/I/depth do not create a section profile, and reinforcement / connections / foundation / MEP / Fire details remain blocked unless their own verified providers supply them.']
+      sizeBytes:bucket.files.reduce((n,f)=>n+bytesOf(f.content),0), sourceFingerprintRule:'Section 01 model + all accessible non-sensitive engineering input controls + v125/v126 basis/evidence registry + active catalog selection + current linked model identifiers', generationStrategy:'One captured model fingerprint including selected Live 3D style/floor/revision; includes colour-aware monitor mesh/line R12 DXF, selected-floor plan with room partition projections, room/selection/measurement evidence and monitor detail report when monitor-to-Section-01 parity passes; FIELD mode combines canonical 2D plan + 3D massing into one master CAD and adds a multi-page A0 full field-detail DXF set plus independent discipline DXFs; all captured matching inputs, all returned BBS/BOQ rows, all material/evidence records and all model-relative levels are rendered without the prior per-card preview limits; missing or unsupported values remain explicitly missing and are not fabricated as design geometry; model-relative levels are not survey RLs; When a current v164 structural response snapshot exists, the v113.2 Computational Design Core adds a source/response-reconciled multi-sheet A3 structural detail DXF, a separate model-space A3 DXF per sheet, planar XZ wire DXF, complete combination/member/node response schedules, source model and analysis snapshots, SHA-256 evidence manifest and checksum list; when unavailable or mismatched, the exact blocker is recorded. ZIP assembly uses the existing Web Worker/fallback. v169 adds a separate 09-UNIFIED-DESIGN-DETAILS-v169 folder containing source-derived site/set-out, typical schematic zoning, envelope edge elevations/sections, level/footprint/zone/component schedules, coverage/gap register and canonical-model evidence; it is additive and collision-checked, so existing drawing/artifact paths are never overwritten.',
+      validationBoundary:['The primary field CAD is one master R12 DXF with the 2D plan and 3D massing on separate prefixed layers; optional specialist DXFs are grouped under 08-SPECIALIST-REFERENCE-CAD.','Syntax/container checks only. No external AutoCAD/Revit round-trip is certified by this browser package.','DXF text checks do not prove drawing completeness, native DIMENSION entities, scale, design adequacy or compliance.','Solver snapshots retain each source module verification/release status; they are not promoted to approved status.','Missing and unsupported discipline outputs are listed in OUTPUT-GAP-REGISTER.csv. v158.1 adds a multi-page A0 field engineering detail set, separate full-detail DXFs for each discipline, a complete captured-input appendix, BBS/BOQ/material/evidence rows without the prior preview limits, a sheet index JSON and a full model-relative floor-level CSV. These remain source-derived information sheets, not approved construction drawings.','The monitor-specific CAD/metadata bundle is issued only when monitor and Section 01 timestamps, selected style/floor, footprint and geometry buffers pass the v148 consistency gate. v159 adds source-module all-floor 2D / exploded / assembled 3D CAD, survey-unverified local XY set-out reference, current linked reinforcement / user structural-frame references, schedules, ITP and field log templates, and explicit blocked-detail reporting. Floor geometry is limited by the source V111 module to 60 storeys; it is never claimed as 100-storey complete.','R12 colour mapping approximates monitor RGBA to nearest AutoCAD indexed colour; browser shader lighting/camera pose is not exactly reproduced in CAD. v166 structural detail sheets require source/response ID, geometry, equilibrium, demand envelope and drift reconciliation; every A3 sheet is a separate R12 model-space DXF, not a preconfigured paper-space Layout. A/I/depth do not create a section profile, and reinforcement / connections / foundation / MEP / Fire details remain blocked unless their own verified providers supply them.','v169 unified architectural / engineering CAD detailing is an additive source-derived supplement in 09-UNIFIED-DESIGN-DETAILS-v169. Site coordinates are local XY, the floor zoning is schematic, elevations/sections are envelope datums, and dimensions are LINE/TEXT graphics. No rooms, openings, slab depths, structural members, reinforcement, foundation, MEP or Fire design is invented; unsupported deliverables are listed as gaps. Filename collisions are blocked rather than overwritten.']
     };
     bucket.files.push({name:'00-START-HERE/OUTPUT-MANIFEST.json',content:jsonText(manifest),type:'application/json'});
     bucket.register.push({path:'00-START-HERE/OUTPUT-MANIFEST.json',bytes:bytesOf(bucket.files[bucket.files.length-1].content),type:'application/json',source:'TERRAVEX v159 field-delivery orchestrator',validation:'JSON_SERIALIZATION_PASS'});

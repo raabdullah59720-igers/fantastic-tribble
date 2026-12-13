@@ -1,0 +1,21 @@
+/* TERRAVEX v169 — additive Engineering Output CAD detailing card */
+.tvx-cad-detailing-v169{margin:18px 0;padding:18px;border:1px solid rgba(88,145,176,.34);border-radius:16px;background:linear-gradient(135deg,rgba(15,44,61,.96),rgba(9,26,39,.96));color:#eaf5fa;box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.tvx-cad-detailing-v169 *{box-sizing:border-box}
+.tvx-cad169-head{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.tvx-cad169-kicker{font-size:10px;font-weight:800;letter-spacing:.14em;color:#79c6e7;text-transform:uppercase}
+.tvx-cad169-head h4{margin:6px 0 5px;font-size:16px;line-height:1.35;color:#f2fbff}
+.tvx-cad169-head p{margin:0;max-width:760px;font-size:12px;line-height:1.55;color:#b7cfdd}
+#tvxCadDetailingV169Status{display:inline-flex;align-items:center;min-height:28px;padding:6px 10px;border:1px solid rgba(126,190,214,.35);border-radius:999px;background:rgba(14,69,87,.35);font-size:10px;line-height:1.3;font-weight:800;letter-spacing:.04em;color:#caeaf8;max-width:100%;overflow-wrap:anywhere}
+#tvxCadDetailingV169Status[data-tone="good"]{border-color:rgba(76,190,145,.42);background:rgba(18,95,67,.25);color:#aaf0d0}
+#tvxCadDetailingV169Status[data-tone="idle"]{color:#c8d9e2}
+.tvx-cad169-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}
+.tvx-cad169-metrics>div{padding:10px 12px;border:1px solid rgba(130,178,198,.2);border-radius:10px;background:rgba(255,255,255,.035);min-width:0}
+.tvx-cad169-metrics b{display:block;font-size:19px;line-height:1.25;color:#f6fcff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tvx-cad169-metrics small{display:block;margin-top:3px;font-size:10px;color:#a9c2cf}
+.tvx-cad169-actions{display:flex;gap:9px;flex-wrap:wrap}
+.tvx-cad169-actions button{min-height:38px;padding:9px 13px;border:1px solid rgba(121,190,216,.45);border-radius:9px;background:rgba(21,73,96,.7);color:#e9f8ff;font-size:11px;font-weight:800;letter-spacing:.025em;cursor:pointer}
+.tvx-cad169-actions button.primary{background:#12617c;border-color:#2b9ac1;color:#fff}
+.tvx-cad169-actions button:disabled{opacity:.45;cursor:not-allowed}
+.tvx-cad169-actions button:not(:disabled):hover{filter:brightness(1.16)}
+.tvx-cad169-note{margin:12px 0 0;color:#a9c3d0;font-size:11px;line-height:1.55}
+@media(max-width:680px){.tvx-cad169-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tvx-cad169-actions button{flex:1 1 100%}.tvx-cad169-head{display:block}.tvx-cad169-head>span{margin-top:10px}}
