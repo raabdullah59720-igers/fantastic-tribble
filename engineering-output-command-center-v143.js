@@ -1073,6 +1073,57 @@
       }
     },token);
 
+    await doStep(22.96,'Generating the v184 intelligent room-layout and adjacency CAD supplement…',async () => {
+      const roomApi=window.TERRAVEX_INTELLIGENT_ROOM_LAYOUT_V184;
+      const folder=roomApi?.FOLDER||'14-INTELLIGENT-ROOM-LAYOUT-v184/';
+      if(!roomApi||typeof roomApi.buildArtifacts!=='function'){
+        bucket.intelligentRoomLayoutV184={status:'BLOCKED',version:'184.0.0',folder,artifactCount:0,additiveOnly:true,reason:'V184 INTELLIGENT ROOM LAYOUT MODULE NOT LOADED'};
+        noteGap(bucket,'Intelligent Room Layout v184','MODULE UNAVAILABLE · ALL PRIOR OUTPUTS RETAINED','TERRAVEX_INTELLIGENT_ROOM_LAYOUT_V184','Deploy engineering-intelligent-room-layout-v184.js and CSS, then refresh.');
+        return;
+      }
+      try{
+        const currentModel=studio.getLatest?.()||model;
+        if(fingerprint(currentModel)!==modelFingerprint)throw new Error('Section 01 model changed during v184 capture; mixed-revision output is blocked.');
+        const canonical=studio.getUnifiedProjectModel?.(currentModel);
+        if(!canonical||canonical.valid!==true)throw new Error('Current Section 01 canonical model is invalid.');
+        const geometryApi=window.TERRAVEX_ARCHITECTURAL_GEOMETRY_MASTER_V172;
+        const geometryInput=geometryApi?.getCurrent?.(canonical)||null;
+        const result=roomApi.buildArtifacts(canonical,{geometryInput,layoutResult:roomApi.getLastResult?.()||null});
+        const existing=new Set(bucket.files.map(file=>file.name));
+        let added=0,collisions=0,addFailures=0;const issued=[];
+        for(const artifact of (result.artifacts||[])){
+          const path=folder+artifact.name;
+          if(existing.has(path)){collisions++;noteGap(bucket,path,'PATH COLLISION · EXISTING FILE NOT OVERWRITTEN','v184 intelligent room-layout supplement','Existing artifact retained unchanged; issue to a new revision folder to preserve prior output.');continue;}
+          if(addArtifact(bucket,path,artifact.content,artifact.type,artifact.source,artifact.validation)){
+            existing.add(path);added++;issued.push({path,content:artifact.content,type:artifact.type||'text/plain',validation:artifact.validation||'SOURCE_GATED'});
+          }else addFailures++;
+        }
+        (result.gaps||[]).forEach(g=>noteGap(bucket,'v184 · '+(g.discipline||'room layout'),g.status,'TERRAVEX_INTELLIGENT_ROOM_LAYOUT_V184',g.required));
+        let evidence='UNAVAILABLE · SHA256 API MISSING';
+        const core=window.TERRAVEX_COMPUTATIONAL_DESIGN_ACCURACY_CORE_V113;
+        if(added&&typeof core?.sha256Hex==='function'){
+          try{
+            const records=[];
+            for(const item of issued)records.push({path:item.path,bytes:bytesOf(item.content),sha256:await core.sha256Hex(item.content),type:item.type,validation:item.validation});
+            const manifest={schema:'terravex.intelligent-room-layout-evidence.v184',version:'184.0.0',generatedAt:nowIso(),modelRevision:canonical.revision,sourceFingerprint:modelFingerprint,geometryFingerprint:result.summary?.geometryFingerprint||null,additiveOnly:true,artifacts:records,summary:result.summary||null,notice:'SHA-256 proves artifact identity, not room-layout suitability, access, egress, code compliance, survey accuracy or construction approval.'};
+            const manifestPath=folder+'05-EVIDENCE/ARTIFACT-MANIFEST-v184.json';
+            const checksumPath=folder+'05-EVIDENCE/SHA256SUMS-v184.txt';
+            let hash=null;
+            if(!existing.has(manifestPath)){const body=jsonText(manifest);if(addArtifact(bucket,manifestPath,body,'application/json;charset=utf-8','v184 artifact integrity manifest','SHA256_EVIDENCE_MANIFEST')){existing.add(manifestPath);hash=await core.sha256Hex(body);added++;}}
+            else noteGap(bucket,manifestPath,'PATH COLLISION · MANIFEST NOT OVERWRITTEN','v184 evidence','Existing manifest retained unchanged.');
+            if(hash&&!existing.has(checksumPath)){const sums=records.map(r=>r.sha256+'  '+r.path).concat([hash+'  '+manifestPath]).join('\r\n')+'\r\n';if(addArtifact(bucket,checksumPath,sums,'text/plain;charset=utf-8','v184 SHA-256 checksum list','SHA256_CHECKSUM_LIST')){existing.add(checksumPath);added++;}}
+            else if(existing.has(checksumPath))noteGap(bucket,checksumPath,'PATH COLLISION · CHECKSUM NOT OVERWRITTEN','v184 evidence','Existing checksum retained unchanged.');
+            evidence=hash?'SHA256_MANIFEST_AND_CHECKSUMS_ADDED':'PARTIAL_OR_COLLISION_HOLD';
+          }catch(e){evidence='NOT GENERATED · '+text(e.message||e);noteGap(bucket,'v184 integrity evidence',evidence,'V113 SHA256 API','All generated CAD artifacts remain unchanged.');}
+        }
+        bucket.intelligentRoomLayoutV184={status:added>0?((collisions||addFailures||(result.gaps||[]).length||result.summary?.holdCount)?'ADDED_WITH_EXPLICIT_HOLDS':'ADDED'):'BLOCKED',version:result.version||roomApi.version,modelRevision:result.modelRevision||canonical.revision,folder,additiveOnly:true,artifactCount:added,dxfCount:(result.artifacts||[]).filter(a=>/\.dxf$/i.test(a.name)).length,gapCount:(result.gaps||[]).length,collisions,addFailures,evidence,summary:result.summary||null};
+        bucket.warnings.push('v184 adds a separate intelligent room-layout and spatial-adjacency supplement. Automatic optimization is limited to axis-aligned rectangular footprints and rectangular room packing. Shared-boundary adjacency is not door access or fire egress; explicit doors are required for geometric door-graph checks. All prior output paths are retained.');
+      }catch(error){
+        bucket.intelligentRoomLayoutV184={status:'BLOCKED',version:roomApi.version||'184.0.0',folder,artifactCount:0,additiveOnly:true,reason:text(error&&error.message||error)};
+        noteGap(bucket,'Intelligent Room Layout v184','BUILD BLOCKED · '+text(error&&error.message||error),'TERRAVEX_INTELLIGENT_ROOM_LAYOUT_V184.buildArtifacts','Correct the current model/geometry source; all existing output artifacts remain unchanged.');
+      }
+    },token);
+
     if (mode === 'field') {
       await doStep(23,'Combining the canonical 2D plan and 3D massing into one master CAD drawing…',() => {
         if (!canonicalPlanDxf || !canonicalMassingDxf) {

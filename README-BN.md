@@ -1,31 +1,45 @@
-# TERRAVEX — Consolidated Engineering & Architectural CAD Master Upgrade v183.0.0
+# TERRAVEX v184 — Intelligent Room Layout & Adjacency Upgrade
 
-এই ZIP হলো v172 Consolidated Upgrade-এর ওপর ভিত্তি করে v183 Unified Engineering Development layer-সহ cumulative GitHub patch। আলাদা v162–v172 ZIP ধারাবাহিকভাবে আপলোড করতে হবে না; এই প্যাকেজে তাদের প্রয়োজনীয় runtime dependency ও integration files আছে।
+**এটি v183-এর ওপর cumulative GitHub upgrade package।** `PATCH/`-এ v162–v183 dependency chain এবং নতুন v184 runtime আছে। ZIP-টি সরাসরি GitHub-এ archive হিসেবে upload করলে App update হবে না; Extract করে `PATCH/`-এর file-গুলো repository root-এ একই relative path-এ বসাতে হবে।
 
-## কী যুক্ত হয়েছে
+## এই Upgrade-এ কী যুক্ত হয়েছে
 
-- Existing Engineering & Architecture Feasibility Studio / Mansion Studio-তে `02B / UNIFIED DESIGN DEVELOPMENT · v183` internal subpanel।
-- Current Section 01 canonical model এবং v172 revision-matched geometry-এর ওপর area-program schematic room layout (শুধু axis-aligned rectangular footprint)।
-- ASCII DXF geometry import: closed ROOM/SPACE/ZONE `LWPOLYLINE`, AutoCAD R12 `POLYLINE/VERTEX/SEQEND`, এবং WALL-layer `LINE`; units ও local coordinate confirmation বাধ্যতামূলক।
-- Existing v172 geometry default হিসেবে preserve করা; নির্দিষ্ট floor overwrite করতে explicit checkbox/option লাগে। অন্য floor-এর geometry অক্ষত থাকে।
-- Limited 3D pin-jointed axial-truss solver (3 translational DOF/node); building frame FEM নয়।
-- Unified readiness register, room/wall schedule, report, hold drawings, truss response DXF/CSV/JSON এবং Output Command Center-এ পৃথক additive output folder।
-- Service Worker cache v183-এ bump; পুরোনো output path overwrite/delete করা হয় না।
+`Engineering Studio → Mansion Studio / Engineering Development`-এর ভেতরে নতুন internal subpanel:
 
-## Output folder
+**02C / INTELLIGENT ROOM LAYOUT & ADJACENCY · v184**
 
-`13-UNIFIED-ENGINEERING-DEVELOPMENT-v183/`
+এটি Area Programme থেকে deterministic, constraint-aware rectangular room zoning তৈরি করে। User required / preferred / forbidden adjacency, entry room ও entrance side, minimum room width/depth, corridor planning width এবং connected spatial graph নির্ধারণ করতে পারবেন। Current geometry-তে observed adjacency ও explicit door-to-wall geometric graph আলাদাভাবে audit করা যায়।
 
-এর মধ্যে readiness, schedule, validation, evidence এবং applicable 3D axial-truss artifacts থাকবে। Existing `12-ARCHITECTURAL-GEOMETRY-v172/`, v169/v170/v171 outputs এবং আগের BOQ/BBS/field/structural outputs অক্ষত থাকে।
+Engineering Output Command Center-এর `doStep 22.96`-এ নতুন output supplement যুক্ত হয়েছে:
 
-## গুরুত্বপূর্ণ সীমাবদ্ধতা
+`14-INTELLIGENT-ROOM-LAYOUT-v184/`
 
-এই package পূর্ণ 3D building-frame FEM, complete RCC/Steel design, full geotechnical solver, design-derived reinforcement, MEP/HVAC, Electrical, Plumbing, Fire, semantic IFC/BIM, paper-space plot configuration বা construction approval implement করে না। এসব capability readiness register-এ LIMITED/HOLD হিসেবে প্রকাশ করা হয়। 90%+ overall engineering accuracy অর্জিত হয়েছে—এমন দাবি করা হচ্ছে না।
+এর মধ্যে constraint template, room area programme, floor adjacency plan DXF, 3D open-surface zoning DXF, room/adjacency/door/constraint schedules, verification JSON এবং HTML report থাকে। Geometry অনুপস্থিত বা stale হলে HOLD drawing ও gap register দেওয়া হয়।
 
-## Installation
+## Install
 
-`DOCS/INSTALL-BN.md` অনুসরণ করো। আগে repository backup রাখবে। `PATCH`-এর 27টি file একই relative path-এ add/replace করে একটি commit-এ push করতে হবে। ZIP-টি repository-তে archive হিসেবে রেখে দিলে app নিজে থেকে update হবে না।
+1. Repository-এর backup নিন।
+2. ZIP Extract করুন।
+3. `PATCH/`-এর সব 29টি file একই relative path-এ repository root-এ কপি করুন। 23টি নতুন file ADD হবে এবং 6টি integration file REPLACE হবে। কোনো file DELETE করা হবে না।
+4. একবারে commit/push করুন; GitHub Pages deploy হলে browser-এ hard refresh দিন। পুরোনো v162–v183 dependency file আলাদা করে delete করবেন না।
+5. বাংলা বিস্তারিত নির্দেশনা `DOCS/INSTALL-BN.md`-এ আছে।
 
 ## QA
 
-`QA/run-qa-v183.sh` চালালে পূর্ববর্তী v170/v171/v172 regression, নতুন v183 logic, static integration এবং synthetic DXF round-trip tests চলবে। Python অংশে `ezdxf 1.4.x` প্রয়োজন। QA pass মানে software/fixture verification; AutoCAD Desktop, GitHub Pages live deployment বা engineering approval নয়।
+- v184-specific automated checks: 22 static integration + 48 behavior/geometry tests.
+- Cumulative v183 regression: 186 automated checks.
+- DXF parser round-trip: 52 files (50 cumulative fixtures + 2 v184 fixtures).
+- সব generated v184 DXF AC1015/R2000, `$INSUNITS=4` (millimetres); 2D plan-এ native `DIMENSION`, 3D view-এ `3DFACE` open mesh.
+
+`QA/run-qa-v184.sh` চালালে full reproducible test suite run হবে। Node.js, Python 3 এবং `ezdxf` প্রয়োজন।
+
+## Engineering limits
+
+- Automatic optimizer বর্তমানে axis-aligned rectangular building footprint ও rectangular room packing-এ সীমাবদ্ধ। Irregular/curved footprint-এর জন্য এই optimizer ব্যবহার করা যাবে না।
+- Result হলো schematic spatial planning; architecture approval বা construction-ready floor plan নয়।
+- Shared-boundary adjacency door access নয়। Door graph শুধু supplied v172 `DOOR` opening এবং matching wall geometry থেকে geometric connectivity পরীক্ষা করে; accessibility, fire egress, travel-distance বা code compliance অনুমোদন করে না। v184 কোনো door/window নিজে থেকে বানায় না।
+- Corridor width হলো user-configured rectangular planning check; code-compliant clear width বা egress check নয়।
+- DXF model-space output; paper-space plot setup, AutoCAD Desktop acceptance ও live GitHub Pages runtime acceptance এই QA-তে করা হয়নি।
+- 90%+ overall engineering accuracy, code compliance বা construction approval দাবি করা হচ্ছে না।
+
+**Drawing footer:** MADE BY ABDULLAH AL RAFI

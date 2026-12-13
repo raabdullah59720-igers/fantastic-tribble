@@ -1,19 +1,24 @@
-# v183.0.0 Cumulative Upgrade — বাংলা Installation Guide
+# v184 GitHub Installation Guide (বাংলা)
 
-## 1. Backup
+## Package summary
 
-GitHub repository-এর বর্তমান branch/tag তৈরি করো বা পুরো working tree-এর backup রাখো। বিশেষ করে নিচের integration file-গুলোতে নিজের local customization থাকলে আগে আলাদা করে সংরক্ষণ করো।
+- Release: `v184.0.0`
+- Base: `fantastic-tribble-main (26).zip`-এর ওপর তৈরি v183 cumulative package
+- PATCH files: 29
+- ADD: 23
+- REPLACE: 6
+- DELETE: 0
 
-## 2. Patch বসানো
+## Upload পদ্ধতি
 
-1. ZIP Extract করো।
-2. Extract করা `PATCH/` folder-এর ভিতরের সব file repository root-এ একই relative path-এ বসাও।
-3. Manifest-এ `ADD` লেখা 21টি file নতুনভাবে যোগ করো (আগে একই file থাকলে SHA-256 মিলিয়ে দেখো)।
-4. `REPLACE` লেখা 6টি integration file নতুন cumulative version দিয়ে replace করো।
-5. কোনো file delete করবে না।
-6. সব change এক commit-এ push করো।
+1. বর্তমান GitHub repository-র একটি backup/branch তৈরি করুন।
+2. Download করা ZIP Extract করুন।
+3. Extract folder-এর `PATCH/` খুলুন।
+4. `PATCH/`-এর ভিতরের file এবং folder-গুলো repository root-এ একই relative path-এ copy করুন। `PATCH` নামের folder-টি repository-র ভেতরে আলাদা করে upload করবেন না।
+5. একই path-এর 6টি cumulative integration file replace হবে। বাকি 23টি file নতুনভাবে add হবে। কোনো পুরোনো file delete করতে হবে না।
+6. একবারে একটি commit/push দিন। GitHub Pages deploy শেষ হলে browser hard refresh করুন। PWA install করা থাকলে পুরোনো Service Worker cache সরিয়ে নতুন cache load হয়েছে কি না পরীক্ষা করুন।
 
-### Replace হওয়া 6টি file
+## REPLACE হওয়া 6টি integration file
 
 - `advanced-workbench.js`
 - `app.js`
@@ -22,45 +27,39 @@ GitHub repository-এর বর্তমান branch/tag তৈরি করো
 - `sw.js`
 - `thunderstorm-energy-lab.js`
 
-এগুলোতে v162–v183-এর cumulative integration আছে। নিজের custom পরিবর্তন থাকলে merge না করে সরাসরি replace কোরো না।
+এই file-গুলো v183 cumulative base থেকে v184 integration-সহ দেওয়া হয়েছে। আপনার নিজের local edits থাকলে সরাসরি overwrite না করে আগে diff/merge করুন। `REPLACE` মানে এই package-এ একই path-এর cumulative version দেওয়া হয়েছে; আপনার আলাদা unpublished পরিবর্তন স্বয়ংক্রিয়ভাবে merge হবে না।
 
-## 3. Deploy ও cache refresh
+## নতুন v184 feature file
 
-GitHub Pages deploy complete হলে browser-এ Hard Refresh (Ctrl+F5) করো। পুরোনো Service Worker cache v183 cache name দিয়ে update হবে। Browser DevTools > Application > Service Workers-এ নতুন active worker দেখা যাচ্ছে কি না যাচাই করো।
+- `engineering-intelligent-room-layout-v184.js`
+- `engineering-intelligent-room-layout-v184.css`
 
-## 4. Feature ব্যবহার
+এগুলো index ও Service Worker-এ যুক্ত করা আছে। নতুন আলাদা top-level panel তৈরি হয়নি; Mansion Studio / Engineering Development-এর v183 host-এর ভেতরে `02C / INTELLIGENT ROOM LAYOUT & ADJACENCY` internal subpanel mount হয়।
 
-1. Section 01-এ project inputs দিয়ে valid model Calculate করো।
-2. Engineering Studio / Mansion Studio খুলে `02B / UNIFIED DESIGN DEVELOPMENT · v183` দেখো।
-3. `Create current-model JSON template` (v172 panel) দিয়ে current model-revision-matched template নাও।
-4. Mansion Studio-র fresh room-area programme থাকলে wall thickness, height ও aspect ratio দিয়ে `Generate schematic rooms from area programme` চালাতে পারো। এটি schematic planning zoning; construction-ready room plan নয়।
-5. DXF import করলে drawing-এ `$INSUNITS` থাকতে হবে। Supported units: inches, feet, millimetres, centimetres, metres। `ROOM`, `SPACE` বা `ZONE` layer-এ closed 2D LWPOLYLINE অথবা R12 POLYLINE/VERTEX/SEQEND ব্যবহার করো। ঐচ্ছিক WALL-layer LINE import করা যায়।
-6. DXF-এর XY origin/orientation Section 01-এর local XY-এর সঙ্গে মেলে—এটি নিশ্চিত করে checkbox tick করো। Survey CRS/UTM/latitude-longitude drawing সরাসরি import কোরো না; আগে coordinate transform ও survey control আলাদাভাবে সম্পন্ন করো।
-7. Imported/Generated geometry-এর JSON backup নাও। Existing floor geometry replace করতে explicit replace checkbox tick করতে হবে। অন্য floor-এর geometry preserve হয়।
-8. Output Command Center-এ `GENERATE COMPLETE OUTPUT + DETAILING` চালাও। নতুন supplement পাওয়া যাবে `13-UNIFIED-ENGINEERING-DEVELOPMENT-v183/` folder-এ।
+## ব্যবহার
 
-## 5. 3D Truss Solver
+1. App-এ Section 01 project calculate করুন এবং বর্তমান model metre unit-এ valid আছে কি না নিশ্চিত করুন।
+2. Mansion Studio-এর fresh room-area programme তৈরি করুন; অথবা বর্তমান v172 geometry JSON editor-এ সঠিক revision-এর template রাখুন।
+3. `02C / INTELLIGENT ROOM LAYOUT & ADJACENCY` খুলুন।
+4. `Create constraints template` চাপুন।
+5. JSON-এ floor অনুযায়ী `entryRoomId`, `entranceSide`, `requiredAdjacencies`, `preferredAdjacencies`, `forbiddenAdjacencies`, `minimumCorridorWidthM` এবং `roomRules` পূরণ করুন।
+6. `Generate adjacency-aware layout` চালান। Layout schematic হিসেবে v172 geometry editor-এ লেখা হবে এবং v172 validator দিয়ে যাচাই হবে।
+7. বর্তমান geometry পরীক্ষা করতে `Analyze current room adjacency` চালান। Door access কেবল explicit v172 DOOR opening ও matching wall থাকলে geometric graph হিসেবে যাচাই হবে।
+8. `Engineering Output Command Center → GENERATE COMPLETE OUTPUT + DETAILING` চালান। নতুন folder `14-INTELLIGENT-ROOM-LAYOUT-v184/` পাওয়া যাবে।
 
-`Load 3D truss example JSON` কেবল solver demonstration। এটি axial-only pin-jointed 3D truss, full building-frame FEM নয়। Real project analysis হিসেবে ব্যবহার করার আগে engineer-authored node/member/support/material/load model এবং independent benchmark প্রয়োজন।
+## Replace/overwrite protection
 
-## 6. QA পুনরায় চালানো
+- Floor-এ আগের room/wall/opening geometry থাকলে `replaceExisting` explicit না দিলে v184 layout generation বন্ধ করবে।
+- Existing explicit openings থাকলে শুধু `replaceExisting=true` দিলেও generation বন্ধ থাকবে; কারণ পুরোনো opening-এর `wallId` নতুন wall ID-তে নিরাপদে remap করা হয়নি। Backup ও deliberate remap ছাড়া সেগুলো discard করা হবে না।
+- Output Command Center-এ একই artifact path আগে থাকলে নতুন file skip করে collision gap লিখবে; existing generated artifact overwrite করবে না।
+- v162–v183 dependency files delete করবেন না।
 
-Node.js এবং Python 3 প্রয়োজন। Python-এ `pip install ezdxf==1.4.4` করে repository root থেকে চালাও:
+## QA run
+
+Repository root থেকে বা package-এর QA directory থেকে:
 
 ```bash
-bash QA/run-qa-v183.sh
+bash QA/run-qa-v184.sh PATCH
 ```
 
-অন্য path-এ patch থাকলে:
-
-```bash
-bash QA/run-qa-v183.sh /path/to/repository
-```
-
-## 7. Rollback
-
-GitHub commit revert করাই সবচেয়ে নিরাপদ। Manual rollback করলে এই package-এ `REPLACE` হিসেবে ঘোষিত 6টি file backup থেকে ফেরত দাও এবং নতুন `ADD` file remove করো। তবে কোনো নতুন file অন্য commit-এ ব্যবহৃত হচ্ছে কি না আগে যাচাই করবে। Generated output folder নিজে থেকে delete হয় না।
-
-## 8. Engineering warning
-
-Schematic room zoning, local-coordinate DXF import এবং axial truss solver সীমিত scope-এর tools। Full building-frame FEM, complete code-compliant RCC/Steel, foundation approval, MEP/Fire, semantic BIM বা construction certification এই package-এ নেই। HOLD/INPUT REQUIRED status-কে bypass করে construction issue কোরো না।
+এতে JS syntax, v184 static/geometry checks, v184 DXF round-trip এবং cumulative v183 regression run হবে। Python 3 ও `ezdxf` লাগবে।

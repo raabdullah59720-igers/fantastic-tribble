@@ -1,0 +1,288 @@
+PASS 01 v184 release metadata is set
+PASS 02 v184 stylesheet is linked exactly once
+PASS 03 v184 runtime is loaded exactly once
+PASS 04 v184 runtime loads after the v183 host module
+PASS 05 v183 internal workspace host is present in dependency source
+PASS 06 v184 internal subpanel is appended without new top-level navigation
+PASS 07 v184 subpanel uses distinct DOM IDs
+PASS 08 v184 CSS defines a responsive layout
+PASS 09 Service Worker cache is incremented to v184
+PASS 10 Service Worker precaches v184 JS
+PASS 11 Service Worker precaches v184 CSS
+PASS 12 Output Command Center adds v184 after v183
+PASS 13 Output Command Center calls the v184 artifact builder
+PASS 14 Output package uses a separate v184 folder
+PASS 15 Output path collision is fail-closed and retains prior files
+PASS 16 v184 output step is additive only
+PASS 17 old v169/v170/v171/v172/v183 steps remain present
+PASS 18 v184 module explicitly identifies schematic-only limitation
+PASS 19 v184 does not fabricate door openings
+PASS 20 v184 does not claim accessibility/egress compliance
+PASS 21 index.html existing static IDs remain unique
+PASS 22 all direct v184 assets exist in patch
+RESULT: 22/22 PASS
+PASS 01 v184 module exposes expected API
+PASS 02 constraint template is tied to current Section 01 revision
+PASS 03 valid rectangular floor programme generates room layout
+PASS 04 generated layout imports into v172 current geometry
+PASS 05 all generated rooms are explicitly schematic
+PASS 06 each room reaches requested target area within tolerance
+PASS 07 generated room polygons are non-overlapping
+PASS 08 all room polygons stay within the footprint boundary
+PASS 09 room area sum equals the programme total
+PASS 10 required adjacency is satisfied
+PASS 11 forbidden adjacency is avoided
+PASS 12 preferred adjacency appears in the sample candidate
+PASS 13 spatial graph is connected
+PASS 14 corridor minimum width is enforced
+PASS 15 SOUTH entry side is respected
+PASS 16 NORTH entrance transform places entry on north side
+PASS 17 EAST entrance transform places entry on east side
+PASS 18 WEST entrance constraint places entry on west side
+PASS 19 case-insensitive room references are resolved consistently
+PASS 20 invalid entrance side is rejected
+PASS 21 invalid unit source is rejected
+PASS 22 non-rectangular building footprint is blocked for auto layout
+PASS 23 stale constraint model revision is rejected
+PASS 24 stale geometry template revision is rejected
+PASS 25 unknown adjacency room ID is rejected
+PASS 26 duplicate room IDs are rejected
+PASS 27 oversized room-area programme is rejected
+PASS 28 more than 80 rooms per floor is rejected
+PASS 29 minimum width constraints fail closed when impossible
+PASS 30 corridor minimum width constraints fail closed when impossible
+PASS 31 conflicting required and forbidden adjacency fails closed
+PASS 32 door access is not falsely verified when no explicit doors exist
+PASS 33 requireDoorAccess fails without explicit mapped door openings
+PASS 34 existing geometry is preserved unless replaceExisting is explicit
+PASS 35 existing openings are never silently discarded during replacement
+PASS 36 geometry analysis returns current revision and fingerprint
+PASS 37 observed constraint analysis passes on generated geometry
+PASS 38 observed analysis detects forbidden adjacency in current geometry
+PASS 39 stale geometry revision is rejected by adjacency analysis
+PASS 40 no-geometry output generates explicit HOLD DXF
+PASS 41 current valid geometry generates 2D adjacency and 3D zoning DXF
+PASS 42 DXF output uses AC1015 and millimetre units
+PASS 43 2D floor DXF has native DIMENSION entities
+PASS 44 3D zoning file is explicitly 3DFACE open mesh, not solid
+PASS 45 room area, adjacency, door and constraint schedules are present
+PASS 46 optimizer evidence only matches exact geometry fingerprint
+PASS 47 output artifact paths are relative and isolated in v184 folder
+PASS 48 DXF plan is saved for independent CAD round-trip test
+RESULT: 48/48 PASS
+PASS v184-adjacency-plan.dxf: 150 entities, DIMENSION=12, 3DFACE=0, audit=0, reopen=PASS
+PASS v184-room-3d.dxf: 152 entities, DIMENSION=0, 3DFACE=150, audit=0, reopen=PASS
+RESULT: 2/2 v184 DXF files parsed, audited, saved and reopened.
+PASS engine version and unique separate output folder
+PASS canonical revision is carried through all evidence
+PASS site drawing is R2000 millimetres with native dimensions
+PASS source metres are converted to millimetres
+PASS fresh matching room bundle generates schematic floor DXF
+PASS room-zone output is marked schematic, not room wall set-out
+PASS fresh matching facade schedule generates edge elevations
+PASS facade schedule mismatch emits HOLD rather than invented openings
+PASS stale room bundle emits HOLD and no floor zoning geometry
+PASS stair and lift source measurements produce preliminary dimensional study
+PASS stale Mansion report blocks stair/lift details
+PASS building envelope shell is explicitly open 3D surface, not solid BIM
+PASS current source-response audit pass emits planar structural frame DXF
+PASS failed structural audit produces explicit HOLD and no response DXF
+PASS RCC source report is exported but identified as limited scope
+PASS steel source report is exported but identified as limited scope
+PASS foundation source result is exported separately from preliminary footing drawing
+PASS isolated footing study draws only supplied dimensions and labels preliminary status
+PASS user-entered reinforcement takeoff is exported as schedule, not claimed as designed rebar
+PASS MEP/Plumbing/Electrical/Fire/BIM/Construction remain explicit HOLD sheets
+PASS BIM snapshot retains limited classification
+PASS all generated DXF files are R2000/mm and parse-shaped
+PASS all generated DXFs reject non-finite coordinates
+PASS native dimensions are present in site, section, stair and footing drawings
+PASS no duplicate paths in the generated artifact list
+PASS all incomplete disciplines appear in the gap register
+PASS CAD QA register records desktop plotting and approval as not completed
+PASS README identifies native dimensions as non-associative
+PASS invalid canonical model is rejected
+PASS unknown coordinate units are rejected
+PASS invalid site polygon is rejected
+PASS invalid footing parameters fail closed to footing HOLD
+PASS non-isolated foundation arrangement stays HOLD
+PASS all artifact names are collision-safe relative paths
+PASS evidence manifest includes all generated paths and SHA statement
+PASS module output is additive and uses a new folder
+PASS v171 output engine script is loaded after v170
+PASS cumulative v184 service worker pre-caches v171 dependencies and increments cache version to v184
+PASS v169 and v170 output steps remain in the output orchestrator
+PASS output manifest documents v171 deliverable and limitations
+PASS fixture export supports independent ezdxf parser test
+TOTAL_TESTS=41
+FAILED_TESTS=0
+PASS builder version
+PASS canonical model revision carried
+PASS at least two floor programme DXFs generated
+PASS four facade edge DXFs generated
+PASS facade opening schedule generated
+PASS stair-lift drawing generated
+PASS representative frame drawing generated
+PASS isolated footing screen generated
+PASS user-entered rebar takeoff schedule generated
+PASS HVAC hold drawing generated
+PASS plumbing hold drawing generated
+PASS electrical hold drawing generated
+PASS fire hold drawing generated
+PASS all DXF are R12 and millimetre declared
+PASS no NaN or Infinity in DXF output
+PASS evidence manifest records every generated artifact
+PASS coverage register includes MEP/fire holds
+PASS stale report blocks analysis drawings and emits explicit hold
+PASS stale room bundle blocks room programme drawings and emits explicit hold
+PASS footprint mismatch blocks facade opening details and emits explicit hold
+PASS unified revision mismatch blocks facade opening details and emits explicit hold
+PASS room bundle model object mismatch blocks programme and emits explicit hold
+PASS all incomplete disciplines have explicit HOLD DXF sheets
+PASS invalid canonical model rejected
+PASS no unsupported BIM generated
+PASS gap register and readme exist
+PASS all artifact names unique
+PASS pile group only generated with explicit ready drawing
+PASS pile drawing generated only with explicit positions
+PASS roof metrics stay schedule-only and unsupported roof plan is explicit hold
+PASS SHA-free artifacts are generated without pretending signatures
+PASS door opening generator reconciliation passes for applied generated door
+PASS false applied-door width blocks facade details and emits hold
+PASS unknown door-exclusive evidence blocks facade details and emits hold
+PASS invalid floor geometry blocks facade details and emits hold
+PASS building code approval is not inferred
+PASS output module has additive unique folder and collision guard integration
+PASS module is loaded by index after v169
+PASS v170 module and cumulative v184 runtime are included in service worker shell
+PASS v169 output folder retained
+PASS existing v166 structural CAD remains in source
+PASS v171 CAD master engine is loaded after v170 in index
+TOTAL_TESTS=40
+PASS template has current model revision and metre units
+PASS template does not fabricate room coordinates
+PASS no-input output produces explicit HOLD artifacts
+PASS valid full architectural fixture passes geometry validation
+PASS room polygon area independently recalculates to 35 m2
+PASS revision mismatch is rejected
+PASS unit mismatch is rejected
+PASS footprint vertex mismatch is rejected
+PASS floor index order mismatch is rejected
+PASS floor datum mismatch is rejected
+PASS room outside footprint is rejected
+PASS overlapping rooms are rejected
+PASS wall thickness envelope outside footprint is rejected
+PASS wall base level mismatch is rejected
+PASS opening with missing wall reference is rejected
+PASS opening width beyond wall length is rejected
+PASS opening height beyond wall height is rejected
+PASS duplicate opening IDs are rejected
+PASS stair floor rise mismatch is rejected
+PASS unsupported stair type is rejected
+PASS stair outside footprint is rejected
+PASS lift door larger than car is rejected
+PASS lift outside footprint is rejected
+PASS invalid slab thickness is rejected
+PASS unsupported roof type is rejected
+PASS roof drain outside roof is rejected
+PASS duplicate roof drain IDs are rejected
+PASS valid geometry imports and stays current for same revision
+PASS imported geometry becomes stale when canonical revision changes
+PASS clear operation is represented by no persisted imported geometry on fresh module
+PASS self-intersecting canonical footprint is rejected
+PASS oversized JSON import is rejected by the 5 MB limit
+PASS index loads v172 stylesheet and runtime script
+PASS Cumulative v184 Service Worker precaches v172 JS/CSS and v184 shell assets
+PASS Output Command Center adds separate v172 folder and reports its status
+PASS valid geometry generates floor plan, wall mesh, schedules and verification
+PASS floor plan includes native dimension entities
+PASS valid fixture does not claim code approval
+PASS DXF output is AC1015 and millimetre units
+RESULT 39 PASS
+PASS 03-3D_A-801-EXPLICIT-ARCHITECTURAL-WALL-MESH-R2000-MM.dxf: entities=55, dimensions=0, 3DFACE=52
+PASS 01-ARCHITECTURE_A-511-F00-ST1-STAIR-PLAN-R2000-MM.dxf: entities=39, dimensions=2, 3DFACE=0
+PASS 01-ARCHITECTURE_A-701-ROOF-PLAN-R2000-MM.dxf: entities=34, dimensions=4, 3DFACE=0
+PASS 01-ARCHITECTURE_A-101-F00-FLOOR-PLAN-R2000-MM.dxf: entities=64, dimensions=7, 3DFACE=0
+PASS 01-ARCHITECTURE_A-301-F00-W2-EXTERIOR-ELEVATION-R2000-MM.dxf: entities=33, dimensions=4, 3DFACE=0
+PASS 01-ARCHITECTURE_A-411-F00-SLAB-THICKNESS-SECTION-R2000-MM.dxf: entities=17, dimensions=2, 3DFACE=0
+PASS 01-ARCHITECTURE_A-601-F00-L1-LIFT-PLAN-R2000-MM.dxf: entities=20, dimensions=2, 3DFACE=0
+PASS 01-ARCHITECTURE_A-401-F00-W1-WALL-SECTION-R2000-MM.dxf: entities=18, dimensions=2, 3DFACE=0
+PASS 01-ARCHITECTURE_A-401-F00-W2-WALL-SECTION-R2000-MM.dxf: entities=18, dimensions=2, 3DFACE=0
+PASS 01-ARCHITECTURE_A-401-F00-W3-WALL-SECTION-R2000-MM.dxf: entities=18, dimensions=2, 3DFACE=0
+PASS 01-ARCHITECTURE_A-301-F00-W1-EXTERIOR-ELEVATION-R2000-MM.dxf: entities=33, dimensions=4, 3DFACE=0
+PASS 01-ARCHITECTURE_A-512-F00-ST1-STAIR-SECTION-R2000-MM.dxf: entities=55, dimensions=2, 3DFACE=0
+PASS 01-ARCHITECTURE_A-001-GEOMETRY-INPUT-HOLD-R2000-MM.dxf: entities=8, dimensions=0, 3DFACE=0
+RESULT 13/13 DXF files parsed, reopened and audited successfully.
+PASS 01 axis-aligned rectangle is recognized
+PASS 02 irregular polygon is not accepted for auto layout
+PASS 03 area-program auto layout generates 8 rooms
+PASS 04 auto-layout model is imported into v172
+PASS 05 auto-layout rooms are explicitly schematic
+PASS 06 all generated room target areas are met
+PASS 07 room polygons do not overlap
+PASS 08 generated room area is below usable internal area
+PASS 09 residual area remains unassigned
+PASS 10 walls are generated with explicit thickness and height
+PASS 11 no door/window/egress is fabricated
+PASS 12 invalid wall thickness blocks auto layout
+PASS 13 existing geometry is not overwritten without explicit flag
+PASS 14 area target exceeding usable area is blocked
+PASS 15 ASCII DXF INSUNITS metres is parsed
+PASS 16 DXF closed ROOM polyline is extracted
+PASS 17 DXF import requires local-coordinate confirmation
+PASS 18 unitless DXF is rejected
+PASS 19 closed room DXF imports into current v172 geometry
+PASS 20 DXF import provenance is captured
+PASS 21 DXF nonzero elevation is rejected
+PASS 22 DXF bulge curve is rejected rather than approximated
+PASS 23 DXF import target floor bounds are checked
+PASS 24 DXF import wall inputs are mandatory
+PASS 25 DXF out-of-footprint geometry fails v172 validation
+PASS 26 3D truss example is revision linked
+PASS 27 3D truss input validates
+PASS 28 3D axial truss solver returns response checks pass
+PASS 29 3D truss global equilibrium residual is within tolerance
+PASS 30 3D truss result returns every node
+PASS 31 3D truss result returns every member
+PASS 32 3D truss displacement is finite and non-negative magnitude
+PASS 33 duplicate node IDs are rejected
+PASS 34 stale 3D truss model revision is rejected
+PASS 35 3D truss invalid units are rejected
+PASS 36 3D truss missing endpoint is rejected
+PASS 37 unstable/singular truss is blocked
+PASS 38 3D truss DXF is R2000 with EOF
+PASS 39 3D truss result CSV is included in output package
+PASS 40 3D truss node schedule is included in output package
+PASS 41 unsupported 3D frame scope remains explicit
+PASS 42 MEP/Fire remain HOLD in discipline readiness
+PASS 43 no geometry model produces a HOLD DXF
+PASS 44 generated room input has exact Section 01 revision
+PASS 45 stale v172 geometry is not reused after revision change
+PASS 46 R2000 unit declaration in readiness sheet uses writer
+PASS 47 artifact paths are under v183 folder
+PASS 48 summary identifies v183 version and additive output
+PASS 49 prior v172 APIs remain present
+PASS 50 R12 POLYLINE VERTEX SEQEND room boundary is supported
+PASS 51 R12 POLYLINE imports through the v172 geometry validator
+PASS 52 R12 3D POLYLINE flag is rejected
+PASS 53 existing geometry on other floors is retained when one floor is replaced
+RESULT: 53/53 PASS
+PASS 01 v183 CSS is linked in the page
+PASS 02 v183 runtime is loaded after v172 geometry runtime
+PASS 03 v183 CSS and JS are in Service Worker shell cache
+PASS 04 Service Worker cache version is v184
+PASS 05 Output Command Center invokes v183 additive step
+PASS 06 v183 output folder is distinct
+PASS 07 collision guard refuses to overwrite generated artifacts
+PASS 08 existing geometry is used as default template to avoid silent reset
+PASS 09 ASCII R12 classic POLYLINE and LWPOLYLINE are explicitly handled
+PASS 10 unsupported 3D polyline, mesh and polyface flags are rejected
+PASS 11 full roadmap does not promote unsupported disciplines to complete
+PASS 12 no destructive delete operation is declared in integration
+PASS 13 source HTML IDs remain unique
+RESULT 13/13 PASS · HTML_IDS=2262
+GENERATED_DXF_FIXTURES=50 OUTPUT=/mnt/data/terravex_v184_work/build/QA/out-v183
+PASS DXF_FILES=50 ENTITIES=1279 DIMENSIONS=114 3DFACE=180
+RESULT: all R2000/mm DXF files parsed, audited, saved and reopened.
+PASS: TerraVex cumulative v183 QA completed.
+PASS: TerraVex cumulative v184 QA completed.

@@ -1,0 +1,206 @@
+{
+  "package": "TERRAVEX CONSOLIDATED INTELLIGENT ROOM LAYOUT & ADJACENCY UPGRADE",
+  "version": "184.0.0",
+  "base_archive": "fantastic-tribble-main (26).zip",
+  "base_archive_file_count": 832,
+  "baseline_extracted_file_count": 831,
+  "base_archive_sha256": "e39f0410d4ba4f2da2d6417ce4dd86f6db76ca8fd1dbf7fd1fa49d410961328a",
+  "previous_cumulative_upgrade": "183.0.0",
+  "target": "Cumulative v162-v184 runtime with deterministic constraint-aware rectangular room layout, spatial adjacency, explicit door-graph checks and dedicated CAD/report output.",
+  "patch_file_count": 29,
+  "new_files": 23,
+  "replaced_integration_files": 6,
+  "deleted_files": 0,
+  "new_runtime": "engineering-intelligent-room-layout-v184.js + engineering-intelligent-room-layout-v184.css",
+  "integration": "Existing Mansion Studio / Unified Design Development host; new internal subpanel 02C. Output Command Center doStep 22.96. Service Worker cache v184. Existing v169-v183 output steps retained.",
+  "input_contract": "Valid Section 01 canonical model in metres; current v172 geometry template with exact modelRevision; fresh room-area programme; axis-aligned rectangular building footprint; user-authored room adjacency constraints. Maximum 80 rooms per floor; no automatic door/window fabrication.",
+  "output_contract": "AC1015 / AutoCAD R2000, $INSUNITS=4 millimetre model-space DXF; native model-space DIMENSION entities in 2D plan; 3DFACE open-surface room zoning view; CSV/JSON/HTML evidence under 14-INTELLIGENT-ROOM-LAYOUT-v184/.",
+  "output_policy": "Additive only. New artifacts use a distinct output folder. Existing artifact path collisions are skipped and recorded; existing output files are not overwritten. Existing floor geometry is not replaced without explicit replaceExisting; existing openings block replacement until deliberately remapped.",
+  "engineering_boundary": "The optimizer is a deterministic heuristic for axis-aligned rectangular building footprints and rectangular room packing; it is not a global optimum solver. Shared-boundary adjacency is not door access. Explicit v172 DOOR openings are required for geometric door connectivity checks; no fire-egress/accessibility/code compliance is inferred. All generated layouts are SCHEMATIC and require architect review. No 90%+ overall accuracy or construction approval claim.",
+  "qa_summary": {
+    "v184_static_assertions": "22/22 PASS",
+    "v184_room_layout_assertions": "48/48 PASS",
+    "v184_dxf_roundtrip": "2/2 PASS",
+    "cumulative_v183_assertions": "186/186 PASS",
+    "cumulative_v183_dxf_roundtrip": "50/50 PASS",
+    "combined_automated_assertions": "256/256 PASS",
+    "combined_dxf_roundtrip": "52/52 PASS",
+    "javascript_syntax": "17/17 PASS"
+  },
+  "files": [
+    {
+      "path": "advanced-workbench.js",
+      "operation": "REPLACE",
+      "bytes": 858572,
+      "sha256": "d579f5f34a21e3697a2da372ee01dc5c75b4139d15387f8e5a75395771264d33"
+    },
+    {
+      "path": "app.js",
+      "operation": "REPLACE",
+      "bytes": 112751,
+      "sha256": "98adf271bdd470b0c8c1aa5675606587bfc9e7b69d7f9b1fd9221cecfd5004d5"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v162.css",
+      "operation": "ADD",
+      "bytes": 7759,
+      "sha256": "87aec602b5a340f9805c4bdc87dc2ef9064fee183ab20e9ddaa5f54c8412badb"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v162.js",
+      "operation": "ADD",
+      "bytes": 45989,
+      "sha256": "caa7033b5a9b9fea2c3dae4a3124ef3cc3c3679f4a9e23168686d2873d6961a4"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v163.css",
+      "operation": "ADD",
+      "bytes": 2719,
+      "sha256": "228662f88d5ff47c336fcec82d23f5bd4419ca05a481d54ded55aefe6eedb206"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v163.js",
+      "operation": "ADD",
+      "bytes": 40314,
+      "sha256": "68583e9b2b2cd6fd622f1fdc5d3e3122ab05d000acc78fa9c21e33aa65b9d718"
+    },
+    {
+      "path": "engineering-architectural-geometry-master-v172.css",
+      "operation": "ADD",
+      "bytes": 2304,
+      "sha256": "9caba71337bcbc9871872630a4851b32604e12ffdd3a1d4fea4e9196a6184231"
+    },
+    {
+      "path": "engineering-architectural-geometry-master-v172.js",
+      "operation": "ADD",
+      "bytes": 59458,
+      "sha256": "e8efa26170b67ae98e56a871d8e68f34ea060e29f818699ead4d08a91c96581d"
+    },
+    {
+      "path": "engineering-cad-master-engine-v171.js",
+      "operation": "ADD",
+      "bytes": 54958,
+      "sha256": "68cd81ba66060279d651dbb2403cac1ac786529e85cb60328230e92075c26dfc"
+    },
+    {
+      "path": "engineering-computational-design-accuracy-core-v113.css",
+      "operation": "ADD",
+      "bytes": 309,
+      "sha256": "4d82e07e233d858f5ba6b1d0c5beec8db3f607011f0d63ab471f37afff7d7fcb"
+    },
+    {
+      "path": "engineering-computational-design-accuracy-core-v113.js",
+      "operation": "ADD",
+      "bytes": 77596,
+      "sha256": "16bfe25c6a8330691cfb151a413e9ef534fd5da4380c5fb439f058a040b3a18c"
+    },
+    {
+      "path": "engineering-detail-drawing-pack-v165.css",
+      "operation": "ADD",
+      "bytes": 3103,
+      "sha256": "031aa02cae3c998a06a70f4cfb9145665f1865e9f7d40997f8d4a2ed4254721b"
+    },
+    {
+      "path": "engineering-detail-drawing-pack-v165.js",
+      "operation": "ADD",
+      "bytes": 22063,
+      "sha256": "82332eb712834e69c66c601e18e82674a852646ca4b618064da32cc5f048dd28"
+    },
+    {
+      "path": "engineering-discipline-detailing-v170.js",
+      "operation": "ADD",
+      "bytes": 53045,
+      "sha256": "9e48891e059f21566f169980bcfada2716eeb22b50d9849c2e8b38c2814814f2"
+    },
+    {
+      "path": "engineering-intelligent-room-layout-v184.css",
+      "operation": "ADD",
+      "bytes": 2416,
+      "sha256": "7e7d51f1b9a3387311d6a9ffe5b0e9b47b7a6c3162869556a5a19a7fe66f834d"
+    },
+    {
+      "path": "engineering-intelligent-room-layout-v184.js",
+      "operation": "ADD",
+      "bytes": 61379,
+      "sha256": "94d26b8d8efcaff29938a9a0bcc683c4baa94756ea303e724557e354f7b06464"
+    },
+    {
+      "path": "engineering-load-combination-envelope-v164.css",
+      "operation": "ADD",
+      "bytes": 3731,
+      "sha256": "73d238bb9ffbc0a023825815947803ef6803f1045cc626a0fb280e99512b2bc9"
+    },
+    {
+      "path": "engineering-load-combination-envelope-v164.js",
+      "operation": "ADD",
+      "bytes": 39429,
+      "sha256": "aa1a0aa75d617b7529f75fb1010c0f4ee46e38ffc20b652bdd8b1fae5a5ed87c"
+    },
+    {
+      "path": "engineering-output-command-center-v143.js",
+      "operation": "REPLACE",
+      "bytes": 176624,
+      "sha256": "38b9f4e5e7398b93e3b2c4b60a49aa2c8e22be70b9027a84ae850a8b4facd01c"
+    },
+    {
+      "path": "engineering-unified-cad-detailing-v169.css",
+      "operation": "ADD",
+      "bytes": 2510,
+      "sha256": "14760d411d59b61a69ef1435daefa3efc351a27cbac44c29773bdc43d229137b"
+    },
+    {
+      "path": "engineering-unified-cad-detailing-v169.js",
+      "operation": "ADD",
+      "bytes": 38592,
+      "sha256": "c71503a3f82b295658a60e27669c447c01c62041ab30e7a9ee3d64c7d523f022"
+    },
+    {
+      "path": "engineering-unified-design-development-v183.css",
+      "operation": "ADD",
+      "bytes": 2201,
+      "sha256": "e06a905c306606207fb2bd3c9fdaf961c72213cebf2d8a63ecb30691c0038e4b"
+    },
+    {
+      "path": "engineering-unified-design-development-v183.js",
+      "operation": "ADD",
+      "bytes": 55646,
+      "sha256": "b4c0f7801a9c806d6162274b86785a27cadbd7557b7943f3a0f2fe68a0c9812e"
+    },
+    {
+      "path": "index.html",
+      "operation": "REPLACE",
+      "bytes": 591486,
+      "sha256": "de48417d71af22efbfc961d51d16475858accc84c496c67511449823efc87bc9"
+    },
+    {
+      "path": "storm-to-fusion-research-chamber-v168.css",
+      "operation": "ADD",
+      "bytes": 17627,
+      "sha256": "91f656b0c0112261c3a5761fd6909d2a864b56b0ed22784d8db0b758ea1a557b"
+    },
+    {
+      "path": "storm-to-fusion-research-chamber-v168.js",
+      "operation": "ADD",
+      "bytes": 53933,
+      "sha256": "388df6cd7a0cbf7cdf855d677659f203596fc89f6be0889127309bc4683d54f5"
+    },
+    {
+      "path": "sw.js",
+      "operation": "REPLACE",
+      "bytes": 11799,
+      "sha256": "085c1b3a3d10c418ded15ffebdfdc0764165c6911107ee6ac4fae65d90a4f2a3"
+    },
+    {
+      "path": "TERRAVEX-2D-FRAME-MODEL-TEMPLATE-v162.json",
+      "operation": "ADD",
+      "bytes": 1305,
+      "sha256": "7f6c64992518b74f5b23dd77868708fa8f62bdec2bddc2cdff1e89921041c46f"
+    },
+    {
+      "path": "thunderstorm-energy-lab.js",
+      "operation": "REPLACE",
+      "bytes": 37692,
+      "sha256": "e5b5229d0131d29e8966b05321cd179ab7d1642d5907bcc41d3a05ff48e51ddd"
+    }
+  ]
+}

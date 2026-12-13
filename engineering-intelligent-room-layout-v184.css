@@ -1,0 +1,15 @@
+#tvxIntelligentRoomLayoutV184{margin-top:12px;border:1px solid rgba(105,190,210,.35);background:linear-gradient(145deg,rgba(8,26,41,.96),rgba(10,32,48,.92));color:#d9edf4}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-intro{color:#a9c6d2;font-size:12px;line-height:1.55;margin:8px 0 12px}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin:10px 0}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-controls label,#tvxIntelligentRoomLayoutV184 .tvx-room-v184-editor-label{display:flex;flex-direction:column;gap:5px;color:#b9d7e1;font-size:11px;font-weight:700}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-controls input{min-width:0;width:100%;box-sizing:border-box;border:1px solid #35596d;border-radius:6px;background:#071a29;color:#e6f7fc;padding:8px;font:12px ui-monospace,Consolas,monospace}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-actions button{min-height:34px;font-size:11px}
+#tvxIntelligentRoomLayoutV184 #tvxV184Constraints{width:100%;box-sizing:border-box;resize:vertical;min-height:180px;margin-top:5px;border:1px solid #35596d;border-radius:7px;background:#061522;color:#d9f0f6;padding:10px;font:11px/1.5 ui-monospace,Consolas,monospace;tab-size:2}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-status{margin:10px 0;padding:9px 11px;border:1px solid #385c70;border-radius:7px;background:#071a28;color:#9bcbd8;font:700 10px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-status[data-state=ready]{border-color:#287b65;color:#91f0cd}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-status[data-state=warn]{border-color:#92703d;color:#ffdda3}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-status[data-state=error]{border-color:#924e4e;color:#ffb5b5}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-notes{display:grid;gap:5px;margin-top:10px;padding:10px;border:1px solid rgba(75,121,145,.4);border-radius:7px;background:rgba(4,17,28,.55);font-size:10px;line-height:1.45;color:#9fbac5}
+#tvxIntelligentRoomLayoutV184 .tvx-room-v184-notes b{color:#d9edf4;font-size:11px}
+@media(max-width:650px){#tvxIntelligentRoomLayoutV184 .tvx-room-v184-controls{grid-template-columns:repeat(2,minmax(0,1fr))}#tvxIntelligentRoomLayoutV184 .tvx-room-v184-actions button{flex:1 1 44%}}
