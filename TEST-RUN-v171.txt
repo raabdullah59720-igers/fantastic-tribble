@@ -1,0 +1,89 @@
+PASS builder version
+PASS canonical model revision carried
+PASS at least two floor programme DXFs generated
+PASS four facade edge DXFs generated
+PASS facade opening schedule generated
+PASS stair-lift drawing generated
+PASS representative frame drawing generated
+PASS isolated footing screen generated
+PASS user-entered rebar takeoff schedule generated
+PASS HVAC hold drawing generated
+PASS plumbing hold drawing generated
+PASS electrical hold drawing generated
+PASS fire hold drawing generated
+PASS all DXF are R12 and millimetre declared
+PASS no NaN or Infinity in DXF output
+PASS evidence manifest records every generated artifact
+PASS coverage register includes MEP/fire holds
+PASS stale report blocks analysis drawings and emits explicit hold
+PASS stale room bundle blocks room programme drawings and emits explicit hold
+PASS footprint mismatch blocks facade opening details and emits explicit hold
+PASS unified revision mismatch blocks facade opening details and emits explicit hold
+PASS room bundle model object mismatch blocks programme and emits explicit hold
+PASS all incomplete disciplines have explicit HOLD DXF sheets
+PASS invalid canonical model rejected
+PASS no unsupported BIM generated
+PASS gap register and readme exist
+PASS all artifact names unique
+PASS pile group only generated with explicit ready drawing
+PASS pile drawing generated only with explicit positions
+PASS roof metrics stay schedule-only and unsupported roof plan is explicit hold
+PASS SHA-free artifacts are generated without pretending signatures
+PASS door opening generator reconciliation passes for applied generated door
+PASS false applied-door width blocks facade details and emits hold
+PASS unknown door-exclusive evidence blocks facade details and emits hold
+PASS invalid floor geometry blocks facade details and emits hold
+PASS building code approval is not inferred
+PASS output module has additive unique folder and collision guard integration
+PASS module is loaded by index after v169
+PASS module is included in service worker shell
+PASS v169 output folder retained
+PASS existing v166 structural CAD remains in source
+PASS v171 CAD master engine is loaded after v170 in index
+TOTAL_TESTS=40
+PASS engine version and unique separate output folder
+PASS canonical revision is carried through all evidence
+PASS site drawing is R2000 millimetres with native dimensions
+PASS source metres are converted to millimetres
+PASS fresh matching room bundle generates schematic floor DXF
+PASS room-zone output is marked schematic, not room wall set-out
+PASS fresh matching facade schedule generates edge elevations
+PASS facade schedule mismatch emits HOLD rather than invented openings
+PASS stale room bundle emits HOLD and no floor zoning geometry
+PASS stair and lift source measurements produce preliminary dimensional study
+PASS stale Mansion report blocks stair/lift details
+PASS building envelope shell is explicitly open 3D surface, not solid BIM
+PASS current source-response audit pass emits planar structural frame DXF
+PASS failed structural audit produces explicit HOLD and no response DXF
+PASS RCC source report is exported but identified as limited scope
+PASS steel source report is exported but identified as limited scope
+PASS foundation source result is exported separately from preliminary footing drawing
+PASS isolated footing study draws only supplied dimensions and labels preliminary status
+PASS user-entered reinforcement takeoff is exported as schedule, not claimed as designed rebar
+PASS MEP/Plumbing/Electrical/Fire/BIM/Construction remain explicit HOLD sheets
+PASS BIM snapshot retains limited classification
+PASS all generated DXF files are R2000/mm and parse-shaped
+PASS all generated DXFs reject non-finite coordinates
+PASS native dimensions are present in site, section, stair and footing drawings
+PASS no duplicate paths in the generated artifact list
+PASS all incomplete disciplines appear in the gap register
+PASS CAD QA register records desktop plotting and approval as not completed
+PASS README identifies native dimensions as non-associative
+PASS invalid canonical model is rejected
+PASS unknown coordinate units are rejected
+PASS invalid site polygon is rejected
+PASS invalid footing parameters fail closed to footing HOLD
+PASS non-isolated foundation arrangement stays HOLD
+PASS all artifact names are collision-safe relative paths
+PASS evidence manifest includes all generated paths and SHA statement
+PASS module output is additive and uses a new folder
+PASS v171 output engine script is loaded after v170
+PASS service worker pre-caches v171 and increments cache version
+PASS v169 and v170 output steps remain in the output orchestrator
+PASS output manifest documents v171 deliverable and limitations
+PASS fixture export supports independent ezdxf parser test
+TOTAL_TESTS=41
+FAILED_TESTS=0
+DXF_FIXTURES=20 PARSED_AND_ROUNDTRIPPED=20 DIMENSION_ENTITIES=27 FAILED=0
+
+PASS: v171 consolidated CAD QA pipeline completed.

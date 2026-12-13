@@ -1,30 +1,29 @@
-# v170.0.0 — বাংলা Installation Guide
+# v171.0.0 — বাংলা Installation Guide
 
-## এই ZIP কোন Source-এর জন্য
+## ১. কোন Source-এর জন্য
 
-- Base: `fantastic-tribble-main (26).zip`
-- Cumulative target: v170.0.0
-- Patch content: ২২টি Repository file (১৬ ADD + ৬ REPLACE)
-- Deleted repository files: ০
+এই cumulative package-এর ভিত্তি:
 
-এই ZIP-টি original (26) base repository থেকে v170-এ এক ধাপে যেতে cumulative করা হয়েছে। ইতিমধ্যে v169 পর্যন্ত upgrade করা repository-তেও একই cumulative file set apply করা যায়; তবে আগে নিজের স্থানীয়/custom change backup করো।
+- Original source: `fantastic-tribble-main (26).zip`
+- Consolidated lineage: v162, v163, v164, v165, v166, v167, v168, v169, v170
+- New addition: v171.0.0 CAD Master Detailing Engine
 
-## Installation
+তোমার GitHub repository যদি মূল Source-এর ওপর আগের upgrade-গুলো বসানো অবস্থায় থাকে, এই package সেই একই integration code-গুলোর cumulative revision দেয়।
 
-1. GitHub Repository-এর একটি backup branch বা ZIP backup রাখো।
-2. এই ZIP extract করো।
-3. `PATCH/` folder-এর ভেতরের ২২টি file-ই upload করো। Folder structure অক্ষত রাখবে।
-4. `PATCH-MANIFEST-v170.json` অনুযায়ী:
-   - `ADD`: নতুন file হিসেবে যোগ হবে।
-   - `REPLACE`: ওই exact source file-এর cumulative v170 version বসবে।
-5. কোনো পুরোনো repository file delete করবে না।
-6. সব file একসঙ্গে commit/push করো। GitHub Pages deployment শেষ হলে browser hard refresh করো।
+## ২. Safe install
 
-GitHub-এর সাধারণ web upload flow-তে ZIP archive-টি সরাসরি repository root-এ রেখে দিলে source file extract/merge হয় না। Extract করে `PATCH/`-এর contents repository root-এ একই relative path-এ upload করতে হবে।
+1. GitHub repository-এর বর্তমান branch/commit backup বা tag করে রাখো।
+2. এই ZIP Extract করো।
+3. Extract করা `PATCH/` folder-এর ভেতরের সব ফাইল তাদের **একই relative path** বজায় রেখে repository root-এ বসাও।
+4. Existing matching file-এর ক্ষেত্রে package-এর cumulative version replace হবে; নতুন module file add হবে। কোনো file delete করার ধাপ নেই।
+5. সব ২৩টি patch file একই commit-এ stage/commit/push করো।
+6. GitHub Pages deployment সম্পন্ন হলে browser-এ Hard Refresh দাও। প্রয়োজন হলে PWA/Service Worker-এর পুরোনো cached app reload করে নতুন shell install করো।
+7. Engineering Section খুলে Section 01 model calculate করো, current source providers update করো, তারপর Engineering Output Command Center থেকে `GENERATE COMPLETE OUTPUT + DETAILING` চালাও।
+8. Downloaded Output ZIP-এ `11-CAD-MASTER-DETAILING-v171/` folder এবং তার `00-START-HERE/README-CAD-MASTER-v171.html` দেখো।
 
-## পরিবর্তিত Integration Files
+> GitHub web UI-তে ZIP-টিকে শুধু repository-তে archive হিসেবে upload করলে app code update হবে না। ZIP Extract করে `PATCH/`-এর file-গুলো repository root-এ বসাতে হবে।
 
-`REPLACE` operation-এ ৬টি file আছে:
+## ৩. যে ৬টি file REPLACE হবে
 
 - `advanced-workbench.js`
 - `app.js`
@@ -33,27 +32,36 @@ GitHub-এর সাধারণ web upload flow-তে ZIP archive-টি স�
 - `sw.js`
 - `thunderstorm-energy-lab.js`
 
-এগুলোতে আগের feature ও upgrade integration-সহ cumulative source আছে। তবু customized local changes থাকলে compare/merge ছাড়া সরাসরি replace কোরো না।
+এগুলো v170 cumulative integration chain-এর অংশ; v171-এ output pipeline ও script/cache wiring আরও এগিয়েছে। Replace করার আগে local customization backup রাখবে।
 
-## নতুন Dependency Files
+## ৪. নতুন ADD file
 
-v162, v163, v164, v165, v168, v169 এবং v170-এর JS/CSS/JSON dependencies একত্রে `PATCH/`-এ রাখা হয়েছে। আলাদা পুরোনো patch ZIP থেকে ফাইল খুঁজে যোগ করার দরকার নেই।
+`engineering-cad-master-engine-v171.js` নতুন engine। বাকি ১৬টি ADD file v162–v170 dependency chain-এর অংশ, যাতে মূল baseline থেকে একটি cumulative installation সম্ভব হয়।
 
-## Output Generate
+## ৫. Output path ও overwrite policy
 
-1. App খুলে Project-এর Section 01 canonical model update/calculate করো।
-2. প্রয়োজনীয় floor coordination, Live 3D, Mansion/Structural, Foundation এবং Reinforcement report নতুন model revision-এর সঙ্গে refresh করো।
-3. Engineering Output Command Center খুলে `GENERATE COMPLETE OUTPUT + DETAILING` চালাও।
-4. Main output ZIP-এ `10-DISCIPLINE-DETAILS-v170/` folder খুঁজে দেখো।
-5. `05-REGISTERS/`-এর Coverage, Drawing Index, Source Evidence ও gap register পড়ো।
+- পুরোনো CAD/BOQ/BBS/report output overwrite বা delete করা হয় না।
+- v169 folder `09-UNIFIED-DESIGN-DETAILS-v169/` অক্ষত।
+- v170 folder `10-DISCIPLINE-DETAILS-v170/` অক্ষত।
+- v171 নতুন `11-CAD-MASTER-DETAILING-v171/` folder-এ artifact যোগ করে।
+- Generated output bucket-এ একই path আগে থাকলে নতুন artifact skip হয় এবং gap/collision register-এ লেখা হয়।
 
-কোনো required provider/report unavailable বা stale হলে corresponding detailed drawing block হবে; explicit HOLD sheet/gap register আসবে।
+## ৬. QA চালানোর নিয়ম
 
-## Rollback
+প্রয়োজন:
 
-- GitHub commit history থেকে আগের commit-এ revert করো, অথবা backup branch restore করো।
-- শুধু কয়েকটি JS file delete করে rollback কোরো না; `index.html`, `sw.js` এবং integration source-ও একই version-এ ফিরতে হবে।
+- Node.js
+- Python 3
+- `ezdxf==1.4.4` (DXF parser/round-trip QA-এর জন্য)
 
-## Deployment Note
+```bash
+python -m pip install ezdxf==1.4.4
+QA/run-qa-v171.sh
+```
 
-এই session-এ full GitHub Pages runtime / user browser acceptance test করা যায়নি। Upload-এর পর browser devtools console, Service Worker update, main output generation এবং sample DXF open/plot manually যাচাই করো।
+## ৭. Rollback
+
+1. GitHub-এ v171 commit revert করো অথবা আগের backup commit restore করো।
+2. Browser hard refresh করো।
+3. পুরোনো app shell cache থেকে ফিরে এলে নতুন Service Worker activate হওয়া পর্যন্ত app reopen করো।
+4. v171-generated output files downloaded ZIP-এর ভেতরে থাকে; source rollback-এ সেগুলো GitHub repository থেকে স্বয়ংক্রিয়ভাবে মুছে যায় না।

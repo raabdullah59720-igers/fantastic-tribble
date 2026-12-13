@@ -1,0 +1,157 @@
+{
+  "package": "TERRAVEX CONSOLIDATED ENGINEERING CAD DETAILING UPGRADE",
+  "version": "171.0.0",
+  "base_archive": "fantastic-tribble-main (26).zip",
+  "base_archive_file_count": 832,
+  "baseline_extracted_file_count": 831,
+  "base_archive_sha256": "e39f0410d4ba4f2da2d6417ce4dd86f6db76ca8fd1dbf7fd1fa49d410961328a",
+  "target": "Cumulative v171 source integration including v162-v170 dependencies plus additive CAD master detailing engine.",
+  "patch_file_count": 23,
+  "new_files": 17,
+  "replaced_integration_files": 6,
+  "deleted_files": 0,
+  "new_output_folder": "11-CAD-MASTER-DETAILING-v171/",
+  "output_policy": "Additive only. Existing generated paths and all prior output folders are retained. Any path collision in the output ZIP is skipped and recorded as a gap; no old output artifact is replaced.",
+  "cad_format": "AC1015 / R2000 DXF, INSUNITS=4 millimetres; static model-space DIMENSION entities when source geometry supports dimensions.",
+  "engineering_scope": "Source-gated site/floor programme/facade/envelope/stair-lift/planar-frame/foundation/rebar/source-state outputs; unsupported discipline designs remain explicit HOLD.",
+  "files": [
+    {
+      "path": "TERRAVEX-2D-FRAME-MODEL-TEMPLATE-v162.json",
+      "operation": "ADD",
+      "bytes": 1305,
+      "sha256": "7f6c64992518b74f5b23dd77868708fa8f62bdec2bddc2cdff1e89921041c46f"
+    },
+    {
+      "path": "advanced-workbench.js",
+      "operation": "REPLACE",
+      "bytes": 858572,
+      "sha256": "d579f5f34a21e3697a2da372ee01dc5c75b4139d15387f8e5a75395771264d33"
+    },
+    {
+      "path": "app.js",
+      "operation": "REPLACE",
+      "bytes": 112751,
+      "sha256": "98adf271bdd470b0c8c1aa5675606587bfc9e7b69d7f9b1fd9221cecfd5004d5"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v162.css",
+      "operation": "ADD",
+      "bytes": 7759,
+      "sha256": "87aec602b5a340f9805c4bdc87dc2ef9064fee183ab20e9ddaa5f54c8412badb"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v162.js",
+      "operation": "ADD",
+      "bytes": 45989,
+      "sha256": "caa7033b5a9b9fea2c3dae4a3124ef3cc3c3679f4a9e23168686d2873d6961a4"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v163.css",
+      "operation": "ADD",
+      "bytes": 2719,
+      "sha256": "228662f88d5ff47c336fcec82d23f5bd4419ca05a481d54ded55aefe6eedb206"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v163.js",
+      "operation": "ADD",
+      "bytes": 40314,
+      "sha256": "68583e9b2b2cd6fd622f1fdc5d3e3122ab05d000acc78fa9c21e33aa65b9d718"
+    },
+    {
+      "path": "engineering-cad-master-engine-v171.js",
+      "operation": "ADD",
+      "bytes": 54851,
+      "sha256": "1ee3aecb8c228b5883c5a9131b1cb41782550f51dc657d9690766af3877718b0"
+    },
+    {
+      "path": "engineering-computational-design-accuracy-core-v113.css",
+      "operation": "ADD",
+      "bytes": 309,
+      "sha256": "4d82e07e233d858f5ba6b1d0c5beec8db3f607011f0d63ab471f37afff7d7fcb"
+    },
+    {
+      "path": "engineering-computational-design-accuracy-core-v113.js",
+      "operation": "ADD",
+      "bytes": 77596,
+      "sha256": "16bfe25c6a8330691cfb151a413e9ef534fd5da4380c5fb439f058a040b3a18c"
+    },
+    {
+      "path": "engineering-detail-drawing-pack-v165.css",
+      "operation": "ADD",
+      "bytes": 3103,
+      "sha256": "031aa02cae3c998a06a70f4cfb9145665f1865e9f7d40997f8d4a2ed4254721b"
+    },
+    {
+      "path": "engineering-detail-drawing-pack-v165.js",
+      "operation": "ADD",
+      "bytes": 22063,
+      "sha256": "82332eb712834e69c66c601e18e82674a852646ca4b618064da32cc5f048dd28"
+    },
+    {
+      "path": "engineering-discipline-detailing-v170.js",
+      "operation": "ADD",
+      "bytes": 53045,
+      "sha256": "9e48891e059f21566f169980bcfada2716eeb22b50d9849c2e8b38c2814814f2"
+    },
+    {
+      "path": "engineering-load-combination-envelope-v164.css",
+      "operation": "ADD",
+      "bytes": 3731,
+      "sha256": "73d238bb9ffbc0a023825815947803ef6803f1045cc626a0fb280e99512b2bc9"
+    },
+    {
+      "path": "engineering-load-combination-envelope-v164.js",
+      "operation": "ADD",
+      "bytes": 39429,
+      "sha256": "aa1a0aa75d617b7529f75fb1010c0f4ee46e38ffc20b652bdd8b1fae5a5ed87c"
+    },
+    {
+      "path": "engineering-output-command-center-v143.js",
+      "operation": "REPLACE",
+      "bytes": 156550,
+      "sha256": "815095e85ed70f98adad8b85bc868be22996b460ed93de00e5451f7302762353"
+    },
+    {
+      "path": "engineering-unified-cad-detailing-v169.css",
+      "operation": "ADD",
+      "bytes": 2510,
+      "sha256": "14760d411d59b61a69ef1435daefa3efc351a27cbac44c29773bdc43d229137b"
+    },
+    {
+      "path": "engineering-unified-cad-detailing-v169.js",
+      "operation": "ADD",
+      "bytes": 38592,
+      "sha256": "c71503a3f82b295658a60e27669c447c01c62041ab30e7a9ee3d64c7d523f022"
+    },
+    {
+      "path": "index.html",
+      "operation": "REPLACE",
+      "bytes": 590954,
+      "sha256": "5eec0fb472ab05cc78f99dde4fa5f56311793e327f7d0ad2ed45fb6a6687e156"
+    },
+    {
+      "path": "storm-to-fusion-research-chamber-v168.css",
+      "operation": "ADD",
+      "bytes": 17627,
+      "sha256": "91f656b0c0112261c3a5761fd6909d2a864b56b0ed22784d8db0b758ea1a557b"
+    },
+    {
+      "path": "storm-to-fusion-research-chamber-v168.js",
+      "operation": "ADD",
+      "bytes": 53933,
+      "sha256": "388df6cd7a0cbf7cdf855d677659f203596fc89f6be0889127309bc4683d54f5"
+    },
+    {
+      "path": "sw.js",
+      "operation": "REPLACE",
+      "bytes": 11376,
+      "sha256": "e0ac7cbe63deb99671dd623142f3d2cb02e3b3b0d009813c4a3696728cd747a0"
+    },
+    {
+      "path": "thunderstorm-energy-lab.js",
+      "operation": "REPLACE",
+      "bytes": 37692,
+      "sha256": "e5b5229d0131d29e8966b05321cd179ab7d1642d5907bcc41d3a05ff48e51ddd"
+    }
+  ]
+}

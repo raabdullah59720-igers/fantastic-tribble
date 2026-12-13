@@ -1,5 +1,5 @@
 /* TERRAVEX APEX v168.0.0 service worker · Storm-to-Fusion Research Chamber Ready Runtime. */
-const CACHE_NAME = 'terravex-apex-shell-v170-0-0-consolidated-discipline-detailing';
+const CACHE_NAME = 'terravex-apex-shell-v171-0-0-cad-master-detailing';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -111,6 +111,7 @@ const REQUIRED_SHELL = [
   "./engineering-unified-cad-detailing-v169.css",
   "./engineering-unified-cad-detailing-v169.js",
   "./engineering-discipline-detailing-v170.js",
+  "./engineering-cad-master-engine-v171.js",
   "./engineering-detail-drawing-pack-v165.css",
   "./engineering-ai-workbench.css",
   "./engineering-ai-workbench.js",

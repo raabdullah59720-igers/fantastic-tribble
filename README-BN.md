@@ -1,28 +1,33 @@
-# TERRAVEX — Consolidated Engineering CAD Detailing Upgrade v170.0.0
+# TERRAVEX — Consolidated Engineering CAD Detailing Upgrade v171.0.0
 
-একটি cumulative GitHub patch ZIP। এই প্যাকেজে v162–v170 Engineering Analysis, Load Combination, Detailed CAD, Trusted Output, 01B→03 sync, Storm-to-Fusion runtime এবং Unified CAD Detail supplement-এর প্রয়োজনীয় source dependencies একত্র করা হয়েছে।
+**একটি cumulative GitHub upgrade package — v162 থেকে v171 পর্যন্ত প্রয়োজনীয় dependencies একসঙ্গে।**
 
-## কীভাবে ব্যবহার করবে
+## কী যোগ হয়েছে
 
-1. আগে বর্তমান GitHub Repository-এর backup/branch তৈরি করো।
-2. ZIP Extract করো।
-3. `PATCH/`-এর ভেতরের সব ফাইল তাদের একই relative path-এ Repository Root-এ একসঙ্গে যোগ/প্রতিস্থাপন করো।
-4. `PATCH-MANIFEST-v170.json`-এ `ADD` ও `REPLACE` তালিকা মিলিয়ে নাও।
-5. এক commit-এ সব file push করো; তারপর GitHub Pages redeploy ও hard refresh করো।
-6. QA script চালাতে Node.js ব্যবহার করে ZIP root থেকে: `node QA/test-discipline-detailing-v170.js`
+- Existing Engineering Output Command Center-এ `11-CAD-MASTER-DETAILING-v171/` নামে একটি পৃথক additive output folder।
+- Canonical Section 01 Building Model থেকে source-gated site/footprint, floor-zone, façade opening, building envelope section এবং open 3D shell drawing।
+- Fresh Mansion Studio report থাকলে preliminary stair/lift dimensional study এবং isolated footing screening drawing।
+- Current v164 structural response snapshot থাকলে v113 source/response audit পাসের পর planar 2D frame response DXF এবং response evidence schedule।
+- RCC, Steel ও Geotechnical source-state-এর JSON/CSV snapshot; এগুলোকে current building revision-এর সঙ্গে matched বলা হয় না।
+- User-entered reinforcement takeoff schedule; automatic reinforcement design নয়।
+- MEP, Plumbing, Electrical, Fire, semantic BIM/IFC ও Construction issue-এর explicit HOLD DXF sheet।
+- R2000/AC1015 DXF, `$INSUNITS=4` millimetres, model-space native `DIMENSION` entities, source-provenance, coverage/gap registers এবং SHA-256 artifact evidence।
 
-`PATCH/`-এর ২২টি file: ১৬টি নতুন (`ADD`) এবং ৬টি cumulative integration source file (`REPLACE`)। কোনো repository file delete করা হয়নি। এই ৬টি source replacement হলো পূর্ববর্তী upgrades-সহ cumulative version; তাই পুরোনো আলাদা v162–v169 patch ZIP আবার আলাদাভাবে apply করার প্রয়োজন নেই।
+## প্যাকেজের আকার
 
-## Output কোথায় পাওয়া যাবে
+- `PATCH/`-এ ২৩টি repository file: ১৭টি ADD + ৬টি REPLACE।
+- ০টি DELETE operation।
+- আগের `09-UNIFIED-DESIGN-DETAILS-v169/` এবং `10-DISCIPLINE-DETAILS-v170/` output folder অপরিবর্তিত থাকবে। v171 কেবল নতুন `11-CAD-MASTER-DETAILING-v171/` folder যোগ করে।
+- ৯৯ repository-file সীমার মধ্যে।
 
-`Engineering Output Command Center`-এর `GENERATE COMPLETE OUTPUT + DETAILING` workflow শেষ হলে নতুন additive folder তৈরি হবে:
+## Install করার আগে
 
-`10-DISCIPLINE-DETAILS-v170/`
+`DOCS/INSTALL-BN.md` পড়ো। Replace হওয়া ৬টি source file-এর backup রাখবে। ZIP নিজে GitHub Pages source হিসেবে চালু হবে না; Extract করে `PATCH/`-এর path-preserving file-গুলো repository root-এ বসাতে হবে।
 
-যদি ওই path-এ কোনো artifact আগে থেকেই থাকে, generator নতুনটি skip করে collision/gap record করবে; পুরোনো file replace করবে না। v169 folder, v166 structural CAD, Field Sheets, BOQ/BBS এবং অন্য আগের output file-এর path/নাম পরিবর্তন করা হয়নি।
+## Engineering issue boundary
 
-## গুরুত্বপূর্ণ সীমা
+এই Upgrade সম্পূর্ণ 3D FEM, পূর্ণ BNBC/ACI/AISC compliance, automatic RCC reinforcement design, সম্পূর্ণ foundation/geotechnical solver, MEP/Fire solver, semantic IFC/BIM বা construction approval তৈরি করে না। যেসব source geometry / calculation নেই সেগুলো HOLD হিসেবে দেখানো হয়। কোনো ৯০%+ overall engineering accuracy অর্জিত হয়েছে বলে দাবি করা হচ্ছে না।
 
-সব Discipline-এর পূর্ণ Construction Design এই source-এ নেই। যেখানে fresh source geometry বা verified calculation নেই, সেখানে DXF-এ `HOLD / INPUT REQUIRED / NOT VERIFIED` sheet তৈরি হয়। Hold sheet কোনো design detail বা approval নয়। এই package 90%+ overall engineering accuracy, BNBC/ACI/ASCE compliance, construction approval, full 3D FEM, complete RCC/Steel design, MEP/Fire solver বা native BIM/IFC capability দাবি করে না।
+## QA
 
-সকল generated drawing-এর source revision, classification ও gap report পরীক্ষা করতে হবে; নির্মাণের আগে সংশ্লিষ্ট qualified discipline engineer-এর independent review/approval প্রয়োজন।
+`QA/run-qa-v171.sh` দিয়ে Node regression tests, v171 CAD Master tests এবং Python `ezdxf` R2000 parser/round-trip test চালানো যায়। Python parser test-এর জন্য `ezdxf==1.4.4` প্রয়োজন। পরীক্ষার ফল `QA/QA-RESULTS-v171.md`-এ আছে।
