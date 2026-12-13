@@ -1,33 +1,37 @@
-# TERRAVEX — Consolidated Engineering CAD Detailing Upgrade v171.0.0
+# TERRAVEX — Consolidated Architectural Geometry Master Upgrade v172.0.0
 
-**একটি cumulative GitHub upgrade package — v162 থেকে v171 পর্যন্ত প্রয়োজনীয় dependencies একসঙ্গে।**
+এই package-টি v171.0.0 cumulative upgrade-এর ওপর ভিত্তি করে তৈরি। এতে v162–v171-এর পূর্ববর্তী dependencies-সহ v172 Architectural Geometry Master যুক্ত আছে।
 
-## কী যোগ হয়েছে
+## কী যুক্ত হয়েছে
 
-- Existing Engineering Output Command Center-এ `11-CAD-MASTER-DETAILING-v171/` নামে একটি পৃথক additive output folder।
-- Canonical Section 01 Building Model থেকে source-gated site/footprint, floor-zone, façade opening, building envelope section এবং open 3D shell drawing।
-- Fresh Mansion Studio report থাকলে preliminary stair/lift dimensional study এবং isolated footing screening drawing।
-- Current v164 structural response snapshot থাকলে v113 source/response audit পাসের পর planar 2D frame response DXF এবং response evidence schedule।
-- RCC, Steel ও Geotechnical source-state-এর JSON/CSV snapshot; এগুলোকে current building revision-এর সঙ্গে matched বলা হয় না।
-- User-entered reinforcement takeoff schedule; automatic reinforcement design নয়।
-- MEP, Plumbing, Electrical, Fire, semantic BIM/IFC ও Construction issue-এর explicit HOLD DXF sheet।
-- R2000/AC1015 DXF, `$INSUNITS=4` millimetres, model-space native `DIMENSION` entities, source-provenance, coverage/gap registers এবং SHA-256 artifact evidence।
+- Engineering & Architecture Feasibility Studio → Mansion Studio-এর মধ্যে `02A / ARCHITECTURAL GEOMETRY MASTER` internal subpanel।
+- Current Section 01 canonical model থেকে revision-matched JSON template।
+- Explicit room polygons, wall centre-lines/thickness/heights, door/window openings, stair, lift, slab thickness reference এবং roof/drain geometry validation।
+- Engineering Output Command Center-এর স্বাভাবিক package generation-এ `12-ARCHITECTURAL-GEOMETRY-v172/` নামে আলাদা additive output folder।
+- AC1015 / AutoCAD R2000 DXF, millimetre units, model-space native DIMENSION entities where geometry supports dimensions, schedules, validation and gap register।
+- Service Worker cache integration।
 
-## প্যাকেজের আকার
+## গুরুত্বপূর্ণ ব্যবহারপদ্ধতি
 
-- `PATCH/`-এ ২৩টি repository file: ১৭টি ADD + ৬টি REPLACE।
-- ০টি DELETE operation।
-- আগের `09-UNIFIED-DESIGN-DETAILS-v169/` এবং `10-DISCIPLINE-DETAILS-v170/` output folder অপরিবর্তিত থাকবে। v171 কেবল নতুন `11-CAD-MASTER-DETAILING-v171/` folder যোগ করে।
-- ৯৯ repository-file সীমার মধ্যে।
+1. GitHub-এ PATCH folder-এর ফাইলগুলো একই relative path-এ বসান।
+2. App deploy হওয়ার পর Section 01 calculate করুন।
+3. Engineering & Architecture Feasibility Studio / Mansion Studio-তে `02A / ARCHITECTURAL GEOMETRY MASTER` খুলুন।
+4. `Create current-model JSON template` চাপুন এবং JSON download করুন।
+5. প্রকৃত মাপ/স্থানাঙ্কসহ room polygon, wall, opening, stair, lift, slab thickness ও roof data পূরণ করুন। Coordinates অবশ্যই Section 01 local XY metre system-এ হবে; `modelRevision` ও footprint অপরিবর্তিত রাখতে হবে।
+6. JSON import করে `Validate geometry` চালান।
+7. Engineering Output Command Center থেকে output generate করুন।
+8. ZIP-এ `12-ARCHITECTURAL-GEOMETRY-v172/` folder দেখুন।
 
-## Install করার আগে
+শুধু template তৈরি বা area programme থাকা অবস্থায় প্রকৃত room layout বানানো হবে না; HOLD DXF এবং input/gap schedule তৈরি হবে।
 
-`DOCS/INSTALL-BN.md` পড়ো। Replace হওয়া ৬টি source file-এর backup রাখবে। ZIP নিজে GitHub Pages source হিসেবে চালু হবে না; Extract করে `PATCH/`-এর path-preserving file-গুলো repository root-এ বসাতে হবে।
+## সংরক্ষণ ও overwrite policy
 
-## Engineering issue boundary
+- 0 file DELETE।
+- পুরোনো v162–v171 dependency files PATCH-এ রাখা হয়েছে।
+- 6টি বিদ্যমান integration file REPLACE; 19টি file ADD।
+- নতুন generated output কেবল `12-ARCHITECTURAL-GEOMETRY-v172/`-এ যায়।
+- কোনো output path আগে থাকলে সেটি overwrite না করে collision gap লেখা হয়।
 
-এই Upgrade সম্পূর্ণ 3D FEM, পূর্ণ BNBC/ACI/AISC compliance, automatic RCC reinforcement design, সম্পূর্ণ foundation/geotechnical solver, MEP/Fire solver, semantic IFC/BIM বা construction approval তৈরি করে না। যেসব source geometry / calculation নেই সেগুলো HOLD হিসেবে দেখানো হয়। কোনো ৯০%+ overall engineering accuracy অর্জিত হয়েছে বলে দাবি করা হচ্ছে না।
+## সীমাবদ্ধতা
 
-## QA
-
-`QA/run-qa-v171.sh` দিয়ে Node regression tests, v171 CAD Master tests এবং Python `ezdxf` R2000 parser/round-trip test চালানো যায়। Python parser test-এর জন্য `ezdxf==1.4.4` প্রয়োজন। পরীক্ষার ফল `QA/QA-RESULTS-v171.md`-এ আছে।
+এই module architectural geometry authoring ও CAD generation layer; এটি building-code approval, structural solver, MEP/fire solver, vendor lift approval, survey certification বা construction approval নয়। Stairs/lifts/roof/slab drawings are preliminary geometric studies. 3D wall output is an open 3DFACE surface mesh, not a closed solid or BIM model. AutoCAD Desktop plotting acceptance was not performed in this package build.

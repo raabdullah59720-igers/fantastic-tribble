@@ -12,7 +12,7 @@
   'use strict';
   const VERSION='171.0.0', FOLDER='11-CAD-MASTER-DETAILING-v171/';
   const LAYERS=[
-    ['0',7],['A-SITE',8],['A-FOOTPRINT',4],['A-ROOM-ZONE',3],['A-OPENING',5],['A-LEVEL',8],['A-DIM',2],['A-TEXT',7],['A-GRID',8],
+    ['0',7],['A-SITE',8],['A-FOOTPRINT',4],['A-ROOM-ZONE',3],['A-ROOM',3],['A-WALL',7],['A-DOOR',2],['A-WINDOW',4],['A-STAIR',6],['A-LIFT',5],['A-ROOF',3],['A-SLAB',8],['A-OPENING',5],['A-LEVEL',8],['A-DIM',2],['A-TEXT',7],['A-GRID',8],
     ['S-FRAME',1],['S-NODE',3],['S-SUPPORT',6],['S-LOAD',1],['S-ACTION',4],['S-CHECK',1],['S-FOUNDATION',5],['S-REBAR',2],
     ['M-HOLD',1],['P-HOLD',1],['E-HOLD',1],['F-HOLD',1],['B-ISSUE',6],['TITLE',7],['NOTE',8],['HOLD',1]
   ];

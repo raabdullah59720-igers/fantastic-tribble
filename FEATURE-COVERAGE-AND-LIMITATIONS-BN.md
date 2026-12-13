@@ -1,62 +1,45 @@
-# v171 Feature Coverage, Source Basis & Limitations
+# v172 Feature Coverage & Engineering Limits
 
-## A. v171-এ বাস্তবে যোগ হওয়া output capability
+## Implemented
 
-| Output | Source basis | Classification |
-|---|---|---|
-| Site / footprint set-out DXF | Section 01 canonical polygons | Local XY reference; survey CRS নয় |
-| Floor-zone plan DXF | Fresh v111 Floor Coordination bundle | Schematic area programme; actual room/wall plan নয় |
-| Façade opening elevation DXF | v170 `compareWindowSchedule()` exact revision match | Generator-reconciled concept openings; construction lintel/frame detail নয় |
-| Building envelope section DXF | Canonical footprint + level/storey arithmetic | Envelope datum only; slab/beam/foundation depth inferred নয় |
-| Stair/lift study DXF | Fresh Mansion Studio report | Preliminary geometry; code/vendor acceptance নয় |
-| Open 3D shell DXF | Canonical footprint + storey stack | Open 3DFACE surface; closed solid / BIM নয় |
-| Structural frame response DXF | Current v164 snapshot + v113 `auditModel()` PASS | Existing first-order planar 2D linear-elastic frame only |
-| RCC / Steel reports & status sheets | Existing v98/v97 module `getState()` | Selected source checks only; full capacity design নয় |
-| Foundation plan / section | Fresh Mansion report, isolated footing user parameters | Preliminary isolated footing screen only |
-| Reinforcement takeoff schedule | Mansion Studio user-entered rebar takeoff | Input-only; automatic rebar design নয় |
-| MEP / Plumbing / Electrical / Fire / BIM / Construction | No validated complete provider in the inspected source | Explicit HOLD DXF and required-input list |
+- Current Section 01 canonical model revision and exact footprint identity gating.
+- Metre-only local XY authoring input; no unit guessing.
+- Room polygon and overlap checks.
+- Wall centre-line, thickness envelope, height, floor base datum and type checks.
+- Door/window/vent wall reference, offset, width, sill and vertical fit checks.
+- Floor order/elevation reconciliation.
+- Stair plan envelopes, riser/tread arithmetic and canonical floor-rise matching.
+- Lift shaft/car/door nominal clearance and footprint checks.
+- Optional lift pit/overhead range checks.
+- Optional slab thickness reference with explicit non-structural status.
+- Roof type/outline/slope/direction and drain location checks.
+- AC1015/R2000 DXF export in millimetres; native model-space DIMENSION entities.
+- Floor plans, wall sections, exterior wall elevations, stair/lift/roof study sheets, open wall 3DFACE surface mesh, schedules, snapshots, validation/gap reports.
+- Exact model revision and footprint identity are rechecked at output time.
+- 5 MB JSON input size limit.
+- Collision-safe new output folder; previous outputs retained.
 
-## B. CAD output standard
+## Input required
 
-- DXF version: AC1015 / AutoCAD 2000 R2000.
-- `$INSUNITS=4`: millimetres.
-- Source geometry is in metres and converted to millimetres once at the CAD generation boundary.
-- Site, envelope, floor, stair/lift and isolated-footing drawings use native model-space `DIMENSION` entities where source geometry supports a measurable dimension.
-- Dimension text override is a fixed snapshot; it is not associative to the upstream parametric model.
-- Output is model-space DXF. Paper-space Layout, viewport scale/plot style and AutoCAD Desktop plotting acceptance are not certified.
-- Legacy R12 files from v166/v169/v170 are preserved; v171 does not rewrite them.
+The template does not infer room coordinates from room names/areas. An architect/authorized user must enter actual geometry in Section 01 local XY metres and keep the current modelRevision and footprint exact. For surveyed status, attach and independently check survey evidence.
 
-## C. Accuracy / stale-data gates
+## Not implemented / not certified
 
-1. Valid Section 01 canonical model and known metre units are mandatory.
-2. Output generation stops if the captured Section 01 model fingerprint changes during package generation.
-3. v169, v170 and v171 model revision identifiers must agree.
-4. Floor programme output requires `scheduleFresh`, exact `modelReference` object identity and footprint-coordinate match.
-5. Façade output requires exact v170 opening schedule reconciliation against current Live 3D geometry.
-6. Stair/lift and isolated footing study require a fresh Mansion Studio report.
-7. Structural response drawing requires a current v164 snapshot and v113 source/response audit status `SOURCE / RESPONSE CHECKS PASS`.
-8. Invalid footing geometry produces HOLD rather than a malformed drawing.
-9. Existing path collisions are skipped; no output path is overwritten.
-10. SHA-256 manifests verify artifact identity only, not engineering correctness.
+- Automatic room-layout solver from an area programme.
+- DXF-to-parametric wall/room extraction.
+- Complete wall junction topology, wall joins, wall assembly/finish layers, lintel/frame design.
+- Full slab boundary/opening geometry and structural slab calculation.
+- Stair egress/handrail/headroom/fire/code/structural verification; stair section is developed rise/run profile only.
+- Lift vendor general arrangement, rail, machine, pit/overhead and structural reaction verification.
+- Roof drainage hydraulic sizing, waterproofing and wind uplift design.
+- Closed B-rep solids, Revit objects or native BIM.
+- Full 3D structural FEM, RCC/steel design, foundation/geotechnical, MEP/fire solvers.
+- Construction approval or professional engineer sign-off.
+- AutoCAD Desktop reopen/plot acceptance and paper-space sheet configuration.
 
-## D. Source module caveats
+## Status semantics
 
-- v92 structural engine: planar 2D first-order linear-elastic Euler–Bernoulli frame; not full 3D building FEM, P-Delta, modal/seismic solver or complete capacity design.
-- v98 RCC: selected ACI beam / one-way slab strip / tied-column uniaxial checks; not complete BNBC 2020 or all RCC limit states.
-- v97 Steel: selected AISC / EN member checks; not complete connection, instability and full building design.
-- v99 Geotechnical: user-provided soil data and selected screens; not a fully autonomous site investigation / pile / soil-structure solver.
-- Reinforcement Studio: user-entered bars/takeoff, not member-capacity-driven automatic rebar design.
-- BIM v91: limited mesh/AABB screening, not semantic IFC/discipline-aware clash coordination.
-- MEP and Fire: no complete calculation solver was found in source; therefore the DXF remains HOLD.
-
-## E. Not tested / not claimed
-
-- Full live GitHub Pages Browser Interaction and deployment acceptance.
-- AutoCAD Desktop / Autodesk Viewer visual open, print, plot and DWG round-trip.
-- Paper-space layout / CTB/STB acceptance.
-- Native associative dimensions.
-- IFC/RVT round-trip.
-- Licensed engineer review, authority approval or construction issue.
-- Overall 90%+ engineering accuracy.
-
-A successful JS test or DXF parser round-trip demonstrates only the tested software/file-format properties. It is not proof of real-world design adequacy.
+- `GEOMETRY CHECKS PASS · REVIEW REQUIRED` means the entered geometric constraints passed this module; it is not code compliance or approval.
+- `HOLD` drawings show missing inputs only; they are not completed design drawings.
+- `SURVEYED` flags produce a warning requiring external survey evidence.
+- SHA-256 proves file identity, not engineering correctness.

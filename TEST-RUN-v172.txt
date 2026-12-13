@@ -1,0 +1,4 @@
+Node: 39/39 PASS
+DXF: 13/13 AC1015 / INSUNITS=4 / ezdxf 1.4.4 audit PASS
+Syntax: changed JavaScript files PASS node --check
+Browser/Pages/AutoCAD Desktop acceptance: NOT EXECUTED

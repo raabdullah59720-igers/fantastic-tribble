@@ -1,67 +1,54 @@
-# v171.0.0 — বাংলা Installation Guide
+# v172 Installation Guide (বাংলা)
 
-## ১. কোন Source-এর জন্য
+## Base / compatibility
 
-এই cumulative package-এর ভিত্তি:
+- এই ZIP হলো cumulative upgrade; এটি v171.0.0 source integration-এর পরবর্তী version।
+- এতে পূর্ববর্তী v162–v171 dependencies PATCH folder-এর মধ্যে অন্তর্ভুক্ত।
+- PATCH-এ 25টি repository file: 19 ADD, 6 REPLACE, 0 DELETE।
 
-- Original source: `fantastic-tribble-main (26).zip`
-- Consolidated lineage: v162, v163, v164, v165, v166, v167, v168, v169, v170
-- New addition: v171.0.0 CAD Master Detailing Engine
+## Install
 
-তোমার GitHub repository যদি মূল Source-এর ওপর আগের upgrade-গুলো বসানো অবস্থায় থাকে, এই package সেই একই integration code-গুলোর cumulative revision দেয়।
+1. GitHub repository-এর বর্তমান branch/commit backup করুন।
+2. ZIP extract করুন।
+3. Extracted `PATCH/` folder-এর সব file-এর relative path অক্ষুণ্ণ রেখে repository root-এ copy/upload করুন।
+4. Existing file overwrite prompt এলে PATCH-MANIFEST-v172.json অনুযায়ী শুধু REPLACE status-এর 6টি file replace করুন; ADD status-এর 19টি file add করুন।
+5. এক commit-এ push করুন।
+6. GitHub Pages deployment complete হলে hard refresh করুন। Service Worker update না হলে site data/cache clear করে reload করুন।
 
-## ২. Safe install
+## নতুন panel কোথায়
 
-1. GitHub repository-এর বর্তমান branch/commit backup বা tag করে রাখো।
-2. এই ZIP Extract করো।
-3. Extract করা `PATCH/` folder-এর ভেতরের সব ফাইল তাদের **একই relative path** বজায় রেখে repository root-এ বসাও।
-4. Existing matching file-এর ক্ষেত্রে package-এর cumulative version replace হবে; নতুন module file add হবে। কোনো file delete করার ধাপ নেই।
-5. সব ২৩টি patch file একই commit-এ stage/commit/push করো।
-6. GitHub Pages deployment সম্পন্ন হলে browser-এ Hard Refresh দাও। প্রয়োজন হলে PWA/Service Worker-এর পুরোনো cached app reload করে নতুন shell install করো।
-7. Engineering Section খুলে Section 01 model calculate করো, current source providers update করো, তারপর Engineering Output Command Center থেকে `GENERATE COMPLETE OUTPUT + DETAILING` চালাও।
-8. Downloaded Output ZIP-এ `11-CAD-MASTER-DETAILING-v171/` folder এবং তার `00-START-HERE/README-CAD-MASTER-v171.html` দেখো।
+`Engineering & Architecture Feasibility Studio` → Mansion Studio-এর ভিতরে `02A / ARCHITECTURAL GEOMETRY MASTER`। এটি নতুন top-level panel নয়।
 
-> GitHub web UI-তে ZIP-টিকে শুধু repository-তে archive হিসেবে upload করলে app code update হবে না। ZIP Extract করে `PATCH/`-এর file-গুলো repository root-এ বসাতে হবে।
+## প্রকৃত geometry input workflow
 
-## ৩. যে ৬টি file REPLACE হবে
+1. Section 01 calculate করুন।
+2. নতুন subpanel থেকে current-model JSON template তৈরি/download করুন।
+3. JSON-এ প্রতিটি floor-এর room polygon, wall centre-line/thickness/height/base elevation, opening wall reference/offset/size/sill, stair geometry, lift shaft/car/door geometry, slab thickness এবং roof outline/slope/drain input দিন।
+4. Coordinates মিটারে, Section 01 local XY-তে দিতে হবে। `project.modelRevision` এবং `footprint` পরিবর্তন করবেন না। নতুন model revision/footprint হলে fresh template তৈরি করুন।
+5. JSON import করে Validate Geometry চালান। `GEOMETRY CHECKS PASS · REVIEW REQUIRED` হলে valid geometry retained হয়।
+6. Engineering Output Command Center-এ output generate করুন।
+7. Downloaded ZIP-এ `12-ARCHITECTURAL-GEOMETRY-v172/` folder থাকবে।
 
-- `advanced-workbench.js`
-- `app.js`
-- `engineering-output-command-center-v143.js`
-- `index.html`
-- `sw.js`
-- `thunderstorm-energy-lab.js`
+## Output contents
 
-এগুলো v170 cumulative integration chain-এর অংশ; v171-এ output pipeline ও script/cache wiring আরও এগিয়েছে। Replace করার আগে local customization backup রাখবে।
+- A-101 floor plans with rooms/walls/openings
+- A-301 exterior wall elevations
+- A-401 wall sections
+- A-411 slab-thickness reference sections / HOLD
+- A-511 stair plan + A-512 developed stair profile / HOLD
+- A-601 lift shaft/car/door layout / HOLD
+- A-701 roof plan / HOLD
+- A-801 open 3DFACE wall surface mesh / HOLD
+- room/wall/opening/stair/lift/slab/roof schedules
+- geometry validation JSON, source input snapshot, gap register, summary, SHA-256 manifest/checksum (when secure-context hash API is available)
 
-## ৪. নতুন ADD file
+## Non-overwrite behaviour
 
-`engineering-cad-master-engine-v171.js` নতুন engine। বাকি ১৬টি ADD file v162–v170 dependency chain-এর অংশ, যাতে মূল baseline থেকে একটি cumulative installation সম্ভব হয়।
+- নতুন generated artifacts শুধু নতুন `12-ARCHITECTURAL-GEOMETRY-v172/` folder-এ থাকে।
+- আগে থেকেই একই output path থাকলে পুরোনো file রাখা হয়; নতুন file skip করে gap register-এ collision লেখা হয়।
+- `Clear imported model` শুধু v172 imported geometry state clear করে; Section 01 model ও পুরোনো output file পরিবর্তন করে না।
+- ZIP install-এর আগে backup রাখুন। Integration source-এ 6টি REPLACE file আছে; এগুলো additive output policy মেনে existing features preserve করার জন্য merge করা সংস্করণ।
 
-## ৫. Output path ও overwrite policy
+## QA
 
-- পুরোনো CAD/BOQ/BBS/report output overwrite বা delete করা হয় না।
-- v169 folder `09-UNIFIED-DESIGN-DETAILS-v169/` অক্ষত।
-- v170 folder `10-DISCIPLINE-DETAILS-v170/` অক্ষত।
-- v171 নতুন `11-CAD-MASTER-DETAILING-v171/` folder-এ artifact যোগ করে।
-- Generated output bucket-এ একই path আগে থাকলে নতুন artifact skip হয় এবং gap/collision register-এ লেখা হয়।
-
-## ৬. QA চালানোর নিয়ম
-
-প্রয়োজন:
-
-- Node.js
-- Python 3
-- `ezdxf==1.4.4` (DXF parser/round-trip QA-এর জন্য)
-
-```bash
-python -m pip install ezdxf==1.4.4
-QA/run-qa-v171.sh
-```
-
-## ৭. Rollback
-
-1. GitHub-এ v171 commit revert করো অথবা আগের backup commit restore করো।
-2. Browser hard refresh করো।
-3. পুরোনো app shell cache থেকে ফিরে এলে নতুন Service Worker activate হওয়া পর্যন্ত app reopen করো।
-4. v171-generated output files downloaded ZIP-এর ভেতরে থাকে; source rollback-এ সেগুলো GitHub repository থেকে স্বয়ংক্রিয়ভাবে মুছে যায় না।
+Node.js এবং Python 3 প্রয়োজন। DXF round-trip test-এর জন্য `python -m pip install ezdxf==1.4.4` চালান। এরপর `QA/run-qa-v172.sh` execute করুন। Browser runtime, GitHub Pages deployment এবং AutoCAD Desktop plot/open acceptance আলাদাভাবে পরীক্ষা করতে হবে।

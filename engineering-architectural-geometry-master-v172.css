@@ -1,0 +1,15 @@
+/* TERRAVEX v172 Architectural Geometry Master — internal Engineering Studio subpanel */
+.tvx-arch-geometry-v172{margin:12px 0;padding:14px;border:1px solid rgba(94,160,192,.38);border-radius:12px;background:linear-gradient(145deg,rgba(8,25,42,.96),rgba(12,34,52,.92));color:#e7f2f8;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tvx-arch-geometry-v172 .tvx-mansion-subhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.tvx-arch-geometry-v172 .tvx-mansion-subhead h4{margin:0;color:#bdeaf5;font-size:13px;letter-spacing:.035em}
+.tvx-arch-geometry-v172 .tvx-mansion-subhead span{font:700 9px/1.4 ui-monospace,Consolas,monospace;color:#8fb8ca}
+.tvx-arch-v172-intro{font-size:12px;line-height:1.55;color:#b8ccd8;margin:8px 0 12px}
+.tvx-arch-v172-actions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.tvx-arch-v172-actions .btn,.tvx-arch-v172-upload{min-height:34px;display:inline-flex;align-items:center;justify-content:center;padding:7px 11px;border:1px solid #38627b;border-radius:7px;background:#102d43;color:#e8f6fb;font:700 11px/1.3 inherit;cursor:pointer}
+.tvx-arch-v172-actions .btn.primary{background:#14546b;border-color:#3d9bb2}
+.tvx-arch-v172-upload input{max-width:150px;margin-left:7px;color:#b8d5e0;font-size:10px}
+.tvx-arch-geometry-v172 textarea{box-sizing:border-box;width:100%;min-height:230px;resize:vertical;border:1px solid #34566a;border-radius:8px;background:#061521;color:#d7edf5;padding:10px;font:11px/1.5 ui-monospace,Consolas,monospace;tab-size:2}
+.tvx-arch-v172-status{margin:9px 0;padding:9px 10px;border:1px solid #43677b;border-radius:7px;background:#0b2132;color:#cce5ee;font:700 10px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.tvx-arch-v172-status[data-state="ready"]{border-color:#287b62;color:#9cf0cc}.tvx-arch-v172-status[data-state="error"]{border-color:#a34c4c;color:#ffb9b0}.tvx-arch-v172-status[data-state="pending"]{border-color:#a17a3c;color:#ffe0a6}
+.tvx-arch-v172-legend{display:grid;gap:5px;margin-top:9px;color:#9cb9c7;font-size:10px;line-height:1.45}.tvx-arch-v172-legend b{color:#d6edf5;font-size:11px}
+@media(max-width:640px){.tvx-arch-v172-actions{display:grid;grid-template-columns:1fr 1fr}.tvx-arch-v172-upload{flex-wrap:wrap}.tvx-arch-geometry-v172 textarea{min-height:190px}}
