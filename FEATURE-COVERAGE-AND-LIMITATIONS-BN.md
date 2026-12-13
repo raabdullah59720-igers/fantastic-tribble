@@ -1,45 +1,57 @@
-# v172 Feature Coverage & Engineering Limits
+# v183 Feature Coverage & Engineering Limitations
 
-## Implemented
+## Implemented in this cumulative package
 
-- Current Section 01 canonical model revision and exact footprint identity gating.
-- Metre-only local XY authoring input; no unit guessing.
-- Room polygon and overlap checks.
-- Wall centre-line, thickness envelope, height, floor base datum and type checks.
-- Door/window/vent wall reference, offset, width, sill and vertical fit checks.
-- Floor order/elevation reconciliation.
-- Stair plan envelopes, riser/tread arithmetic and canonical floor-rise matching.
-- Lift shaft/car/door nominal clearance and footprint checks.
-- Optional lift pit/overhead range checks.
-- Optional slab thickness reference with explicit non-structural status.
-- Roof type/outline/slope/direction and drain location checks.
-- AC1015/R2000 DXF export in millimetres; native model-space DIMENSION entities.
-- Floor plans, wall sections, exterior wall elevations, stair/lift/roof study sheets, open wall 3DFACE surface mesh, schedules, snapshots, validation/gap reports.
-- Exact model revision and footprint identity are rechecked at output time.
-- 5 MB JSON input size limit.
-- Collision-safe new output folder; previous outputs retained.
+### A. Parametric room-area zoning
+- Current Section 01 canonical model এবং exact footprint/revision-এ operate করে।
+- Axis-aligned four-corner rectangular footprint only।
+- Mansion Studio-র fresh room-area programme থেকে rectangular shelf packing; target area ও room polygon area reconcile করে।
+- Exterior/interior wall centreline, explicit thickness এবং user-entered wall height তৈরি করে।
+- Residual space unassigned থাকে; programme sum/room layout mismatch হলে operation block হয়।
+- Output `SCHEMATIC`; room adjacency, circulation, door/window, fire egress, daylight, ventilation, accessibility বা code requirement solve করে না।
 
-## Input required
+### B. ASCII DXF room geometry import
+- Closed ROOM/SPACE/ZONE LWPOLYLINE এবং classic R12 POLYLINE/VERTEX/SEQEND import করে।
+- WALL layer-এর LINE entity optional wall centreline হিসেবে নেয়।
+- `$INSUNITS` বাধ্যতামূলক; codes 1,2,4,5,6 supported। Unit guess করা হয় না।
+- 10 MB file limit; recognised entity count ও polyline vertex limits রয়েছে।
+- User confirmation লাগে যে source XY origin/orientation Section 01 local XY-এর সঙ্গে একই। এটি survey CRS conversion নয়।
+- Non-zero Z/elevation, 3D polyline, polygon mesh, polyface, bulge/curve এবং open/non-room polygons reject/ignore হয়। Curves arc থেকে approximate করা হয় না।
+- Room/wall geometry v172 validator দিয়ে footprint, model revision, floor, unit ও geometric constraints-এ যাচাই হয়।
 
-The template does not infer room coordinates from room names/areas. An architect/authorized user must enter actual geometry in Section 01 local XY metres and keep the current modelRevision and footprint exact. For surveyed status, attach and independently check survey evidence.
+### C. Additive geometry protection
+- Current v172 imported geometry না থাকলে current revision-matched geometry fallback হয়।
+- Existing floor geometry explicit `replaceExisting=true` ছাড়া replace করা যায় না।
+- DXF import-এ target floor replace করলে অন্য floor-এর geometry clone থেকে preserve হয়।
+- Auto-layout/import source model revision ও footprint mismatch হলে fail closed করে।
 
-## Not implemented / not certified
+### D. Limited 3D axial truss analysis
+- Linear, small-displacement, pin-jointed axial truss; 3 translation DOF per node।
+- Node/member count and unit schema validation, duplicate ID/endpoint/connectivity/stale revision checks, singular matrix rejection।
+- Displacements, support reactions, member axial force/stress এবং global force equilibrium residual calculates।
+- DXF/CSV/JSON evidence দেয়। Status শুধু `RESPONSE CHECKS PASS · 3D AXIAL TRUSS ONLY`।
 
-- Automatic room-layout solver from an area programme.
-- DXF-to-parametric wall/room extraction.
-- Complete wall junction topology, wall joins, wall assembly/finish layers, lintel/frame design.
-- Full slab boundary/opening geometry and structural slab calculation.
-- Stair egress/handrail/headroom/fire/code/structural verification; stair section is developed rise/run profile only.
-- Lift vendor general arrangement, rail, machine, pit/overhead and structural reaction verification.
-- Roof drainage hydraulic sizing, waterproofing and wind uplift design.
-- Closed B-rep solids, Revit objects or native BIM.
-- Full 3D structural FEM, RCC/steel design, foundation/geotechnical, MEP/fire solvers.
-- Construction approval or professional engineer sign-off.
-- AutoCAD Desktop reopen/plot acceptance and paper-space sheet configuration.
+## Existing capability carried forward
 
-## Status semantics
+- v171 CAD master R2000 writer, native model-space dimensions in supported existing drawings।
+- v172 room/wall/opening/stair/lift/roof geometric authoring and DXF output।
+- v164 load-combination envelope, v165 detailed structural 2D output, v166 traceable CAD evidence, v169/v170/v171 unified CAD supplements, v172 Architectural Geometry and v168 Storm-to-Fusion dependencies carried in the cumulative patch.
 
-- `GEOMETRY CHECKS PASS · REVIEW REQUIRED` means the entered geometric constraints passed this module; it is not code compliance or approval.
-- `HOLD` drawings show missing inputs only; they are not completed design drawings.
-- `SURVEYED` flags produce a warning requiring external survey evidence.
-- SHA-256 proves file identity, not engineering correctness.
+## Not implemented / limited / HOLD
+
+| Discipline | Current actual status | Not to infer |
+|---|---|---|
+| Full 3D building structural FEM | NOT IMPLEMENTED; separate axial-only truss exists | Beam-column bending, shear, torsion, slab/wall FEM, P-Delta, buckling, modal or seismic approval |
+| 2D frame solver | Existing planar first-order linear frame only | Full 3D building behaviour |
+| RCC | Existing selected v98 checks | Complete BNBC/ACI design, all limit states, reinforcement design approval |
+| Steel | Existing selected v97 checks | Complete stability, connection, weld/bolt and all code checks |
+| Geotechnical | Existing preliminary input-dependent v99 checks | Soil strength/capacity without investigation, SPT/CPT interpretation or site evidence |
+| Reinforcement/BBS | Existing user-entered takeoff | Automatically designed rebar unless valid design demand is supplied |
+| HVAC / Electrical / Plumbing / Fire | HOLD; no complete solver exposed | Sizing, hydraulic/electrical compliance or life-safety approval |
+| BIM / IFC | Limited AABB clash screening only | Semantic IFC authoring, round-trip or discipline-aware coordination |
+| CAD | R2000 model-space output | Paper-space layouts, plot styles or AutoCAD Desktop acceptance |
+| Automatic room layout | Schematic rectangular zone placement | Architect-approved layout, room adjacency, egress or usable-space optimization |
+
+## Accuracy statements
+
+Automated test pass rate and DXF parser success are software quality evidence only. They are not an engineering accuracy percentage. This package does not claim 90%+ overall engineering accuracy, code compliance, survey accuracy, construction suitability or professional approval. Qualified discipline review remains necessary.

@@ -1,0 +1,173 @@
+{
+  "package": "TERRAVEX CONSOLIDATED ARCHITECTURAL GEOMETRY MASTER UPGRADE",
+  "version": "172.0.0",
+  "base_archive": "fantastic-tribble-main (26).zip",
+  "base_archive_file_count": 832,
+  "baseline_extracted_file_count": 831,
+  "base_archive_sha256": "e39f0410d4ba4f2da2d6417ce4dd86f6db76ca8fd1dbf7fd1fa49d410961328a",
+  "previous_cumulative_upgrade": "v171.0.0",
+  "target": "Cumulative v172 source integration: v162-v171 dependencies + revision-matched architectural geometry authoring, validation and CAD output integration.",
+  "patch_file_count": 25,
+  "new_files": 19,
+  "replaced_integration_files": 6,
+  "deleted_files": 0,
+  "new_runtime": "engineering-architectural-geometry-master-v172.js + engineering-architectural-geometry-master-v172.css",
+  "new_output_folder": "12-ARCHITECTURAL-GEOMETRY-v172/",
+  "integration": "Engineering & Architecture Feasibility Studio Mansion Studio internal subpanel 02A; Engineering Output Command Center step 22.9; Service Worker v172 shell cache.",
+  "input_contract": "JSON schema terravex.architectural-geometry-input.v172; coordinates are Section 01 local XY metres; exact modelRevision and footprint vertex order must match; max JSON input 5 MB.",
+  "output_contract": "AC1015/R2000 DXF in millimetres; native model-space DIMENSION entities where dimensions are derived from supplied geometry; floor plans, exterior elevations, wall sections, stair/lift/roof studies, open 3DFACE wall mesh, schedules, validation/gap reports.",
+  "output_policy": "Additive only. New artifacts are placed under 12-ARCHITECTURAL-GEOMETRY-v172/. Every output path is collision checked; existing output paths are not replaced. No old source files are deleted.",
+  "engineering_boundary": "No room coordinates are inferred from room-area programmes. Geometry checks do not prove architectural code compliance, accessibility, egress, structural adequacy, fire safety, waterproofing, energy performance, survey accuracy or construction approval. Stair/lift/roof/slab outputs are preliminary geometric studies. Wall 3DFACE mesh is not a closed solid or BIM element.",
+  "files": [
+    {
+      "path": "TERRAVEX-2D-FRAME-MODEL-TEMPLATE-v162.json",
+      "operation": "ADD",
+      "bytes": 1305,
+      "sha256": "7f6c64992518b74f5b23dd77868708fa8f62bdec2bddc2cdff1e89921041c46f"
+    },
+    {
+      "path": "advanced-workbench.js",
+      "operation": "REPLACE",
+      "bytes": 858572,
+      "sha256": "d579f5f34a21e3697a2da372ee01dc5c75b4139d15387f8e5a75395771264d33"
+    },
+    {
+      "path": "app.js",
+      "operation": "REPLACE",
+      "bytes": 112751,
+      "sha256": "98adf271bdd470b0c8c1aa5675606587bfc9e7b69d7f9b1fd9221cecfd5004d5"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v162.css",
+      "operation": "ADD",
+      "bytes": 7759,
+      "sha256": "87aec602b5a340f9805c4bdc87dc2ef9064fee183ab20e9ddaa5f54c8412badb"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v162.js",
+      "operation": "ADD",
+      "bytes": 45989,
+      "sha256": "caa7033b5a9b9fea2c3dae4a3124ef3cc3c3679f4a9e23168686d2873d6961a4"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v163.css",
+      "operation": "ADD",
+      "bytes": 2719,
+      "sha256": "228662f88d5ff47c336fcec82d23f5bd4419ca05a481d54ded55aefe6eedb206"
+    },
+    {
+      "path": "engineering-analysis-verification-center-v163.js",
+      "operation": "ADD",
+      "bytes": 40314,
+      "sha256": "68583e9b2b2cd6fd622f1fdc5d3e3122ab05d000acc78fa9c21e33aa65b9d718"
+    },
+    {
+      "path": "engineering-architectural-geometry-master-v172.css",
+      "operation": "ADD",
+      "bytes": 2304,
+      "sha256": "9caba71337bcbc9871872630a4851b32604e12ffdd3a1d4fea4e9196a6184231"
+    },
+    {
+      "path": "engineering-architectural-geometry-master-v172.js",
+      "operation": "ADD",
+      "bytes": 59458,
+      "sha256": "e8efa26170b67ae98e56a871d8e68f34ea060e29f818699ead4d08a91c96581d"
+    },
+    {
+      "path": "engineering-cad-master-engine-v171.js",
+      "operation": "ADD",
+      "bytes": 54958,
+      "sha256": "68cd81ba66060279d651dbb2403cac1ac786529e85cb60328230e92075c26dfc"
+    },
+    {
+      "path": "engineering-computational-design-accuracy-core-v113.css",
+      "operation": "ADD",
+      "bytes": 309,
+      "sha256": "4d82e07e233d858f5ba6b1d0c5beec8db3f607011f0d63ab471f37afff7d7fcb"
+    },
+    {
+      "path": "engineering-computational-design-accuracy-core-v113.js",
+      "operation": "ADD",
+      "bytes": 77596,
+      "sha256": "16bfe25c6a8330691cfb151a413e9ef534fd5da4380c5fb439f058a040b3a18c"
+    },
+    {
+      "path": "engineering-detail-drawing-pack-v165.css",
+      "operation": "ADD",
+      "bytes": 3103,
+      "sha256": "031aa02cae3c998a06a70f4cfb9145665f1865e9f7d40997f8d4a2ed4254721b"
+    },
+    {
+      "path": "engineering-detail-drawing-pack-v165.js",
+      "operation": "ADD",
+      "bytes": 22063,
+      "sha256": "82332eb712834e69c66c601e18e82674a852646ca4b618064da32cc5f048dd28"
+    },
+    {
+      "path": "engineering-discipline-detailing-v170.js",
+      "operation": "ADD",
+      "bytes": 53045,
+      "sha256": "9e48891e059f21566f169980bcfada2716eeb22b50d9849c2e8b38c2814814f2"
+    },
+    {
+      "path": "engineering-load-combination-envelope-v164.css",
+      "operation": "ADD",
+      "bytes": 3731,
+      "sha256": "73d238bb9ffbc0a023825815947803ef6803f1045cc626a0fb280e99512b2bc9"
+    },
+    {
+      "path": "engineering-load-combination-envelope-v164.js",
+      "operation": "ADD",
+      "bytes": 39429,
+      "sha256": "aa1a0aa75d617b7529f75fb1010c0f4ee46e38ffc20b652bdd8b1fae5a5ed87c"
+    },
+    {
+      "path": "engineering-output-command-center-v143.js",
+      "operation": "REPLACE",
+      "bytes": 164638,
+      "sha256": "678e643175b2490b68356b846a55ee69afc1f7e7e80e3f6260c769599e7a5cb4"
+    },
+    {
+      "path": "engineering-unified-cad-detailing-v169.css",
+      "operation": "ADD",
+      "bytes": 2510,
+      "sha256": "14760d411d59b61a69ef1435daefa3efc351a27cbac44c29773bdc43d229137b"
+    },
+    {
+      "path": "engineering-unified-cad-detailing-v169.js",
+      "operation": "ADD",
+      "bytes": 38592,
+      "sha256": "c71503a3f82b295658a60e27669c447c01c62041ab30e7a9ee3d64c7d523f022"
+    },
+    {
+      "path": "index.html",
+      "operation": "REPLACE",
+      "bytes": 591136,
+      "sha256": "1d24abca598437c7c19ad5501aa23b0fad9c787c68a67c53b67fe16eb71905e5"
+    },
+    {
+      "path": "storm-to-fusion-research-chamber-v168.css",
+      "operation": "ADD",
+      "bytes": 17627,
+      "sha256": "91f656b0c0112261c3a5761fd6909d2a864b56b0ed22784d8db0b758ea1a557b"
+    },
+    {
+      "path": "storm-to-fusion-research-chamber-v168.js",
+      "operation": "ADD",
+      "bytes": 53933,
+      "sha256": "388df6cd7a0cbf7cdf855d677659f203596fc89f6be0889127309bc4683d54f5"
+    },
+    {
+      "path": "sw.js",
+      "operation": "REPLACE",
+      "bytes": 11500,
+      "sha256": "dfa7a2c566a78b9a068f320db1eb8458d0b0972af3ec34fe8c955e065f3175f3"
+    },
+    {
+      "path": "thunderstorm-energy-lab.js",
+      "operation": "REPLACE",
+      "bytes": 37692,
+      "sha256": "e5b5229d0131d29e8966b05321cd179ab7d1642d5907bcc41d3a05ff48e51ddd"
+    }
+  ]
+}

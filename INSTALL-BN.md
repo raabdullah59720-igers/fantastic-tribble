@@ -1,54 +1,66 @@
-# v172 Installation Guide (বাংলা)
+# v183.0.0 Cumulative Upgrade — বাংলা Installation Guide
 
-## Base / compatibility
+## 1. Backup
 
-- এই ZIP হলো cumulative upgrade; এটি v171.0.0 source integration-এর পরবর্তী version।
-- এতে পূর্ববর্তী v162–v171 dependencies PATCH folder-এর মধ্যে অন্তর্ভুক্ত।
-- PATCH-এ 25টি repository file: 19 ADD, 6 REPLACE, 0 DELETE।
+GitHub repository-এর বর্তমান branch/tag তৈরি করো বা পুরো working tree-এর backup রাখো। বিশেষ করে নিচের integration file-গুলোতে নিজের local customization থাকলে আগে আলাদা করে সংরক্ষণ করো।
 
-## Install
+## 2. Patch বসানো
 
-1. GitHub repository-এর বর্তমান branch/commit backup করুন।
-2. ZIP extract করুন।
-3. Extracted `PATCH/` folder-এর সব file-এর relative path অক্ষুণ্ণ রেখে repository root-এ copy/upload করুন।
-4. Existing file overwrite prompt এলে PATCH-MANIFEST-v172.json অনুযায়ী শুধু REPLACE status-এর 6টি file replace করুন; ADD status-এর 19টি file add করুন।
-5. এক commit-এ push করুন।
-6. GitHub Pages deployment complete হলে hard refresh করুন। Service Worker update না হলে site data/cache clear করে reload করুন।
+1. ZIP Extract করো।
+2. Extract করা `PATCH/` folder-এর ভিতরের সব file repository root-এ একই relative path-এ বসাও।
+3. Manifest-এ `ADD` লেখা 21টি file নতুনভাবে যোগ করো (আগে একই file থাকলে SHA-256 মিলিয়ে দেখো)।
+4. `REPLACE` লেখা 6টি integration file নতুন cumulative version দিয়ে replace করো।
+5. কোনো file delete করবে না।
+6. সব change এক commit-এ push করো।
 
-## নতুন panel কোথায়
+### Replace হওয়া 6টি file
 
-`Engineering & Architecture Feasibility Studio` → Mansion Studio-এর ভিতরে `02A / ARCHITECTURAL GEOMETRY MASTER`। এটি নতুন top-level panel নয়।
+- `advanced-workbench.js`
+- `app.js`
+- `engineering-output-command-center-v143.js`
+- `index.html`
+- `sw.js`
+- `thunderstorm-energy-lab.js`
 
-## প্রকৃত geometry input workflow
+এগুলোতে v162–v183-এর cumulative integration আছে। নিজের custom পরিবর্তন থাকলে merge না করে সরাসরি replace কোরো না।
 
-1. Section 01 calculate করুন।
-2. নতুন subpanel থেকে current-model JSON template তৈরি/download করুন।
-3. JSON-এ প্রতিটি floor-এর room polygon, wall centre-line/thickness/height/base elevation, opening wall reference/offset/size/sill, stair geometry, lift shaft/car/door geometry, slab thickness এবং roof outline/slope/drain input দিন।
-4. Coordinates মিটারে, Section 01 local XY-তে দিতে হবে। `project.modelRevision` এবং `footprint` পরিবর্তন করবেন না। নতুন model revision/footprint হলে fresh template তৈরি করুন।
-5. JSON import করে Validate Geometry চালান। `GEOMETRY CHECKS PASS · REVIEW REQUIRED` হলে valid geometry retained হয়।
-6. Engineering Output Command Center-এ output generate করুন।
-7. Downloaded ZIP-এ `12-ARCHITECTURAL-GEOMETRY-v172/` folder থাকবে।
+## 3. Deploy ও cache refresh
 
-## Output contents
+GitHub Pages deploy complete হলে browser-এ Hard Refresh (Ctrl+F5) করো। পুরোনো Service Worker cache v183 cache name দিয়ে update হবে। Browser DevTools > Application > Service Workers-এ নতুন active worker দেখা যাচ্ছে কি না যাচাই করো।
 
-- A-101 floor plans with rooms/walls/openings
-- A-301 exterior wall elevations
-- A-401 wall sections
-- A-411 slab-thickness reference sections / HOLD
-- A-511 stair plan + A-512 developed stair profile / HOLD
-- A-601 lift shaft/car/door layout / HOLD
-- A-701 roof plan / HOLD
-- A-801 open 3DFACE wall surface mesh / HOLD
-- room/wall/opening/stair/lift/slab/roof schedules
-- geometry validation JSON, source input snapshot, gap register, summary, SHA-256 manifest/checksum (when secure-context hash API is available)
+## 4. Feature ব্যবহার
 
-## Non-overwrite behaviour
+1. Section 01-এ project inputs দিয়ে valid model Calculate করো।
+2. Engineering Studio / Mansion Studio খুলে `02B / UNIFIED DESIGN DEVELOPMENT · v183` দেখো।
+3. `Create current-model JSON template` (v172 panel) দিয়ে current model-revision-matched template নাও।
+4. Mansion Studio-র fresh room-area programme থাকলে wall thickness, height ও aspect ratio দিয়ে `Generate schematic rooms from area programme` চালাতে পারো। এটি schematic planning zoning; construction-ready room plan নয়।
+5. DXF import করলে drawing-এ `$INSUNITS` থাকতে হবে। Supported units: inches, feet, millimetres, centimetres, metres। `ROOM`, `SPACE` বা `ZONE` layer-এ closed 2D LWPOLYLINE অথবা R12 POLYLINE/VERTEX/SEQEND ব্যবহার করো। ঐচ্ছিক WALL-layer LINE import করা যায়।
+6. DXF-এর XY origin/orientation Section 01-এর local XY-এর সঙ্গে মেলে—এটি নিশ্চিত করে checkbox tick করো। Survey CRS/UTM/latitude-longitude drawing সরাসরি import কোরো না; আগে coordinate transform ও survey control আলাদাভাবে সম্পন্ন করো।
+7. Imported/Generated geometry-এর JSON backup নাও। Existing floor geometry replace করতে explicit replace checkbox tick করতে হবে। অন্য floor-এর geometry preserve হয়।
+8. Output Command Center-এ `GENERATE COMPLETE OUTPUT + DETAILING` চালাও। নতুন supplement পাওয়া যাবে `13-UNIFIED-ENGINEERING-DEVELOPMENT-v183/` folder-এ।
 
-- নতুন generated artifacts শুধু নতুন `12-ARCHITECTURAL-GEOMETRY-v172/` folder-এ থাকে।
-- আগে থেকেই একই output path থাকলে পুরোনো file রাখা হয়; নতুন file skip করে gap register-এ collision লেখা হয়।
-- `Clear imported model` শুধু v172 imported geometry state clear করে; Section 01 model ও পুরোনো output file পরিবর্তন করে না।
-- ZIP install-এর আগে backup রাখুন। Integration source-এ 6টি REPLACE file আছে; এগুলো additive output policy মেনে existing features preserve করার জন্য merge করা সংস্করণ।
+## 5. 3D Truss Solver
 
-## QA
+`Load 3D truss example JSON` কেবল solver demonstration। এটি axial-only pin-jointed 3D truss, full building-frame FEM নয়। Real project analysis হিসেবে ব্যবহার করার আগে engineer-authored node/member/support/material/load model এবং independent benchmark প্রয়োজন।
 
-Node.js এবং Python 3 প্রয়োজন। DXF round-trip test-এর জন্য `python -m pip install ezdxf==1.4.4` চালান। এরপর `QA/run-qa-v172.sh` execute করুন। Browser runtime, GitHub Pages deployment এবং AutoCAD Desktop plot/open acceptance আলাদাভাবে পরীক্ষা করতে হবে।
+## 6. QA পুনরায় চালানো
+
+Node.js এবং Python 3 প্রয়োজন। Python-এ `pip install ezdxf==1.4.4` করে repository root থেকে চালাও:
+
+```bash
+bash QA/run-qa-v183.sh
+```
+
+অন্য path-এ patch থাকলে:
+
+```bash
+bash QA/run-qa-v183.sh /path/to/repository
+```
+
+## 7. Rollback
+
+GitHub commit revert করাই সবচেয়ে নিরাপদ। Manual rollback করলে এই package-এ `REPLACE` হিসেবে ঘোষিত 6টি file backup থেকে ফেরত দাও এবং নতুন `ADD` file remove করো। তবে কোনো নতুন file অন্য commit-এ ব্যবহৃত হচ্ছে কি না আগে যাচাই করবে। Generated output folder নিজে থেকে delete হয় না।
+
+## 8. Engineering warning
+
+Schematic room zoning, local-coordinate DXF import এবং axial truss solver সীমিত scope-এর tools। Full building-frame FEM, complete code-compliant RCC/Steel, foundation approval, MEP/Fire, semantic BIM বা construction certification এই package-এ নেই। HOLD/INPUT REQUIRED status-কে bypass করে construction issue কোরো না।

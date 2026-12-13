@@ -1022,6 +1022,57 @@
       }
     },token);
 
+    await doStep(22.95,'Generating the v183 unified design development and discipline readiness supplement…',async () => {
+      const roadmapApi=window.TERRAVEX_UNIFIED_ENGINEERING_DEVELOPMENT_V183;
+      const folder=roadmapApi?.FOLDER||'13-UNIFIED-ENGINEERING-DEVELOPMENT-v183/';
+      if(!roadmapApi||typeof roadmapApi.buildArtifacts!=='function'){
+        bucket.unifiedEngineeringDevelopmentV183={status:'BLOCKED',version:'183.0.0',folder,artifactCount:0,additiveOnly:true,reason:'V183 ROADMAP MODULE NOT LOADED'};
+        noteGap(bucket,'Unified Engineering Development v183','MODULE UNAVAILABLE · ALL PRIOR OUTPUTS RETAINED','TERRAVEX_UNIFIED_ENGINEERING_DEVELOPMENT_V183','Deploy engineering-unified-design-development-v183.js and CSS, then refresh.');
+        return;
+      }
+      try{
+        const currentModel=studio.getLatest?.()||model;
+        if(fingerprint(currentModel)!==modelFingerprint)throw new Error('Section 01 model changed during v183 capture; mixed-revision output is blocked.');
+        const canonical=studio.getUnifiedProjectModel?.(currentModel);
+        if(!canonical||canonical.valid!==true)throw new Error('Current Section 01 canonical model is invalid.');
+        const geometryApi=window.TERRAVEX_ARCHITECTURAL_GEOMETRY_MASTER_V172;
+        const geometryInput=geometryApi?.getCurrent?.(canonical)||null;
+        const result=roadmapApi.buildArtifacts(canonical,{geometryInput});
+        const existing=new Set(bucket.files.map(file=>file.name));
+        let added=0,collisions=0,addFailures=0;const issued=[];
+        for(const artifact of (result.artifacts||[])){
+          const path=folder+artifact.name;
+          if(existing.has(path)){collisions++;noteGap(bucket,path,'PATH COLLISION · EXISTING FILE NOT OVERWRITTEN','v183 additive development supplement','Existing output retained; use a new revision path for a new issue.');continue;}
+          if(addArtifact(bucket,path,artifact.content,artifact.type,artifact.source,artifact.validation)){
+            existing.add(path);added++;issued.push({path,content:artifact.content,type:artifact.type||'text/plain',validation:artifact.validation||'SOURCE_GATED'});
+          }else addFailures++;
+        }
+        (result.gaps||[]).forEach(g=>noteGap(bucket,'v183 · '+(g.path||'development output'),g.status,'TERRAVEX_UNIFIED_ENGINEERING_DEVELOPMENT_V183',g.required));
+        let evidence='UNAVAILABLE · SHA256 API MISSING';
+        const core=window.TERRAVEX_COMPUTATIONAL_DESIGN_ACCURACY_CORE_V113;
+        if(added&&typeof core?.sha256Hex==='function'){
+          try{
+            const records=[];
+            for(const item of issued)records.push({path:item.path,bytes:bytesOf(item.content),sha256:await core.sha256Hex(item.content),type:item.type,validation:item.validation});
+            const manifest={schema:'terravex.unified-engineering-development-evidence.v183',version:'183.0.0',generatedAt:nowIso(),modelRevision:canonical.revision,sourceFingerprint:modelFingerprint,additiveOnly:true,artifacts:records,summary:result.summary||null,notice:'SHA-256 proves artifact identity, not engineering correctness, code compliance, survey accuracy or construction approval.'};
+            const manifestPath=folder+'00-EVIDENCE/ARTIFACT-MANIFEST-v183.json';
+            const checksumPath=folder+'00-EVIDENCE/SHA256SUMS-v183.txt';
+            let hash=null;
+            if(!existing.has(manifestPath)){const body=jsonText(manifest);if(addArtifact(bucket,manifestPath,body,'application/json;charset=utf-8','v183 artifact integrity manifest','SHA256_EVIDENCE_MANIFEST')){existing.add(manifestPath);hash=await core.sha256Hex(body);added++;}}
+            else noteGap(bucket,manifestPath,'PATH COLLISION · MANIFEST NOT OVERWRITTEN','v183 evidence','Existing manifest retained unchanged.');
+            if(hash&&!existing.has(checksumPath)){const sums=records.map(r=>r.sha256+'  '+r.path).concat([hash+'  '+manifestPath]).join('\r\n')+'\r\n';if(addArtifact(bucket,checksumPath,sums,'text/plain;charset=utf-8','v183 SHA-256 checksum list','SHA256_CHECKSUM_LIST')){existing.add(checksumPath);added++;}}
+            else if(existing.has(checksumPath))noteGap(bucket,checksumPath,'PATH COLLISION · CHECKSUM NOT OVERWRITTEN','v183 evidence','Existing checksum retained unchanged.');
+            evidence=hash?'SHA256_MANIFEST_AND_CHECKSUMS_ADDED':'PARTIAL_OR_COLLISION_HOLD';
+          }catch(e){evidence='NOT GENERATED · '+text(e.message||e);noteGap(bucket,'v183 integrity evidence',evidence,'V113 SHA256 API','All generated CAD artifacts remain unchanged.');}
+        }
+        bucket.unifiedEngineeringDevelopmentV183={status:added>0?((collisions||addFailures||(result.gaps||[]).length)?'ADDED_WITH_EXPLICIT_HOLDS':'ADDED'):'BLOCKED',version:result.version||roadmapApi.version,modelRevision:result.modelRevision||canonical.revision,folder,additiveOnly:true,artifactCount:added,dxfCount:(result.artifacts||[]).filter(a=>/\.dxf$/i.test(a.name)).length,gapCount:(result.gaps||[]).length,collisions,addFailures,evidence,summary:result.summary||null};
+        bucket.warnings.push('v183 adds a separate unified design development/readiness folder. Area-program room layout is schematic and currently restricted to axis-aligned rectangular footprints; imported ASCII DXF requires declared INSUNITS and confirmed Section 01 local XY basis. Full 3D frame FEM, complete RCC/Steel/Geotechnical, MEP/Fire and semantic BIM solvers remain explicit LIMITED/HOLD states. All prior output files and paths are retained.');
+      }catch(error){
+        bucket.unifiedEngineeringDevelopmentV183={status:'BLOCKED',version:roadmapApi.version||'183.0.0',folder,artifactCount:0,additiveOnly:true,reason:text(error&&error.message||error)};
+        noteGap(bucket,'Unified Engineering Development v183','BUILD BLOCKED · '+text(error&&error.message||error),'TERRAVEX_UNIFIED_ENGINEERING_DEVELOPMENT_V183.buildArtifacts','Correct the canonical model; all previous artifacts remain unchanged.');
+      }
+    },token);
+
     if (mode === 'field') {
       await doStep(23,'Combining the canonical 2D plan and 3D massing into one master CAD drawing…',() => {
         if (!canonicalPlanDxf || !canonicalMassingDxf) {

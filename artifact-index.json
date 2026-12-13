@@ -1,0 +1,125 @@
+[
+  {
+    "name": "00-INPUT-TEMPLATE/ARCHITECTURAL-GEOMETRY-INPUT-TEMPLATE-v172.json",
+    "type": "application/json;charset=utf-8",
+    "validation": "TEMPLATE · NO ROOM COORDINATES / WALLS / OPENINGS FABRICATED"
+  },
+  {
+    "name": "00-INPUT-TEMPLATE/ARCHITECTURAL-GEOMETRY-SCHEMA-v172.json",
+    "type": "application/json;charset=utf-8",
+    "validation": "AUTHORING_SCHEMA"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-101-F00-FLOOR-PLAN-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · USER_AUTHORED_GEOMETRY · NATIVE_MODEL_SPACE_DIMENSIONS"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-411-F00-SLAB-THICKNESS-SECTION-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · THICKNESS SECTION ONLY · NO STRUCTURAL DESIGN"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-301-F00-W1-EXTERIOR-ELEVATION-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · USER_DEFINED_GEOMETRY · OPENING_FRAME/LINTEL_NOT_DESIGNED"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-401-F00-W1-WALL-SECTION-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · GEOMETRIC_WALL_SECTION_ONLY · NO_ASSEMBLY_INFERRED"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-301-F00-W2-EXTERIOR-ELEVATION-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · USER_DEFINED_GEOMETRY · OPENING_FRAME/LINTEL_NOT_DESIGNED"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-401-F00-W2-WALL-SECTION-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · GEOMETRIC_WALL_SECTION_ONLY · NO_ASSEMBLY_INFERRED"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-401-F00-W3-WALL-SECTION-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · GEOMETRIC_WALL_SECTION_ONLY · NO_ASSEMBLY_INFERRED"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-511-F00-ST1-STAIR-PLAN-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · PRELIMINARY_GEOMETRY · NOT_CODE_APPROVAL"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-512-F00-ST1-STAIR-SECTION-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · PRELIMINARY_GEOMETRY · NOT_CODE_APPROVAL"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-601-F00-L1-LIFT-PLAN-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · PRELIMINARY_VENDOR_GA_STUDY"
+  },
+  {
+    "name": "02-SCHEDULES/ROOM-GEOMETRY-SCHEDULE-v172.csv",
+    "type": "text/csv;charset=utf-8",
+    "validation": "POLYGON_AREA_RECALCULATED"
+  },
+  {
+    "name": "02-SCHEDULES/WALL-SCHEDULE-v172.csv",
+    "type": "text/csv;charset=utf-8",
+    "validation": "CENTRELINE_LENGTH_AND_EXPLICIT_SECTION"
+  },
+  {
+    "name": "02-SCHEDULES/DOOR-WINDOW-OPENING-SCHEDULE-v172.csv",
+    "type": "text/csv;charset=utf-8",
+    "validation": "OPENINGS_RECONCILED_TO_WALL_LENGTH"
+  },
+  {
+    "name": "02-SCHEDULES/STAIR-SCHEDULE-v172.csv",
+    "type": "Validated v172 stair geometry"
+  },
+  {
+    "name": "02-SCHEDULES/LIFT-SCHEDULE-v172.csv",
+    "type": "Validated v172 lift geometry"
+  },
+  {
+    "name": "02-SCHEDULES/SLAB-THICKNESS-SCHEDULE-v172.csv",
+    "type": "text/csv;charset=utf-8",
+    "validation": "THICKNESS_REGISTER_ONLY · NOT STRUCTURAL DESIGN"
+  },
+  {
+    "name": "03-3D/A-801-EXPLICIT-ARCHITECTURAL-WALL-MESH-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · 3DFACE_SURFACE_MESH · NOT_CLOSED_SOLID"
+  },
+  {
+    "name": "01-ARCHITECTURE/A-701-ROOF-PLAN-R2000-MM.dxf",
+    "type": "application/dxf",
+    "validation": "AC1015_R2000 · GEOMETRY_ONLY · HYDRAULIC_DRAINAGE_NOT_DESIGNED"
+  },
+  {
+    "name": "02-SCHEDULES/ROOF-DRAIN-SCHEDULE-v172.csv",
+    "type": "text/csv;charset=utf-8",
+    "validation": "LOCATION_REGISTER_ONLY"
+  },
+  {
+    "name": "03-VERIFICATION/ARCHITECTURAL-GEOMETRY-VALIDATION-v172.json",
+    "type": "application/json;charset=utf-8",
+    "validation": "GEOMETRY_CHECKS_PASS · NOT_CODE_APPROVAL"
+  },
+  {
+    "name": "03-VERIFICATION/ARCHITECTURAL-GEOMETRY-INPUT-SNAPSHOT-v172.json",
+    "type": "application/json;charset=utf-8",
+    "validation": "REVISION_MATCHED_SOURCE_INPUT"
+  },
+  {
+    "name": "04-QUALITY/ARCHITECTURAL-GEOMETRY-GAP-REGISTER-v172.csv",
+    "type": "text/csv;charset=utf-8",
+    "validation": "MISSING_DETAILS_EXPLICITLY_DECLARED"
+  },
+  {
+    "name": "00-EVIDENCE/ARCHITECTURAL-GEOMETRY-SUMMARY-v172.json",
+    "type": "application/json;charset=utf-8",
+    "validation": "ARTIFACT_INDEX"
+  }
+]

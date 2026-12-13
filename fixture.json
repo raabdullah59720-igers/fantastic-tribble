@@ -1,0 +1,213 @@
+{
+  "schema": "terravex.architectural-geometry-input.v172",
+  "version": "172.0.0",
+  "units": "m",
+  "project": {
+    "title": "TERRAVEX v172 QA TEST",
+    "modelRevision": "TVX-V172-QA-REV-001",
+    "coordinateBasis": "SECTION 01 LOCAL PROJECT XY / Z IN METRES · NOT SURVEY CRS",
+    "sourceBasis": "SECTION 01 CANONICAL MODEL"
+  },
+  "footprint": [
+    [
+      0,
+      0
+    ],
+    [
+      20,
+      0
+    ],
+    [
+      20,
+      15
+    ],
+    [
+      0,
+      15
+    ]
+  ],
+  "floorHeightM": 3.2,
+  "floors": [
+    {
+      "id": "F00",
+      "index": 0,
+      "label": "GROUND FLOOR",
+      "elevationM": 0,
+      "roomProgram": [],
+      "rooms": [
+        {
+          "id": "R01",
+          "name": "LIVING",
+          "polygon": [
+            [
+              1,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              8,
+              6
+            ],
+            [
+              1,
+              6
+            ]
+          ],
+          "sourceStatus": "USER_DEFINED",
+          "targetAreaM2": 35
+        }
+      ],
+      "walls": [
+        {
+          "id": "W1",
+          "type": "EXTERIOR",
+          "start": [
+            0.3,
+            0.3
+          ],
+          "end": [
+            19.7,
+            0.3
+          ],
+          "thicknessM": 0.3,
+          "heightM": 3.2,
+          "baseElevationM": 0
+        },
+        {
+          "id": "W2",
+          "type": "EXTERIOR",
+          "start": [
+            19.7,
+            0.3
+          ],
+          "end": [
+            19.7,
+            14.7
+          ],
+          "thicknessM": 0.3,
+          "heightM": 3.2,
+          "baseElevationM": 0
+        },
+        {
+          "id": "W3",
+          "type": "INTERIOR",
+          "start": [
+            9,
+            1
+          ],
+          "end": [
+            9,
+            10
+          ],
+          "thicknessM": 0.15,
+          "heightM": 3.2,
+          "baseElevationM": 0
+        }
+      ],
+      "openings": [
+        {
+          "id": "D01",
+          "wallId": "W1",
+          "type": "DOOR",
+          "offsetM": 2,
+          "widthM": 0.9,
+          "heightM": 2.1,
+          "sillM": 0,
+          "hinge": "START",
+          "swing": "POSITIVE"
+        },
+        {
+          "id": "W01",
+          "wallId": "W2",
+          "type": "WINDOW",
+          "offsetM": 3,
+          "widthM": 1.5,
+          "heightM": 1.3,
+          "sillM": 0.9
+        }
+      ],
+      "stairs": [
+        {
+          "id": "ST1",
+          "type": "STRAIGHT",
+          "origin": [
+            10,
+            1
+          ],
+          "widthM": 1.2,
+          "treadM": 0.28,
+          "floorRiseM": 3.2,
+          "targetRiserM": 0.17,
+          "landingM": 1,
+          "riserCount": 19,
+          "directionDeg": 0
+        }
+      ],
+      "lifts": [
+        {
+          "id": "L1",
+          "origin": [
+            15,
+            1
+          ],
+          "shaftWidthM": 2.4,
+          "shaftDepthM": 2.6,
+          "carWidthM": 1.8,
+          "carDepthM": 2,
+          "doorWidthM": 1,
+          "pitDepthM": 1.2,
+          "overheadM": 4.2
+        }
+      ],
+      "slabThicknessM": 0.18,
+      "geometryStatus": "INPUT_REQUIRED · ROOM PROGRAMME IS NOT ROOM GEOMETRY"
+    }
+  ],
+  "roof": {
+    "type": "FLAT",
+    "outline": [
+      [
+        0,
+        0
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        20,
+        15
+      ],
+      [
+        0,
+        15
+      ]
+    ],
+    "slopePercent": 1.5,
+    "slopeDirectionDeg": 180,
+    "drains": [
+      {
+        "id": "RD1",
+        "point": [
+          10,
+          7.5
+        ]
+      }
+    ]
+  },
+  "rules": {
+    "roomGeometry": "Every room polygon must be authored from dimensioned architectural input; area-programme cells are not accepted as construction geometry.",
+    "walls": "Wall centre-lines, thickness and heights are explicit user/architect inputs.",
+    "openings": "Each door/window opening must reference a wall and provide offset, width, height and sill.",
+    "stairLift": "Dimensioned studies only; verify egress/code/vendor requirements separately."
+  },
+  "authoringNotes": [
+    "Replace each floor rooms/walls/openings/stairs/lifts array with source-derived or architect-authored geometry.",
+    "Room polygon coordinates must use the same Section 01 local XY metre coordinates as footprint.",
+    "Keep modelRevision and footprint unchanged; if Section 01 geometry changes, generate a fresh template.",
+    "Do not mark inferred or unmeasured dimensions as SURVEYED or VERIFIED."
+  ]
+}
