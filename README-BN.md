@@ -1,38 +1,27 @@
-# TERRAVEX — 01B Category Selector → 03 Live 3D Sync Upgrade v167.0.0
+# TERRAVEX APEX — Storm-to-Fusion Research Chamber Ready Runtime v168.0.0
 
-এই প্যাকেজটি TerraVex-এর v166.0.0 installation-এর ওপর incremental upgrade। এটি `01B / CATEGORY-BASED DESIGN SELECTOR` থেকে নির্বাচিত design composition-কে `03 / LIVE 3D CONCEPT MASSING`-এ একই ordered component identity ও metadata-সহ পাঠায় এবং rendered model-এর সঙ্গে full snapshot মিলিয়ে তারপরই `SYNCED` দেখায়।
+**Upgrade only.** This is a GitHub-uploadable patch for a TerraVex repository already upgraded through v167.0.0. It does not contain the full app.
 
-## Repository patch
+## What is implemented
 
-`PATCH/`-এর ৩টি ফাইল repository root-এ একই নামে replace করতে হবে:
+- Restores the previously missing Storm-to-Fusion runtime JS/CSS for the existing `page-stormfusion` route.
+- Adds a read-only Open-Meteo forecast connection desk with automatic connect on panel entry, manual test/refresh/disconnect, coordinate/timezone inputs, optional explicit geolocation, stale/error states and 15-minute refresh while visible/active.
+- Loads the shared Three.js renderer on panel entry and uses a conceptual canvas fallback when WebGL/Three.js is unavailable.
+- Adds local simulation controls, pre-check, hold/resume, safe shutdown and software-only fault test.
+- Separates direct forecast cache from the Thunderstorm Energy Lab model snapshot.
+- Adds a same-origin, source-validated `MODEL` and synthetic `PULSE` iframe bridge.
+- Adds JSON/CSV evidence exports and explicit safety/data-source disclaimers.
+- Invalidates old connection state after coordinate/timezone edits; pauses render and refresh when panel/tab is not visible.
 
-- `index.html`
-- `advanced-workbench.js`
-- `sw.js`
+## Verification
 
-আগের v162–v166 dependency JavaScript/CSS files delete করা যাবে না। বিস্তারিত `DOCS/INSTALL-BN.md` দেখুন।
+- Node syntax checks passed for modified JavaScript files.
+- `QA/test-sfc-v168.cjs`: 49/49 automated unit and static contract checks passed.
+- Full `index.html` static ID audit: 2,262 IDs, no duplicates.
+- Browser end-to-end deployment/interaction acceptance was not completed in this environment. External API connectivity, CDN availability, GitHub Pages, and on-device geolocation must be confirmed after deployment.
 
-## What this upgrade changes
+## Non-goals / limits
 
-- 01B card add/remove এবং basket-chip remove—সব composition mutation একই preview event publisher ব্যবহার করে।
-- 03 monitor সর্বশেষ selector event-এর `components`-কেই source of truth ধরে; stale committed selection দিয়ে তা override করে না।
-- component list-এর normalized full JSON snapshot, compact fingerprint, manifest count এবং ordered manifest IDs মিললে তবেই `SYNCED` হয়।
-- monitor-এ সব selected component-এর source/category/render-status manifest দেখা যায়।
-- Building, architecture, windows, stairs, future structural এবং curated pile options-এর visual/annotation/hold classification উন্নত করা হয়েছে।
-- Cache-busting ও Service Worker cache version v167.0.0 করা হয়েছে।
+This is not a fusion reactor interface, validated plasma model, real lightning detector, lightning energy recovery device or plant digital twin. Weather forecast fields are environmental context only. The energy balance is an illustrative arithmetic scenario; temperature is metadata only. No physical hardware or facility-control endpoint exists.
 
-## Important limitation
-
-`SYNCED` মানে 01B selection identity ও renderer manifest একই—এটি engineering approval বা exact source-CAD reproduction নয়। অনেক PDF-derived record name-only; তাদের ক্ষেত্রে Live 3D একটি family-matched schematic overlay দেখায় এবং `SOURCE DIMENSIONS NOT PROVIDED` দেখায়। Curated pile load-transfer options annotation-only এবং unsupported pile-group arrangements HOLD থাকে।
-
-## QA
-
-`QA/`-এর Node.js regression tests চালাতে repository root থেকে:
-
-```bash
-node QA/test-catalog-classification-v167.cjs
-node QA/test-live3d-full-catalog-coverage-v167.cjs
-node QA/test-v167-sync-guards-and-selector-paths.cjs
-```
-
-পরীক্ষার ফল ও পরিচিত সীমাবদ্ধতা `DOCS/SYNC-AND-VISUAL-COVERAGE-BN.md` ও `QA/QA-RESULTS-v167.md`-এ দেওয়া আছে।
+See `DOCS/INSTALL-BN.md` and `DOCS/CONNECTION-AND-SAFETY-BN.md` before deployment.

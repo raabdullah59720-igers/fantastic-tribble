@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v167.0.0 service worker · Category Selector / Live 3D Synchronization. */
-const CACHE_NAME = 'terravex-apex-shell-v167-0-0-category-selector-live3d-sync';
+/* TERRAVEX APEX v168.0.0 service worker · Storm-to-Fusion Research Chamber Ready Runtime. */
+const CACHE_NAME = 'terravex-apex-shell-v168-0-0-storm-fusion-ready';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -183,8 +183,8 @@ const REQUIRED_SHELL = [
 const OPTIONAL_ASSETS = [
   "./design-output-fidelity-v136.js",
   "./design-output-fidelity-v136.css",
-  "./storm-to-fusion-research-chamber-v123.js",
-  "./storm-to-fusion-research-chamber-v123.css",
+  "./storm-to-fusion-research-chamber-v168.js",
+  "./storm-to-fusion-research-chamber-v168.css",
   "./sw.js",
   "./LEGAL/TERMS-OF-USE.md",
   "./LEGAL/PRIVACY-POLICY.md",

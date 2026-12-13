@@ -1,0 +1,44 @@
+{
+  "application": "TERRAVEX APEX",
+  "package": "TERRAVEX-STORM-TO-FUSION-READY-UPGRADE-v168.0.0",
+  "version": "168.0.0",
+  "package_type": "incremental-github-patch",
+  "base_source_archive": "fantastic-tribble-main (26).zip",
+  "required_installed_upgrade_baseline": "v167.0.0",
+  "top_level_panels_added": 0,
+  "existing_route": "stormfusion",
+  "repository_patch_file_count": 6,
+  "repository_files": [
+    "index.html",
+    "app.js",
+    "sw.js",
+    "thunderstorm-energy-lab.js",
+    "storm-to-fusion-research-chamber-v168.js",
+    "storm-to-fusion-research-chamber-v168.css"
+  ],
+  "dependencies_to_preserve": [
+    "external-library-loader.js",
+    "thunderstorm-energy-lab.html",
+    "thunderstorm-energy-lab.css",
+    "advanced-workbench.js",
+    "all required files from upgrade packages v162.0.0 through v167.0.0"
+  ],
+  "validation": {
+    "automated_tests": "53/53 PASS",
+    "node_syntax_checks": "4/4 PASS",
+    "html_ids": 2262,
+    "duplicate_html_ids": 0,
+    "browser_end_to_end": "NOT COMPLETED",
+    "live_provider_acceptance": "NOT COMPLETED",
+    "autocad_or_physical_hardware_acceptance": "NOT APPLICABLE"
+  },
+  "safety_boundary": {
+    "physical_reactor_control": false,
+    "hardware_actuator_link": false,
+    "safety_plc_link": false,
+    "high_voltage_control": false,
+    "lightning_capture": false,
+    "lightning_detection": false,
+    "hardware_telemetry": false
+  }
+}

@@ -88,7 +88,7 @@
 <link rel="stylesheet" href="engineering-unified-civil-structural-intelligence-v100.css?v=100.0.0">
 <link rel="stylesheet" href="engineering-computational-design-accuracy-core-v113.css?v=113.2.0">
 <link rel="stylesheet" href="terravex-apex-construction-platform-v121.css?v=122.0.0">
-<link rel="stylesheet" href="storm-to-fusion-research-chamber-v123.css?v=123.0.0">
+<link rel="stylesheet" href="storm-to-fusion-research-chamber-v168.css?v=168.0.0">
 <link rel="stylesheet" href="engineering-output-command-center-v138.css?v=138.0.0">
 <link rel="stylesheet" href="engineering-field-delivery-v143.css?v=143.0.0">
 <link rel="stylesheet" href="terravex-apex-geospatial-v161.css?v=161.0.0">
@@ -2336,6 +2336,22 @@
     <button class="sfc-power-button" id="sfcPowerToggle" type="button" aria-pressed="false"><span class="sfc-power-led"></span><span id="sfcPowerText">SIM POWER OFF</span></button>
   </div>
 
+  <section class="card sfc-connection-card" id="sfcConnectionDesk" aria-labelledby="sfcConnectionTitle">
+    <div class="sfc-card-head"><div><div class="sfc-kicker">READ-ONLY NETWORK GATEWAY / 00</div><h3 id="sfcConnectionTitle">STORM DATA CONNECTION DESK</h3><p>Connect a public forecast/model feed for environmental context. Connection is read-only and does not link to lightning hardware or fusion equipment.</p></div><span class="sfc-feed-badge" id="sfcConnectionBadge">NOT CONNECTED</span></div>
+    <div class="sfc-connection-grid">
+      <label>Provider<select id="sfcProvider" disabled><option>Open-Meteo Forecast API · read-only</option></select><small>Public read-only forecast endpoint. Non-commercial use and attribution terms apply; commercial use requires the provider commercial service.</small></label>
+      <label>Location label<input id="sfcLocationName" type="text" maxlength="100" value="Dhaka, Bangladesh"><small>Display label only; coordinates define the query.</small></label>
+      <label>Latitude<input id="sfcLatitude" type="number" min="-90" max="90" step="0.00001" value="23.8103"><small>WGS84 decimal degrees.</small></label>
+      <label>Longitude<input id="sfcLongitude" type="number" min="-180" max="180" step="0.00001" value="90.4125"><small>WGS84 decimal degrees.</small></label>
+      <label>Timezone<select id="sfcTimezone"><option value="Asia/Dhaka" selected>Asia/Dhaka</option><option value="UTC">UTC</option><option value="auto">Automatic by coordinates</option></select><small>Used for model response timestamps.</small></label>
+      <label class="sfc-auto-refresh"><input id="sfcAutoRefresh" type="checkbox" checked><span><b>Auto-refresh while this panel is open</b><small>Refresh interval: 15 minutes. Stops when the panel is closed.</small></span></label>
+    </div>
+    <div class="sfc-connection-actions"><button class="btn primary" id="sfcConnectFeed" type="button">CONNECT / TEST FEED</button><button class="btn" id="sfcRefreshFeed" type="button" disabled>REFRESH MODEL</button><button class="btn" id="sfcUseLocation" type="button">USE DEVICE LOCATION</button><button class="btn" id="sfcDisconnectFeed" type="button">DISCONNECT</button><span id="sfcFeedStatus" role="status" aria-live="polite">Waiting for connection test.</span></div>
+    <div class="sfc-connection-meta"><span id="sfcNetworkState">BROWSER NETWORK: CHECKING</span><span id="sfcFeedLastSync">No successful feed request yet.</span><span id="sfcFeedSource">Provider: Open-Meteo Forecast API</span></div>
+    <p class="sfc-feed-message" id="sfcFeedMessage">When this panel opens, TerraVex attempts a read-only forecast connection if the browser is online. A successful HTTP response is required before the feed is marked CONNECTED.</p>
+    <p class="sfc-attribution">Data source: <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo API documentation</a>. Forecast/model fields are not observations, official warnings, lightning detections or energy measurements. Free API usage is subject to Open-Meteo terms and attribution requirements.</p>
+  </section>
+
   <div class="sfc-main-grid">
     <section class="card sfc-view-card" aria-labelledby="sfcViewTitle">
       <div class="sfc-card-head"><div><div class="sfc-kicker">LIVE VIEW / 01</div><h3 id="sfcViewTitle">TOKAMAK CHAMBER · 3D SYSTEM VIEW</h3><p>Interactive conceptual geometry with vacuum vessel, plasma ring, magnetic field representation and service envelope.</p></div><span class="sfc-live-chip"><i></i> LOCAL RENDER</span></div>
@@ -2363,7 +2379,7 @@
   </div>
 
   <div class="sfc-metric-strip" aria-label="Live simulation metrics">
-    <div><small>PLASMA Q · MODEL RATIO</small><b id="sfcQMetric">10.00</b><em>thermal fusion / plasma heating</em></div>
+    <div><small>FUSION / HEATING RATIO · Q PROXY</small><b id="sfcQMetric">10.00</b><em>thermal fusion / plasma heating</em></div>
     <div><small>FUSION THERMAL POWER</small><b id="sfcFusionMetric">500 MW</b><em>illustrative reference input</em></div>
     <div><small>GROSS ELECTRIC OUTPUT</small><b id="sfcGrossMetric">122.5 MW</b><em>assumption-based estimate</em></div>
     <div><small>NET ELECTRIC BALANCE</small><b id="sfcNetMetric">−17.5 MW</b><em id="sfcNetLabel">net import · illustrative case</em></div>
@@ -2373,14 +2389,14 @@
     <section class="card sfc-data-card">
       <div class="sfc-card-head"><div><div class="sfc-kicker">READ-ONLY DATA ADAPTER / 04</div><h3>THUNDERSTORM ENERGY INTERFACE</h3><p>Reads the existing Thunderstorm Energy Lab model and pulse events. No physical lightning sensor is connected.</p></div><span class="sfc-data-badge" id="sfcStormDataClass">UNKNOWN</span></div>
       <div class="sfc-data-actions"><button class="btn primary" type="button" id="sfcSyncStorm">↻ Sync Thunderstorm Lab</button><span id="sfcStormConnection">SOURCE NOT YET READ</span></div>
-      <div class="sfc-data-grid"><div><small>FORECAST LOCATION</small><b id="sfcStormPlace">—</b></div><div><small>CAPE</small><b id="sfcStormCape">—</b></div><div><small>PRECIP. PROBABILITY</small><b id="sfcStormPrecip">—</b></div><div><small>MODEL VALID TIME</small><b id="sfcStormTime">—</b></div><div><small>MODEL ENERGY / PULSE</small><b id="sfcStormPulse">—</b></div><div><small>RECEIVED PULSE EVENTS</small><b id="sfcStormEvents">0</b></div><div><small>SESSION ENERGY LEDGER</small><b id="sfcStormEnergy">0 J</b></div><div><small>LIGHTNING DETECTION</small><b class="sfc-warn-text">NOT CONNECTED</b></div></div>
+      <div class="sfc-data-grid"><div><small>FORECAST LOCATION</small><b id="sfcStormPlace">—</b></div><div><small>CAPE · MODEL</small><b id="sfcStormCape">—</b></div><div><small>PRECIP. PROBABILITY</small><b id="sfcStormPrecip">—</b></div><div><small>MODEL VALID TIME</small><b id="sfcStormTime">—</b></div><div><small>TEMPERATURE</small><b id="sfcStormTemp">—</b></div><div><small>WIND SPEED</small><b id="sfcStormWind">—</b></div><div><small>RELATIVE HUMIDITY</small><b id="sfcStormHumidity">—</b></div><div><small>SEA-LEVEL PRESSURE</small><b id="sfcStormPressure">—</b></div><div><small>MODEL ENERGY / PULSE</small><b id="sfcStormPulse">NO PULSE EVENT</b></div><div><small>RECEIVED SYNTHETIC PULSES</small><b id="sfcStormEvents">0</b></div><div><small>SESSION SYNTHETIC ENERGY</small><b id="sfcStormEnergy">0 J</b></div><div><small>LIGHTNING DETECTION</small><b class="sfc-warn-text" id="sfcStormLightning">NOT CONNECTED</b></div></div>
       <div class="sfc-data-disclosure">CAPE and precipitation probability are forecast/model context, not lightning detection. Pulse energy is a synthetic low-voltage model output. Forecast data is never converted into joules.</div>
     </section>
 
     <section class="card sfc-input-card">
       <div class="sfc-card-head"><div><div class="sfc-kicker">REFERENCE SCENARIO / 05</div><h3>PLASMA & FUSION MODEL INPUTS</h3><p>Reference values and scenario assumptions for an arithmetic digital twin, not operating setpoints.</p></div><span class="sfc-data-badge">PROVISIONAL</span></div>
       <div class="sfc-input-grid">
-        <label>Plasma temperature reference (million °C)<input id="sfcTempMK" type="number" min="1" max="300" step="1" value="150"><small>Public research reference marker, not a control target.</small></label>
+        <label>Plasma temperature reference (million °C)<input id="sfcTempMK" type="number" min="1" max="300" step="1" value="150"><small>Reference metadata only; not used by the reduced-order power-balance equations.</small></label>
         <label>External plasma heating (MW)<input id="sfcHeatingMW" type="number" min="0.1" max="10000" step="0.1" value="50"><small>Reference scenario input.</small></label>
         <label>Fusion thermal power (MW)<input id="sfcFusionMW" type="number" min="0" max="100000" step="0.1" value="500"><small>Illustrative benchmark input.</small></label>
         <label>Heat capture fraction (%)<input id="sfcCapturePct" type="number" min="0" max="100" step="1" value="70"><small>Scenario assumption; not a blanket design.</small></label>
@@ -2393,7 +2409,7 @@
     <section class="card sfc-production-card">
       <div class="sfc-card-head"><div><div class="sfc-kicker">THERMAL-TO-ELECTRIC MODEL / 06</div><h3>POWER PRODUCTION CHAIN</h3><p>Fusion thermal estimate → captured heat → conversion → gross output → internal loads → net balance.</p></div><span class="sfc-data-badge">MODEL ONLY</span></div>
       <div class="sfc-production-chain"><div><i>01</i><b>Fusion thermal</b><strong id="sfcThermalIn">500 MW</strong></div><span>→</span><div><i>02</i><b>Captured heat</b><strong id="sfcHeatCaptured">350 MW</strong></div><span>→</span><div><i>03</i><b>Gross electric</b><strong id="sfcGrossOut">122.5 MW</strong></div><span>→</span><div><i>04</i><b>Net balance</b><strong id="sfcNetOut">−17.5 MW</strong></div></div>
-      <div class="sfc-energy-equations"><div><small>PLASMA GAIN</small><code>Q = Pfusion / Pheating</code><b id="sfcEquationQ">500 / 50 = 10.00</b></div><div><small>CAPTURED HEAT</small><code>Qheat = Pfusion × ηcapture</code><b id="sfcEquationHeat">500 × 0.70 = 350 MW</b></div><div><small>GROSS ELECTRIC</small><code>Pgross = Qheat × ηcycle</code><b id="sfcEquationGross">350 × 0.35 = 122.5 MW</b></div><div><small>NET ELECTRIC</small><code>Pnet = Pgross − Pinternal</code><b id="sfcEquationNet">122.5 − 140 = −17.5 MW</b></div></div>
+      <div class="sfc-energy-equations"><div><small>FUSION / HEATING RATIO</small><code>Simplified ratio = Pfusion / Pheating</code><b id="sfcEquationQ">500 / 50 = 10.00</b></div><div><small>CAPTURED HEAT</small><code>Qheat = Pfusion × ηcapture</code><b id="sfcEquationHeat">500 × 0.70 = 350 MW</b></div><div><small>GROSS ELECTRIC</small><code>Pgross = Qheat × ηcycle</code><b id="sfcEquationGross">350 × 0.35 = 122.5 MW</b></div><div><small>NET ELECTRIC</small><code>Pnet = Pgross − Pinternal</code><b id="sfcEquationNet">122.5 − 140 = −17.5 MW</b></div></div>
       <div class="sfc-net-verdict" id="sfcNetVerdict">NET IMPORT REQUIRED · illustrative assumptions only</div>
     </section>
 
@@ -2401,7 +2417,7 @@
       <div class="sfc-card-head"><div><div class="sfc-kicker">TREND MONITOR / 07</div><h3>SIMULATION TELEMETRY & POWER BALANCE</h3><p>Calculated scenario traces. No physical sensor stream is connected.</p></div><span class="sfc-data-badge">MODEL SERIES</span></div>
       <canvas id="sfcTrendCanvas" width="1000" height="280" aria-label="Calculated trend chart for fusion thermal power, gross electric and net power"></canvas>
       <div class="sfc-trend-legend"><span><i></i> Fusion thermal power</span><span><i></i> Gross electric power</span><span><i></i> Net electric balance</span></div>
-      <div class="sfc-monitor-grid"><div><small>VIRTUAL RUNTIME</small><b id="sfcMonitorRuntime">0 s</b></div><div><small>MODEL CYCLES</small><b id="sfcCycles">0</b></div><div><small>DATA QUALITY</small><b id="sfcDataQuality">PARTIAL</b></div><div><small>VALIDATION</small><b id="sfcValidation">PROVISIONAL</b></div></div>
+      <div class="sfc-monitor-grid"><div><small>VIRTUAL RUNTIME</small><b id="sfcMonitorRuntime">0 s</b></div><div><small>VIRTUAL TICKS · ELAPSED SECONDS</small><b id="sfcCycles">0</b></div><div><small>DATA QUALITY</small><b id="sfcDataQuality">PARTIAL</b></div><div><small>VALIDATION</small><b id="sfcValidation">PROVISIONAL</b></div></div>
     </section>
   </div>
 
@@ -2672,7 +2688,7 @@
 <script src="site-plotting-animation-studio-v120.js?v=124.0.0" defer></script>
 <script src="site-plotting-animation-studio-v119-webgl.js?v=124.0.0" defer></script>
 <script src="terravex-apex-construction-platform-v121.js?v=122.0.0" defer></script>
-<script src="storm-to-fusion-research-chamber-v123.js?v=123.0.0" defer></script>
+<script src="storm-to-fusion-research-chamber-v168.js?v=168.0.0" defer></script>
 <script src="terravex-final-release-assurance-v117.js?v=117.0.0" defer></script>
 <script src="terravex-universal-engineering-core-v125.js?v=125.0.0" defer></script>
 <script src="terravex-project-engineering-evidence-v126.js?v=126.0.0" defer></script>

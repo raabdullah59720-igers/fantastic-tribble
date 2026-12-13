@@ -1,0 +1,219 @@
+{
+  "total": 53,
+  "passed": 53,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Default scenario validates",
+      "status": "PASS"
+    },
+    {
+      "name": "Numeric strings normalize to finite numbers",
+      "status": "PASS"
+    },
+    {
+      "name": "Zero heating denominator is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Negative fusion power is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Thermal efficiency above 100 percent is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Capture fraction outside range is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Non-finite scenario value is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Arithmetic scenario computes expected thermal and electric values",
+      "status": "PASS"
+    },
+    {
+      "name": "Net export is separated from net import",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing or invalid current temperature blocks a provider feed",
+      "status": "PASS"
+    },
+    {
+      "name": "Valid Open-Meteo current/hourly response parses",
+      "status": "PASS"
+    },
+    {
+      "name": "CAPE can be absent without fabricating a value",
+      "status": "PASS"
+    },
+    {
+      "name": "Precipitation probability above 100 percent is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Negative CAPE is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Relative humidity over 100 percent is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Negative wind speed is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid provider coordinates are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid model timestamp is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Nearest hourly timestamp selects matching index",
+      "status": "PASS"
+    },
+    {
+      "name": "Nearest hourly timestamp selects closest available slot",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty hourly array reports no selected index",
+      "status": "PASS"
+    },
+    {
+      "name": "Freshness labels current snapshots FRESH",
+      "status": "PASS"
+    },
+    {
+      "name": "Freshness labels older snapshots STALE",
+      "status": "PASS"
+    },
+    {
+      "name": "Freshness labels old snapshots EXPIRED",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown snapshot time is UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "HTML contains no duplicate IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "All required connection, visualization and evidence controls exist",
+      "status": "PASS"
+    },
+    {
+      "name": "Every element bound by the SFC runtime exists in index.html",
+      "status": "PASS"
+    },
+    {
+      "name": "SFC stylesheet braces are balanced",
+      "status": "PASS"
+    },
+    {
+      "name": "Both SFC assets are mandatory service-worker shell resources",
+      "status": "PASS"
+    },
+    {
+      "name": "Storm fusion route title is registered in application router",
+      "status": "PASS"
+    },
+    {
+      "name": "Storm fusion CSS and JS are referenced by index",
+      "status": "PASS"
+    },
+    {
+      "name": "Service worker cache includes new runtime assets",
+      "status": "PASS"
+    },
+    {
+      "name": "Thunderstorm Lab sends synthetic pulse to parent bridge",
+      "status": "PASS"
+    },
+    {
+      "name": "Parent bridge verifies same-origin and iframe source",
+      "status": "PASS"
+    },
+    {
+      "name": "No physical hardware actuator API is implemented",
+      "status": "PASS"
+    },
+    {
+      "name": "Weather source never labels precipitation probability as lightning detection",
+      "status": "PASS"
+    },
+    {
+      "name": "Connection changes invalidate prior feed state",
+      "status": "PASS"
+    },
+    {
+      "name": "Hidden tab pauses panel lifecycle and refresh loop",
+      "status": "PASS"
+    },
+    {
+      "name": "Auto refresh runs only while active, visible and online",
+      "status": "PASS"
+    },
+    {
+      "name": "Virtual tick label is not represented as physical cycle count",
+      "status": "PASS"
+    },
+    {
+      "name": "Thermal temperature input is clearly metadata-only",
+      "status": "PASS"
+    },
+    {
+      "name": "Commercial API terms are disclosed in connection desk",
+      "status": "PASS"
+    },
+    {
+      "name": "SFC runtime does not retry optional CAPE after network errors",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing and blank API values remain null rather than numeric zero",
+      "status": "PASS"
+    },
+    {
+      "name": "Thunderstorm Lab model snapshot is separate from direct provider snapshot",
+      "status": "PASS"
+    },
+    {
+      "name": "Provider request is read-only, CORS and omits ambient credentials",
+      "status": "PASS"
+    },
+    {
+      "name": "Provider request has an abort timeout",
+      "status": "PASS"
+    },
+    {
+      "name": "Direct provider auto-connect starts on panel entry",
+      "status": "PASS"
+    },
+    {
+      "name": "Device location can only be requested from explicit user button",
+      "status": "PASS"
+    },
+    {
+      "name": "Lightning state is explicit and never inferred from CAPE",
+      "status": "PASS"
+    },
+    {
+      "name": "No forecast value is converted into synthetic pulse joules",
+      "status": "PASS"
+    },
+    {
+      "name": "Iframe pulse bridge rejects values outside the child model energy envelope",
+      "status": "PASS"
+    }
+  ]
+}
