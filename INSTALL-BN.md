@@ -1,65 +1,60 @@
-# v184 GitHub Installation Guide (বাংলা)
+# TERRAVEX v185.0.0 — GitHub Installation Guide
 
-## Package summary
+## প্যাকেজ পরিচিতি
 
-- Release: `v184.0.0`
-- Base: `fantastic-tribble-main (26).zip`-এর ওপর তৈরি v183 cumulative package
-- PATCH files: 29
-- ADD: 23
-- REPLACE: 6
-- DELETE: 0
+- Package: TERRAVEX CONSOLIDATED CONSTRUCTION DETAIL COORDINATION UPGRADE
+- Version: 185.0.0
+- Base source: `fantastic-tribble-main (26).zip`
+- Previous cumulative patch: v184.0.0
+- Repository patch files: 31 (25 ADD, 6 REPLACE, 0 DELETE)
+- New output folder: `15-CONSTRUCTION-DETAIL-COORDINATION-v185/`
+- New internal subpanel: `02D / CONSTRUCTION DETAIL COORDINATION`
 
-## Upload পদ্ধতি
+এটি full application ZIP নয়। `PATCH/`-এ কেবল repository-তে যোগ/প্রতিস্থাপন করার developer files রয়েছে।
 
-1. বর্তমান GitHub repository-র একটি backup/branch তৈরি করুন।
-2. Download করা ZIP Extract করুন।
-3. Extract folder-এর `PATCH/` খুলুন।
-4. `PATCH/`-এর ভিতরের file এবং folder-গুলো repository root-এ একই relative path-এ copy করুন। `PATCH` নামের folder-টি repository-র ভেতরে আলাদা করে upload করবেন না।
-5. একই path-এর 6টি cumulative integration file replace হবে। বাকি 23টি file নতুনভাবে add হবে। কোনো পুরোনো file delete করতে হবে না।
-6. একবারে একটি commit/push দিন। GitHub Pages deploy শেষ হলে browser hard refresh করুন। PWA install করা থাকলে পুরোনো Service Worker cache সরিয়ে নতুন cache load হয়েছে কি না পরীক্ষা করুন।
+## Upload করার আগে
 
-## REPLACE হওয়া 6টি integration file
+1. বর্তমান GitHub repository-এর একটি backup/branch তৈরি করো।
+2. নিশ্চিত হও যে repository-তে v184 cumulative patch বা এর সমতুল্য v162–v184 dependencies আছে। এই v185 package-এ v184-এর cumulative PATCH files-ও রাখা হয়েছে।
+3. GitHub repository-তে নিজের হাতে করা পরিবর্তন থাকলে REPLACE ফাইলগুলো সরাসরি overwrite না করে diff/merge করো।
 
-- `advanced-workbench.js`
-- `app.js`
-- `engineering-output-command-center-v143.js`
-- `index.html`
-- `sw.js`
-- `thunderstorm-energy-lab.js`
+## GitHub-এ প্রয়োগ
 
-এই file-গুলো v183 cumulative base থেকে v184 integration-সহ দেওয়া হয়েছে। আপনার নিজের local edits থাকলে সরাসরি overwrite না করে আগে diff/merge করুন। `REPLACE` মানে এই package-এ একই path-এর cumulative version দেওয়া হয়েছে; আপনার আলাদা unpublished পরিবর্তন স্বয়ংক্রিয়ভাবে merge হবে না।
+1. ZIP extract করো।
+2. Extract করা `PATCH/` folder-এর ভেতরের সব file repository root-এ একই relative path বজায় রেখে upload করো।
+3. `ADD` files নতুনভাবে যোগ হবে। `REPLACE` files একই নামের known integration files-এর updated cumulative copy।
+4. `DOCS/` ও `QA/` repository root-এ upload করা বাধ্যতামূলক নয়; এগুলো developer documentation ও local verification-এর জন্য।
+5. সব পরিবর্তন এক commit-এ push করো।
+6. GitHub Pages deployment শেষ হলে browser-এ hard refresh করো। Service Worker cache v185-এ bump করা হয়েছে।
 
-## নতুন v184 feature file
+## নতুন panel ব্যবহার
 
-- `engineering-intelligent-room-layout-v184.js`
-- `engineering-intelligent-room-layout-v184.css`
+1. Section 01-এ বর্তমান project calculate করো।
+2. Mansion Studio / Engineering & Architecture Feasibility Studio-তে `02A / ARCHITECTURAL GEOMETRY MASTER` খুলে বর্তমান Section 01 revision-এর v172 JSON template তৈরি করো।
+3. প্রকৃত Room Polygon, Wall Centreline/Thickness, Door/Window Opening, Stair, Lift ও Roof data দিয়ে v172 JSON পূরণ করে Validate করো।
+4. একই Mansion Studio-তে `02D / CONSTRUCTION DETAIL COORDINATION` খুলে `Create detail JSON template` চাপো।
+5. Structural Grid/Columns/Beams/Slabs/Shear Walls/Foundation, checked Rebar/BBS, Steel Connection references, MEP/Fire/Medical Gas XYZ routes, Egress, Survey Control, Parking/Landscape/Drainage data যোগ করো।
+6. `Validate & apply to 3D monitor` চাপো। সফল হলে explicit detail wireframe `03 / LIVE 3D CONCEPT MASSING`-এ আলাদা overlay হিসেবে দেখা যাবে। বিদ্যমান Field Design Overlay অক্ষত থাকবে।
+7. `ENGINEERING OUTPUT COMMAND CENTER` থেকে Output Pack Generate করো। v185 output `15-CONSTRUCTION-DETAIL-COORDINATION-v185/` folder-এ যোগ হবে।
 
-এগুলো index ও Service Worker-এ যুক্ত করা আছে। নতুন আলাদা top-level panel তৈরি হয়নি; Mansion Studio / Engineering Development-এর v183 host-এর ভেতরে `02C / INTELLIGENT ROOM LAYOUT & ADJACENCY` internal subpanel mount হয়।
+## Input rules
 
-## ব্যবহার
+- v172 geometry এবং v185 detail JSON-এর `modelRevision` অবশ্যই বর্তমান Section 01 revision-এর সঙ্গে মিলতে হবে।
+- সব model coordinates ও dimensions metres-এ দিতে হবে; DXF export millimetres / `$INSUNITS=4` ব্যবহার করে।
+- MEP/Fire/Medical Gas routes-এ XYZ points, size এবং source reference দিতে হবে।
+- Analysis results, egress routes, survey control ও design-derived schedules-এর source reference দিতে হবে।
+- Area programme একা room geometry নয়। Missing dimensions/coordinates অনুমান করে construction geometry তৈরি হয় না।
+- Input অসম্পূর্ণ হলে সংশ্লিষ্ট output `HOLD` হবে।
 
-1. App-এ Section 01 project calculate করুন এবং বর্তমান model metre unit-এ valid আছে কি না নিশ্চিত করুন।
-2. Mansion Studio-এর fresh room-area programme তৈরি করুন; অথবা বর্তমান v172 geometry JSON editor-এ সঠিক revision-এর template রাখুন।
-3. `02C / INTELLIGENT ROOM LAYOUT & ADJACENCY` খুলুন।
-4. `Create constraints template` চাপুন।
-5. JSON-এ floor অনুযায়ী `entryRoomId`, `entranceSide`, `requiredAdjacencies`, `preferredAdjacencies`, `forbiddenAdjacencies`, `minimumCorridorWidthM` এবং `roomRules` পূরণ করুন।
-6. `Generate adjacency-aware layout` চালান। Layout schematic হিসেবে v172 geometry editor-এ লেখা হবে এবং v172 validator দিয়ে যাচাই হবে।
-7. বর্তমান geometry পরীক্ষা করতে `Analyze current room adjacency` চালান। Door access কেবল explicit v172 DOOR opening ও matching wall থাকলে geometric graph হিসেবে যাচাই হবে।
-8. `Engineering Output Command Center → GENERATE COMPLETE OUTPUT + DETAILING` চালান। নতুন folder `14-INTELLIGENT-ROOM-LAYOUT-v184/` পাওয়া যাবে।
+## Rollback
 
-## Replace/overwrite protection
+1. GitHub-এ v185 commit revert করো অথবা আগের backup branch restore করো।
+2. v185-এর দুইটি নতুন runtime file সরালে নতুন panel বন্ধ হবে; তবে সম্পূর্ণ rollback-এর জন্য `PATCH-MANIFEST-v185.json`-এর 6টি REPLACE file-ও আগের backup থেকে restore করতে হবে।
+3. পুরোনো output artifacts মুছতে হবে না; v185 আলাদা output folder ব্যবহার করে।
 
-- Floor-এ আগের room/wall/opening geometry থাকলে `replaceExisting` explicit না দিলে v184 layout generation বন্ধ করবে।
-- Existing explicit openings থাকলে শুধু `replaceExisting=true` দিলেও generation বন্ধ থাকবে; কারণ পুরোনো opening-এর `wallId` নতুন wall ID-তে নিরাপদে remap করা হয়নি। Backup ও deliberate remap ছাড়া সেগুলো discard করা হবে না।
-- Output Command Center-এ একই artifact path আগে থাকলে নতুন file skip করে collision gap লিখবে; existing generated artifact overwrite করবে না।
-- v162–v183 dependency files delete করবেন না।
+## Package safety
 
-## QA run
-
-Repository root থেকে বা package-এর QA directory থেকে:
-
-```bash
-bash QA/run-qa-v184.sh PATCH
-```
-
-এতে JS syntax, v184 static/geometry checks, v184 DXF round-trip এবং cumulative v183 regression run হবে। Python 3 ও `ezdxf` লাগবে।
+- No DELETE operations.
+- Existing output path collision হলে artifact skip করে gap register-এ লিখবে; overwrite করবে না।
+- 31 repository patch files; 99-file repository patch constraint-এর মধ্যে।
+- SHA-256 checksums `SHA256SUMS.txt`-এ রয়েছে।

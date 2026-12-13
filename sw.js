@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v184.0.0 cumulative service worker · Intelligent Room Layout TERRAVEX APEX v183.0.0 cumulative service worker · Unified Engineering Development. Adjacency. */
-const CACHE_NAME = 'terravex-apex-shell-v184-0-0-intelligent-room-layout-adjacency';
+/* TERRAVEX APEX v185.0.0 cumulative service worker · Intelligent Room Layout TERRAVEX APEX v183.0.0 cumulative service worker · Unified Engineering Development. Adjacency. */
+const CACHE_NAME = 'terravex-apex-shell-v185-0-0-construction-detail-coordination';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -118,6 +118,8 @@ const REQUIRED_SHELL = [
   "./engineering-unified-design-development-v183.css",
   "./engineering-intelligent-room-layout-v184.js",
   "./engineering-intelligent-room-layout-v184.css",
+  "./engineering-construction-detail-coordination-v185.js",
+  "./engineering-construction-detail-coordination-v185.css",
   "./engineering-detail-drawing-pack-v165.css",
   "./engineering-ai-workbench.css",
   "./engineering-ai-workbench.js",

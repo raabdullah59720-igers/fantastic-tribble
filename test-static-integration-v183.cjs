@@ -6,7 +6,7 @@ const html=read('index.html'),sw=read('sw.js'),out=read('engineering-output-comm
 test('v183 CSS is linked in the page',()=>assert.match(html,/engineering-unified-design-development-v183\.css\?v=183\.0\.0/));
 test('v183 runtime is loaded after v172 geometry runtime',()=>assert.ok(html.indexOf('engineering-architectural-geometry-master-v172.js')<html.indexOf('engineering-unified-design-development-v183.js')));
 test('v183 CSS and JS are in Service Worker shell cache',()=>{assert.ok(sw.includes('./engineering-unified-design-development-v183.css'));assert.ok(sw.includes('./engineering-unified-design-development-v183.js'));});
-test('Service Worker cache version is v184',()=>assert.ok(sw.includes('terravex-apex-shell-v184-0-0-intelligent-room-layout-adjacency')));
+test('Service Worker cache version is v185',()=>assert.ok(sw.includes('terravex-apex-shell-v185-0-0-construction-detail-coordination')));
 test('Output Command Center invokes v183 additive step',()=>{assert.ok(out.includes("doStep(22.95"));assert.ok(out.includes('TERRAVEX_UNIFIED_ENGINEERING_DEVELOPMENT_V183.buildArtifacts'));});
 test('v183 output folder is distinct',()=>assert.ok(js.includes("13-UNIFIED-ENGINEERING-DEVELOPMENT-v183/")));
 test('collision guard refuses to overwrite generated artifacts',()=>assert.ok(js.includes('PATH COLLISION · NOT OVERWRITTEN')));

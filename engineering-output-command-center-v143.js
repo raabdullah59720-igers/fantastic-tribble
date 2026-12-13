@@ -1124,6 +1124,44 @@
       }
     },token);
 
+    await doStep(22.97,'Generating v185 coordinated architectural, structural, MEP/fire, site and 3D detail outputs…',async () => {
+      const detailApi=window.TERRAVEX_CONSTRUCTION_DETAIL_COORDINATION_V185;
+      const folder=detailApi?.FOLDER||'15-CONSTRUCTION-DETAIL-COORDINATION-v185/';
+      if(!detailApi||typeof detailApi.buildArtifacts!=='function'){
+        bucket.constructionDetailCoordinationV185={status:'BLOCKED',version:'185.0.0',folder,artifactCount:0,reason:'V185 DETAIL COORDINATION MODULE NOT LOADED'};
+        noteGap(bucket,'Construction Detail Coordination v185','MODULE UNAVAILABLE · ALL PRIOR OUTPUTS RETAINED','TERRAVEX_CONSTRUCTION_DETAIL_COORDINATION_V185','Deploy v185 JS/CSS and refresh.');return;
+      }
+      try{
+        const currentModel=studio.getLatest?.()||model;
+        if(fingerprint(currentModel)!==modelFingerprint)throw new Error('Section 01 model changed during v185 capture; mixed-revision output is blocked.');
+        const canonical=studio.getUnifiedProjectModel?.(currentModel);
+        if(!canonical||canonical.valid!==true)throw new Error('Current Section 01 canonical model is invalid.');
+        const geometryInput=window.TERRAVEX_ARCHITECTURAL_GEOMETRY_MASTER_V172?.getCurrent?.(canonical)||null;
+        const detailInput=detailApi.getCurrent?.(canonical)||null;
+        const result=detailApi.buildArtifacts(canonical,{geometryInput,detailInput});
+        const existing=new Set(bucket.files.map(file=>file.name));let added=0,collisions=0,failures=0;
+        for(const artifact of result.artifacts||[]){const path=folder+artifact.name;if(existing.has(path)){collisions++;noteGap(bucket,path,'PATH COLLISION · EXISTING FILE NOT OVERWRITTEN','v185 additive detail coordination','Existing output retained. Issue a new revision folder to preserve it.');continue;}if(addArtifact(bucket,path,artifact.content,artifact.type,artifact.source,artifact.validation)){existing.add(path);added++;}else failures++;}
+        (result.gaps||[]).forEach(g=>noteGap(bucket,'v185 · '+g.discipline,g.status,'TERRAVEX_CONSTRUCTION_DETAIL_COORDINATION_V185',g.required));
+        if(result.monitorOverlay&&typeof window.TERRAVEX_LIVE_3D_MONITOR?.setEngineeringDetailOverlay==='function'){
+          try{window.TERRAVEX_LIVE_3D_MONITOR.setEngineeringDetailOverlay({version:'185.0.0',modelRevision:canonical.revision,source:'v172 geometry + v185 explicit discipline inputs'},result.monitorOverlay);}
+          catch(e){noteGap(bucket,'v185 Live 3D detail overlay','NOT APPLIED · '+text(e.message||e),'TERRAVEX_LIVE_3D_MONITOR.setEngineeringDetailOverlay','Use the v185 subpanel to validate and apply the detail overlay.');}
+        } else noteGap(bucket,'v185 Live 3D detail overlay','NOT APPLIED · CURRENT DETAIL INPUT OR MONITOR API UNAVAILABLE','v185 monitor overlay bridge','Import current v172 geometry and valid v185 detail JSON; refresh the monitor.');
+        let evidence='UNAVAILABLE · SHA256 API MISSING';
+        const hashCore=window.TERRAVEX_COMPUTATIONAL_DESIGN_ACCURACY_CORE_V113;
+        if(added&&typeof hashCore?.sha256Hex==='function'){
+          try{
+            const records=[];for(const a of result.artifacts||[])records.push({path:folder+a.name,bytes:bytesOf(a.content),sha256:await hashCore.sha256Hex(a.content),type:a.type||'text/plain',validation:a.validation||'SOURCE_GATED'});
+            const manifest={schema:'terravex.construction-detail-coordination-evidence.v185',version:'185.0.0',generatedAt:nowIso(),modelRevision:canonical.revision,sourceFingerprint:modelFingerprint,additiveOnly:true,artifacts:records,summary:result.summary||null,notice:'SHA-256 proves artifact identity only; it does not certify design adequacy, survey accuracy, code compliance or construction approval.'};
+            const mp=folder+'00-EVIDENCE/ARTIFACT-MANIFEST-v185.json',sp=folder+'00-EVIDENCE/SHA256SUMS-v185.txt';
+            if(!existing.has(mp)){const body=jsonText(manifest);if(addArtifact(bucket,mp,body,'application/json;charset=utf-8','v185 artifact SHA-256 manifest','SHA256_EVIDENCE_MANIFEST')){existing.add(mp);added++;const mh=await hashCore.sha256Hex(body);if(!existing.has(sp)){const sums=records.map(r=>r.sha256+'  '+r.path).concat([mh+'  '+mp]).join('\r\n')+'\r\n';if(addArtifact(bucket,sp,sums,'text/plain;charset=utf-8','v185 SHA-256 checksums','SHA256_CHECKSUM_LIST')){existing.add(sp);added++;}}}}else noteGap(bucket,mp,'PATH COLLISION · EXISTING EVIDENCE NOT OVERWRITTEN','v185 SHA256 evidence','Existing manifest retained unchanged.');
+            evidence='SHA256_MANIFEST_AND_CHECKSUMS_ADDED';
+          }catch(e){evidence='PARTIAL · '+text(e.message||e);noteGap(bucket,'v185 SHA256 evidence','NOT GENERATED · '+evidence,'V113 SHA256 API','DXF artifacts remain available; verify hashes independently.');}
+        }
+        bucket.constructionDetailCoordinationV185={status:added>0?((collisions||failures||(result.gaps||[]).length)?'ADDED_WITH_EXPLICIT_HOLDS':'ADDED'):'BLOCKED',version:result.version||'185.0.0',modelRevision:result.modelRevision||canonical.revision,folder,artifactCount:added,dxfCount:(result.artifacts||[]).filter(a=>/\.dxf$/i.test(a.name)).length,gapCount:(result.gaps||[]).length,collisions,failures,evidence,summary:result.summary||null,validation:result.validation||null,additiveOnly:true};
+        bucket.warnings.push('v185 outputs use explicit v172 architectural geometry and user-supplied v185 discipline details only. Structural member schedules, rebar, steel connections and MEP/fire/medical-gas routes are not design-verified by this module. Survey controls are not independently certified. 3D overlay is a wireframe, not semantic BIM/closed solids. Model-space title blocks are not true Paper Space layouts. All existing outputs are retained.');
+      }catch(error){bucket.constructionDetailCoordinationV185={status:'BLOCKED',version:'185.0.0',folder,artifactCount:0,additiveOnly:true,reason:text(error&&error.message||error)};noteGap(bucket,'Construction Detail Coordination v185','BUILD BLOCKED · '+text(error&&error.message||error),'TERRAVEX_CONSTRUCTION_DETAIL_COORDINATION_V185.buildArtifacts','Correct current model / geometry / detail JSON; all prior outputs retained.');}
+    },token);
+
     if (mode === 'field') {
       await doStep(23,'Combining the canonical 2D plan and 3D massing into one master CAD drawing…',() => {
         if (!canonicalPlanDxf || !canonicalMassingDxf) {

@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const root=process.argv[2];if(!root)throw new Error('Usage: node test-static-integration-v185.cjs <PATCH>');
+const read=n=>fs.readFileSync(path.join(root,n),'utf8');const html=read('index.html'),sw=read('sw.js'),out=read('engineering-output-command-center-v143.js'),monitor=read('advanced-workbench.js'),modSrc=read('engineering-construction-detail-coordination-v185.js'),css=read('engineering-construction-detail-coordination-v185.css');let n=0;function t(name,fn){fn();n++;console.log('PASS '+String(n).padStart(2,'0')+' '+name);}
+t('release metadata is v185',()=>assert(html.includes('v185.0.0-construction-detail-coordination')));
+t('v185 JS and CSS each linked exactly once',()=>{assert.equal((html.match(/engineering-construction-detail-coordination-v185\.js/g)||[]).length,1);assert.equal((html.match(/engineering-construction-detail-coordination-v185\.css/g)||[]).length,1);});
+t('v185 loads after v184 runtime',()=>assert(html.indexOf('engineering-intelligent-room-layout-v184.js')<html.indexOf('engineering-construction-detail-coordination-v185.js')));
+t('v185 uses an existing internal Mansion Studio host',()=>assert(modSrc.includes("getElementById('tvxMansionStudio')")&&modSrc.includes('02D / CONSTRUCTION DETAIL COORDINATION')));
+t('v185 adds no new top-level navigation entry',()=>assert(!/nav[^\n]{0,200}Construction Detail Coordination/i.test(html)));
+t('runtime panel IDs are namespaced and unique',()=>{const ids=[...modSrc.matchAll(/id="(tvxDetailV185[^" ]+)"/g)].map(x=>x[1]);assert(ids.length>=6);assert.equal(ids.length,new Set(ids).size);});
+t('Service Worker cache increments to v185',()=>assert(sw.includes('terravex-apex-shell-v185-0-0-construction-detail-coordination')));
+t('Service Worker precaches v185 runtime and stylesheet',()=>assert(sw.includes('./engineering-construction-detail-coordination-v185.js')&&sw.includes('./engineering-construction-detail-coordination-v185.css')));
+t('Output Command Center step order is v183 then v184 then v185 then master CAD',()=>{const a=out.indexOf('doStep(22.95'),b=out.indexOf('doStep(22.96'),c=out.indexOf('doStep(22.97'),d=out.indexOf('doStep(23,');assert(a>=0&&a<b&&b<c&&c<d);});
+t('Output Command Center uses distinct v185 folder and builder',()=>assert(out.includes('15-CONSTRUCTION-DETAIL-COORDINATION-v185/')&&out.includes('detailApi.buildArtifacts(canonical')));
+t('output collision policy is fail-closed',()=>assert(out.includes('PATH COLLISION · EXISTING FILE NOT OVERWRITTEN')));
+t('v185 output hashes are added through SHA-256 API',()=>assert(out.includes('ARTIFACT-MANIFEST-v185.json')&&out.includes('SHA256SUMS-v185.txt')));
+t('Live 3D exposes independent engineering detail overlay',()=>assert(monitor.includes('setEngineeringDetailOverlay')&&monitor.includes('engineeringDetailLines')&&monitor.includes('engineeringDetailOverlay')));
+t('Live 3D field overlay is preserved separately',()=>assert(monitor.includes('fieldDesignBaseLines=values')&&monitor.includes('concatFloatArrays([state.fieldDesignBaseLines,values])')));
+t('Live 3D view snapshot reports detail overlay metadata',()=>assert(monitor.includes('engineeringDetailSegmentCount')));
+t('v185 JSON is revision- and unit-gated',()=>assert(modSrc.includes('REVISION_MISMATCH')&&modSrc.includes('UNITS_INVALID')&&modSrc.includes('V172_GEOMETRY_INVALID')));
+t('v185 supports all requested MEP systems including medical gas',()=>['HVAC','ELECTRICAL','WATER','DRAINAGE','SPRINKLER','FIRE_ALARM','MEDICAL_GAS'].forEach(x=>assert(modSrc.includes(x))));
+t('v185 includes explicit egress route geometry but not compliance claims',()=>assert(modSrc.includes('egressRoutes')&&modSrc.includes('TRAVEL DISTANCE / CAPACITY / CODE COMPLIANCE NOT VERIFIED')));
+t('v185 labels title block as model space and true Paper Space as HOLD',()=>assert(modSrc.includes('MODEL SPACE TITLE BLOCK')&&modSrc.includes('PAPERSPACE-LAYOUT-HOLD')));
+t('v185 output never deletes or replaces prior artifacts',()=>assert(modSrc.includes('existingOutputsNeverOverwritten:true')&&out.includes('additiveOnly:true')));
+t('source HTML static IDs remain unique',()=>{const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size);});
+t('CSS includes responsive mobile treatment',()=>assert(css.includes('@media(max-width:700px)')));
+console.log('RESULT: '+n+'/'+n+' PASS');
