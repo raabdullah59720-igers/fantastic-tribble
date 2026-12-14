@@ -1,22 +1,20 @@
-# TERRAVEX FIELD PACKAGE DOWNLOAD FIX · v160.0.5
+# TERRAVEX FIELD PACKAGE CONSISTENCY FIX · v160.0.6
 
-Patch-only release. Replace both matching files in the repository root.
+Patch-only release. Replaces one JavaScript file only.
 
-## What this patch changes
-- Fingerprint ignores only the volatile Engineering Workspace `generatedAt` timestamp; selected file, file count, names, extensions, hashes, statuses and sizes remain protected.
-- Keeps the attached-anchor / delayed Blob URL revocation download hand-off.
-- Adds a visible **DOWNLOAD READY FIELD PACKAGE** retry button after ZIP generation. If Chrome blocks the delayed automatic download after the long build process, the user can click the new button for a fresh browser gesture. The Blob is held in memory until a new generation or source-input invalidation.
-- Uses lookup-table IEEE CRC32 in both the Web Worker and asynchronous fallback path.
-- Raises the ZIP Worker entry-count ceiling to 65,535 to match the main ZIP validator.
-- Worker timeout is reduced from 240 seconds to 120 seconds before the safe asynchronous fallback is used.
+## Installation
+1. Back up `engineering-output-command-center-v143.js` in the repository root.
+2. Extract this ZIP and replace only that same root-level file with `PATCH/engineering-output-command-center-v143.js`.
+3. Keep every other Terravex file unchanged, including `engineering-output-zip-worker-v138.js` from v160.0.5.
+4. Commit and deploy, then hard-refresh (Ctrl+Shift+R). If the service worker serves an older script, update its existing application-script cache through the normal deployment process. Do not clear Local Storage or IndexedDB.
 
-## Files to replace
-- `engineering-output-command-center-v143.js`
-- `engineering-output-zip-worker-v138.js`
+## Fix
+- Excludes generated/update/capture/review/check timestamps (including `checkedAt`) and Live 3D camera/auto-rotate from the project-input fingerprint.
+- Retains Section 01 geometry/dimensions, form values, selected design/components, selected monitor style/floor/revision, selection/measurement, footprint selection, solver/reinforcement/floor/architecture state, and Engineering Workspace file hashes/status/sizes.
+- Adds an independent stable snapshot comparison for field values, project basis, materials, evidence, model, monitor selection and spatial markers. Volatile timestamps are ignored; actual content/status changes still cancel generation.
+- Preserves v160.0.5 ZIP Worker, fallback, CRC32 and browser download/retry behaviour.
 
-Replace these two files in the app repository root together. Do not remove or rename other app files. Deploy, then hard-refresh. If the service worker serves old JavaScript, update the existing app-script cache via the normal release process; do not clear Local Storage or IndexedDB.
+This patch does not remove or rename any existing Terravex panel, CAD builder, solver, field-sheet engine, evidence module, HTML or CSS.
 
-## Test boundary
-- JavaScript syntax, ZIP worker execution, 600-file UTF-8 fixture archive, CRC32 known vector and ZIP CRC/content checks pass.
-- Chromium can run the asynchronous worker/download flow in an isolated harness; normal site/local URL navigation is blocked by this environment with `ERR_BLOCKED_BY_ADMINISTRATOR`, so final deployed-origin confirmation must still be made after installation.
-- Output remains source-derived coordination material, not construction approval.
+## QA
+JavaScript syntax, Chromium package generation/download, volatile timestamp/camera mutation, real input mutation cancellation, and ZIP CRC/content checks should be run. Live deployed-origin testing remains dependent on the deployed repository serving this exact replacement file.

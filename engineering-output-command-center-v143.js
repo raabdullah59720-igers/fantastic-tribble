@@ -1,10 +1,10 @@
-/* TERRAVEX APEX v160.0.0 — Live Engineering Model / Master DXF Synchronization
+/* TERRAVEX APEX v160.0.6 — Stable Input Fingerprint / Field Package Generation
  * Preserves the v143 one-click package while adding source-traceable field engineering drawing sheets.
  * Preserves project state; does not invent unavailable designs or overwrite source data.
  */
 (function () {
   'use strict';
-  const VERSION = '160.0.5';
+  const VERSION = '160.0.6';
   const $ = (id) => document.getElementById(id);
   const state = {
     busy: false,
@@ -113,7 +113,20 @@
     ];
     const out = {};
     for (const id of ids) { const el = $(id); if (el) out[id] = el.type === 'checkbox' ? !!el.checked : text(el.value); }
-    try { out.__fieldDesignInputContext = window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149?.getFingerprintContext?.() || null; } catch (_) { out.__fieldDesignInputContext = null; }
+    try {
+      const c = window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149?.getFingerprintContext?.() || null;
+      // The bridge's cached snapshot id/capture limits can refresh asynchronously. The live
+      // user-field hash is the stable input identity here; the full evidence/material snapshot
+      // is compared separately at the end of Field Package generation.
+      out.__fieldDesignInputContext = c ? {
+        liveInputFingerprint:c.liveInputFingerprint || null,
+        enteredFieldCount:Number(c.enteredFieldCount)||0,
+        allFieldCount:Number(c.allFieldCount)||0,
+        evidenceCount:Number(c.evidenceCount)||0,
+        monitorRevision:c.monitorRevision || null,
+        spatialMarkerCount:Number(c.spatialMarkerCount)||0
+      } : null;
+    } catch (_) { out.__fieldDesignInputContext = null; }
     return out;
   }
   function getModel() {
@@ -127,28 +140,75 @@
     }
     return null;
   }
+  function stripVolatileFingerprintFields(value, depth=0) {
+    if (depth > 14 || value == null || typeof value !== 'object') return value;
+    if (Array.isArray(value)) return value.map(item=>stripVolatileFingerprintFields(item,depth+1));
+    const out = {};
+    const volatile = /^(?:createdAt|updatedAt|generatedAt|capturedAt|registeredAt|recordedAt|calculatedAt|calcAt|sourceCreatedAt|sourceUpdatedAt|checkedAt|lastCheckedAt|verifiedAt|reviewedAt|statusUpdatedAt|lastSeenAt|lastModifiedAt|lastUpdatedAt|refreshedAt|timestamp|timestampMs|cameraState|autoRotate)$/i;
+    for (const key of Object.keys(value).sort()) {
+      if (volatile.test(key)) continue;
+      const item = value[key];
+      if (typeof item === 'function' || item === undefined) continue;
+      try { out[key] = stripVolatileFingerprintFields(item,depth+1); } catch (_) { out[key] = '[UNAVAILABLE]'; }
+    }
+    return out;
+  }
+  function fieldSnapshotFingerprint(snapshot) {
+    if (!snapshot) return '';
+    const monitor = snapshot.monitor || {};
+    const basis = {
+      projectId:snapshot.projectId || null,
+      fields:(snapshot.fields||[]).map(f=>({page:f.page,id:f.id,value:f.value,provided:f.provided})),
+      projectBasis:snapshot.projectBasis || null,
+      materials:snapshot.materials || [],
+      evidence:snapshot.evidence || [],
+      model:snapshot.model || null,
+      monitor:{style:monitor.style || null,floorIndex:monitor.floorIndex ?? null,units:monitor.units || null,
+        floors:monitor.floors ?? null,floorHeightM:monitor.floorHeightM ?? null,totalHeightM:monitor.totalHeightM ?? null,
+        inputDimensionA:monitor.inputDimensionA ?? null,inputDimensionB:monitor.inputDimensionB ?? null,
+        plotAreaM2:monitor.plotAreaM2 ?? null,plotPerimeterM:monitor.plotPerimeterM ?? null,
+        footprintAreaM2:monitor.footprintAreaM2 ?? null,grossFloorAreaM2:monitor.grossFloorAreaM2 ?? null,
+        far:monitor.far ?? null,footprintShape:monitor.footprintShape || null,
+        footprintGeometryValidation:monitor.footprintGeometryValidation || null,modelRevision:monitor.modelRevision || null,
+        selection:monitor.selection || null,measurement:monitor.measurement || null},
+      spatialPlotting:snapshot.spatialPlotting ? {features:snapshot.spatialPlotting.features||[],blocked:snapshot.spatialPlotting.blocked||[]} : null,
+      disciplineReadiness:snapshot.disciplineReadiness || null,
+      criticalChecklist:snapshot.criticalChecklist || null
+    };
+    return 'TVXFIELD149-' + hash32(stable(stripVolatileFingerprintFields(basis)));
+  }
   function fingerprint(model) {
     const m = model || getModel();
     if (!m) return '';
     const active = getActiveDesign();
     const selectedComponents = Array.isArray(active?.components) ? active.components.map(x => x?.id || x?.name || '').sort() : [];
     const basis = {
+      // Only authoritative project/model values belong here. Generated timestamps and
+      // presentation-only camera state must not cancel a build of unchanged design inputs.
+      projectId:m.projectId || m.id || null, modelRevision:m.modelRevision || m.revision || null,
+      geometrySignature:m.geometrySignature || null,
       projectTitle: m.projectTitle, buildingUse: m.buildingUse, floors: m.floors, floorHeight: m.floorHeight,
       shape: m.shape, sitePoints: m.sitePoints, footprintPoints: m.footprintPoints, dimA: m.dimA, dimB: m.dimB,
       plotArea: m.plotArea, footprint: m.footprint, gfa: m.gfa, height: m.height, coverage: m.coverage,
-      far: m.far, perimeter: m.perimeter, layoutStyle: m.layoutStyle, createdAt: m.createdAt,
-      assumptions: m.autoAssumptions, form: pickFormState(), fieldDesignBridge: (() => { try { return window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149?.getFingerprintContext?.() || null; } catch (_) { return null; } })(),
-      activeDesign: active ? { id: active.id, name: active.name, group: active.group, components: selectedComponents } : null,
-      live3dMonitor: (() => { try { const v=window.TERRAVEX_LIVE_3D_MONITOR?.getViewGeometry?.(); return { selectedStyle:$('engRenderMode')?.value || v?.style || 'glass', selectedFloor:Number($('engVisualFloor')?.value ?? v?.floorIndex ?? 0), viewStyle:v?.style || null, viewFloor:v?.floorIndex ?? null, modelRevision:v?.modelRevision || null, sourceCreatedAt:v?.sourceCreatedAt || null, selection:v?.selection || null, measurement:v?.measurement || null, displayLineCount:Array.isArray(v?.displayLineVertices) ? v.displayLineVertices.length : null, cameraState:v?.cameraState || null, autoRotate:!!v?.autoRotate }; } catch (_) { return null; } })(),
-      footprintSelection: window.TERRAVEX_ACTIVE_FOOTPRINT_SELECTION || window.TERRAVEX_FOOTPRINT_SELECTION_STATE || null,
-      mansion: (() => { try { const x = window.TERRAVEX_MANSION_STUDIO?.getLatest?.(); return x ? { id:x.projectId, levels:x.levels, shape:x.shape, updatedAt:x.updatedAt || x.createdAt, revision:x.revision || x.modelRevision || null } : null; } catch (_) { return null; } })(),
-      solver: (() => { try { const x = window.TERRAVEX_ENGINEERING_SOLVER_CORE?.getState?.(); return x ? { revision:x.revision, stale:x.stale, activeJob:x.activeJob?.id || x.activeJob || null, jobs:(x.jobs||[]).map(j=>({id:j.id,status:j.status,verificationStatus:j.verificationStatus,releaseStatus:j.releaseStatus,completedAt:j.completedAt})) } : null; } catch (_) { return null; } })(),
-      savedEngineeringAudit: (() => { try { const x = window.TERRAVEX_ENGINEERING_AUTOMATION?.getStudioAudit?.(); return x ? { fingerprint:x.fingerprint || x.modelFingerprint || null, generatedAt:x.generatedAt || x.updatedAt || x.createdAt || null, status:x.status || x.overallStatus || null, checkCount:Array.isArray(x.checks) ? x.checks.length : null } : null; } catch (_) { return null; } })(),
+      far: m.far, perimeter: m.perimeter, layoutStyle: m.layoutStyle,
+      assumptions: stripVolatileFingerprintFields(m.autoAssumptions), form: pickFormState(),
+      activeDesign: active ? { id: active.id, name: active.name, group: active.group, category:active.category || null, components: selectedComponents } : null,
+      live3dMonitor: (() => { try { const v=window.TERRAVEX_LIVE_3D_MONITOR?.getViewGeometry?.(); return {
+        selectedStyle:$('engRenderMode')?.value || v?.style || 'glass',
+        selectedFloor:Number($('engVisualFloor')?.value ?? v?.floorIndex ?? 0),
+        viewStyle:v?.style || null, viewFloor:v?.floorIndex ?? null, modelRevision:v?.modelRevision || null,
+        selection:stripVolatileFingerprintFields(v?.selection || null), measurement:stripVolatileFingerprintFields(v?.measurement || null),
+        displayLineCount:Array.isArray(v?.displayLineVertices) ? v.displayLineVertices.length : null
+      }; } catch (_) { return null; } })(),
+      footprintSelection: stripVolatileFingerprintFields(safe(window.TERRAVEX_ACTIVE_FOOTPRINT_SELECTION || window.TERRAVEX_FOOTPRINT_SELECTION_STATE || null)),
+      mansion: (() => { try { const x = window.TERRAVEX_MANSION_STUDIO?.getLatest?.(); return x ? { id:x.projectId, levels:x.levels, shape:x.shape, revision:x.revision || x.modelRevision || null } : null; } catch (_) { return null; } })(),
+      solver: (() => { try { const x = window.TERRAVEX_ENGINEERING_SOLVER_CORE?.getState?.(); return x ? { revision:x.revision, stale:x.stale, activeJob:x.activeJob?.id || x.activeJob || null, jobs:(x.jobs||[]).map(j=>({id:j.id,engineId:j.engineId,discipline:j.discipline,status:j.status,verificationStatus:j.verificationStatus,releaseStatus:j.releaseStatus})) } : null; } catch (_) { return null; } })(),
+      savedEngineeringAudit: (() => { try { const x = window.TERRAVEX_ENGINEERING_AUTOMATION?.getStudioAudit?.(); return x ? { fingerprint:x.fingerprint || x.modelFingerprint || null, status:x.status || x.overallStatus || null, checkCount:Array.isArray(x.checks) ? x.checks.length : null } : null; } catch (_) { return null; } })(),
       reinforcement: (() => { try { const x = window.TERRAVEX_REINFORCEMENT_STUDIO?.status?.(); return x ? { linkedDesignId:x.linkedDesign?.id || null, detailAvailable:!!x.detailAvailable, verifiedMemberSource:!!x.verifiedMemberSource, release:x.release || null, mode:x.mode || null } : null; } catch (_) { return null; } })(),
-      floorCoordination: (() => { try { const x = window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111?.getSnapshot?.(); return x ? { revision:x.revision || x.modelRevision || null, updatedAt:x.updatedAt || x.createdAt || null, status:x.status || null } : null; } catch (_) { return null; } })(),
-      architectureForm: (() => { try { const x = window.TERRAVEX_ARCHITECTURE_FORM?.getLatest?.(); return x ? { updatedAt:x.updatedAt || x.generatedAt || x.createdAt || null, revision:x.revision || x.modelRevision || null, selectedShape:x.selectedShape || x.shape || null, status:x.status || null } : null; } catch (_) { return null; } })(),
-      civilEngineering: (() => { try { const x = window.TERRAVEX_CIVIL_ENGINEERING?.getState?.(); return x ? { calcAt:x.calcAt || x.updatedAt || null, status:x.status || x.result?.classification || null, projectId:x.projectId || null } : null; } catch (_) { return null; } })(),
-      workspaceInputs: (() => { try { const x = window.TERRAVEX_ENGINEERING_WORKSPACE?.getSolverSnapshot?.(); return x ? { /* Snapshot time is volatile metadata, not an engineering input. Keep content identity below. */ selectedFile:x.selectedFile || null, sourceCount:x.sourceCount || 0, files:(x.files||[]).map(f=>({name:f.name,ext:f.ext,hash:f.hash,status:f.status,size:f.size})) } : null; } catch (_) { return null; } })()
+      floorCoordination: (() => { try { const x = window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111?.getSnapshot?.(); return x ? { revision:x.revision || x.modelRevision || null, status:x.status || null } : null; } catch (_) { return null; } })(),
+      architectureForm: (() => { try { const x = window.TERRAVEX_ARCHITECTURE_FORM?.getLatest?.(); return x ? { revision:x.revision || x.modelRevision || null, selectedShape:x.selectedShape || x.shape || null, status:x.status || null } : null; } catch (_) { return null; } })(),
+      civilEngineering: (() => { try { const x = window.TERRAVEX_CIVIL_ENGINEERING?.getState?.(); return x ? { status:x.status || x.result?.classification || null, projectId:x.projectId || null } : null; } catch (_) { return null; } })(),
+      workspaceInputs: (() => { try { const x = window.TERRAVEX_ENGINEERING_WORKSPACE?.getSolverSnapshot?.(); return x ? { selectedFile:x.selectedFile || null, sourceCount:x.sourceCount || 0, files:(x.files||[]).map(f=>({name:f.name,ext:f.ext,hash:f.hash,status:f.status,size:f.size})) } : null; } catch (_) { return null; } })()
     };
     return 'TVX143-' + hash32(stable(basis));
   }
@@ -562,6 +622,7 @@
       const captured=fieldSnapshot || await bridge.captureSnapshot({model,reason:'field-delivery-package'});
       if(!captured) throw new Error('The field input bridge did not return a current snapshot.');
       bucket.fieldDesignSnapshot=captured;
+      bucket.fieldDesignInputFingerprint=fieldSnapshotFingerprint(captured);
       bucket.fieldDesign={version:captured.version,inputFingerprint:captured.inputFingerprint,projectId:captured.projectId,fieldCount:captured.allFieldCount,enteredFieldCount:captured.enteredFieldCount,evidenceCount:captured.evidenceSummary?.recordCount||0,spatialMarkers:captured.spatialPlotting?.features?.length||0,heldSpatialMarkers:captured.spatialPlotting?.blocked?.length||0,readiness:captured.fieldReadiness?.map(x=>({id:x.id,status:x.status,inputCount:x.inputCount,evidenceCount:x.evidenceCount}))||[],checklistGaps:(captured.criticalChecklist||[]).filter(x=>String(x.status||'').startsWith('NOT RECORDED')).length};
 
       // Core input/evidence registers are independent from the CAD sheet builder.
@@ -1449,7 +1510,7 @@
       },token);
     }
 
-    await doStep(91,'Running consistency checks and finalizing the issue register…',() => {
+    await doStep(91,'Running consistency checks and finalizing the issue register…',async () => {
       createCapabilityGaps(bucket,apis,model,catalogPack,mansionReport,reinforcementPackage);
       // GEKDIS v200: additive, source-aware design-rule coverage and companion DXF register sheets.
       // This layer never edits existing source drawings or executes unverified numeric code rules.
@@ -1537,8 +1598,18 @@
       bucket.warnings.push('DXF Detail QA v186: '+dxfDetailReview.summary.dxfCount+' drawings inspected; '+dxfDetailReview.summary.validCount+' valid, '+dxfDetailReview.summary.holdDrawingCount+' explicit HOLD sheets, '+dxfDetailReview.summary.failedCount+' structural failures; native dimensions '+dxfDetailReview.summary.totalNativeDimensions+', 3DFACE '+dxfDetailReview.summary.total3DFaces+'. Missing scope is recorded, not fabricated.');
       const initialSize = bucket.files.reduce((n,f)=>n+bytesOf(f.content),0);
       if (initialSize > LIMITS.totalBytes) throw new Error('Generated files exceed the safe package size limit ('+Math.round(initialSize/1048576)+' MB). Export the largest drawing separately.');
+      // Re-read actual field inputs/material/evidence once. Ignore only generated timestamps and
+      // runtime presentation metadata; real model, form, field, material or evidence edits still block.
+      if (mode === 'field' && bucket.fieldDesignInputFingerprint) {
+        const currentBridge = window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149;
+        const currentFieldSnapshot = await currentBridge.captureSnapshot({model:getModel(),reason:'field-package-final-input-consistency-check'});
+        const currentFieldFingerprint = fieldSnapshotFingerprint(currentFieldSnapshot);
+        if (!currentFieldFingerprint || currentFieldFingerprint !== bucket.fieldDesignInputFingerprint) {
+          throw new Error('Building-design fields, project basis, materials or evidence changed while the Field Package was being generated. The package was cancelled to prevent mixed revisions. Recalculate and retry.');
+        }
+      }
       const afterFingerprint = fingerprint(getModel());
-      if (afterFingerprint !== modelFingerprint) throw new Error('Project inputs changed while files were being generated. The package was cancelled to prevent mixed revisions. Generate again from the latest model.');
+      if (afterFingerprint !== modelFingerprint) throw new Error('Project design inputs changed while files were being generated. The package was cancelled to prevent mixed revisions. Review the changed model inputs and retry.');
       bucket.files.push({ name:'05-ENGINEERING-EVIDENCE/OUTPUT-GAP-REGISTER.csv', content:csv(gapRows(bucket.gaps)), type:'text/csv;charset=utf-8' });
       bucket.register.push({ path:'05-ENGINEERING-EVIDENCE/OUTPUT-GAP-REGISTER.csv', bytes:bytesOf(bucket.files[bucket.files.length-1].content), type:'text/csv;charset=utf-8', source:'Automated capability / evidence gap register', validation:'CSV_COLUMNS_PRESENT · MISSING OUTPUTS EXPLICITLY DECLARED' });
     },token);
