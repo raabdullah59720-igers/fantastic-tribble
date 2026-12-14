@@ -1,68 +1,30 @@
-TERRAVEX LIVE 3D MONITOR FIX V83 — TEST RESULTS
-================================================
+TERRAVEX DXF DETAIL OUTPUT UPGRADE v1.0.0
 
-1. Native WebGL mock runtime
-   PASS: native-webgl renderer produced a rendered state, visible stage,
-   connected canvas, 7 WebGL draw calls, 2 buffer uploads, and frame/foundation/
-   stair component overlays.
+CAD Geometry Engine v89: 15/15 PASS
+CAD Master v171: 41/41 PASS
+Architectural Geometry v172: 39/39 PASS
+Construction Detail Coordination v185: 17/17 PASS
+EIVOS v130: 27/27 PASS
+DXF Detail Completeness v186: 31/31 PASS
+Output Command Centre integration: 15/15 PASS
 
-2. WebGL unavailable fallback
-   PASS: visible 2.5D fallback remained connected and visible when the WebGL
-   context was unavailable. This fallback is explicitly not native 3D.
+DXF round-trip (ezdxf 1.4.4):
+v172: 13/13 PASS
+v183: 50/50 PASS
+v185: 30/30 PASS
+Total: 93/93 parsed, audited, saved and reopened.
 
-3. Static monitor integration
-   PASS: 16/16 assertions.
-   Includes base massing without catalogue selection, render-on-calculation,
-   renderer diagnostics, engineering page resume/pause, no CDN dependency,
-   single stage/canvas IDs, monitor dock mount, cache version alignment and
-   preservation of the V82 Site Assessment modules.
+Combined DXF structural audit:
+93 drawings / 83 valid / 10 explicit HOLD / 0 structural failures
+2,649 entities / 33 layers / 166 native DIMENSION / 232 3DFACE / 763 TEXT+MTEXT
 
-4. Site Assessment module regression
-   PASS: optional location gate, single location request, source adapters,
-   report categories, missing-test disclosure, design guidance, HTML/JSON
-   integration, preservation of previous coordinates, and clear action.
+Static HTML ID preservation: 2,262 / 2,262; 0 missing, 0 added, 0 duplicates.
+JavaScript syntax checks: PASS.
+CSS assets retained and referenced: PASS.
+Service Worker precache / cache namespace integration: PASS.
+ZIP integrity: checked during packaging.
 
-5. Site Assessment -> Engineering Design report integration
-   PASS: evidence/provenance retained in HTML/JSON report; clear action removes
-   optional site report context.
-
-6. Engineering Depth regression
-   PASS: 32 assertions.
-
-7. Engineering Automation regression
-   PASS: 33 assertions after updating the legacy test harness's hard-coded
-   V75 cache expectation to the V83 cache namespace. The automation module
-   itself remains from the uploaded Main Source; V83 does not replace it.
-
-8. JavaScript syntax
-   PASS: advanced-workbench.js, sw.js, site-assessment-report.js,
-   engineering-depth-system.js, plus 2 inline scripts in index.html.
-
-9. HTML / CSS / Service Worker integrity
-   PASS: 1,772 HTML IDs, zero duplicates.
-   PASS: 748 top-level CSS rules, zero parser errors.
-   PASS: 72/72 required Service Worker assets resolved against the main source
-   plus V83 patch files.
-
-NOT TESTED
-----------
-- Real GitHub Pages deployment in the user's app.
-- Actual Chrome/Windows GPU rendering, device-specific shader compilation,
-  real pointer interaction and visual acceptance on the user's computer.
-- Actual browser permission flow for WebGL/graphics hardware.
-
-IMPORTANT
----------
-Native WebGL runtime tests use a mocked WebGL API in Node. They execute the
-actual renderer code and validate render calls/state, but they are not a real
-GPU/browser visual acceptance test. After deployment, verify with:
-  TERRAVEX_LIVE_3D_MONITOR.getStatus()
-  TERRAVEX_ENGINEERING_STUDIO.getLive3DStatus()
-
-Expected Native 3D status includes:
-  version: "v83-integrated"
-  engine: "native-webgl"
-  rendered: true
-  stageVisible: true
-  canvasConnected: true
-  stageWidth > 0 and stageHeight > 0
+NOT COMPLETED:
+- Chromium browser headless smoke test (timed out).
+- AutoCAD Desktop open/save/plot verification.
+- Full project-specific DXF validation (no user project model supplied).

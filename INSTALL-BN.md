@@ -1,60 +1,56 @@
-# TERRAVEX v185.0.0 — GitHub Installation Guide
+# TERRAVEX DXF Detail Output & QA Upgrade v1.0.0
 
-## প্যাকেজ পরিচিতি
+## লক্ষ্য
 
-- Package: TERRAVEX CONSOLIDATED CONSTRUCTION DETAIL COORDINATION UPGRADE
-- Version: 185.0.0
-- Base source: `fantastic-tribble-main (26).zip`
-- Previous cumulative patch: v184.0.0
-- Repository patch files: 31 (25 ADD, 6 REPLACE, 0 DELETE)
-- New output folder: `15-CONSTRUCTION-DETAIL-COORDINATION-v185/`
-- New internal subpanel: `02D / CONSTRUCTION DETAIL COORDINATION`
+এই patch-এর উদ্দেশ্য existing Terravex DXF generators-এর তৈরি drawing-গুলোকে package issue-এর আগে কাঠামোগতভাবে পরীক্ষা করা এবং output ZIP-এ discipline-wise detail coverage report যোগ করা। এটি নতুন architectural/structural geometry বানায় না এবং কোনো source detail অনুমান করে আঁকে না।
 
-এটি full application ZIP নয়। `PATCH/`-এ কেবল repository-তে যোগ/প্রতিস্থাপন করার developer files রয়েছে।
+## কোন baseline-এর জন্য
 
-## Upload করার আগে
+এই cumulative overlay তৈরি করা হয়েছে আপনার দেওয়া `fantastic-tribble-main (28).zip` baseline থেকে। এতে আগের Feasibility Studio workflow UI এবং EIVOS v1.0.0-এর প্রয়োজনীয় CSS/JS assets-ও রাখা হয়েছে, যাতে ওই baseline-এ একবারে upload করা যায়।
 
-1. বর্তমান GitHub repository-এর একটি backup/branch তৈরি করো।
-2. নিশ্চিত হও যে repository-তে v184 cumulative patch বা এর সমতুল্য v162–v184 dependencies আছে। এই v185 package-এ v184-এর cumulative PATCH files-ও রাখা হয়েছে।
-3. GitHub repository-তে নিজের হাতে করা পরিবর্তন থাকলে REPLACE ফাইলগুলো সরাসরি overwrite না করে diff/merge করো।
+## Install
 
-## GitHub-এ প্রয়োগ
+1. বর্তমান GitHub repository-এর সম্পূর্ণ backup/commit নিন।
+2. এই ZIP extract করে repository root-এ রাখুন।
+3. একই নামে থাকা নিচের ৩টি file replace করুন: `index.html`, `sw.js`, `engineering-output-command-center-v143.js`।
+4. নিচের ৫টি JS/CSS asset নতুন file হিসেবে যোগ করুন, যদি আগে থেকে না থাকে:
+   - `engineering-dxf-detail-completeness-v186.js`
+   - `feasibility-studio-workflow-v1.css`
+   - `feasibility-studio-workflow-v1.js`
+   - `terravex-engineering-intelligence-output-v130.css`
+   - `terravex-engineering-intelligence-output-v130.js`
+5. GitHub-এ commit ও deploy করুন।
+6. Deploy হওয়ার পর browser-এ hard refresh করুন। Service Worker নতুন `v186` shell cache namespace ব্যবহার করবে।
+7. Engineering Output Command Centre থেকে package তৈরি করে ZIP-এর `13-DXF-QUALITY-ASSURANCE-v186/` folder-এ HTML, CSV ও JSON audit report আছে কি না যাচাই করুন।
 
-1. ZIP extract করো।
-2. Extract করা `PATCH/` folder-এর ভেতরের সব file repository root-এ একই relative path বজায় রেখে upload করো।
-3. `ADD` files নতুনভাবে যোগ হবে। `REPLACE` files একই নামের known integration files-এর updated cumulative copy।
-4. `DOCS/` ও `QA/` repository root-এ upload করা বাধ্যতামূলক নয়; এগুলো developer documentation ও local verification-এর জন্য।
-5. সব পরিবর্তন এক commit-এ push করো।
-6. GitHub Pages deployment শেষ হলে browser-এ hard refresh করো। Service Worker cache v185-এ bump করা হয়েছে।
+## গুরুত্বপূর্ণ: repository ইতিমধ্যে newer version হলে
 
-## নতুন panel ব্যবহার
+এই ZIP-এর `index.html` ও `sw.js` হলো `fantastic-tribble-main (28).zip` baseline-এর cumulative versions। আপনার repository যদি এর চেয়ে newer হয়, তাহলে এই দুই file সরাসরি overwrite করবেন না। নতুন helper script-এর `<script defer>` reference, output command centre-এর v186 audit integration এবং Service Worker shell asset/cache entry আপনার newer files-এ merge করুন। `engineering-output-command-center-v143.js`-এর আপনার local edits থাকলে diff করে integrate করুন।
 
-1. Section 01-এ বর্তমান project calculate করো।
-2. Mansion Studio / Engineering & Architecture Feasibility Studio-তে `02A / ARCHITECTURAL GEOMETRY MASTER` খুলে বর্তমান Section 01 revision-এর v172 JSON template তৈরি করো।
-3. প্রকৃত Room Polygon, Wall Centreline/Thickness, Door/Window Opening, Stair, Lift ও Roof data দিয়ে v172 JSON পূরণ করে Validate করো।
-4. একই Mansion Studio-তে `02D / CONSTRUCTION DETAIL COORDINATION` খুলে `Create detail JSON template` চাপো।
-5. Structural Grid/Columns/Beams/Slabs/Shear Walls/Foundation, checked Rebar/BBS, Steel Connection references, MEP/Fire/Medical Gas XYZ routes, Egress, Survey Control, Parking/Landscape/Drainage data যোগ করো।
-6. `Validate & apply to 3D monitor` চাপো। সফল হলে explicit detail wireframe `03 / LIVE 3D CONCEPT MASSING`-এ আলাদা overlay হিসেবে দেখা যাবে। বিদ্যমান Field Design Overlay অক্ষত থাকবে।
-7. `ENGINEERING OUTPUT COMMAND CENTER` থেকে Output Pack Generate করো। v185 output `15-CONSTRUCTION-DETAIL-COORDINATION-v185/` folder-এ যোগ হবে।
+## Generated output-এ কোথায় পাবেন
 
-## Input rules
+- `13-DXF-QUALITY-ASSURANCE-v186/DXF-DETAIL-COMPLETENESS-REPORT-v186.html` — readable discipline coverage এবং per-drawing report
+- `13-DXF-QUALITY-ASSURANCE-v186/DXF-DETAIL-COMPLETENESS-REGISTER-v186.csv` — spreadsheet-friendly drawing/entity/layer/detail scope register
+- `13-DXF-QUALITY-ASSURANCE-v186/DXF-STRUCTURAL-AUDIT-v186.json` — machine-readable audit
+- `05-ENGINEERING-EVIDENCE/OUTPUT-GAP-REGISTER.csv` — existing gap register-এ DXF detail gaps-ও যুক্ত হবে
+- `00-START-HERE/OUTPUT-MANIFEST.json` — `dxfDetailCompletenessV186` summary
 
-- v172 geometry এবং v185 detail JSON-এর `modelRevision` অবশ্যই বর্তমান Section 01 revision-এর সঙ্গে মিলতে হবে।
-- সব model coordinates ও dimensions metres-এ দিতে হবে; DXF export millimetres / `$INSUNITS=4` ব্যবহার করে।
-- MEP/Fire/Medical Gas routes-এ XYZ points, size এবং source reference দিতে হবে।
-- Analysis results, egress routes, survey control ও design-derived schedules-এর source reference দিতে হবে।
-- Area programme একা room geometry নয়। Missing dimensions/coordinates অনুমান করে construction geometry তৈরি হয় না।
-- Input অসম্পূর্ণ হলে সংশ্লিষ্ট output `HOLD` হবে।
+## QA কীভাবে ব্যবহার করবেন
 
-## Rollback
+1. HTML report-এ প্রতিটি drawing-এর audit status, DXF version, declared unit, entities, Model Space/Paper Space entity count, layers, native dimensions, 3DFACE, TEXT/MTEXT, extents ও warnings দেখুন।
+2. Discipline scope table-এ `GENERATED`, `PARTIAL_WITH_HOLD`, `HOLD`, `DOCUMENTED_ONLY`, `MISSING` বা `DXF_QA_FAIL` অবস্থাগুলো দেখুন।
+3. `HOLD`, `MISSING` বা `PARTIAL_WITH_HOLD` হলে required action অনুসারে source data/solver evidence সম্পন্ন করুন।
+4. Final DXF-গুলো target CAD application-এ খুলে visual review, scale, text style, dimension appearance, layer state, viewport/page setup ও plotting যাচাই করুন।
 
-1. GitHub-এ v185 commit revert করো অথবা আগের backup branch restore করো।
-2. v185-এর দুইটি নতুন runtime file সরালে নতুন panel বন্ধ হবে; তবে সম্পূর্ণ rollback-এর জন্য `PATCH-MANIFEST-v185.json`-এর 6টি REPLACE file-ও আগের backup থেকে restore করতে হবে।
-3. পুরোনো output artifacts মুছতে হবে না; v185 আলাদা output folder ব্যবহার করে।
+## Preservation ও rollback
 
-## Package safety
+- Existing geometry generators, solver files, analysis engines, BOQ/BBS engines, project data stores এবং original DOM IDs এই patch-এ পরিবর্তন করা হয়নি।
+- Output orchestrator-এ কেবল DXF audit, gap reporting ও report packaging integration যোগ হয়েছে।
+- rollback করতে backup/commit থেকে `index.html`, `sw.js`, `engineering-output-command-center-v143.js` restore করুন এবং নতুন `engineering-dxf-detail-completeness-v186.js` ও workflow/EIVOS assets সরান, যদি আর কোনো page/module সেগুলো ব্যবহার না করে।
+- user project data বা browser storage clear করার প্রয়োজন নেই।
 
-- No DELETE operations.
-- Existing output path collision হলে artifact skip করে gap register-এ লিখবে; overwrite করবে না।
-- 31 repository patch files; 99-file repository patch constraint-এর মধ্যে।
-- SHA-256 checksums `SHA256SUMS.txt`-এ রয়েছে।
+## সীমা
+
+DXF audit একটি file/container ও artifact-coverage QA। Drawing filename/path-এ যে discipline scope বোঝানো হয়েছে সেটি package-এ আছে কি না, এবং drawing-এর কাঠামো, units, layer reference, entity inventory, coordinate/scalar values ও Paper Space metadata পরীক্ষা করা হয়। এটি drawing-এর প্রতিটি line/door/rebar/beam-এর engineering intent বা dimensions সত্য কি না, তা প্রমাণ করে না। Missing detail কখনো fabricate করা হয় না।
+
+এই patch AutoCAD Desktop-এ drawing open/plot test করেনি; browser headless runtime test-ও সম্পন্ন হয়নি। ezdxf parser round-trip tests পাস করেছে, কিন্তু সেটি AutoCAD acceptance-এর বিকল্প নয়। কোনো DXF-কে অনুমোদিত construction drawing হিসেবে গণ্য করবেন না, যতক্ষণ না responsible professionals সেটি review ও approve করেন।
