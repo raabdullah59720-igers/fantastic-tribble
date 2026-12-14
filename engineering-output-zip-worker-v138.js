@@ -1,9 +1,14 @@
-/* TERRAVEX APEX v138 ZIP worker. Stored ZIP, UTF-8 names, CRC32, no third-party dependency. */
+/* TERRAVEX APEX v138.1 ZIP worker. Lookup-table CRC32, ZIP32 entry limit aligned with the package validator. */
 'use strict';
 const enc = new TextEncoder();
+const CRC32_TABLE = (() => {
+  const table=new Uint32Array(256);
+  for(let n=0;n<256;n++) { let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  return table;
+})();
 function crc32(bytes) {
   let crc=0xffffffff;
-  for(let i=0;i<bytes.length;i++) { crc^=bytes[i]; for(let k=0;k<8;k++) crc=(crc>>>1)^((crc&1)?0xedb88320:0); }
+  for(let i=0;i<bytes.length;i++) crc=(crc>>>8)^CRC32_TABLE[(crc^bytes[i])&0xff];
   return (crc^0xffffffff)>>>0;
 }
 function stamp() {
@@ -20,7 +25,7 @@ function safePath(path) {
 }
 function build(files) {
   if(!Array.isArray(files) || !files.length) throw new Error('No files supplied for ZIP packaging.');
-  if(files.length>500) throw new Error('ZIP file count exceeds safety limit.');
+  if(files.length>65535) throw new Error('ZIP file count exceeds the ZIP32 entry-count limit (65,535).');
   const parts=[],central=[]; let offset=0;
   for(let i=0;i<files.length;i++) {
     const f=files[i],name=enc.encode(safePath(f.name)),data=enc.encode(String(f.content==null?'':f.content)),crc=crc32(data),t=stamp();

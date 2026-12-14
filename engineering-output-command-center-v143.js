@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '160.0.1';
+  const VERSION = '160.0.5';
   const $ = (id) => document.getElementById(id);
   const state = {
     busy: false,
@@ -18,8 +18,10 @@
     changeTimer: 0,
     downloadSequence: 0,
     dependencyLoads: Object.create(null),
+    pendingDownload: null,
   };
   const LIMITS = { artifactBytes: 24 * 1024 * 1024, totalBytes: 80 * 1024 * 1024, workerTimeoutMs: 120000 };
+  const CRC32_TABLE = (() => { const table = new Uint32Array(256); for (let n=0;n<256;n++) { let c=n; for (let k=0;k<8;k++) c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1); table[n]=c>>>0; } return table; })();
 
   function text(value) { return String(value == null ? '' : value); }
   function safe(value) { try { return JSON.parse(JSON.stringify(value)); } catch (_) { return null; } }
@@ -146,7 +148,7 @@
       floorCoordination: (() => { try { const x = window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111?.getSnapshot?.(); return x ? { revision:x.revision || x.modelRevision || null, updatedAt:x.updatedAt || x.createdAt || null, status:x.status || null } : null; } catch (_) { return null; } })(),
       architectureForm: (() => { try { const x = window.TERRAVEX_ARCHITECTURE_FORM?.getLatest?.(); return x ? { updatedAt:x.updatedAt || x.generatedAt || x.createdAt || null, revision:x.revision || x.modelRevision || null, selectedShape:x.selectedShape || x.shape || null, status:x.status || null } : null; } catch (_) { return null; } })(),
       civilEngineering: (() => { try { const x = window.TERRAVEX_CIVIL_ENGINEERING?.getState?.(); return x ? { calcAt:x.calcAt || x.updatedAt || null, status:x.status || x.result?.classification || null, projectId:x.projectId || null } : null; } catch (_) { return null; } })(),
-      workspaceInputs: (() => { try { const x = window.TERRAVEX_ENGINEERING_WORKSPACE?.getSolverSnapshot?.(); return x ? { generatedAt:x.generatedAt || null, selectedFile:x.selectedFile || null, sourceCount:x.sourceCount || 0, files:(x.files||[]).map(f=>({name:f.name,ext:f.ext,hash:f.hash,status:f.status,size:f.size})) } : null; } catch (_) { return null; } })()
+      workspaceInputs: (() => { try { const x = window.TERRAVEX_ENGINEERING_WORKSPACE?.getSolverSnapshot?.(); return x ? { /* Snapshot time is volatile metadata, not an engineering input. Keep content identity below. */ selectedFile:x.selectedFile || null, sourceCount:x.sourceCount || 0, files:(x.files||[]).map(f=>({name:f.name,ext:f.ext,hash:f.hash,status:f.status,size:f.size})) } : null; } catch (_) { return null; } })()
     };
     return 'TVX143-' + hash32(stable(basis));
   }
@@ -1559,9 +1561,29 @@
     return bucket;
   }
   function downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob); const a = document.createElement('a');
-    a.href = url; a.download = safeName(filename); a.rel='noopener'; a.style.display='none'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    if (!(blob instanceof Blob) || !blob.size) throw new Error('Download blocked: ZIP Blob is empty or invalid. Generate the package again.');
+    if (!window.URL || typeof URL.createObjectURL !== 'function') throw new Error('This browser cannot create a local ZIP download. Update Chrome/Edge and retry.');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeFilename = safeName(filename).replace(/[\\/]/g, '-') || 'TERRAVEX-FIELD-PACKAGE.zip';
+    a.href = url;
+    a.download = safeFilename.toLowerCase().endsWith('.zip') ? safeFilename : safeFilename + '.zip';
+    a.rel = 'noopener';
+    a.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;';
+    a.setAttribute('aria-hidden', 'true');
+    (document.body || document.documentElement).appendChild(a);
+    try {
+      // Keep the object URL alive well beyond the browser's asynchronous download hand-off.
+      // A synthetic MouseEvent is more reliable than calling click() on a detached anchor.
+      a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    } catch (dispatchError) {
+      try { a.click(); } catch (_) {
+        try { window.open(url, '_blank', 'noopener'); } catch (_) {}
+      }
+    }
+    setTimeout(() => { try { a.remove(); } catch (_) {} }, 60000);
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 10 * 60 * 1000);
+    return { filename: a.download, bytes: blob.size, urlCreated: true };
   }
   function buildZipWithWorker(files, token) {
     return new Promise((resolve,reject) => {
@@ -1587,9 +1609,10 @@
   }
   async function crc32Async(bytes, token) {
     let crc = 0xffffffff;
+    // Table-driven IEEE CRC-32: same ZIP checksum, substantially fewer operations per byte.
     for (let base=0; base<bytes.length; base+=1024*1024) {
       const end=Math.min(bytes.length,base+1024*1024);
-      for(let i=base;i<end;i++){crc^=bytes[i];for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+      for(let i=base;i<end;i++) crc=(crc>>>8)^CRC32_TABLE[(crc^bytes[i])&0xff];
       if(token!==state.token) throw new Error('Generation cancelled.');
       await yieldUi();
     }
@@ -1614,6 +1637,7 @@
     state.busy = flag;
     ['tvxOutGenerateFieldDelivery','tvxOutRunPreflight'].forEach(id => { const b=$(id); if(b)b.disabled=flag; });
     const cancel=$('tvxOutCancel'); if(cancel)cancel.disabled=!flag;
+    const ready=$('tvxOutDownloadReady'); if(ready)ready.disabled=flag||!state.pendingDownload;
     const card=$('tvxEngineeringOutputCommandCenter'); if(card)card.dataset.busy=flag?'true':'false';
     return true;
   }
@@ -1651,6 +1675,7 @@
   async function generate(mode) {
     if(state.busy) return;
     const token=++state.token;
+    state.pendingDownload=null; const priorReady=$('tvxOutDownloadReady'); if(priorReady){priorReady.hidden=true;priorReady.disabled=true;}
     setBusy(true,token);
     const start=performance.now();
     let startFingerprint='';
@@ -1678,7 +1703,7 @@
       if(mode !== 'field' && state.cache && state.cache.fingerprint===startFingerprint && state.cache.mode===mode && state.cache.blob) {
         const prefix=mode==='field'?'TERRAVEX-FIELD-DELIVERY':'TERRAVEX-ENGINEERING-'+mode.toUpperCase()+'-OUTPUT';
         downloadBlob(state.cache.blob,`${prefix}-${startFingerprint}-${uniqueDownloadStamp()}.zip`);
-        status('Downloaded the cached package for the same model revision. No design data was overwritten.','success');
+        status('ZIP download started for the same model revision. If prompted, allow downloads for this site. No design data was overwritten.','success');
         progress(100,'Cache hit · same project fingerprint'); return;
       }
       progress(1,'Starting model-consistent output generation…');
@@ -1712,8 +1737,14 @@
       state.lastManifest=bucket.manifest;
       const summary=$('tvxOutSummary'); if(summary)summary.innerHTML=`<b>${bucket.files.length} files packaged · ${(blob.size/1048576).toFixed(2)} MB · ${elapsed}s</b><span>${bucket.manifest.gaps.length} missing / gated items recorded · ${bucket.warnings.length} warnings · revision ${esc(startFingerprint)}</span><span class="tvx-out-classification">${esc(bucket.manifest.classification)}</span>`;
       progress(100,'Complete · one captured model revision');
-      downloadBlob(blob,mode==='field'?`${prefix}-${startFingerprint}-${issueStamp}.zip`:`${prefix}-${startFingerprint}-${issueStamp}.zip`);
-      status(mode==='field'?'Complete Field Package downloaded. Open '+packageFolder+'/01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf for the model, '+packageFolder+'/06-FIELD-EXECUTION/ for field CAD details and '+packageFolder+'/02-FIELD-SHEETS/ for discipline sheets. Review FIELD-DETAIL-COMPLETENESS-AND-BLOCKERS-v159.json and 13-DXF-QUALITY-ASSURANCE-v186/DXF-DETAIL-COMPLETENESS-REPORT-v186.html before any drawing issue.':'Output ZIP generated. Open 00-START-HERE/README-OPEN-FIRST.html and review OUTPUT-GAP-REGISTER.csv.','success');
+      const downloadFilename=`${prefix}-${startFingerprint}-${issueStamp}.zip`;
+      state.pendingDownload={blob,filename:downloadFilename,createdAt:nowIso(),fingerprint:startFingerprint,mode};
+      const readyButton=$('tvxOutDownloadReady'); if(readyButton){readyButton.hidden=false;readyButton.disabled=false;readyButton.textContent=`↓ DOWNLOAD READY FIELD PACKAGE · ${(blob.size/1048576).toFixed(2)} MB`;}
+      let automaticHandoff='REQUESTED';
+      try { downloadBlob(blob,downloadFilename); } catch(downloadError) { automaticHandoff='BLOCKED · '+text(downloadError&&downloadError.message||downloadError); }
+      const fieldSuccess='ZIP prepared for download. Automatic browser download was '+automaticHandoff+'. If no file appears in Downloads, click the new DOWNLOAD READY FIELD PACKAGE button below to retry with a fresh browser gesture. Open '+packageFolder+'/01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf for the model, '+packageFolder+'/06-FIELD-EXECUTION/ for field CAD details and '+packageFolder+'/02-FIELD-SHEETS/ for discipline sheets. Review FIELD-DETAIL-COMPLETENESS-AND-BLOCKERS-v159.json and 13-DXF-QUALITY-ASSURANCE-v186/DXF-DETAIL-COMPLETENESS-REPORT-v186.html before any drawing issue.';
+      const otherSuccess='Output ZIP generated. Open 00-START-HERE/README-OPEN-FIRST.html and review OUTPUT-GAP-REGISTER.csv.';
+      status(mode==='field'?fieldSuccess:otherSuccess,'success');
       window.dispatchEvent(new CustomEvent('terravex:engineering-output-generated',{detail:{version:VERSION,fingerprint:startFingerprint,mode,fileCount:bucket.files.length,bytes:blob.size,elapsedSeconds:Number(elapsed),gaps:bucket.manifest.gaps.length}}));
     } catch (error) {
       if(token===state.token) {
@@ -1729,6 +1760,7 @@
   }
   function invalidate(reason) {
     state.cache=null;
+    state.pendingDownload=null; const ready=$('tvxOutDownloadReady'); if(ready){ready.hidden=true;ready.disabled=true;}
     const sum=$('tvxOutSummary'); if(sum)sum.textContent='Project inputs changed. Previous output cache has been invalidated.';
     status(reason || 'Project inputs changed; generate a fresh output bundle.','warn');
   }
@@ -1756,6 +1788,19 @@
       const observer=new MutationObserver(records=>{ if(records.some(r=>r.addedNodes?.length)) suppressDuplicateCadDownloads(dynamicHost); });
       observer.observe(dynamicHost,{childList:true,subtree:true});
     }
+    let readyButton=$('tvxOutDownloadReady');
+    if(!readyButton){
+      readyButton=document.createElement('button'); readyButton.id='tvxOutDownloadReady'; readyButton.type='button';
+      readyButton.className='btn tvx-out-download-ready'; readyButton.textContent='↓ DOWNLOAD READY FIELD PACKAGE';
+      readyButton.hidden=true; readyButton.disabled=true; readyButton.setAttribute('aria-describedby','tvxOutStatus');
+      const actions=root.querySelector('.tvx-out-actions'); if(actions){const cancelButton=$('tvxOutCancel'); if(cancelButton)cancelButton.insertAdjacentElement('afterend',readyButton); else actions.appendChild(readyButton);}
+    }
+    readyButton?.addEventListener('click',()=>{
+      const pending=state.pendingDownload;
+      if(!pending?.blob){status('No completed package is waiting for download. Generate the field package first.','warn');return;}
+      try{const result=downloadBlob(pending.blob,pending.filename);status('Download request sent for '+result.filename+' ('+(result.bytes/1048576).toFixed(2)+' MB). The package remains available here for another retry until a new generation starts.','success');}
+      catch(error){status('Browser download retry failed: '+text(error&&error.message||error),'error');}
+    });
     $('tvxOutGenerateFieldDelivery')?.addEventListener('click',()=>generate('field'));
     $('tvxOutRunPreflight')?.addEventListener('click',runPreflight);
     $('tvxOutCancel')?.addEventListener('click',()=>{state.token++; if(state.worker){try{state.worker.terminate();}catch(_){} state.worker=null; state.workerToken=0;} state.cache=null; setBusy(false); progress(0,'Cancelled'); status('Generation cancelled. No package was issued.','warn');});
