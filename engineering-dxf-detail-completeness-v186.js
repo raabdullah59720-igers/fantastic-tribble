@@ -14,6 +14,7 @@
   const UNIT_NAMES = {4:'mm',6:'m'};
   const MAIN_ENTITY_TYPES = new Set(['3DFACE','3DSOLID','ARC','ATTDEF','ATTRIB','CIRCLE','DIMENSION','ELLIPSE','HATCH','INSERT','LEADER','LINE','LWPOLYLINE','MLINE','MTEXT','POINT','POLYLINE','RAY','REGION','SPLINE','SOLID','TEXT','TRACE','VIEWPORT','WIPEOUT','XLINE','BODY']);
   const DETAIL_SCOPES = [
+    {id:'knowledge-rule-registers',label:'Global engineering knowledge / design-rule requirement registers',rx:/GEKDIS-.*-DETAIL-REQUIREMENT-REGISTER/i,action:'These are source-aware documentation and requirement-coverage sheets only. They do not count as generated architectural, structural, geotechnical, MEP, fire or construction design geometry.'},
     {id:'site-survey',label:'Site survey, control & setting-out',rx:/site|survey|setting.?out|control.?point|georef/i,action:'Provide a revision-matched survey plan, control-point coordinates, datum and CRS. Confirm legal set-out with the surveyor.'},
     {id:'architectural-floor-plans',label:'Architectural floor plans & room geometry',rx:/floor.?plan|room.?geometry|a-10[1-9]|a101|a102|detailed-floor/i,action:'Provide validated per-floor room polygons, wall geometry and exact current model revision. Room-area schedules alone cannot create room coordinates.'},
     {id:'walls-openings',label:'Walls, wall junctions, doors & windows',rx:/wall|opening|door|window|junction|partition/i,action:'Provide wall centre-lines/thickness and door/window opening geometry linked to current walls; verify all elevations and schedules.'},
@@ -242,20 +243,25 @@
 
   function classifyScopes(files, drawingAudits) {
     const rows=[];
+    const isGekdisRegisterName=name=>/^00-GLOBAL-DESIGN-INTELLIGENCE-v\d+\/CAD-DETAIL-REGISTERS\/GEKDIS-.*-DETAIL-REQUIREMENT-REGISTER/i.test(text(name));
     for (const scope of DETAIL_SCOPES) {
-      const matched = files.filter(f => scope.rx.test(text(f.name)));
-      let dxfMatches = drawingAudits.filter(d => scope.rx.test(d.path));
-      if(scope.id==='paperspace') dxfMatches = drawingAudits.filter(d=>d.paperSpaceLayouts>0 || scope.rx.test(d.path));
+      const isRegisterScope=scope.id==='knowledge-rule-registers';
+      const matched = files.filter(f=>isRegisterScope?isGekdisRegisterName(f.name):(!isGekdisRegisterName(f.name)&&scope.rx.test(text(f.name))));
+      let dxfMatches = drawingAudits.filter(d=>isRegisterScope?isGekdisRegisterName(d.path):(!isGekdisRegisterName(d.path)&&scope.rx.test(d.path)));
+      if(scope.id==='paperspace') dxfMatches = drawingAudits.filter(d=>!isGekdisRegisterName(d.path)&&(d.paperSpaceLayouts>0 || scope.rx.test(d.path)));
       const live = dxfMatches.filter(d => !d.hold && d.status !== 'FAIL' && (scope.id!=='paperspace' || d.paperSpaceLayouts>0));
       const held = dxfMatches.filter(d => d.hold || (scope.id==='paperspace' && d.paperSpaceLayouts===0));
       const failed = dxfMatches.filter(d => d.status === 'FAIL');
       const docs = matched.filter(f => !/\.dxf$/i.test(f.name));
       let status = 'MISSING';
-      if (failed.length) status='DXF_QA_FAIL';
+      if(isRegisterScope) {
+        if(failed.length) status='DXF_QA_FAIL';
+        else if(dxfMatches.length) status='DOCUMENTED_ONLY';
+      } else if (failed.length) status='DXF_QA_FAIL';
       else if (live.length) status = held.length ? 'PARTIAL_WITH_HOLD' : 'GENERATED';
       else if (held.length) status='HOLD';
       else if (docs.length) status='DOCUMENTED_ONLY';
-      rows.push({id:scope.id,label:scope.label,status,dxfCount:dxfMatches.length,generatedCount:live.length,holdCount:held.length,failedCount:failed.length,documentationCount:docs.length,files:matched.map(f=>f.name),requiredAction:scope.action});
+      rows.push({id:scope.id,label:scope.label,status,dxfCount:dxfMatches.length,generatedCount:isRegisterScope?0:live.length,holdCount:held.length,failedCount:failed.length,documentationCount:docs.length+(isRegisterScope?dxfMatches.length:0),files:matched.map(f=>f.name),requiredAction:scope.action});
     }
     return rows;
   }

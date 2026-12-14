@@ -1,35 +1,42 @@
-TERRAVEX DXF DETAIL OUTPUT & QA UPGRADE v1.0.0
+TERRAVEX GEKDIS GLOBAL DESIGN INTELLIGENCE UPGRADE v1.0.0
 Baseline: fantastic-tribble-main (28).zip
-Patch style: cumulative additive overlay; preserve existing CAD/solver engines.
+Patch type: cumulative additive root overlay
+Baseline ZIP SHA-256: 4d77c6ef7f8403a048edd629ebb80beeb98a277ad2dd58a4265345a3758a6b9f
 
-DEPLOYMENT FILES
-  REPLACE  index.html
-  REPLACE  sw.js
-  REPLACE  engineering-output-command-center-v143.js
-  ADD      engineering-dxf-detail-completeness-v186.js
-  ADD      feasibility-studio-workflow-v1.css
-  ADD      feasibility-studio-workflow-v1.js
-  ADD      terravex-engineering-intelligence-output-v130.css
-  ADD      terravex-engineering-intelligence-output-v130.js
+REPLACE EXISTING BASELINE FILES
+  index.html
+  sw.js
+  engineering-output-command-center-v143.js
+
+ADD NEW APPLICATION ASSETS
+  engineering-dxf-detail-completeness-v186.js
+  feasibility-studio-workflow-v1.css
+  feasibility-studio-workflow-v1.js
+  terravex-engineering-intelligence-output-v130.css
+  terravex-engineering-intelligence-output-v130.js
+  terravex-global-engineering-knowledge-registry-v200.js
+  terravex-global-engineering-knowledge-v200.js
+  terravex-global-engineering-knowledge-v200.css
+  terravex-global-engineering-knowledge-v200.json
+  GEKDIS-USER-LICENSED-RULE-PACK-TEMPLATE-v200.json
 
 DOCUMENTATION
-  INSTALL-BN.md
-  QA-REPORT-BN.md
-  TEST-RESULTS.txt
+  docs/INSTALL-GUIDE-BN.md
+  docs/QA-REPORT-BN.md
+  docs/SOURCE-REGISTER-AND-RIGHTS.md
+  docs/TEST-RESULTS.txt
+  docs/GEKDIS-TEST-SUITE-v200.cjs
+  docs/GEKDIS-ARCHITECTURE-REGISTER-PREVIEW.png
 
-WHAT CHANGED
-- Added v186 ASCII DXF structural and detail-scope audit.
-- Added read-back inventory for DXF version, explicit units, model/paper-space entities, layers, dimensions, 3DFACE, text and extents.
-- Added 18-scope detail coverage report with required source action.
-- Added FIELD package hard gate for required master CAD and multi-discipline field sheet.
-- Added HTML, CSV, JSON reports inside Output Command Centre generated ZIP.
-- Merged DXF gaps into existing output gap register without duplicate artifact labels.
-- Updated Service Worker shell/precache and cache namespace.
-- Carried forward existing Feasibility Studio Workflow UI and EIVOS v1.0.0 assets.
+INTEGRATION
+  - Existing Feasibility Studio / EIVOS workflow retained as cumulative baseline.
+  - GEKDIS is additive and source-aware; existing CAD/solver engines are not replaced.
+  - Output Command Centre appends GEKDIS companion registers and matching reports.
+  - DXF v186 audit classifies GEKDIS register sheets as DOCUMENTED_ONLY.
+  - Project/model and GEKDIS profile/rule fingerprints prevent mixed-revision packaging.
 
-UNCHANGED
-- Existing CAD geometry, architectural geometry, structural, RCC, steel, geotechnical, reinforcement, BOQ/BBS and other solver source modules.
-- Existing project data stores and original static HTML IDs.
-
-IMPORTANT
-This is output file QA and coverage reporting, not an automatic geometry authoring engine. It never fabricates unsupported details. Review QA-REPORT-BN.md before use.
+OUTPUT BOUNDARY
+  - Requirement-register DXFs are not building design geometry.
+  - Numeric code rules remain HOLD without verified discipline solver adapters.
+  - Copyrighted books/standards are not bundled; only source metadata and URLs are included.
+  - No automatic professional approval or construction release.

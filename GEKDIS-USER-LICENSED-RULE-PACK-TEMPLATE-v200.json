@@ -1,0 +1,65 @@
+{
+  "schema": "terravex.gekdis.rule-pack.v200",
+  "version": "200.0.0",
+  "packId": "YOUR-UNIQUE-RULE-PACK-ID",
+  "name": "Example licensed engineering rule pack",
+  "jurisdiction": "BD",
+  "primaryCodeProfileId": "BD-BNBC-2020",
+  "source": {
+    "sourceId": "YOUR-REGISTERED-SOURCE-ID",
+    "title": "Exact book / standard / official publication title",
+    "publisher": "Publisher / issuing authority",
+    "edition": "Exact edition / publication date",
+    "clause": "Exact clause / section / page reference",
+    "uri": "https://official-or-licensed-source-location.example",
+    "rightsStatus": "LICENSED_USER_SUPPLIED",
+    "licenceNote": "Describe the lawful basis for using this source in your organization. Do not upload or redistribute copyrighted text without permission."
+  },
+  "review": {
+    "reviewStatus": "PENDING_ENGINEERING_REVIEW",
+    "reviewer": "",
+    "reviewedAt": null,
+    "reviewNote": "Exact clause wording, edition, applicability, units, interpretation and conflict checks must be independently reviewed before use."
+  },
+  "rules": [
+    {
+      "id": "EXAMPLE-DOC-001",
+      "discipline": "architecture",
+      "title": "Example drawing documentation check",
+      "description": "Example only. Replace with a source-mapped requirement after review.",
+      "ruleType": "DOCUMENTATION_ONLY",
+      "sourceClause": "Exact verified clause reference",
+      "requiredInputs": ["source drawing / project record"],
+      "check": {
+        "type": "REQUIRED_ARTIFACT",
+        "artifactNameContains": "FLOOR-PLAN"
+      },
+      "dxfDetail": {
+        "sheet": "ARCHITECTURE",
+        "requiredAnnotation": "Example documentation evidence only; not a design instruction."
+      },
+      "reportText": "Record the source, edition, clause, input and observed evidence."
+    },
+    {
+      "id": "EXAMPLE-NUMERIC-001",
+      "discipline": "structural",
+      "title": "Example numeric design check (not executable in v200)",
+      "description": "Use this structure to register a numeric clause, but v200 intentionally places it on HOLD until a verified discipline solver adapter exists.",
+      "ruleType": "NUMERIC_DESIGN_CHECK",
+      "sourceClause": "Exact verified clause reference",
+      "requiredInputs": ["verified geometry", "material properties", "governing design actions"],
+      "check": {
+        "type": "NUMERIC_RULE_REQUIRES_VERIFIED_SOLVER",
+        "property": "document-the-parameter-and-unit-here",
+        "unit": "SI",
+        "limit": null,
+        "formulaReference": "Do not embed unlicensed formula text; map to a separately verified solver implementation."
+      },
+      "dxfDetail": {
+        "sheet": "STRUCTURAL",
+        "requiredAnnotation": "HOLD - numeric design solver not connected"
+      },
+      "reportText": "Show clause and required evidence; do not report PASS until the verified solver adapter is implemented."
+    }
+  ]
+}

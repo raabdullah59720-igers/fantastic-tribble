@@ -1,9 +1,14 @@
 /* TERRAVEX APEX v185.0.0 cumulative service worker · Intelligent Room Layout TERRAVEX APEX v183.0.0 cumulative service worker · Unified Engineering Development. Adjacency. */
-const CACHE_NAME = 'terravex-apex-shell-v186-0-0-dxf-detail-completeness-eivos-v130';
+const CACHE_NAME = 'terravex-apex-shell-v200-0-0-gekdis-global-engineering-knowledge';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
   "./engineering-dxf-detail-completeness-v186.js",
+  "./terravex-global-engineering-knowledge-registry-v200.js",
+  "./terravex-global-engineering-knowledge-v200.js",
+  "./terravex-global-engineering-knowledge-v200.json",
+  "./terravex-global-engineering-knowledge-v200.css",
+  "./GEKDIS-USER-LICENSED-RULE-PACK-TEMPLATE-v200.json",
   "./terravex-engineering-intelligence-output-v130.js",
   "./terravex-engineering-intelligence-output-v130.css",
   "./feasibility-studio-workflow-v1.css",
