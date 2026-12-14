@@ -1,0 +1,80 @@
+/* TERRAVEX Feasibility Studio Workflow Layout v1.0.1
+   Additive presentation only. Existing feature nodes and their DOM ancestry remain intact. */
+#page-engineering .tvx-fs-workbench,
+#page-engineering .tvx-fs-workbench *{box-sizing:border-box}
+#page-engineering .tvx-fs-workbench{display:grid;grid-template-columns:224px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px;min-width:0}
+#page-engineering .tvx-fs-rail{position:sticky;top:92px;z-index:4;min-width:0;max-height:calc(100vh - 110px);overflow:auto;padding:13px;border:1px solid rgba(95,176,208,.24);border-radius:15px;background:linear-gradient(155deg,rgba(7,24,40,.98),rgba(5,15,27,.98));box-shadow:0 14px 38px rgba(0,0,0,.2);scrollbar-width:thin;scrollbar-color:#28516a transparent}
+#page-engineering .tvx-fs-rail-head{padding:4px 4px 12px;border-bottom:1px solid rgba(115,181,205,.17);margin-bottom:10px}
+#page-engineering .tvx-fs-eyebrow{color:#63d4e5;font:800 9px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.15em;text-transform:uppercase}
+#page-engineering .tvx-fs-rail-title{margin:5px 0 3px;color:#e6f7ff;font-size:15px;line-height:1.25}
+#page-engineering .tvx-fs-rail-note{margin:0;color:#86a6bb;font-size:10px;line-height:1.45}
+#page-engineering .tvx-fs-stage-list{display:grid;gap:5px}
+#page-engineering .tvx-fs-stage{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;align-items:center;width:100%;min-height:48px;padding:7px 8px;border:1px solid transparent;border-radius:10px;background:transparent;color:#a9c2d4;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease}
+#page-engineering .tvx-fs-stage:hover{background:rgba(20,55,78,.65);border-color:rgba(91,179,210,.25);color:#e8f8ff}
+#page-engineering .tvx-fs-stage:focus-visible{outline:2px solid #57d4e5;outline-offset:2px}
+#page-engineering .tvx-fs-stage[aria-current="step"]{background:linear-gradient(110deg,rgba(13,91,117,.43),rgba(20,49,87,.56));border-color:rgba(79,202,225,.48);color:#f0fcff;box-shadow:inset 2px 0 #4bd2e5}
+#page-engineering .tvx-fs-stage-no{display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(110,170,197,.25);border-radius:9px;background:rgba(11,36,55,.9);color:#75c9dc;font:700 10px ui-monospace,Consolas,monospace}
+#page-engineering .tvx-fs-stage[aria-current="step"] .tvx-fs-stage-no{background:rgba(19,112,142,.3);border-color:rgba(83,211,230,.55);color:#c6f8ff}
+#page-engineering .tvx-fs-stage-copy{display:grid;gap:2px;min-width:0}
+#page-engineering .tvx-fs-stage-copy b{font-size:10px;line-height:1.3;font-weight:750}
+#page-engineering .tvx-fs-stage-copy small{color:#7797ac;font-size:8px;line-height:1.35}
+#page-engineering .tvx-fs-rail-foot{margin-top:11px;padding:10px;border:1px solid rgba(95,166,190,.18);border-radius:9px;background:rgba(8,29,44,.7);color:#86a8ba;font-size:9px;line-height:1.5}
+#page-engineering .tvx-fs-rail-foot b{display:block;margin-bottom:3px;color:#bfeaf1;font:700 8px ui-monospace,Consolas,monospace;letter-spacing:.08em}
+#page-engineering .tvx-fs-main{display:flex;flex-direction:column;gap:13px;min-width:0}
+#page-engineering .tvx-fs-main>*{min-width:0;max-width:100%;scroll-margin-top:98px}
+#page-engineering .tvx-fs-main>.eng-layout{margin-top:0}
+#page-engineering .tvx-fs-stage-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;min-height:58px;margin:8px 0 0;padding:11px 14px;border:1px solid rgba(84,174,208,.25);border-left:3px solid #35c0d7;border-radius:11px;background:linear-gradient(110deg,rgba(8,37,57,.96),rgba(8,22,39,.95));box-shadow:0 8px 24px rgba(0,0,0,.12)}
+#page-engineering .tvx-fs-stage-heading-no{flex:0 0 auto;color:#7bdce9;font:800 9px ui-monospace,Consolas,monospace;letter-spacing:.1em}
+#page-engineering .tvx-fs-stage-heading-copy{display:grid;gap:2px;min-width:180px;flex:1 1 280px}
+#page-engineering .tvx-fs-stage-heading-copy h3{margin:0;color:#e3f8ff;font-size:13px;line-height:1.25}
+#page-engineering .tvx-fs-stage-heading-copy p{margin:0;color:#83a6bb;font-size:9px;line-height:1.4}
+#page-engineering .tvx-fs-monitor-shortcut{flex:0 0 auto;border:1px solid rgba(80,191,220,.28);border-radius:8px;background:rgba(13,56,82,.75);color:#aeeef5;padding:7px 10px;font-size:9px;cursor:pointer}
+#page-engineering .tvx-fs-monitor-shortcut:hover{background:rgba(18,78,104,.9);border-color:#55d1e4}
+#page-engineering .tvx-fs-original-unknown{order:96}
+
+/* Keep original parent/child relationships for selectors and feature engines,
+   while allowing Civil and Mansion cards to share one visual sequence. */
+#page-engineering .tvx-fs-main>#tvxEngDepth,
+#page-engineering .tvx-fs-main>#tvxMansionStudio,
+#page-engineering .tvx-fs-main #tvxEngDepth>.tvx-eng-grid{display:contents!important}
+#page-engineering .tvx-fs-main #tvxEngDepth>.tvx-eng-depth-head{min-width:0;padding:12px 14px;border:1px solid rgba(91,201,217,.24);border-radius:12px;background:linear-gradient(145deg,rgba(7,24,39,.98),rgba(11,36,52,.97))}
+#page-engineering .tvx-fs-main #tvxEngDepth>.tvx-eng-warning{margin:0}
+#page-engineering .tvx-fs-main #tvxEngDepth>.tvx-eng-foot{margin:0;padding:10px 12px;border-top:1px solid rgba(127,185,207,.15)}
+#page-engineering .tvx-fs-main #tvxMansionStudio>.tvx-mansion-head{min-width:0;padding:12px 14px;border:1px solid rgba(91,201,217,.24);border-radius:12px;background:linear-gradient(145deg,rgba(7,24,39,.98),rgba(11,36,52,.97))}
+#page-engineering .tvx-fs-main #tvxMansionStudio>.tvx-mansion-warning{margin:0}
+#page-engineering .tvx-fs-main #tvxMansionStudio>.tvx-mansion-card,
+#page-engineering .tvx-fs-main #tvxEngDepth .tvx-eng-card{width:100%;min-width:0;max-width:100%;scroll-margin-top:100px}
+#page-engineering .tvx-fs-main #tvxMansionStudio>.tvx-mansion-footer{margin:0}
+#page-engineering .tvx-fs-main .eng-layout{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:13px;align-items:start}
+#page-engineering .tvx-fs-main .eng-input-column,
+#page-engineering .tvx-fs-main .eng-visual-column{min-width:0}
+#page-engineering .tvx-fs-main .eng-visual-column{align-self:start}
+#page-engineering .tvx-fs-main .eng-card,
+#page-engineering .tvx-fs-main .tvx-engineering-live-output-centre{scroll-margin-top:96px}
+#page-engineering .tvx-fs-main [data-tvxf-target="true"]{scroll-margin-top:100px}
+
+@media(max-width:1240px){
+ #page-engineering .tvx-fs-workbench{grid-template-columns:194px minmax(0,1fr);gap:12px}
+ #page-engineering .tvx-fs-rail{padding:10px}
+}
+@media(max-width:1120px){
+ #page-engineering .tvx-fs-main .eng-layout{grid-template-columns:minmax(0,1fr)}
+ #page-engineering .tvx-fs-main .eng-visual-column{grid-row:1}
+ #page-engineering .tvx-fs-main .eng-input-column{grid-row:2}
+}
+@media(max-width:980px){
+ #page-engineering .tvx-fs-workbench{grid-template-columns:minmax(0,1fr)}
+ #page-engineering .tvx-fs-rail{position:relative;top:auto;max-height:none;overflow:visible;padding:11px}
+ #page-engineering .tvx-fs-stage-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #page-engineering .tvx-fs-stage{grid-template-columns:27px minmax(0,1fr);min-height:43px;padding:6px}
+ #page-engineering .tvx-fs-stage-no{width:26px;height:26px}
+ #page-engineering .tvx-fs-stage-copy small{display:none}
+}
+@media(max-width:680px){
+ #page-engineering .tvx-fs-stage-list{display:flex;overflow-x:auto;padding:2px 1px 7px;scroll-snap-type:x proximity}
+ #page-engineering .tvx-fs-stage{flex:0 0 190px;scroll-snap-align:start}
+ #page-engineering .tvx-fs-stage-heading{align-items:flex-start;padding:10px}
+ #page-engineering .tvx-fs-stage-heading-copy{flex-basis:100%}
+ #page-engineering .tvx-fs-monitor-shortcut{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){#page-engineering .tvx-fs-stage{transition:none}}

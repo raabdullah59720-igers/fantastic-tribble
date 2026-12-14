@@ -3,6 +3,8 @@ const CACHE_NAME = 'terravex-apex-shell-v185-0-0-construction-detail-coordinatio
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
+  "./feasibility-studio-workflow-v1.css",
+  "./feasibility-studio-workflow-v1.js",
   "./styles.css",
   "./app.js",
   "./external-library-loader.js",

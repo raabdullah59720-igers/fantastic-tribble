@@ -1,10 +1,22 @@
-TERRAVEX ENGINEERING ACCURACY & VERIFICATION UPGRADE V84.1 — NO LAYOUT SHIFT
+TERRAVEX ENGINEERING & ARCHITECTURE FEASIBILITY STUDIO WORKFLOW UI PATCH v1.0.1
 
-REPLACE_IN_PROJECT_ROOT/
-  index.html                            REPLACE (adds V84.1 script at end of body)
-  advanced-workbench.js                 REPLACE (PWA diagnostic cache namespace/list only)
-  sw.js                                 REPLACE (V84.1 cache namespace + new verification asset)
-  engineering-accuracy-verification.js  ADD NEW (read-only verification module in fixed modal portal)
+Patch mode: additive root overlay; not a full application archive.
+Source baseline: fantastic-tribble-main (28).zip
+Target panel: #page-engineering — Engineering & Architecture Feasibility Studio
 
-Layout preservation: the new launcher and report modal are position:fixed elements appended to document.body. No new block/section is inserted into #page-engineering or after #engReportMonitor; existing document-flow elements keep their original DOM order and positions. A small floating launcher is visible only while Engineering Section is active.
-No existing CSS, image, catalogue, solver kernel, data source, panel, or report generator is deleted.
+Runtime files:
+- index.html: adds exactly two asset references (workflow CSS and deferred workflow JS).
+- sw.js: adds the two workflow assets to the existing REQUIRED_SHELL precache list; existing cache name is retained.
+- feasibility-studio-workflow-v1.css: new responsive presentation layer.
+- feasibility-studio-workflow-v1.js: new stage navigation and visual sequence layer.
+
+Existing solver / engineering engine JS and CSS files are not included or replaced.
+No original source module is deleted by this patch.
+
+File inventory (bytes | SHA-256):
+index.html | 591819 | a9e559e02644833ec0f18532965c73f8b561dcd9c4d0e0c6c4327a11e19b93d7
+sw.js | 12002 | a7ec5c6a8ab4935dfb99e931eda0c5165788f31373e90521345d26af08e117e6
+feasibility-studio-workflow-v1.css | 7657 | 4f5e5e3d2a061d6db0f50b5ff2d6bf245c5acdd51018c28d73b79c16e3ca417e
+feasibility-studio-workflow-v1.js | 15464 | 3749683106081d0447936dfe9681d8968644abeaab8eea5ff6b36d58adc12633
+FEASIBILITY-STUDIO-WORKFLOW-v1.0.1-INSTALL-BN.md | 3174 | 08af0ac54adfb169304285f7eced0400d320fe3fb492e447995812f831030a64
+FEASIBILITY-STUDIO-WORKFLOW-QA-v1.0.1.md | 6059 | 2f2b77f17d03f13927a165d429f53c785b5ceb530669d71e13cce18c730ed9cf
