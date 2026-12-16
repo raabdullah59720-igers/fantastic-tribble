@@ -1,27 +1,23 @@
-# TERRAVEX v185.0.0 — Consolidated Construction Detail Coordination Upgrade
+# TERRAVEX v187.1.0 QA files
 
-**একটি additive GitHub patch package; full app ZIP নয়।**
+এই folder-এর test files runtime dependency নয়। GitHub Pages app চালাতে `QA/` upload করার দরকার নেই।
 
-এই package v184 পর্যন্ত cumulative PATCH-সহ v185 Construction Detail Coordination যুক্ত করে। Existing top-level panels বাড়ানো হয়নি; Mansion Studio-তে `02D / CONSTRUCTION DETAIL COORDINATION` internal subpanel যোগ হয়েছে।
+## Repository/source test
 
-## Download contents
+```bash
+node QA/verify-root-overlay.cjs
+node QA/preflight-live-repo.cjs /path/to/cloned/repository
+node QA/test-design-intelligence-field-cad-v1871.cjs /path/to/unpatched/fantastic-tribble-main
+```
 
-- `PATCH/` — 31 repository files: 25 ADD, 6 REPLACE, 0 DELETE.
-- `DOCS/` — বাংলা Installation, Coverage, Engineering Warnings, Devil's Advocate Review, Changelog ও QA Report.
-- `QA/` — cumulative regression runner, v185 tests ও historical QA assets.
-- `PATCH-MANIFEST-v185.json` — source/base hash, file operations ও per-file SHA-256.
-- `SHA256SUMS.txt` — package file checksums.
+প্রথম command package-এর নিজস্ব root layout/hash যাচাই করে। দ্বিতীয় command তোমার local clone-এর `index.html` ও `sw.js` original baseline বা আগের v187.0.0 known state কি না যাচাই করে; অচেনা hash হলে direct replace না করে MERGE REQUIRED দেখাবে।
 
-## কী যোগ হয়েছে
+## Chromium download test
 
-- Per-floor architectural plan, wall junction/assembly, opening-frame schedule, façade/elevation, building section, stair/lift/roof.
-- Structural grid, beam/column, slab/shear wall, foundation, reinforcement/BBS, steel connection ও source-referenced analysis outputs.
-- HVAC, electrical, water, drainage, sprinkler, fire alarm, medical gas, communication ও explicit egress route sheets.
-- Survey control, setback, parking, landscape, site drainage, geometry BOQ, CAD validation ও evidence.
-- Live 3D Concept Massing-এ আলাদা colour-coded engineering detail wireframe overlay; existing Field Design Overlay সংরক্ষিত।
+Python Playwright + Chromium এবং original unpatched source folder লাগবে:
 
-## Important
+```bash
+TERRAVEX_SOURCE_ROOT=/path/to/unpatched/fantastic-tribble-main python QA/browser-download-smoke-v1871.py
+```
 
-সব geometry ও discipline inputs explicit এবং current Section 01 revision-linked হতে হবে। Missing inputs `HOLD` হবে। v185 full 3D FEM, complete RCC/Steel/MEP/Fire solver, semantic BIM, true Paper Space বা construction approval তৈরি করে না।
-
-Install: `DOCS/INSTALL-BN.md` পড়ো।
+Browser suite source v171/v172/v185/v186/v113 engines load করে, QA Section 01 provider fixture ব্যবহার করে এবং Chromium-এর actual download events ও downloaded ZIP integrity পরীক্ষা করে। Production user's data বা live GitHub Pages deployment এই fixture test-এর অংশ নয়।

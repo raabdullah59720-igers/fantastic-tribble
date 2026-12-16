@@ -1,0 +1,111 @@
+{
+  "product": "TERRAVEX",
+  "feature": "DESIGN INTELLIGENCE · AUTOMATED CHECKS & DRAWING ANNOTATIONS · FIELD CAD EXPORT",
+  "release": "187.1.0",
+  "packageType": "GITHUB_REPOSITORY_ROOT_OVERLAY",
+  "sourceBaseline": {
+    "archive": "fantastic-tribble-main (29).zip",
+    "rootFolder": "fantastic-tribble-main",
+    "unpatchedSha256": {
+      "index.html": "e770ec2d0741394124d1f2475159e2e20405d7acfde38126fce2191ac6a5ae06",
+      "sw.js": "eb250b0b3166d3af4dd3467d9f9d82c8429f0c545ae796529692a9123134dd8e"
+    }
+  },
+  "runtimeFiles": [
+    {
+      "path": "index.html",
+      "operation": "REPLACE",
+      "bytes": 592437,
+      "sha256": "39f57c9ad20694f07d3eef96bb181a5ff9b2eacd112634ffde3cc241defa63d6",
+      "change": "One deferred script reference added for the field CAD exporter."
+    },
+    {
+      "path": "sw.js",
+      "operation": "REPLACE",
+      "bytes": 12503,
+      "sha256": "25e436db3fdb87117ad37351184af51dc606fc164b4fcc0e22fd531f1b6a7885",
+      "change": "Shell cache advanced to v202 and the new exporter is added to REQUIRED_SHELL."
+    },
+    {
+      "path": "design-intelligence-field-cad-export-v187.js",
+      "operation": "ADD",
+      "bytes": 29585,
+      "sha256": "5fcf7f595e09ca888d00ec6e08f1d5d815d7eb33404ff6223fca3b33fb3ae3c2",
+      "change": "New additive exporter with source API version checks, revision-lock validation, safe ZIP paths, strict DXF audit count validation, and 2D/3D/Complete exports."
+    }
+  ],
+  "operations": {
+    "add": 1,
+    "replace": 2,
+    "delete": 0
+  },
+  "existingDependenciesToKeep": [
+    "advanced-workbench.js",
+    "engineering-automation-orchestrator.js",
+    "engineering-cad-master-engine-v171.js",
+    "engineering-architectural-geometry-master-v172.js",
+    "engineering-construction-detail-coordination-v185.js",
+    "engineering-dxf-detail-completeness-v186.js",
+    "engineering-computational-design-accuracy-core-v113.js"
+  ],
+  "serviceWorkerCache": "terravex-apex-shell-v202-0-0-design-intelligence-field-cad-v187-1",
+  "expectedApi": "window.TERRAVEX_DESIGN_INTELLIGENCE_FIELD_CAD_V187.version === '187.1.0'",
+  "githubUpload": {
+    "extractZipFirst": true,
+    "uploadZipAsSingleFileToActivate": false,
+    "targetDirectory": "repository root beside index.html",
+    "runtimeFileCount": 3,
+    "maxRuntimeFileBytes": 592437,
+    "invalidOrNestedRuntimePaths": 0,
+    "deletedFiles": []
+  },
+  "limitations": [
+    "This is a source-tree patch, not a GitHub commit. The ZIP must be extracted before uploading the three runtime files through GitHub's Upload files UI.",
+    "Baseline SHA-256 values allow the target repository files to be checked before replacement. Merge instead of overwriting if the live repository has diverged.",
+    "The generated CAD remains source-derived and review-required. DXF structural QA is not engineering certification or construction approval.",
+    "3D output remains explicit open-face architectural mesh and coordination wireframe, not a complete semantic BIM or closed-solid model."
+  ],
+  "compatibleInputHashes": {
+    "index.html": [
+      {
+        "release": "original-uploaded-baseline",
+        "sha256": "e770ec2d0741394124d1f2475159e2e20405d7acfde38126fce2191ac6a5ae06"
+      },
+      {
+        "release": "previous-v187.0.0-patch",
+        "sha256": "da7605726ada175cc0baf516efbd14b46604757fd02eb412a9709ae22d60eaeb"
+      }
+    ],
+    "sw.js": [
+      {
+        "release": "original-uploaded-baseline",
+        "sha256": "eb250b0b3166d3af4dd3467d9f9d82c8429f0c545ae796529692a9123134dd8e"
+      },
+      {
+        "release": "previous-v187.0.0-patch",
+        "sha256": "aabc3ee79583fa93e7d0a9301915687e205427702f2a0a39f1590bdacd2ad0ff"
+      }
+    ]
+  },
+  "verification": {
+    "nodeIntegrationTests": "33/33 PASS",
+    "fixtureDXFCounts": {
+      "2D": 41,
+      "3D": 3,
+      "complete": 44
+    },
+    "chromium": "144",
+    "actualBrowserDownloads": {
+      "2D": "PASS",
+      "3D": "PASS",
+      "complete": "PASS"
+    },
+    "downloadZipIntegrity": "3/3 PASS",
+    "rootOverlayPreflight": "PASS",
+    "fullAppSmoke": "new exporter API and buttons mounted; existing legacy controls preserved",
+    "baselineComparison": "two pre-existing page errors and one missing local legacy script are identical on baseline and patched app",
+    "liveGitHubPages": "NOT TESTED",
+    "remoteCommitOrDeployment": "NOT PERFORMED",
+    "targetRepositoryPreflight": "PASS on original baseline; unknown modified hash correctly returns MERGE REQUIRED"
+  }
+}
