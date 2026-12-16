@@ -1,0 +1,146 @@
+{
+  "package": "TERRAVEX_ENGINEERING_PRODUCTION_UPGRADE_v223.0.0",
+  "release": "223.0.0",
+  "packageType": "GitHub-ready patch-only root overlay",
+  "sourceArchive": {
+    "name": "fantastic-tribble-main (29).zip",
+    "sha256": "77b8dc5b8440e3e91c51cc9acb29f3ce8de0c1b24d026e856cf0fdd3db61db71"
+  },
+  "supportedTargetBaselines": [
+    {
+      "label": "original uploaded baseline",
+      "indexHtmlSha256": "e770ec2d0741394124d1f2475159e2e20405d7acfde38126fce2191ac6a5ae06",
+      "serviceWorkerSha256": "eb250b0b3166d3af4dd3467d9f9d82c8429f0c545ae796529692a9123134dd8e"
+    },
+    {
+      "label": "known Field CAD v187.1 baseline",
+      "indexHtmlSha256": "39f57c9ad20694f07d3eef96bb181a5ff9b2eacd112634ffde3cc241defa63d6",
+      "serviceWorkerSha256": "25e436db3fdb87117ad37351184af51dc606fc164b4fcc0e22fd531f1b6a7885"
+    }
+  ],
+  "outputHashes": {
+    "index.html": "8d2c3fe35a951ba4c7ed6ab9432b97f4704c2b02fc98f94f61990b969c8b19ca",
+    "sw.js": "122e94a3015f1604964e3aedb870804f4440b86725050ad5fa12518daedf2f62"
+  },
+  "runtimeFiles": [
+    {
+      "path": "index.html",
+      "action": "REPLACE",
+      "purpose": "Additive v187.1 and v223 app integration, preserved page identities and grouped optional navigation.",
+      "sha256": "8d2c3fe35a951ba4c7ed6ab9432b97f4704c2b02fc98f94f61990b969c8b19ca"
+    },
+    {
+      "path": "sw.js",
+      "action": "REPLACE",
+      "purpose": "v223 cache namespace and additive runtime precache entries.",
+      "sha256": "122e94a3015f1604964e3aedb870804f4440b86725050ad5fa12518daedf2f62"
+    },
+    {
+      "path": "geotechnical-intelligence-core-v109.js",
+      "action": "REPLACE",
+      "purpose": "Backward-compatible one-argument DOM lookup fix; public global API and version preserved.",
+      "sha256": "54375b0a229e6b79d8633040261ea1e594edd778d7d0498f26383272a9fee8f9"
+    },
+    {
+      "path": "design-intelligence-field-cad-export-v187.js",
+      "action": "ADD",
+      "purpose": "Carry forward the verified v187.1 field CAD export service.",
+      "sha256": "5fcf7f595e09ca888d00ec6e08f1d5d815d7eb33404ff6223fca3b33fb3ae3c2"
+    },
+    {
+      "path": "engineering-trust-release-control-v223.js",
+      "action": "ADD",
+      "purpose": "Runtime engineering module inventory, material-input SHA-256 fingerprint and release/HOLD evidence.",
+      "sha256": "a81df6347f76a1355a9a49dd0912ce2f4477e110ed52cf08d88bb87ace0819e4"
+    },
+    {
+      "path": "engineering-trust-release-control-v223.css",
+      "action": "ADD",
+      "purpose": "Isolated Trust & Release panel and optional navigation grouping styles.",
+      "sha256": "07006c13596ebf4eb4814b3e080b0536bcbd294701a11a903e5ce7d3b6272c32"
+    }
+  ],
+  "documentationFiles": [
+    {
+      "path": "INSTALLATION-AND-ROLLBACK-v223.0.0.md",
+      "sha256": "0dc800f45dd10b9d73e048b97d76b5f8202c9f00121f7fed6d109c92ebb35e7c"
+    },
+    {
+      "path": "QA/TEST-REPORT-v223.0.0.md",
+      "sha256": "f384afc0408b7fbba41718508507d2b306dcf01dd80f48d080dada59d04ea6c7"
+    }
+  ],
+  "qaFiles": [
+    {
+      "path": "QA/TEST-REPORT-v223.0.0.md",
+      "sha256": "f384afc0408b7fbba41718508507d2b306dcf01dd80f48d080dada59d04ea6c7"
+    },
+    {
+      "path": "QA/browser-smoke-v223.py",
+      "sha256": "dede78d8a891ca8815cd1af86497908b1e7faa339f5db2ffc4547ebbeb07f21d"
+    },
+    {
+      "path": "QA/preflight-v223.cjs",
+      "sha256": "491327ef25397648f34756ec744fb0ec02c12c950ae050f88ddac7f22c017e65"
+    },
+    {
+      "path": "QA/run-v223-tests.sh",
+      "sha256": "522a81658904bc58d2eb85874cb42196ff81e3645df69289e871a081583f8cc6"
+    },
+    {
+      "path": "QA/test-engineering-trust-release-v223.cjs",
+      "sha256": "e99f9f1d02a8096140b549de664caba648d21d7c9ffd75e7ca9530f74b617b26"
+    },
+    {
+      "path": "QA/test-field-cad-v187-v223.cjs",
+      "sha256": "6eb030a976805509135b838697c20926fca9081857f9190babf237bb3d509df4"
+    },
+    {
+      "path": "QA/test-geotechnical-mount-compat-v1091.cjs",
+      "sha256": "6869eb1dd274edd6b389c144c3387859623c308e6aa6a67e7a4fd8869c57b443"
+    },
+    {
+      "path": "QA/test-integration-v223.cjs",
+      "sha256": "f1d38e0f3953eb988842faaf6ce954b89aeeeaa222d2d09bd222c024ebe49892"
+    },
+    {
+      "path": "QA/test-preflight-v223.cjs",
+      "sha256": "83147d23aa8ae56803f344b54f039ce62189c2c982b54ce5cbc97b084e8f4af8"
+    }
+  ],
+  "validation": {
+    "nodeAssertionsPassed": 263,
+    "chromiumSmokeChecksPassed": 5,
+    "fieldCadFixtureCounts": {
+      "twoD": 41,
+      "threeD": 3,
+      "combined": 44
+    },
+    "v172GeometryFunctionalAssertionsPassed": 38,
+    "v172LegacyServiceWorkerAssertion": "STALE_EXPECTATION_NOT_COUNTED_AS_PASS",
+    "liveDeployedGitHubPagesTest": "NOT_PERFORMED"
+  },
+  "implementationBoundary": {
+    "implemented": [
+      "v223 trust/release foundation",
+      "14-module runtime inventory",
+      "canonical material input SHA-256 fingerprint",
+      "required-module and geometry/detail revision HOLD checks",
+      "local audit metadata history",
+      "audit JSON browser download",
+      "zero-feature-loss optional navigation grouping",
+      "v187.1 Field CAD exporter integration",
+      "v109 geotechnical mount DOM compatibility fix"
+    ],
+    "notImplemented": [
+      "full 3D frame/shell FEM",
+      "complete executable BNBC numerical rule pack",
+      "complete RCC/steel/geotechnical/MEP/fire calculation suites",
+      "semantic BIM/IFC round-trip",
+      "full temporary works design",
+      "automatic professional/authority approval"
+    ]
+  },
+  "installation": "See INSTALLATION-AND-ROLLBACK-v223.0.0.md",
+  "testing": "See QA/TEST-REPORT-v223.0.0.md and QA/run-v223-tests.sh"
+}

@@ -22,7 +22,11 @@
   const MAX_RECORDS = 5000;
   const clone = x => JSON.parse(JSON.stringify(x));
   const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const $ = (doc, id) => doc && doc.getElementById(id);
+  const $ = (doc, id) => {
+    // Support both $(document, id) and the one-argument $(id) calls used by mount().
+    if (id === undefined) { id = doc; doc = root && root.document; }
+    return doc && typeof doc.getElementById === 'function' ? doc.getElementById(id) : null;
+  };
   const text = (doc, id, v) => { const el = $(doc,id); if (el) el.textContent = String(v == null ? '' : v); };
   const parseArray = (raw, label) => {
     const s = String(raw == null ? '' : raw).trim();
