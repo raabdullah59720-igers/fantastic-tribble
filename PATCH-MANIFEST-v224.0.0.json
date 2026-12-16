@@ -1,0 +1,175 @@
+{
+  "package": "TERRAVEX_ADVANCED_FIELD_CAD_3D_MONITOR_UPGRADE",
+  "version": "224.0.0",
+  "type": "GitHub-ready root-overlay / patch-only",
+  "scope": "Advanced source-linked field CAD details plus additive WebGL 3D monitor lighting/adaptive quality integration; carries the known v187.1 Field CAD and v223 Trust/Release foundation.",
+  "baseline_compatibility": [
+    {
+      "label": "Original uploaded Terravex baseline",
+      "index_sha256": "e770ec2d0741394124d1f2475159e2e20405d7acfde38126fce2191ac6a5ae06",
+      "sw_sha256": "eb250b0b3166d3af4dd3467d9f9d82c8429f0c545ae796529692a9123134dd8e"
+    },
+    {
+      "label": "Known Field CAD v187.1 root overlay",
+      "index_sha256": "39f57c9ad20694f07d3eef96bb181a5ff9b2eacd112634ffde3cc241defa63d6",
+      "sw_sha256": "25e436db3fdb87117ad37351184af51dc606fc164b4fcc0e22fd531f1b6a7885"
+    },
+    {
+      "label": "Known Engineering Trust v223 root overlay",
+      "index_sha256": "8d2c3fe35a951ba4c7ed6ab9432b97f4704c2b02fc98f94f61990b969c8b19ca",
+      "sw_sha256": "122e94a3015f1604964e3aedb870804f4440b86725050ad5fa12518daedf2f62"
+    }
+  ],
+  "target_entrypoint_hashes": {
+    "index_html_sha256": "1cbdf86a6e2bcd02a627560319a6b2bc3db3994a99959a7a6677f734abc10820",
+    "service_worker_sha256": "f173420d3c5f9165b09abfe4c2a94ee9f01dab6b086a8804e5d517f56d6cfe7f"
+  },
+  "files": [
+    {
+      "path": "INSTALLATION-AND-ROLLBACK-v224.0.0-BN.md",
+      "action": "ADD",
+      "bytes": 6289,
+      "sha256": "0be0696d0f98a0fd3aeaf074a3f0933ccddb7d53f2c6620d05571b8bc7c1c0f2"
+    },
+    {
+      "path": "QA/TEST-REPORT-v224.0.0.md",
+      "action": "ADD",
+      "bytes": 4330,
+      "sha256": "ce14447f6bcd6d4af5ae68649f0660c5b9d926b75ea9e809147a56d9a7be1b21"
+    },
+    {
+      "path": "QA/browser-smoke-v223.py",
+      "action": "ADD",
+      "bytes": 3468,
+      "sha256": "dede78d8a891ca8815cd1af86497908b1e7faa339f5db2ffc4547ebbeb07f21d"
+    },
+    {
+      "path": "QA/browser-smoke-v224.py",
+      "action": "ADD",
+      "bytes": 7216,
+      "sha256": "d872efc39f587a5cd88182c5594455b922d341b5cff25a8b626062cfcf8354b7"
+    },
+    {
+      "path": "QA/preflight-v223.cjs",
+      "action": "ADD",
+      "bytes": 151,
+      "sha256": "60190203b93d2de64e84053fb34ce936352e537be857b34a163f7627e931edf7"
+    },
+    {
+      "path": "QA/preflight-v224.cjs",
+      "action": "ADD",
+      "bytes": 3634,
+      "sha256": "8dd659796624d8994ea9f4483b4326fe4c64a1a3428df95f2aa0c2fcdb3ec2a6"
+    },
+    {
+      "path": "QA/run-v224-tests.sh",
+      "action": "ADD",
+      "bytes": 1248,
+      "sha256": "0b37d9eb6913c3d64318188ffa393e1e9e7ac138387bed07c3f5ff26e771d1ad"
+    },
+    {
+      "path": "QA/test-engineering-trust-release-v223.cjs",
+      "action": "ADD",
+      "bytes": 6922,
+      "sha256": "e99f9f1d02a8096140b549de664caba648d21d7c9ffd75e7ca9530f74b617b26"
+    },
+    {
+      "path": "QA/test-field-cad-v187-v223.cjs",
+      "action": "ADD",
+      "bytes": 19898,
+      "sha256": "570c50bd3e875f900411498f93ce141ac5c722fdb6dec91a23066f5ecb911fc1"
+    },
+    {
+      "path": "QA/test-geotechnical-mount-compat-v1091.cjs",
+      "action": "ADD",
+      "bytes": 940,
+      "sha256": "6869eb1dd274edd6b389c144c3387859623c308e6aa6a67e7a4fd8869c57b443"
+    },
+    {
+      "path": "QA/test-integration-v223.cjs",
+      "action": "ADD",
+      "bytes": 6164,
+      "sha256": "48c562e9090660d30de0f31b787663c179c790e9b0f67d9ff5c5739f8bf416a1"
+    },
+    {
+      "path": "QA/test-preflight-v224.cjs",
+      "action": "ADD",
+      "bytes": 3262,
+      "sha256": "17f4bc8438d34894c937e6f79c40176134b129759b8cc2bafebcbd18ff2fcaec"
+    },
+    {
+      "path": "QA/test-v224-advanced-cad3d.cjs",
+      "action": "ADD",
+      "bytes": 11106,
+      "sha256": "4c052528c5d8927506be42486e8ed155daac27c6161dc80f394c049fb760513b"
+    },
+    {
+      "path": "advanced-workbench.js",
+      "action": "REPLACE",
+      "bytes": 863598,
+      "sha256": "6ade6f4d0207baad44e4fb2e3333b2236cbe00d6ca1ab0fc6f3f3a41b1a36fd2"
+    },
+    {
+      "path": "design-intelligence-field-cad-export-v187.js",
+      "action": "ADD_OR_KEEP_IDENTICAL",
+      "bytes": 29585,
+      "sha256": "5fcf7f595e09ca888d00ec6e08f1d5d815d7eb33404ff6223fca3b33fb3ae3c2"
+    },
+    {
+      "path": "engineering-advanced-field-cad-3d-monitor-v224.css",
+      "action": "ADD",
+      "bytes": 2858,
+      "sha256": "a50f233d29358493a90a0598779f97e6a977deba8a2a39164daa2633b54b76b5"
+    },
+    {
+      "path": "engineering-advanced-field-cad-3d-monitor-v224.js",
+      "action": "ADD",
+      "bytes": 25287,
+      "sha256": "ea390e26b75daae984e0013e259a7d6c84c0b3c84f133aaf5296e3bb619d8648"
+    },
+    {
+      "path": "engineering-trust-release-control-v223.css",
+      "action": "ADD_OR_KEEP_IDENTICAL",
+      "bytes": 4668,
+      "sha256": "07006c13596ebf4eb4814b3e080b0536bcbd294701a11a903e5ce7d3b6272c32"
+    },
+    {
+      "path": "engineering-trust-release-control-v223.js",
+      "action": "ADD_OR_KEEP_IDENTICAL",
+      "bytes": 25503,
+      "sha256": "a81df6347f76a1355a9a49dd0912ce2f4477e110ed52cf08d88bb87ace0819e4"
+    },
+    {
+      "path": "geotechnical-intelligence-core-v109.js",
+      "action": "REPLACE",
+      "bytes": 50563,
+      "sha256": "54375b0a229e6b79d8633040261ea1e594edd778d7d0498f26383272a9fee8f9"
+    },
+    {
+      "path": "index.html",
+      "action": "REPLACE",
+      "bytes": 595159,
+      "sha256": "1cbdf86a6e2bcd02a627560319a6b2bc3db3994a99959a7a6677f734abc10820"
+    },
+    {
+      "path": "sw.js",
+      "action": "REPLACE",
+      "bytes": 12749,
+      "sha256": "f173420d3c5f9165b09abfe4c2a94ee9f01dab6b086a8804e5d517f56d6cfe7f"
+    }
+  ],
+  "verification": {
+    "node_assertions": "293/293 PASS",
+    "chromium_ui_and_download": "5/5 PASS",
+    "chromium_webgl": "BLOCKED: no WebGL context available in test environment",
+    "live_deployment": "NOT TESTED"
+  },
+  "engineering_limits": [
+    "The v224 DXF additions are source-derived geometric documentation, not new structural design solvers.",
+    "Column/beam section DXFs are geometry only; capacity/reinforcement design is not implied.",
+    "Reinforcement CSV records explicit v185 user inputs and is not independently design verified.",
+    "3D output uses open 3DFACE mesh and/or line wireframe where available; no closed-solid or semantic BIM claim.",
+    "The 3D renderer enhancement provides normal-based directional shading and adaptive quality profiles; full PBR, texture, shadow, AO and reflection systems are not implemented.",
+    "GPU shader visual verification and FPS measurement remain unverified because Chromium WebGL is unavailable in the test environment."
+  ]
+}

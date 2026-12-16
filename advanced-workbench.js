@@ -9,14 +9,14 @@
 
   var state = {
     stage: null, canvas: null, gl: null, ctx2d: null, program: null,
-    meshBuffer: null, lineBuffer: null, interactionBuffer: null, meshCount: 0, lineCount: 0, interactionLineCount: 0,
+    meshBuffer: null, lineBuffer: null, interactionBuffer: null, normalBuffer: null, meshCount: 0, lineCount: 0, interactionLineCount: 0,
     model: null, mode: 'glass', floorIndex: 0, activeMesh: null, activeLines: null, sourceActiveMesh: null, sourceActiveLines: null, interactionLines: null, activeRecord: null, autoRotate: false, running: false, renderKey: '',
     inView: true, entered: false, raf: 0, drawRaf: 0, resizeRaf: 0, resizeObserver: null, frameAccumulator: 0, pendingDraw: false,
     resizeHandler: null, visibilityHandler: null, intersectionObserver: null,
     yaw: -0.78, pitch: 0.62, zoom: 1, drag: null, lastFrame: 0,
     selection: null, measureArmed: false, measureStartPoint: null, measurement: null, focusTarget: null,
     fieldOverlayLines: new Float32Array(0), fieldDesignBaseLines: new Float32Array(0), engineeringDetailLines: new Float32Array(0), engineeringDetailOverlay: null, fieldDesignOverlay: null, fieldOverlayRevision: 0,
-    viewBufferCache: null, uploadedMesh: null, uploadedLines: null, uploadedInteractionLines: null,
+    viewBufferCache: null, uploadedMesh: null, uploadedLines: null, uploadedInteractionLines: null, uploadedNormals: null, visualQuality: 'BALANCED', normalLighting: true,
     width: 0, height: 0, pixelRatio: 1, engine: 'uninitialised', error: '', renderCount: 0, lastRenderAt: null,
     performanceStats: {drawCalls:0,lastDrawMs:0,averageDrawMs:0,maxDrawMs:0,lastFrameIntervalMs:0,estimatedFps:0,fpsWindowStart:0,fpsWindowFrames:0,slowFrames:0}
   };
@@ -1223,33 +1223,60 @@
     if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){var msg=gl.getShaderInfoLog(sh)||'Shader compile failed';gl.deleteShader(sh);throw new Error(msg);}
     return sh;
   }
+  var VISUAL_QUALITY_PROFILES={
+    HIGH_QUALITY:{label:'HIGH QUALITY',maxDpr:1.65,pixelBudget:3200000,lighting:.82},
+    BALANCED:{label:'BALANCED',maxDpr:1.35,pixelBudget:2400000,lighting:.68},
+    FIELD_PERFORMANCE:{label:'FIELD PERFORMANCE',maxDpr:1.05,pixelBudget:1450000,lighting:.48},
+    LOW_END_DEVICE:{label:'LOW-END FALLBACK',maxDpr:.90,pixelBudget:850000,lighting:.32}
+  };
+  function currentVisualProfile(){return VISUAL_QUALITY_PROFILES[state.visualQuality]||VISUAL_QUALITY_PROFILES.BALANCED;}
+  function buildTriangleNormals(mesh){
+    if(!mesh||!mesh.length)return EMPTY_FLOAT_ARRAY;
+    var vertexCount=Math.floor(mesh.length/7),usable=vertexCount-(vertexCount%3),out=new Float32Array(usable*3),oi=0;
+    for(var i=0;i+20<mesh.length;i+=21){
+      var ax=mesh[i],ay=mesh[i+1],az=mesh[i+2],bx=mesh[i+7],by=mesh[i+8],bz=mesh[i+9],cx=mesh[i+14],cy=mesh[i+15],cz=mesh[i+16];
+      var abx=bx-ax,aby=by-ay,abz=bz-az,acx=cx-ax,acy=cy-ay,acz=cz-az;
+      var nx=aby*acz-abz*acy,ny=abz*acx-abx*acz,nz=abx*acy-aby*acx,len=Math.hypot(nx,ny,nz);
+      if(!(len>1e-12)){nx=0;ny=0;nz=1;}else{nx/=len;ny/=len;nz/=len;}
+      for(var v=0;v<3;v++){out[oi++]=nx;out[oi++]=ny;out[oi++]=nz;}
+    }
+    return oi===out.length?out:out.subarray(0,oi);
+  }
+  function setVisualQuality(profile){
+    var key=String(profile||'').toUpperCase().replace(/[ -]+/g,'_');
+    if(!VISUAL_QUALITY_PROFILES[key])return {ok:false,quality:state.visualQuality,available:Object.keys(VISUAL_QUALITY_PROFILES)};
+    state.visualQuality=key;resize();if(state.model){applyViewBuffers();draw();}
+    return {ok:true,quality:key,label:currentVisualProfile().label,pixelRatio:state.pixelRatio};
+  }
+  function getVisualQuality(){return {quality:state.visualQuality,profile:currentVisualProfile(),normalLighting:state.normalLighting,webgl:!!state.gl};}
   function initGL(canvas) {
-    var gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'}) ||
-      canvas.getContext('experimental-webgl',{alpha:true,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+    var gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'}) ||
+      canvas.getContext('experimental-webgl',{alpha:true,antialias:true,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
     if(!gl) throw new Error('This browser/device did not provide WebGL 1.');
-    var vs=compileShader(gl,gl.VERTEX_SHADER,'attribute vec3 aPosition; attribute vec4 aColor; uniform mat4 uMvp; varying vec4 vColor; void main(){gl_Position=uMvp*vec4(aPosition,1.0);vColor=aColor;}');
-    var fs=compileShader(gl,gl.FRAGMENT_SHADER,'precision mediump float; varying vec4 vColor; uniform float uOpacity; void main(){gl_FragColor=vec4(vColor.rgb,vColor.a*uOpacity);}');
+    var vs=compileShader(gl,gl.VERTEX_SHADER,'attribute vec3 aPosition; attribute vec4 aColor; attribute vec3 aNormal; uniform mat4 uMvp; varying vec4 vColor; varying vec3 vNormal; void main(){gl_Position=uMvp*vec4(aPosition,1.0);vColor=aColor;vNormal=aNormal;}');
+    var fs=compileShader(gl,gl.FRAGMENT_SHADER,'precision mediump float; varying vec4 vColor; varying vec3 vNormal; uniform float uOpacity; uniform float uLighting; void main(){float ndl=abs(dot(normalize(vNormal),normalize(vec3(-0.42,0.58,0.70))));float shade=mix(1.0,0.58+0.42*ndl,uLighting);vec3 lit=vColor.rgb*shade+vec3(0.018*uLighting);gl_FragColor=vec4(lit,vColor.a*uOpacity);}');
     var program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'WebGL program link failed');
     gl.deleteShader(vs);gl.deleteShader(fs);
     state.gl=gl;state.program=program;
-    state.meshBuffer=gl.createBuffer();state.lineBuffer=gl.createBuffer();state.interactionBuffer=gl.createBuffer();
-    state.uploadedMesh=null;state.uploadedLines=null;state.uploadedInteractionLines=null;
-    state.locations={pos:gl.getAttribLocation(program,'aPosition'),color:gl.getAttribLocation(program,'aColor'),mvp:gl.getUniformLocation(program,'uMvp'),opacity:gl.getUniformLocation(program,'uOpacity')};
+    state.meshBuffer=gl.createBuffer();state.lineBuffer=gl.createBuffer();state.interactionBuffer=gl.createBuffer();state.normalBuffer=gl.createBuffer();
+    state.uploadedMesh=null;state.uploadedLines=null;state.uploadedInteractionLines=null;state.uploadedNormals=null;
+    state.locations={pos:gl.getAttribLocation(program,'aPosition'),color:gl.getAttribLocation(program,'aColor'),normal:gl.getAttribLocation(program,'aNormal'),mvp:gl.getUniformLocation(program,'uMvp'),opacity:gl.getUniformLocation(program,'uOpacity'),lighting:gl.getUniformLocation(program,'uLighting')};
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0,0,0,0);return gl;
   }
   function upload(gl,buffer,data) { gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); }
   function bindBuffer(gl,buffer,loc){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(loc.color);gl.vertexAttribPointer(loc.color,4,gl.FLOAT,false,28,12);}
+  function bindNormals(gl,buffer,loc){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(loc.normal);gl.vertexAttribPointer(loc.normal,3,gl.FLOAT,false,12,0);}
   function resize() {
     if(!state.canvas||!state.stage||!state.stage.isConnected)return false;
     var rect=state.stage.getBoundingClientRect();
     // A hidden/transitioning dock must not be forced to an artificial 320x250 canvas.
     var w=Math.round(rect.width||0),h=Math.round(rect.height||0);
     if(w<160||h<120)return false;
-    var dpr=Math.min(window.devicePixelRatio||1,1.25);
-    var pixelBudget=2200000,requestedPixels=w*h*dpr*dpr;
-    if(requestedPixels>pixelBudget)dpr=Math.max(.75,Math.sqrt(pixelBudget/Math.max(1,w*h)));
+    var profile=currentVisualProfile();var dpr=Math.min(window.devicePixelRatio||1,profile.maxDpr);
+    var pixelBudget=profile.pixelBudget,requestedPixels=w*h*dpr*dpr;
+    if(requestedPixels>pixelBudget)dpr=Math.max(.65,Math.sqrt(pixelBudget/Math.max(1,w*h)));
     var pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
     if(state.canvas.width===pw&&state.canvas.height===ph){state.pixelRatio=dpr;return false;}
     state.canvas.width=pw;state.canvas.height=ph;
@@ -1322,9 +1349,18 @@
     gl.viewport(0,0,state.width,state.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(state.program);
     gl.uniformMatrix4fv(state.locations.mvp,false,cameraMatrix());
     var mode=state.mode,opacity=mode==='glass'?.68:mode==='solid'?1:mode==='xray'?.24:mode==='section-cut'?.42:mode==='structural-grid'?.23:mode==='foundation'?1:mode==='structural-frame'?1:mode==='digital-twin'?.86:mode==='material-facade'?1:.92;
-    if(state.model.meshCount){bindBuffer(gl,state.meshBuffer,state.locations);gl.uniform1f(state.locations.opacity,opacity);if(mode==='glass'||mode==='xray'||mode==='section-cut'||mode==='structural-grid')gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,state.model.meshCount);if(mode==='glass'||mode==='xray'||mode==='section-cut'||mode==='structural-grid')gl.depthMask(true);}
+    if(state.model.meshCount){
+      bindBuffer(gl,state.meshBuffer,state.locations);
+      if(state.normalBuffer&&state.uploadedNormals){bindNormals(gl,state.normalBuffer,state.locations);gl.uniform1f(state.locations.lighting,state.normalLighting?currentVisualProfile().lighting:0);}
+      else{gl.disableVertexAttribArray(state.locations.normal);gl.vertexAttrib3f(state.locations.normal,0,0,1);gl.uniform1f(state.locations.lighting,0);}
+      gl.uniform1f(state.locations.opacity,opacity);
+      if(mode==='glass'||mode==='xray'||mode==='section-cut'||mode==='structural-grid')gl.depthMask(false);
+      gl.drawArrays(gl.TRIANGLES,0,state.model.meshCount);
+      if(mode==='glass'||mode==='xray'||mode==='section-cut'||mode==='structural-grid')gl.depthMask(true);
+    }
+    gl.disableVertexAttribArray(state.locations.normal);gl.vertexAttrib3f(state.locations.normal,0,0,1);gl.uniform1f(state.locations.lighting,0);
     bindBuffer(gl,state.lineBuffer,state.locations);gl.uniform1f(state.locations.opacity,1);if(state.model.lineCount)gl.drawArrays(gl.LINES,0,state.model.lineCount);
-    if(state.interactionLineCount&&state.interactionBuffer){bindBuffer(gl,state.interactionBuffer,state.locations);gl.uniform1f(state.locations.opacity,1);gl.drawArrays(gl.LINES,0,state.interactionLineCount);}
+    if(state.interactionLineCount&&state.interactionBuffer){bindBuffer(gl,state.interactionBuffer,state.locations);gl.uniform1f(state.locations.opacity,1);if(state.interactionLineCount)gl.drawArrays(gl.LINES,0,state.interactionLineCount);}
   }
 
   function drawFallback() {
@@ -1525,7 +1561,8 @@
     var interaction=overlay.length?new Float32Array(overlay):EMPTY_FLOAT_ARRAY;
     state.interactionLines=interaction;state.floorIndex=idx;m.meshCount=mesh.length/7;m.lineCount=lines.length/7;state.interactionLineCount=interaction.length/7;
     if(state.gl&&state.meshBuffer&&state.lineBuffer){
-      if(state.uploadedMesh!==mesh){upload(state.gl,state.meshBuffer,mesh);state.uploadedMesh=mesh;}
+      if(state.uploadedMesh!==mesh){upload(state.gl,state.meshBuffer,mesh);state.uploadedMesh=mesh;state.uploadedNormals=null;}
+      if(state.normalBuffer&&state.uploadedNormals===null){var normals=buildTriangleNormals(mesh);upload(state.gl,state.normalBuffer,normals);state.uploadedNormals=normals;}
       if(state.uploadedLines!==lines){upload(state.gl,state.lineBuffer,lines);state.uploadedLines=lines;}
       if(state.interactionBuffer&&state.uploadedInteractionLines!==interaction){upload(state.gl,state.interactionBuffer,interaction);state.uploadedInteractionLines=interaction;}
     }
@@ -1617,7 +1654,7 @@
     var stage=el('engThreeModelStage'),canvas=state.canvas,rect=null;
     try{rect=stage&&stage.getBoundingClientRect?stage.getBoundingClientRect():null;}catch(_){}
     return {
-      version:'v157-unified-parametric-model',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,
+      version:'v157-unified-parametric-model',engine:state.engine,rendered:!!state.model,mode:state.mode,floorIndex:state.floorIndex,visualQuality:state.visualQuality,visualQualityLabel:currentVisualProfile().label,normalLighting:state.normalLighting,
       stageFound:!!stage,stageConnected:!!(stage&&stage.isConnected),
       stageVisible:!!(stage&&!stage.hidden&&rect&&rect.width>0&&rect.height>0),
       stageWidth:rect?Math.round(rect.width):0,stageHeight:rect?Math.round(rect.height):0,
@@ -1637,7 +1674,7 @@
     };
   }
 
-  window.TERRAVEX_LIVE_3D_MONITOR={version:'v157-unified-parametric-model',buildFootprintGeometry:buildFootprintGeometry,setFieldDesignOverlay:setFieldDesignOverlay,setEngineeringDetailOverlay:setEngineeringDetailOverlay,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
+  window.TERRAVEX_LIVE_3D_MONITOR={version:'v157-unified-parametric-model',setVisualQuality:setVisualQuality,getVisualQuality:getVisualQuality,buildFootprintGeometry:buildFootprintGeometry,setFieldDesignOverlay:setFieldDesignOverlay,setEngineeringDetailOverlay:setEngineeringDetailOverlay,render:render,refresh:refresh,reset:reset,setMode:setMode,setFloorIndex:setFloorIndex,requestResize:requestResize,getViewGeometry:getViewGeometry,getRoomGeometry:function(){if(!state.model)return {available:false,status:'WAITING FOR MODEL',floors:[]};return {available:!!state.model.roomGeometryAvailable,status:state.model.roomGeometryStatus||'NOT AVAILABLE',floors:(state.model.roomGeometryFloors||[]).map(function(f){return {floorIndex:f.floorIndex,label:f.label,role:f.role,rooms:(f.rooms||[]).map(function(r){return {name:r.name,areaM2:r.areaM2,targetAreaM2:r.targetAreaM2,centroid:r.centroid,fragmentCount:(r.fragments||[]).length};}),partitionCount:(f.segments||[]).length,segments:(f.segments||[]).map(function(s){return {a:(s.a||[]).slice(),b:(s.b||[]).slice(),baseZ:s.baseZ,topZ:s.topZ,thicknessM:s.thicknessM};}),wallHeightM:f.wallHeightM,wallThicknessM:f.wallThicknessM,areaClosureErrorM2:f.areaClosureErrorM2,status:f.status,basis:f.basis};})};},setAutoRotate:setAutoRotate,pause:pause,resume:resume,getStatus:getStatus,pickAt:selectAt,getSelection:getSelection,performSelectionAction:performSelectionAction,getModeAvailability:function(){return modeAvailability(state.mode);}};
   function setCategorySyncStatus(text,stateName){
     var node=el('tvxCategoryDesignSyncStatus');if(!node)return;
     node.textContent=text;node.dataset.syncState=stateName||'info';
