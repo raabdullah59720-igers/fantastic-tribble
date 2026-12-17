@@ -1,58 +1,62 @@
 {
-  "package": "TERRAVEX ENGINEERING INTELLIGENCE & DATA VERIFICATION FRAMEWORK",
-  "version": "V86",
-  "upgrade_type": "additive_workspace_and_report_extension",
-  "replacement_file_count": 12,
-  "existing_layout_policy": "No existing static section ids or order changed; new sections append to #page-engworkspace at runtime.",
+  "product": "TERRAVEX",
+  "patch": "v165.0.0-field-delivery-deployment",
+  "type": "cumulative-patch-only",
+  "contains_v164_selected_design_recovery": true,
+  "service_worker_cache": "terravex-apex-shell-v205-0-0-field-delivery-deployment",
   "files": [
     {
-      "file": "advanced-workbench.js",
-      "action": "REPLACE"
+      "path": "index.html",
+      "bytes": 593160,
+      "sha256": "1ac8768dba35a3eb7529b7df96d696cd2d02730cd38678e3fc72d1b9a64b3091",
+      "action": "replace"
     },
     {
-      "file": "engineering-accuracy-verification.js",
-      "action": "REPLACE"
+      "path": "advanced-workbench.js",
+      "bytes": 865972,
+      "sha256": "adca5ed9e40c95ebbb43a52c7a37dbd8fe98596b8daa2482b532d9d833401947",
+      "action": "replace"
     },
     {
-      "file": "engineering-depth-system.js",
-      "action": "REPLACE"
+      "path": "selected-design-persistent-output-v161.js",
+      "bytes": 23815,
+      "sha256": "20be132c74911bdfe69f955e040a32fca53beb985e9ba1b1bfe40aca89f6251d",
+      "action": "replace"
     },
     {
-      "file": "engineering-intelligence-framework.css",
-      "action": "ADD"
+      "path": "engineering-output-command-center-v143.js",
+      "bytes": 200641,
+      "sha256": "e8dfc064d5d101a47cccd68c9aed0e77a27bf8a4ce5ba939af269b21e69702ae",
+      "action": "replace"
     },
     {
-      "file": "engineering-intelligence-framework.js",
-      "action": "ADD"
+      "path": "engineering-output-zip-worker-v138.js",
+      "bytes": 5392,
+      "sha256": "cf78855fbfb087e344ef912a0d20d78b40c9f6f7e123dff57af5bef930f5e461",
+      "action": "replace"
     },
     {
-      "file": "engineering-project-component-studio.css",
-      "action": "ADD"
+      "path": "terravex-production-deployment-guard-v165.js",
+      "bytes": 4323,
+      "sha256": "cdfbe9e1f0fdf09c6a30ab7bf6a419f2ea7528d662f8a2ac5be7b01ab40bc3d9",
+      "action": "add"
     },
     {
-      "file": "engineering-project-component-studio.js",
-      "action": "ADD"
-    },
-    {
-      "file": "engineering-project-workspace.js",
-      "action": "REPLACE"
-    },
-    {
-      "file": "index.html",
-      "action": "REPLACE"
-    },
-    {
-      "file": "site-assessment-report.css",
-      "action": "REPLACE"
-    },
-    {
-      "file": "site-assessment-report.js",
-      "action": "REPLACE"
-    },
-    {
-      "file": "sw.js",
-      "action": "REPLACE"
+      "path": "sw.js",
+      "bytes": 12591,
+      "sha256": "3c66734932229d573dad25987594941ce5de9cd90ad0be70c06b526ccdea4152",
+      "action": "replace"
     }
   ],
-  "rollback_folder": "ROLLBACK_TO_V85_1"
+  "qa": {
+    "field_package_chromium": "PASS",
+    "field_package_entries": 189,
+    "packaged_dxf_parse": "81/81 PASS",
+    "worker_unavailable_fallback": "PASS",
+    "github_pages_repository_subpath_simulation": "PASS",
+    "pwa_v204_to_v205": "PASS",
+    "v164_selected_design_regression": "14/14 PASS",
+    "original_source_files_preserved": "980/980",
+    "live_github_pages_deployment": "NOT EXECUTED"
+  }
 }

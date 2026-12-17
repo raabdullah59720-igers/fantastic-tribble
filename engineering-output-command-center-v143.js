@@ -19,7 +19,9 @@
     downloadSequence: 0,
     dependencyLoads: Object.create(null),
   };
-  const LIMITS = { artifactBytes: 24 * 1024 * 1024, totalBytes: 80 * 1024 * 1024, workerTimeoutMs: 120000 };
+  const LIMITS = { artifactBytes: 24 * 1024 * 1024, totalBytes: 80 * 1024 * 1024, workerTimeoutMs: 240000 };
+  // Table-driven CRC32 keeps the no-Worker fallback responsive for larger field packages.
+  const CRC32_TABLE = (() => { const table = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); table[n] = c >>> 0; } return table; })();
 
   function text(value) { return String(value == null ? '' : value); }
   function safe(value) { try { return JSON.parse(JSON.stringify(value)); } catch (_) { return null; } }
@@ -125,9 +127,9 @@
     }
     return null;
   }
-  function fingerprint(model) {
+  function fingerprintBasis(model) {
     const m = model || getModel();
-    if (!m) return '';
+    if (!m) return null;
     const active = getActiveDesign();
     const selectedComponents = Array.isArray(active?.components) ? active.components.map(x => x?.id || x?.name || '').sort() : [];
     const basis = {
@@ -137,7 +139,7 @@
       far: m.far, perimeter: m.perimeter, layoutStyle: m.layoutStyle, createdAt: m.createdAt,
       assumptions: m.autoAssumptions, form: pickFormState(), fieldDesignBridge: (() => { try { return window.TERRAVEX_FIELD_DESIGN_BRIDGE_V149?.getFingerprintContext?.() || null; } catch (_) { return null; } })(),
       activeDesign: active ? { id: active.id, name: active.name, group: active.group, components: selectedComponents } : null,
-      live3dMonitor: (() => { try { const v=window.TERRAVEX_LIVE_3D_MONITOR?.getViewGeometry?.(); return { selectedStyle:$('engRenderMode')?.value || v?.style || 'glass', selectedFloor:Number($('engVisualFloor')?.value ?? v?.floorIndex ?? 0), viewStyle:v?.style || null, viewFloor:v?.floorIndex ?? null, modelRevision:v?.modelRevision || null, sourceCreatedAt:v?.sourceCreatedAt || null, selection:v?.selection || null, measurement:v?.measurement || null, displayLineCount:Array.isArray(v?.displayLineVertices) ? v.displayLineVertices.length : null, cameraState:v?.cameraState || null, autoRotate:!!v?.autoRotate }; } catch (_) { return null; } })(),
+      live3dMonitor: (() => { try { const v=window.TERRAVEX_LIVE_3D_MONITOR?.getViewGeometry?.(); return { selectedStyle:$('engRenderMode')?.value || v?.style || 'glass', selectedFloor:Number($('engVisualFloor')?.value ?? v?.floorIndex ?? 0), viewStyle:v?.style || null, viewFloor:v?.floorIndex ?? null, modelRevision:v?.modelRevision || null, sourceCreatedAt:v?.sourceCreatedAt || null, selection:v?.selection || null, measurement:v?.measurement || null, displayLineCount:Array.isArray(v?.displayLineVertices) ? v.displayLineVertices.length : null }; } catch (_) { return null; } })(), // Camera pose / auto-rotation are presentation-only and must not cancel a model-consistent export.
       footprintSelection: window.TERRAVEX_ACTIVE_FOOTPRINT_SELECTION || window.TERRAVEX_FOOTPRINT_SELECTION_STATE || null,
       mansion: (() => { try { const x = window.TERRAVEX_MANSION_STUDIO?.getLatest?.(); return x ? { id:x.projectId, levels:x.levels, shape:x.shape, updatedAt:x.updatedAt || x.createdAt, revision:x.revision || x.modelRevision || null } : null; } catch (_) { return null; } })(),
       solver: (() => { try { const x = window.TERRAVEX_ENGINEERING_SOLVER_CORE?.getState?.(); return x ? { revision:x.revision, stale:x.stale, activeJob:x.activeJob?.id || x.activeJob || null, jobs:(x.jobs||[]).map(j=>({id:j.id,status:j.status,verificationStatus:j.verificationStatus,releaseStatus:j.releaseStatus,completedAt:j.completedAt})) } : null; } catch (_) { return null; } })(),
@@ -146,9 +148,18 @@
       floorCoordination: (() => { try { const x = window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111?.getSnapshot?.(); return x ? { revision:x.revision || x.modelRevision || null, updatedAt:x.updatedAt || x.createdAt || null, status:x.status || null } : null; } catch (_) { return null; } })(),
       architectureForm: (() => { try { const x = window.TERRAVEX_ARCHITECTURE_FORM?.getLatest?.(); return x ? { updatedAt:x.updatedAt || x.generatedAt || x.createdAt || null, revision:x.revision || x.modelRevision || null, selectedShape:x.selectedShape || x.shape || null, status:x.status || null } : null; } catch (_) { return null; } })(),
       civilEngineering: (() => { try { const x = window.TERRAVEX_CIVIL_ENGINEERING?.getState?.(); return x ? { calcAt:x.calcAt || x.updatedAt || null, status:x.status || x.result?.classification || null, projectId:x.projectId || null } : null; } catch (_) { return null; } })(),
-      workspaceInputs: (() => { try { const x = window.TERRAVEX_ENGINEERING_WORKSPACE?.getSolverSnapshot?.(); return x ? { generatedAt:x.generatedAt || null, selectedFile:x.selectedFile || null, sourceCount:x.sourceCount || 0, files:(x.files||[]).map(f=>({name:f.name,ext:f.ext,hash:f.hash,status:f.status,size:f.size})) } : null; } catch (_) { return null; } })()
+      workspaceInputs: (() => { try { const x = window.TERRAVEX_ENGINEERING_WORKSPACE?.getSolverSnapshot?.(); return x ? { project:x.project || null, selectedFile:x.selectedFile || null, sourceCount:x.sourceCount || 0, files:(x.files||[]).map(f=>({name:f.name,ext:f.ext,hash:f.hash,status:f.status,size:f.size})) } : null; } catch (_) { return null; } })() // Exclude generatedAt: getSolverSnapshot() creates a fresh timestamp on every read.
     };
-    return 'TVX143-' + hash32(stable(basis));
+    return basis;
+  }
+  function fingerprint(model) {
+    const basis = fingerprintBasis(model);
+    return basis ? 'TVX143-' + hash32(stable(basis)) : '';
+  }
+  function fingerprintChangedFields(before, after) {
+    if (!before || !after) return ['model-availability'];
+    const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+    return [...keys].filter(key => stable(before[key]) !== stable(after[key])).sort();
   }
   function bytesOf(value) { return new TextEncoder().encode(text(value)).byteLength; }
   function dxfLooksValid(value) { const s = text(value); return s.length > 40 && /0\s*\nSECTION\s*\n2\s*\nHEADER/i.test(s) && /0\s*\nEOF\s*$/.test(s.trim()); }
@@ -536,6 +547,7 @@
     const readiness = modelReadiness(model);
     if (readiness.length) throw new Error(readiness.join(' '));
     const modelFingerprint = fingerprint(model);
+    const modelFingerprintBasis = fingerprintBasis(model);
     const apis = snapshotApis();
     const bucket = { files:[], register:[], gaps:[], warnings:[], startedAt:nowIso() };
     const active = getActiveDesign();
@@ -1535,19 +1547,25 @@
       bucket.warnings.push('DXF Detail QA v186: '+dxfDetailReview.summary.dxfCount+' drawings inspected; '+dxfDetailReview.summary.validCount+' valid, '+dxfDetailReview.summary.holdDrawingCount+' explicit HOLD sheets, '+dxfDetailReview.summary.failedCount+' structural failures; native dimensions '+dxfDetailReview.summary.totalNativeDimensions+', 3DFACE '+dxfDetailReview.summary.total3DFaces+'. Missing scope is recorded, not fabricated.');
       const initialSize = bucket.files.reduce((n,f)=>n+bytesOf(f.content),0);
       if (initialSize > LIMITS.totalBytes) throw new Error('Generated files exceed the safe package size limit ('+Math.round(initialSize/1048576)+' MB). Export the largest drawing separately.');
-      const afterFingerprint = fingerprint(getModel());
-      if (afterFingerprint !== modelFingerprint) throw new Error('Project inputs changed while files were being generated. The package was cancelled to prevent mixed revisions. Generate again from the latest model.');
+      const afterModel = getModel();
+      const afterBasis = fingerprintBasis(afterModel);
+      const afterFingerprint = afterBasis ? 'TVX143-' + hash32(stable(afterBasis)) : '';
+      if (afterFingerprint !== modelFingerprint) {
+        const changedFields = fingerprintChangedFields(modelFingerprintBasis, afterBasis);
+        throw new Error('Project inputs changed while files were being generated. The package was cancelled to prevent mixed revisions. Changed revision fields: ' + changedFields.join(', ') + '. Generate again from the latest model.');
+      }
       bucket.files.push({ name:'05-ENGINEERING-EVIDENCE/OUTPUT-GAP-REGISTER.csv', content:csv(gapRows(bucket.gaps)), type:'text/csv;charset=utf-8' });
       bucket.register.push({ path:'05-ENGINEERING-EVIDENCE/OUTPUT-GAP-REGISTER.csv', bytes:bytesOf(bucket.files[bucket.files.length-1].content), type:'text/csv;charset=utf-8', source:'Automated capability / evidence gap register', validation:'CSV_COLUMNS_PRESENT · MISSING OUTPUTS EXPLICITLY DECLARED' });
     },token);
 
     const manifest = {
+      deliveryPatchVersion:'165.0.0', zipWorkerVersion:'165.0.0', fingerprintPolicy:'MODEL_AND_SOURCE_INPUTS_ONLY · excludes presentation camera pose and per-read snapshot timestamps',
       schema:'terravex.engineering-field-delivery-package.v159', monitorDetailFidelity:'148.0.0', buildingDesignInputBridge:'149.0.0', fieldConstructionSheets:'158.1.0', packageId:'TVX-ENG-'+modelFingerprint.replace(/[^A-Z0-9-]/gi,'')+'-'+(mode.toUpperCase()), release:VERSION,
       generatedAt:nowIso(), capturedAt:bucket.startedAt, modelFingerprint, mode, fieldDesign:bucket.fieldDesign||{status:'UNAVAILABLE'}, unifiedCadDetailing:bucket.unifiedCadDetailing||{status:'NOT_GENERATED',version:'169.0.0',artifactCount:0}, disciplineDetailingV170:bucket.disciplineDetailingV170||{status:'NOT_GENERATED',version:'170.0.0',artifactCount:0}, engineeringCadMasterV171:bucket.engineeringCadMasterV171||{status:'NOT_GENERATED',version:'171.0.0',artifactCount:0}, architecturalGeometryV172:bucket.architecturalGeometryV172||{status:'NOT_GENERATED',version:'172.0.0',artifactCount:0}, dxfDetailCompletenessV186:bucket.dxfDetailCompleteness||{status:'NOT_GENERATED',version:'186.0.0'}, globalEngineeringKnowledgeV200:bucket.gekdisGlobalKnowledgeV200||{status:'NOT_GENERATED',version:'200.0.0',engineeringCompliance:'NOT_ASSESSED',constructionRelease:'NOT_FOR_CONSTRUCTION'},
       project: { title:model.projectTitle || 'Untitled project', buildingUse:model.buildingUse || null, shape:model.shape || null, floors:model.floors, floorHeightM:model.floorHeight, plotAreaM2:model.plotArea, footprintM2:model.footprint, grossFloorAreaM2:model.gfa, conceptHeightM:model.height },
       classification: mode==='field' ? 'FIELD COORDINATION ISSUE · SOURCE-DERIVED CAD + AVAILABLE ENGINEERING EVIDENCE · NOT FOR CONSTRUCTION' : 'MODEL-DERIVED CONCEPT / AVAILABLE EVIDENCE PACKAGE · NOT FOR CONSTRUCTION',
       fileCount:bucket.files.length+2, files:bucket.register.slice(), generatedControlFiles:['00-START-HERE/OUTPUT-MANIFEST.json','00-START-HERE/README-OPEN-FIRST.html'], gaps:bucket.gaps, warnings:bucket.warnings,
-      sizeBytes:bucket.files.reduce((n,f)=>n+bytesOf(f.content),0), sourceFingerprintRule:'Section 01 model + all accessible non-sensitive engineering input controls + v125/v126 basis/evidence registry + active catalog selection + current linked model identifiers + GEKDIS jurisdiction/code profile and user rule-pack fingerprint', generationStrategy:'One captured model fingerprint including selected Live 3D style/floor/revision; includes colour-aware monitor mesh/line R12 DXF, selected-floor plan with room partition projections, room/selection/measurement evidence and monitor detail report when monitor-to-Section-01 parity passes; FIELD mode combines canonical 2D plan + 3D massing into one master CAD and adds a multi-page A0 full field-detail DXF set plus independent discipline DXFs; all captured matching inputs, all returned BBS/BOQ rows, all material/evidence records and all model-relative levels are rendered without the prior per-card preview limits; missing or unsupported values remain explicitly missing and are not fabricated as design geometry; model-relative levels are not survey RLs; When a current v164 structural response snapshot exists, the v113.2 Computational Design Core adds a source/response-reconciled multi-sheet A3 structural detail DXF, a separate model-space A3 DXF per sheet, planar XZ wire DXF, complete combination/member/node response schedules, source model and analysis snapshots, SHA-256 evidence manifest and checksum list; when unavailable or mismatched, the exact blocker is recorded. ZIP assembly uses the existing Web Worker/fallback. v169 adds a separate 09-UNIFIED-DESIGN-DETAILS-v169 folder containing source-derived site/set-out, typical schematic zoning, envelope edge elevations/sections, level/footprint/zone/component schedules, coverage/gap register and canonical-model evidence; it is additive and collision-checked, so existing drawing/artifact paths are never overwritten. v170 adds 10-DISCIPLINE-DETAILS-v170 and v171 adds 11-CAD-MASTER-DETAILING-v171 as separate additive folders. v171 writes modern AC1015/R2000 DXF in millimetres with native model-space DIMENSION entities for source-derived geometry, exports current RCC/Steel/Foundation source result snapshots and (only after v113 audit) planar 2D structural response evidence, adds current Mansion stair/lift/isolated footing dimensional studies and user-entered BBS schedules, and emits explicit HOLD sheets for unavailable MEP/Fire/semantic BIM/construction solvers. v172 adds a separate 12-ARCHITECTURAL-GEOMETRY-v172 folder. It creates detailed room/wall/opening/stair/lift/roof geometry only from an imported metre-based JSON tied to the exact current Section 01 revision and footprint; without valid imported geometry it emits HOLD drawings and area-only programme schedules, never fabricated room coordinates. Wall solids are explicit 3DFACE surface meshes, not closed solids; slab thickness sheets are geometric references, not structural design; stairs/lifts are preliminary studies; roof drains are location schedules, not hydraulic design. Every new artifact path is collision-checked; no existing output is replaced. v186 audits every retained DXF after the v159 unit gate, blocks malformed/unsupported-unit/model-space files, and adds a per-drawing detail register, HTML coverage report and JSON audit. Missing disciplines remain HOLD/MISSING with required source inputs rather than invented geometry. GEKDIS v200 adds jurisdiction-aware source metadata, declarative licensed rule-pack traceability, 11 discipline requirement-register DXF sheets and matching HTML/CSV/JSON reports. These are documentation/coverage sheets only; numeric code rules remain HOLD without verified solver adapters and no actual design geometry is invented.',
+      sizeBytes:bucket.files.reduce((n,f)=>n+bytesOf(f.content),0), sourceFingerprintRule:'Section 01 model + all accessible non-sensitive engineering input controls + v125/v126 basis/evidence registry + active catalog selection + current linked model identifiers + GEKDIS jurisdiction/code profile and user rule-pack fingerprint', generationStrategy:'One captured model fingerprint including selected Live 3D style/floor/revision; includes colour-aware monitor mesh/line R12 DXF, selected-floor plan with room partition projections, room/selection/measurement evidence and monitor detail report when monitor-to-Section-01 parity passes; FIELD mode combines canonical 2D plan + 3D massing into one master CAD and adds a multi-page A0 full field-detail DXF set plus independent discipline DXFs; all captured matching inputs, all returned BBS/BOQ rows, all material/evidence records and all model-relative levels are rendered without the prior per-card preview limits; missing or unsupported values remain explicitly missing and are not fabricated as design geometry; model-relative levels are not survey RLs; When a current v164 structural response snapshot exists, the v113.2 Computational Design Core adds a source/response-reconciled multi-sheet A3 structural detail DXF, a separate model-space A3 DXF per sheet, planar XZ wire DXF, complete combination/member/node response schedules, source model and analysis snapshots, SHA-256 evidence manifest and checksum list; when unavailable or mismatched, the exact blocker is recorded. ZIP assembly v165 uses a repository-subpath-resolved same-origin Web Worker, ZIP32 entry/size/path guards, duplicate-path rejection and central-directory archive validation; an optimized yielding main-thread fallback remains available if the Worker cannot start. The revision fingerprint includes model geometry, Section 01 inputs, selected design, source file hashes/statuses and GEKDIS rule profile; presentation-only camera pose and Project Workspace per-read snapshot timestamps are excluded. v169 adds a separate 09-UNIFIED-DESIGN-DETAILS-v169 folder containing source-derived site/set-out, typical schematic zoning, envelope edge elevations/sections, level/footprint/zone/component schedules, coverage/gap register and canonical-model evidence; it is additive and collision-checked, so existing drawing/artifact paths are never overwritten. v170 adds 10-DISCIPLINE-DETAILS-v170 and v171 adds 11-CAD-MASTER-DETAILING-v171 as separate additive folders. v171 writes modern AC1015/R2000 DXF in millimetres with native model-space DIMENSION entities for source-derived geometry, exports current RCC/Steel/Foundation source result snapshots and (only after v113 audit) planar 2D structural response evidence, adds current Mansion stair/lift/isolated footing dimensional studies and user-entered BBS schedules, and emits explicit HOLD sheets for unavailable MEP/Fire/semantic BIM/construction solvers. v172 adds a separate 12-ARCHITECTURAL-GEOMETRY-v172 folder. It creates detailed room/wall/opening/stair/lift/roof geometry only from an imported metre-based JSON tied to the exact current Section 01 revision and footprint; without valid imported geometry it emits HOLD drawings and area-only programme schedules, never fabricated room coordinates. Wall solids are explicit 3DFACE surface meshes, not closed solids; slab thickness sheets are geometric references, not structural design; stairs/lifts are preliminary studies; roof drains are location schedules, not hydraulic design. Every new artifact path is collision-checked; no existing output is replaced. v186 audits every retained DXF after the v159 unit gate, blocks malformed/unsupported-unit/model-space files, and adds a per-drawing detail register, HTML coverage report and JSON audit. Missing disciplines remain HOLD/MISSING with required source inputs rather than invented geometry. GEKDIS v200 adds jurisdiction-aware source metadata, declarative licensed rule-pack traceability, 11 discipline requirement-register DXF sheets and matching HTML/CSV/JSON reports. These are documentation/coverage sheets only; numeric code rules remain HOLD without verified solver adapters and no actual design geometry is invented.',
       validationBoundary:['The primary field CAD is one master R12 DXF with the 2D plan and 3D massing on separate prefixed layers; optional specialist DXFs are grouped under 08-SPECIALIST-REFERENCE-CAD.','Syntax/container checks only. No external AutoCAD/Revit round-trip is certified by this browser package.','DXF text checks do not prove drawing completeness, native DIMENSION entities, scale, design adequacy or compliance.','Solver snapshots retain each source module verification/release status; they are not promoted to approved status.','Missing and unsupported discipline outputs are listed in OUTPUT-GAP-REGISTER.csv. v158.1 adds a multi-page A0 field engineering detail set, separate full-detail DXFs for each discipline, a complete captured-input appendix, BBS/BOQ/material/evidence rows without the prior preview limits, a sheet index JSON and a full model-relative floor-level CSV. These remain source-derived information sheets, not approved construction drawings.','The monitor-specific CAD/metadata bundle is issued only when monitor and Section 01 timestamps, selected style/floor, footprint and geometry buffers pass the v148 consistency gate. v159 adds source-module all-floor 2D / exploded / assembled 3D CAD, survey-unverified local XY set-out reference, current linked reinforcement / user structural-frame references, schedules, ITP and field log templates, and explicit blocked-detail reporting. Floor geometry is limited by the source V111 module to 60 storeys; it is never claimed as 100-storey complete.','R12 colour mapping approximates monitor RGBA to nearest AutoCAD indexed colour; browser shader lighting/camera pose is not exactly reproduced in CAD. v166 structural detail sheets require source/response ID, geometry, equilibrium, demand envelope and drift reconciliation; every A3 sheet is a separate R12 model-space DXF, not a preconfigured paper-space Layout. A/I/depth do not create a section profile, and reinforcement / connections / foundation / MEP / Fire details remain blocked unless their own verified providers supply them.','v169 unified architectural / engineering CAD detailing is an additive source-derived supplement in 09-UNIFIED-DESIGN-DETAILS-v169. Site coordinates are local XY, the floor zoning is schematic, elevations/sections are envelope datums, and dimensions are LINE/TEXT graphics. No rooms, openings, slab depths, structural members, reinforcement, foundation, MEP or Fire design is invented; unsupported deliverables are listed as gaps. Filename collisions are blocked rather than overwritten. v172 adds exact-revision, metre-unit architectural geometry authoring for room polygons, wall centre-lines/thickness, door/window openings, slab thickness references, stair/lift geometry and roof outline/drain positions; missing/invalid geometry produces HOLD sheets, not guessed construction details. It does not infer room coordinates from area programmes or certify code compliance.', 'v171 adds a separate 11-CAD-MASTER-DETAILING-v171 supplement using AC1015/R2000 and millimetre coordinates. Native DIMENSION entities are model-space dimensions with fixed overrides, not associative parametric dimensions; drawings remain model-space and AutoCAD desktop plot/reopen acceptance is not certified. Room programmes remain schematic; facade geometry requires exact generator schedule match; stair/lift and isolated footing sheets are preliminary; structural response remains planar 2D first-order and requires v113 source/response audit; RCC/Steel are limited source status/check snapshots, rebar is user-entered only, and MEP/Fire/BIM/construction remain HOLD without validated providers. Site XY is not survey CRS/control. Missing details are never fabricated; collisions are skipped.', 'v186 audits each retained DXF after the v159 unit gate: ASCII group-code pairs, ACADVER, explicit mm/metre units, HEADER/ENTITIES/EOF structure, recognized model-space and Paper Space entity inventory (including Paper Space block definitions and actual non-Model LAYOUT objects), declared/used layers, finite coordinate/scalar values, extents, native DIMENSION, 3DFACE and text annotations. It reports discipline coverage as generated, partial, HOLD, documented-only or missing. This is file-level QA only, not proof of engineering completeness, associative dimensions, page setup or plotted-sheet correctness, code compliance or construction approval.','v200 Global Engineering Knowledge & Design Intelligence (GEKDIS) adds source-registry, jurisdiction/profile selection, user-licensed declarative rule-pack mapping, drawing requirement coverage sheets and matching HTML/CSV/JSON reports. GEKDIS-generated register DXFs are AC1009/R12 millimetre documentation sheets, not architectural/structural design geometry. Generic documentation checks are not code clauses; user-imported rules require source/edition/clause and rights metadata plus user review; numeric design rules remain HOLD until linked to an independently verified discipline solver. The GEKDIS profile/rule-pack fingerprint is captured and rechecked before ZIP delivery.']
     };
     bucket.files.push({name:'00-START-HERE/OUTPUT-MANIFEST.json',content:jsonText(manifest),type:'application/json'});
@@ -1564,36 +1582,53 @@
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
   function buildZipWithWorker(files, token) {
-    return new Promise((resolve,reject) => {
+    return new Promise((resolve, reject) => {
       if (!('Worker' in window)) { reject(new Error('Web Worker not supported')); return; }
       let worker;
-      try { worker = new Worker('./engineering-output-zip-worker-v138.js?v=138.0.0'); } catch (e) { reject(e); return; }
+      try {
+        const appBase = new URL('./', document.baseURI);
+        const workerUrl = new URL('engineering-output-zip-worker-v138.js?v=165.0.0', appBase);
+        if (workerUrl.origin !== appBase.origin || !workerUrl.pathname.startsWith(appBase.pathname)) throw new Error('ZIP worker URL escaped the current application root.');
+        worker = new Worker(workerUrl.href, { name: 'TERRAVEX-field-package-zip-v165' });
+      } catch (error) { reject(error); return; }
       state.worker = worker;
       state.workerToken = token;
-      const clearOwnedWorker = () => { if(state.worker===worker && state.workerToken===token){state.worker=null;state.workerToken=0;} };
+      let settled = false;
+      const clearOwnedWorker = () => { if (state.worker === worker && state.workerToken === token) { state.worker = null; state.workerToken = 0; } };
       const stopWorker = () => { try { worker.terminate(); } catch (_) {} clearOwnedWorker(); };
-      const timer = setTimeout(() => { stopWorker(); reject(new Error('ZIP worker timed out')); }, LIMITS.workerTimeoutMs);
-      worker.onmessage = (event) => {
-        if (token !== state.token) { clearTimeout(timer); stopWorker(); reject(new Error('Generation cancelled.')); return; }
-        const d = event.data || {};
-        if (d.type === 'progress') { progress(90 + Math.round(9 * (d.done / Math.max(1,d.total))), 'Assembling ZIP in background… '+d.done+'/'+d.total); return; }
-        if (d.type === 'done' && d.blob) { clearTimeout(timer); stopWorker(); resolve(d.blob); }
-        if (d.type === 'error') { clearTimeout(timer); stopWorker(); reject(new Error(d.message || 'ZIP worker failed')); }
+      const finish = (error, value) => {
+        if (settled) return;
+        settled = true; clearTimeout(timer); stopWorker();
+        if (error) reject(error); else resolve(value);
       };
-      worker.onerror = (event) => { clearTimeout(timer); stopWorker(); reject(new Error(event.message || 'ZIP worker execution failed')); };
-      try { worker.postMessage({ type:'BUILD_TVX_ZIP', release:VERSION, files:files.map(f=>({name:f.name,content:f.content})) }); }
-      catch(error) { clearTimeout(timer); stopWorker(); reject(error); }
+      const timer = setTimeout(() => finish(new Error('ZIP worker timed out after ' + Math.round(LIMITS.workerTimeoutMs / 1000) + ' seconds.')),
+        LIMITS.workerTimeoutMs);
+      worker.onmessage = event => {
+        if (token !== state.token) { finish(new Error('Generation cancelled.')); return; }
+        const data = event.data || {};
+        if (data.type === 'progress') {
+          const detail = data.bytesTotal ? ' · ' + Math.round(data.bytesDone / data.bytesTotal * 100) + '% bytes' : '';
+          progress(90 + Math.round(9 * (data.done / Math.max(1, data.total))), 'Assembling ZIP in background… ' + data.done + '/' + data.total + detail);
+          return;
+        }
+        if (data.type === 'done' && data.blob) { finish(null, { blob: data.blob, meta: data.meta || null, builder: 'WEB_WORKER' }); return; }
+        if (data.type === 'error') finish(new Error(data.message || 'ZIP worker failed.'));
+      };
+      worker.onerror = event => finish(new Error(event.message || 'ZIP worker execution failed.'));
+      worker.onmessageerror = () => finish(new Error('ZIP worker response could not be decoded.'));
+      try { worker.postMessage({ type: 'BUILD_TVX_ZIP', release: '165.0.0', files: files.map(file => ({ name: file.name, content: file.content })) }); }
+      catch (error) { finish(error); }
     });
   }
   async function crc32Async(bytes, token) {
     let crc = 0xffffffff;
-    for (let base=0; base<bytes.length; base+=1024*1024) {
-      const end=Math.min(bytes.length,base+1024*1024);
-      for(let i=base;i<end;i++){crc^=bytes[i];for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
-      if(token!==state.token) throw new Error('Generation cancelled.');
+    for (let base = 0; base < bytes.length; base += 1024 * 1024) {
+      const end = Math.min(bytes.length, base + 1024 * 1024);
+      for (let i = base; i < end; i++) crc = (crc >>> 8) ^ CRC32_TABLE[(crc ^ bytes[i]) & 0xff];
+      if (token !== state.token) throw new Error('Generation cancelled.');
       await yieldUi();
     }
-    return (crc^0xffffffff)>>>0;
+    return (crc ^ 0xffffffff) >>> 0;
   }
   async function buildZipFallback(files, token) {
     const enc = new TextEncoder(), parts=[], central=[]; let offset=0;
@@ -1607,7 +1642,23 @@
       const local=new Uint8Array(30+name.length),v=new DataView(local.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x0800,true);v.setUint16(8,0,true);v.setUint16(10,t.time,true);v.setUint16(12,t.date,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);v.setUint16(28,0,true);local.set(name,30);parts.push(local,data);
       const c=new Uint8Array(46+name.length),cv=new DataView(c.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,t.time,true);cv.setUint16(14,t.date,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);c.set(name,46);central.push(c);offset+=local.length+data.length;progress(90+Math.round(9*(i+1)/files.length),'Assembling ZIP with safe fallback… '+(i+1)+'/'+files.length);await yieldUi();
     }
-    const centralSize=central.reduce((n,a)=>n+a.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);return new Blob([...parts,...central,end],{type:'application/zip'});
+    const centralSize=central.reduce((n,a)=>n+a.length,0); if(centralSize>0xffffffff||offset>0xffffffff)throw new Error('ZIP32 central-directory size threshold exceeded.'); const end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);return new Blob(parts.concat(central,[end]),{type:'application/zip'});
+  }
+  async function validateZipBlob(blob, expectedEntries) {
+    if (!(blob instanceof Blob) || blob.size < 22) throw new Error('ZIP archive validation failed: no complete Blob was returned.');
+    if (blob.size > LIMITS.totalBytes + Math.max(1024 * 1024, expectedEntries * 256)) throw new Error('ZIP archive exceeded the configured archive-size safety envelope.');
+    const first = new DataView(await blob.slice(0, 4).arrayBuffer());
+    const tail = new DataView(await blob.slice(blob.size - 22, blob.size).arrayBuffer());
+    if (first.getUint32(0, true) !== 0x04034b50) throw new Error('ZIP archive validation failed: local-file header signature is missing.');
+    if (tail.getUint32(0, true) !== 0x06054b50) throw new Error('ZIP archive validation failed: end-of-central-directory record is missing.');
+    const entries = tail.getUint16(10, true);
+    const centralSize = tail.getUint32(12, true);
+    const centralOffset = tail.getUint32(16, true);
+    if (entries !== expectedEntries || entries < 1) throw new Error('ZIP archive validation failed: expected ' + expectedEntries + ' entries but found ' + entries + '.');
+    if (centralOffset + centralSize + 22 !== blob.size || centralSize < entries * 46) throw new Error('ZIP archive validation failed: central-directory bounds do not match archive size.');
+    const centralHeader = new DataView(await blob.slice(centralOffset, centralOffset + 4).arrayBuffer());
+    if (centralHeader.getUint32(0, true) !== 0x02014b50) throw new Error('ZIP archive validation failed: central-directory signature is missing.');
+    return { valid: true, fileCount: entries, bytes: blob.size, centralDirectoryBytes: centralSize, format: 'ZIP32', builder: 'UNKNOWN' };
   }
   function setBusy(flag, ownerToken) {
     if(ownerToken != null && ownerToken !== state.token) return false;
@@ -1627,7 +1678,10 @@
       dependencyResults.fieldExecution=dependencyReady('TERRAVEX_FIELD_EXECUTION_DETAIL_ENGINE_V159','159.1.0',['build','validateDxf','withExpectedDxfUnits']);
       dependencyResults.fieldBridge=dependencyReady('TERRAVEX_FIELD_DESIGN_BRIDGE_V149','149.0.0',['captureSnapshot','refreshSnapshot','buildCorePackageArtifacts','buildFieldSheetArtifacts','buildFieldExecutionArtifacts']);
     } catch(e) { dependencyErrors.push(text(e&&e.message||e)); }
+    let deploymentPaths={ok:false,message:'Deployment path guard is unavailable.'};
+    try { deploymentPaths=window.TERRAVEX_PRODUCTION_DEPLOYMENT_GUARD_V165?.checkPaths?.() || deploymentPaths; } catch (e) { deploymentPaths={ok:false,message:text(e?.message||e)}; }
     const checks=[
+      ['GitHub Pages / repository subpath resolution',!!deploymentPaths.ok,deploymentPaths.message || 'Application root, manifest, worker and service worker resolve inside the current repository path.'],
       ['Section 01 calculated model',!errors.length,errors.join(' ') || 'Current model API returned a project model.'],
       ['Native 2D/3D DXF builders',!!(api.studio?.buildPlanDxf&&api.studio?.buildDxf),'Checks that existing model-based CAD builders are exposed.'],
       ['Engineering report builder',!!api.studio?.buildHtmlReport,'Checks existing Engineering Studio report API.'],
@@ -1702,19 +1756,29 @@
       validatePackageFiles(zipFiles);
       progress(90,'Sending output files to ZIP worker…'); await yieldUi();
       if(token!==state.token) throw new Error('Generation cancelled.');
-      let blob;
-      try { blob=await buildZipWithWorker(zipFiles,token); }
-      catch(workerError) { if(token!==state.token) throw workerError; status('Worker unavailable; using safe asynchronous ZIP fallback.','warn'); blob=await buildZipFallback(zipFiles,token); }
+      let archiveResult;
+      try { archiveResult=await buildZipWithWorker(zipFiles,token); }
+      catch(workerError) {
+        if(token!==state.token) throw workerError;
+        status('ZIP worker unavailable ('+text(workerError.message||workerError)+'); using optimized, yielding fallback.','warn');
+        const fallbackBlob=await buildZipFallback(zipFiles,token);
+        archiveResult={blob:fallbackBlob,meta:null,builder:'ASYNC_MAIN_THREAD_FALLBACK'};
+      }
       if(token!==state.token) throw new Error('Generation cancelled.');
-      if(blob.size>LIMITS.totalBytes) throw new Error('Final ZIP exceeds the 80 MB safe limit. No partial package was issued; review the largest optional evidence artifacts.');
+      const blob=archiveResult.blob;
+      if(!blob || blob.size>LIMITS.totalBytes+Math.max(1024*1024,zipFiles.length*256)) throw new Error('Final ZIP exceeds the configured archive safety envelope. No partial package was issued; review the largest optional evidence artifacts.');
+      const archiveValidation=await validateZipBlob(blob,zipFiles.length);
+      archiveValidation.builder=archiveResult.builder;
+      archiveValidation.workerMeta=archiveResult.meta;
+      if(!archiveValidation.valid) throw new Error('Final ZIP archive validation failed. No download was initiated.');
       const elapsed=((performance.now()-start)/1000).toFixed(2);
       if(mode!=='field') state.cache={fingerprint:startFingerprint,mode,blob,createdAt:nowIso(),manifest:bucket.manifest}; else state.cache=null;
       state.lastManifest=bucket.manifest;
-      const summary=$('tvxOutSummary'); if(summary)summary.innerHTML=`<b>${bucket.files.length} files packaged · ${(blob.size/1048576).toFixed(2)} MB · ${elapsed}s</b><span>${bucket.manifest.gaps.length} missing / gated items recorded · ${bucket.warnings.length} warnings · revision ${esc(startFingerprint)}</span><span class="tvx-out-classification">${esc(bucket.manifest.classification)}</span>`;
+      const summary=$('tvxOutSummary'); if(summary)summary.innerHTML=`<b>${bucket.files.length} files packaged · ${(blob.size/1048576).toFixed(2)} MB · ${elapsed}s</b><span>${bucket.manifest.gaps.length} missing / gated items recorded · ${bucket.warnings.length} warnings · revision ${esc(startFingerprint)}</span><span>ZIP ${archiveValidation.fileCount} entries · ${(archiveValidation.bytes/1048576).toFixed(2)} MB · ${esc(archiveValidation.builder)} · CRC/central-directory envelope checked</span><span class="tvx-out-classification">${esc(bucket.manifest.classification)}</span>`;
       progress(100,'Complete · one captured model revision');
       downloadBlob(blob,mode==='field'?`${prefix}-${startFingerprint}-${issueStamp}.zip`:`${prefix}-${startFingerprint}-${issueStamp}.zip`);
-      status(mode==='field'?'Complete Field Package downloaded. Open '+packageFolder+'/01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf for the model, '+packageFolder+'/06-FIELD-EXECUTION/ for field CAD details and '+packageFolder+'/02-FIELD-SHEETS/ for discipline sheets. Review FIELD-DETAIL-COMPLETENESS-AND-BLOCKERS-v159.json and 13-DXF-QUALITY-ASSURANCE-v186/DXF-DETAIL-COMPLETENESS-REPORT-v186.html before any drawing issue.':'Output ZIP generated. Open 00-START-HERE/README-OPEN-FIRST.html and review OUTPUT-GAP-REGISTER.csv.','success');
-      window.dispatchEvent(new CustomEvent('terravex:engineering-output-generated',{detail:{version:VERSION,fingerprint:startFingerprint,mode,fileCount:bucket.files.length,bytes:blob.size,elapsedSeconds:Number(elapsed),gaps:bucket.manifest.gaps.length}}));
+      status(mode==='field'?'Complete Field Package ZIP generated and download initiated ('+archiveValidation.fileCount+' files, '+(archiveValidation.bytes/1048576).toFixed(2)+' MB). Open '+packageFolder+'/01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf for the model, '+packageFolder+'/06-FIELD-EXECUTION/ for field CAD details and '+packageFolder+'/02-FIELD-SHEETS/ for discipline sheets. Review FIELD-DETAIL-COMPLETENESS-AND-BLOCKERS-v159.json and 13-DXF-QUALITY-ASSURANCE-v186/DXF-DETAIL-COMPLETENESS-REPORT-v186.html before any drawing issue.':'Output ZIP generated and download initiated. Open 00-START-HERE/README-OPEN-FIRST.html and review OUTPUT-GAP-REGISTER.csv.','success');
+      window.dispatchEvent(new CustomEvent('terravex:engineering-output-generated',{detail:{version:VERSION,fingerprint:startFingerprint,mode,fileCount:bucket.files.length,archiveEntries:archiveValidation.fileCount,bytes:blob.size,archiveValidation,elapsedSeconds:Number(elapsed),gaps:bucket.manifest.gaps.length}}));
     } catch (error) {
       if(token===state.token) {
         progress(0,'Not completed'); status(error.message || 'Engineering output generation failed.','error');
@@ -1767,7 +1831,7 @@
     $('tvxPdfCatalogGeneratePack')?.addEventListener('click',()=>setTimeout(()=>invalidate('Design composition committed. Generate a new output package.'),0),true);
     runPreflight().catch(e=>status('Preflight dependency recovery failed: '+text(e&&e.message||e),'warn'));
   }
-  const api={version:VERSION,fingerprint,runPreflight,generate,generateFieldDelivery:()=>generate('field'),buildMasterCadDxf,makeCadOpeningGuide,invalidate,getLastManifest:()=>state.lastManifest,getCacheInfo:()=>state.cache?{fingerprint:state.cache.fingerprint,mode:state.cache.mode,createdAt:state.cache.createdAt,bytes:state.cache.blob.size}:null,limits:{...LIMITS},validatePackageFiles};
+  const api={version:VERSION,fingerprint,fingerprintBasis:(model)=>fingerprintBasis(model),runPreflight,generate,generateFieldDelivery:()=>generate('field'),buildMasterCadDxf,makeCadOpeningGuide,invalidate,getLastManifest:()=>state.lastManifest,getCacheInfo:()=>state.cache?{fingerprint:state.cache.fingerprint,mode:state.cache.mode,createdAt:state.cache.createdAt,bytes:state.cache.blob.size}:null,limits:{...LIMITS},validatePackageFiles,validateZipBlob};
   window.TERRAVEX_ENGINEERING_OUTPUT_V143=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V148=api;
   window.TERRAVEX_ENGINEERING_OUTPUT_V149=api;

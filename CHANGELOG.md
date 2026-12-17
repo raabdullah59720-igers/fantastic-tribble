@@ -1,19 +1,32 @@
-# TERRAVEX Selected Design Output Recovery v164
+# Changelog — v165.0.0
 
-## Browser-test-driven repair
-- Fixed the real design-commit blocker in the Engineering Studio `dimensionSummarySvg()` path: it now calls the closure-local `escHtml()` helper instead of an out-of-scope `esc()` identifier.
-- Preserves v162 selected-design persistence when the optional heavy output snapshot is unavailable.
-- Preserves 2D DXF, 3D DXF and Complete Engineering Report HTML output actions and visible export-state feedback.
-- Advances script cache-busting references and service-worker shell cache to v204.
+## Field Package generation
 
-## Compatibility
-- Keeps the existing persistent-output storage key so saved v161/v162 selections remain available.
-- No unrelated modules, APIs, or application panels are removed.
+- Removed `live3dMonitor.cameraState` and `autoRotate` from the model revision fingerprint. These are presentation controls and do not define CAD or engineering-model identity.
+- Removed the volatile Project Workspace `getSolverSnapshot().generatedAt` value from the fingerprint. That API generates a new timestamp every read, so including it caused false stale-project cancellation.
+- Kept substantive workspace identity and source revision fields in the fingerprint: project, selected file, source count, file names/extensions/hashes/statuses/sizes, plus the other canonical model, selected-design and engineering input basis.
+- Added field-level fingerprint-change diagnostics to make genuine revision mismatch easier to identify.
+- Increased the worker timeout for large field packages and retained explicit size/entry limits.
+- Added a repository-root-relative ZIP worker URL, worker error/message-error handling, and fallback generation.
+- Added ZIP blob validation before download, including central-directory and entry-count checks.
+- Added duplicate-path and unsafe-path checks and efficient table-based CRC32 handling in the worker/fallback.
+- Added package manifest provenance fields for delivery patch and ZIP worker version `165.0.0`.
 
-- Fixed refresh persistence fingerprint mismatch caused by Section 01 changing its auto-generated display title when a composition is committed. User-authored project titles remain identity-bearing.
+## GitHub Pages / PWA
 
-## Chromium verification (17 Dec 2026)
-- Real UI click/download verified for 2D DXF (65,146 bytes), 3D DXF (178,065 bytes), and Complete Engineering Report HTML (252,805 bytes).
-- Same-tab refresh restored the selected composition and re-enabled the three direct export actions.
-- 10/10 Chromium browser checks and 14/14 Node regression checks passed.
-- Separate Complete Field Package ZIP workflow is not certified by this run; its legacy generator was not modified.
+- Added `terravex-production-deployment-guard-v165.js` as a non-blocking path/resource diagnostic.
+- Added the deployment guard to `index.html` and the required service-worker shell.
+- Advanced the service-worker cache to `terravex-apex-shell-v205-0-0-field-delivery-deployment`.
+- Preserved relative manifest start URL and scope behavior for project/repository subpaths.
+
+## Cumulative v164 recovery retained
+
+- Selected-design persistence recovery.
+- Existing 2D and 3D DXF export paths.
+- Complete HTML report export and fallback.
+- Existing export status/error handling.
+
+## Explicit non-changes
+
+- No existing application panel, language, CAD engine, report engine, or PWA manifest was removed.
+- No engineering HOLD, missing-input or code-compliance state was silently converted to PASS.
