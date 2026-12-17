@@ -1,5 +1,5 @@
 /* TERRAVEX APEX v185.0.0 cumulative service worker · Intelligent Room Layout TERRAVEX APEX v183.0.0 cumulative service worker · Unified Engineering Development. Adjacency. */
-const CACHE_NAME = 'terravex-apex-shell-v201-0-0-selected-design-persistent-output';
+const CACHE_NAME = 'terravex-apex-shell-v204-0-0-selected-design-output-recovery';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
