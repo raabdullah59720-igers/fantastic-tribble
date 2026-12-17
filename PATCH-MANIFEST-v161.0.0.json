@@ -1,46 +1,128 @@
 {
-  "package": "TERRAVEX-v161.0.0-APEX-GEOSPATIAL-INTELLIGENCE-UPGRADE",
+  "package": "TERRAVEX_SELECTED_DESIGN_PERSISTENT_OUTPUT_UPGRADE",
   "version": "161.0.0",
-  "type": "incremental-github-patch",
-  "target": "TerraVex current deployment with v160.0.1 Output Hotfix and prior engineering dependencies installed",
-  "patch_file_count": 5,
-  "patch_files": [
+  "package_type": "GitHub-ready patch-only root overlay",
+  "source_archive": {
+    "name": "fantastic-tribble-main (29).zip",
+    "sha256": "77b8dc5b8440e3e91c51cc9acb29f3ce8de0c1b24d026e856cf0fdd3db61db71"
+  },
+  "supported_baseline": {
+    "index_html_sha256": "e770ec2d0741394124d1f2475159e2e20405d7acfde38126fce2191ac6a5ae06",
+    "sw_sha256": "eb250b0b3166d3af4dd3467d9f9d82c8429f0c545ae796529692a9123134dd8e",
+    "output_command_center_sha256": "d7cf8ad5c40becfd6d9be227bd2ea4c8f7a3508eefda1dd4a9f4a4a3ff52bde4",
+    "field_delivery_css_sha256": "e247541771b0d9c50160dbf16962e02f684c85f6c4aa81c14bb48826dd0c1037"
+  },
+  "fix_summary": [
+    "Removed the erroneous duplicate-suppression hide/disable behavior from dedicated selected-design DXF controls while retaining suppression of legacy duplicate quick-export controls.",
+    "Removed legacy CSS rules that hid the dedicated persistent output and dynamic selected-catalog DXF controls.",
+    "Added project-input-fingerprint-scoped selected-design persistence using the existing catalog API and component IDs only.",
+    "Added safe restore after Section 01 becomes valid, including cross-project isolation and same-session project-switch clearing.",
+    "Added 2D DXF, 3D DXF, Complete Engineering Report HTML and Complete Field Package ZIP actions to the existing persistent output centre.",
+    "Reused existing source DXF/report and v143 field-package generators; no duplicate export engine created."
+  ],
+  "verification": {
+    "source_assertions": "14/14 PASS",
+    "preflight_tests": "4/4 PASS",
+    "chromium_ui_and_download": "7/7 PASS in isolated API harness",
+    "existing_field_package_runtime": "PASS on Section 01 fixture; 59 files, 21 DXF, 7 HTML, 64 gap/HOLD items; ZIP CRC PASS",
+    "real_catalog_selection_plus_field_package_end_to_end": "NOT FULLY VERIFIED in the legacy VM harness because of a v160 live-monitor model/view revision mismatch",
+    "live_github_pages_deployment": "NOT TESTED"
+  },
+  "engineering_limitations": [
+    "Complete Engineering Report option exports the existing HTML report, not a native PDF file.",
+    "The Field Package can legitimately include missing-data gap/HOLD records for unavailable disciplines.",
+    "A successful browser download or package generation is not an engineering construction approval."
+  ],
+  "files": [
     {
-      "path": "PATCH/app.js",
-      "size_bytes": 112704,
-      "sha256": "68f90747a9c41da93be1a9c194f370bcf45fb99214ce0226140eaf43fffa5d18"
+      "path": "INSTALLATION-AND-ROLLBACK-v161.0.0-BN.md",
+      "action": "ADD",
+      "bytes": 6748,
+      "sha256": "d513991d16deaad3f9f9db834e674b684e75688e594cfe6728adb2b0a430aeec"
     },
     {
-      "path": "PATCH/index.html",
-      "size_bytes": 568356,
-      "sha256": "66b82d4c6f94cf24f396910cc79b7e9448daa4d4f2ad68cffafa08c928416c90"
+      "path": "QA/BROWSER-REPORT-v161.json",
+      "action": "ADD",
+      "bytes": 292,
+      "sha256": "3cc971f1668fb05ae7f43d77e9fc283e6f0cb505d2aef299d83c2dafdd8e363b"
     },
     {
-      "path": "PATCH/sw.js",
-      "size_bytes": 10746,
-      "sha256": "789c5af6fb880a344379576fee45202eb938689d78c1817b9f4b8d095a220262"
+      "path": "QA/TEST-REPORT-v161.0.0.md",
+      "action": "ADD",
+      "bytes": 5432,
+      "sha256": "0d0bc91f0eca647c2c5351db789acb403c6da9970165f5fd9779c71e3b02a9e2"
     },
     {
-      "path": "PATCH/terravex-apex-geospatial-v161.css",
-      "size_bytes": 7920,
-      "sha256": "19e8509d3c6d1f34fa3c60fe243246fc21927a76f3938f76577a6afc39dfc4dc"
+      "path": "QA/browser-selected-design-output-v161.py",
+      "action": "ADD",
+      "bytes": 10092,
+      "sha256": "6cbc2eb61bd05278edb63db40d0b48f44667a2bc757e751b1fdaa1f569d49f12"
     },
     {
-      "path": "PATCH/terravex-apex-geospatial-v161.js",
-      "size_bytes": 79156,
-      "sha256": "0a6e157522bc6f541ea9afd6453d175ac193743e8fe40a7f8bbe30bbed35b6c4"
+      "path": "QA/preflight-v161.cjs",
+      "action": "ADD",
+      "bytes": 3254,
+      "sha256": "9f9ba3a3363d32359934acfafe54804e01f69eee29a64c28180b7d83e200d125"
+    },
+    {
+      "path": "QA/run-existing-field-package-smoke.sh",
+      "action": "ADD",
+      "bytes": 2115,
+      "sha256": "a91cbc0a3a7cfc02d2189f64da12c97fcd22c92bba67868c4ba8280f66521f77"
+    },
+    {
+      "path": "QA/run-v161-tests.sh",
+      "action": "ADD",
+      "bytes": 922,
+      "sha256": "fba1af6894db3ab673a7130173a4d866248c5bff043301832eea219863c4fb96"
+    },
+    {
+      "path": "QA/test-preflight-v161.cjs",
+      "action": "ADD",
+      "bytes": 2263,
+      "sha256": "0001e59287b0a851b4eca1b46ba5b172760f4795a57e997a564a44c41c847374"
+    },
+    {
+      "path": "QA/test-selected-design-persistent-output-v161.cjs",
+      "action": "ADD",
+      "bytes": 5866,
+      "sha256": "5b4eec8c6c9fc575c2c4dd9049f83990160ff60583d5bff20b32052422f22253"
+    },
+    {
+      "path": "engineering-field-delivery-v143.css",
+      "action": "REPLACE",
+      "bytes": 1321,
+      "sha256": "1cbb1878bce155a38e72ad304b9e4b7085a4a9d30ed3860a5ff957b056fcc4e6"
+    },
+    {
+      "path": "engineering-output-command-center-v143.js",
+      "action": "REPLACE",
+      "bytes": 194596,
+      "sha256": "86c30d4506da37e7dfa518f798190d754be3fe28cc9f92000fd30b828383c5ab"
+    },
+    {
+      "path": "index.html",
+      "action": "REPLACE",
+      "bytes": 593083,
+      "sha256": "3df516d70e792706018b55974e80a4e7d890c06433bdae09a5416c69c142a002"
+    },
+    {
+      "path": "selected-design-persistent-output-v161.css",
+      "action": "ADD",
+      "bytes": 3279,
+      "sha256": "a49fa31f850106b38e2dd1b21a165bec15286ba39ba7ecfbc623410c794aed32"
+    },
+    {
+      "path": "selected-design-persistent-output-v161.js",
+      "action": "ADD",
+      "bytes": 22202,
+      "sha256": "8183cb738bb6c9d798007b7957b7886c0634e7e689eba40cc981bac5159400c8"
+    },
+    {
+      "path": "sw.js",
+      "action": "REPLACE",
+      "bytes": 12547,
+      "sha256": "b542f0bb4be53d71aa4e348ea7cc54a2a6abad4834c46e2192aeadf7268be689"
     }
-  ],
-  "module_tabs": [
-    "site",
-    "terrain",
-    "hydro",
-    "sar",
-    "design"
-  ],
-  "notes": [
-    "Upload only files under PATCH/ to the GitHub repository root.",
-    "DOCS and QA are supporting material and are not app assets.",
-    "This release is a functional first-stage geospatial/DXF visualization module, not complete InSAR, calibrated hydrology, native BIM or construction survey software."
   ]
 }

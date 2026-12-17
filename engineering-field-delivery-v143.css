@@ -21,12 +21,11 @@
 }
 #tvxEngineeringOutputCommandCenter .tvx-out-hint code,
 #tvxEngineeringOutputCommandCenter .tvx-out-cad-note code { overflow-wrap:anywhere; }
-/* Hide duplicate general Section 01 / catalog CAD DXF buttons. Keep specialist rebar/foundation tools and non-CAD reports. */
+/* Hide only legacy duplicate Section 01 quick-export cards. The dedicated persistent design output controls remain visible and functional. */
 #engQuickExportPlanDxf,#engQuickExportDxf,
-#tvxDockExportMassingDxf,#tvxDockExportPlanDxf,
 #engStyleExport2D,#engStyleExport3D,
 #engExportPlanDxf,#engExportDxf,
-#tvxPdfCatalogExportPlanDxf,#tvxPdfCatalogExportMassingDxf,#tvxMansionDxf,#tvxEngExportSheet {
+#tvxMansionDxf,#tvxEngExportSheet {
   display:none !important;
 }
 .eng-export-grid > div:has(>#engExportPlanDxf),
