@@ -1,5 +1,5 @@
 /* TERRAVEX v194.0.0 · Stable v192 restoration and stale-shell recovery. */
-const CACHE_NAME = 'terravex-apex-shell-v212-0-0-stable-v192-dxf-download-recovery-v194';
+const CACHE_NAME = 'terravex-apex-shell-v213-0-0-cad-pack-export-contract-v195';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",

@@ -1,0 +1,34 @@
+{
+  "release": "TERRAVEX-CADPACK-RECOVERY-v195",
+  "type": "patch-only",
+  "baseline": "TERRAVEX v194 stability recovery stage",
+  "root_cause": "Structural and architectural CAD studio buildArtifacts() generators were not exported on their public API objects, so the integrated CAD pack orchestrator misidentified the loaded modules as unavailable.",
+  "files": [
+    "index.html",
+    "engineering-structural-cad-studio-v189.js",
+    "engineering-architectural-cad-studio-v190.js",
+    "engineering-automation-orchestrator.js",
+    "sw.js",
+    "README-UPGRADE-v195-BN.md",
+    "QA-REPORT-v195-BN.md",
+    "PATCH-MANIFEST-v195.json"
+  ],
+  "tests": {
+    "structural_builder_public_api": "PASS",
+    "architectural_builder_public_api": "PASS",
+    "integrated_pack_builder": "PASS",
+    "zip_integrity": "PASS",
+    "audited_dxf_count": 22,
+    "dxf_audit_errors": 0,
+    "dxf_audit_fixes": 0,
+    "download_fallback": "PASS",
+    "javascript_syntax_files": "129/129 PASS",
+    "html_ids_preserved": 2266
+  },
+  "not_tested": [
+    "Chromium visual/browser navigation blocked by ERR_BLOCKED_BY_ADMINISTRATOR",
+    "AutoCAD desktop",
+    "Live GitHub Pages deployment"
+  ],
+  "install": "Extract ZIP and overwrite the five application files at GitHub repository root. Keep all other application files unchanged."
+}

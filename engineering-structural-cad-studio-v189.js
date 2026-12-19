@@ -167,5 +167,5 @@
   function getDrawingPreview(category){const cat=byId[category||state.active];if(!cat)return null;const c=root.TERRAVEX_ENGINEERING_STUDIO?.getUnifiedProjectModel?.(root.TERRAVEX_ENGINEERING_STUDIO?.getLatest?.())||null;const r=makeDrawing(cat,state.items[cat.id],c?.project?.title||'TERRAVEX PROJECT',c?.revision||'UNBOUND');return {status:r.status,content:r.content,geometryCount:r.geometryCount,detailCount:r.detailCount};}
   function readmeTextExport(){return readmeText();}
   if(root?.document){if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();}
-  return {version:VERSION,FOLDER,CATEGORIES,applyAutoDrafts,getCurrentState,getFingerprintContext,getDrawingPreview,validateRecord,_test:{makeDrawing,summary,parseValues,validateRecord,blankState}};
+  return {version:VERSION,FOLDER,CATEGORIES,applyAutoDrafts,getCurrentState,getFingerprintContext,getDrawingPreview,buildArtifacts,validateRecord,_test:{makeDrawing,buildArtifacts,summary,parseValues,validateRecord,blankState}};
 });
