@@ -156,7 +156,9 @@
       return s;
     }
     if(!/^0\nSECTION\n2\nHEADER\n/m.test(s)) throw new Error('Cannot apply trusted unit metadata: DXF HEADER is missing.');
-    return s.replace(/\$ACADVER\n1\nAC1009\n/,match=>match+'9\n$INSUNITS\n70\n'+expectedCode+'\n');
+    const acadver=/9\n\$ACADVER\n1\n(AC1009|AC1015)\n/.exec(s);
+    if(!acadver) throw new Error('Cannot apply trusted unit metadata: supported AC1009/R12 or AC1015/R2000 header is missing.');
+    return s.replace(acadver[0],match=>match+'9\n$INSUNITS\n70\n'+expectedCode+'\n');
   }
   function validateDxf(content) {
     const raw=asText(content), s=raw.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
@@ -169,12 +171,13 @@
       if(numericRanges(code) && value.trim()!=='' && !Number.isFinite(Number(value))) throw new Error('DXF contains a non-numeric value for group code '+code+' at line '+(i+2)+'.');
     }
     const unitsMatch=s.match(/\$INSUNITS\n70\n(-?\d+)/), unitsCode=unitsMatch?Number(unitsMatch[1]):null;
-    if(!/^0\nSECTION\n2\nHEADER/m.test(s)||!/^9\n\$ACADVER\n1\nAC1009/m.test(s)||!unitsMatch||![4,6].includes(unitsCode)||!/^0\nSECTION\n2\nENTITIES/m.test(s)||!/^0\nENDSEC\n0\nEOF\s*$/m.test(s)||/(?:^|\n)(?:NaN|Infinity|-Infinity)(?:\n|$)/.test(s)) throw new Error('Source CAD did not pass strict AC1009 R12 structure / explicit mm-or-m units / numeric integrity validation.');
+    const acadverMatch=s.match(/^9\n\$ACADVER\n1\n(AC1009|AC1015)$/m), acadver=acadverMatch?.[1]||null;
+    if(!/^0\nSECTION\n2\nHEADER/m.test(s)||!acadver||!unitsMatch||![4,6].includes(unitsCode)||!/^0\nSECTION\n2\nENTITIES/m.test(s)||!/^0\nENDSEC\n0\nEOF\s*$/m.test(s)||/(?:^|\n)(?:NaN|Infinity|-Infinity)(?:\n|$)/.test(s)) throw new Error('Source CAD did not pass supported AC1009/R12 or AC1015/R2000 structure / explicit mm-or-m units / numeric integrity validation.');
     const entitiesSection=s.split('0\nSECTION\n2\nENTITIES\n')[1].split('0\nENDSEC')[0];
     if(!entitiesSection.trim()||!/^0\n[A-Z0-9_]+/m.test(entitiesSection)) throw new Error('DXF ENTITIES section is empty or malformed.');
     const polylines=(s.match(/^0\nPOLYLINE\n/gm)||[]).length, seqends=(s.match(/^0\nSEQEND\n/gm)||[]).length;
     if(polylines!==seqends) throw new Error('DXF POLYLINE / SEQEND record counts do not match.');
-    return {bytes:new TextEncoder().encode(raw).byteLength,lines:lines.length,unitsCode,units:unitsCode===6?'m':'mm',lineEntities:(s.match(/^0\nLINE\n/gm)||[]).length,polylines,texts:(s.match(/^0\nTEXT\n/gm)||[]).length,faces:(s.match(/^0\n3DFACE\n/gm)||[]).length};
+    return {bytes:new TextEncoder().encode(raw).byteLength,lines:lines.length,acadver,unitsCode,units:unitsCode===6?'m':'mm',lineEntities:(s.match(/^0\nLINE\n/gm)||[]).length,polylines,texts:(s.match(/^0\nTEXT\n/gm)||[]).length,faces:(s.match(/^0\n3DFACE\n/gm)||[]).length};
   }
   function dimensionEdge(entities, ext, poly, label, index, off, sign) {
     const a = poly[index], b = poly[(index + 1) % poly.length];

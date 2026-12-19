@@ -148,7 +148,8 @@
       floorCoordination: (() => { try { const x = window.TERRAVEX_BUILDING_FLOOR_COORDINATION_V111?.getSnapshot?.(); return x ? { revision:x.revision || x.modelRevision || null, updatedAt:x.updatedAt || x.createdAt || null, status:x.status || null } : null; } catch (_) { return null; } })(),
       architectureForm: (() => { try { const x = window.TERRAVEX_ARCHITECTURE_FORM?.getLatest?.(); return x ? { updatedAt:x.updatedAt || x.generatedAt || x.createdAt || null, revision:x.revision || x.modelRevision || null, selectedShape:x.selectedShape || x.shape || null, status:x.status || null } : null; } catch (_) { return null; } })(),
       civilEngineering: (() => { try { const x = window.TERRAVEX_CIVIL_ENGINEERING?.getState?.(); return x ? { calcAt:x.calcAt || x.updatedAt || null, status:x.status || x.result?.classification || null, projectId:x.projectId || null } : null; } catch (_) { return null; } })(),
-      workspaceInputs: (() => { try { const x = window.TERRAVEX_ENGINEERING_WORKSPACE?.getSolverSnapshot?.(); return x ? { project:x.project || null, selectedFile:x.selectedFile || null, sourceCount:x.sourceCount || 0, files:(x.files||[]).map(f=>({name:f.name,ext:f.ext,hash:f.hash,status:f.status,size:f.size})) } : null; } catch (_) { return null; } })() // Exclude generatedAt: getSolverSnapshot() creates a fresh timestamp on every read.
+      workspaceInputs: (() => { try { const x = window.TERRAVEX_ENGINEERING_WORKSPACE?.getSolverSnapshot?.(); return x ? { project:x.project || null, selectedFile:x.selectedFile || null, sourceCount:x.sourceCount || 0, files:(x.files||[]).map(f=>({name:f.name,ext:f.ext,hash:f.hash,status:f.status,size:f.size})) } : null; } catch (_) { return null; } })(), // Exclude generatedAt: getSolverSnapshot() creates a fresh timestamp on every read.
+      structuralCadStudioV189: (() => { try { return window.TERRAVEX_STRUCTURAL_CAD_STUDIO_V189?.getFingerprintContext?.() || null; } catch (_) { return null; } })() // Saved structural drawing inputs are part of the output revision fingerprint.
     };
     return basis;
   }
@@ -527,14 +528,14 @@
         const record=bucket.register.find(r=>r.path===file.name);
         if(record) {
           record.bytes=bytesOf(content);
-          record.validation=(record.validation||'')+' · AC1009_DXF_VALIDATED · INSUNITS_'+String(audit.units).toUpperCase();
+          record.validation=(record.validation||'')+' · '+(audit.acadver==='AC1015'?'AC1015_R2000_DXF_VALIDATED':'AC1009_R12_DXF_VALIDATED')+' · INSUNITS_'+String(audit.units).toUpperCase();
           if(unitWasAdded) record.validation+=' · UNIT_METADATA_NORMALIZED_FROM_FILENAME_METADATA';
         }
         checked++;
       } catch(error) {
         const critical=mode==='field' && (file.name==='01-CAD/00-MASTER-CAD-2D-PLAN-AND-3D-MASSING-R12-METRES.dxf'||file.name==='02-FIELD-SHEETS/00-FIELD-ENGINEERING-CONSTRUCTION-SHEETS-R12-MM.dxf');
         if(critical) throw new Error('Critical DXF failed package validation: '+file.name+' · '+text(error.message||error));
-        bucket.gaps.push({artifact:file.name,status:'DXF_OMITTED_VALIDATION_FAILED',source:'v159.1 package-wide DXF validation',action:text(error.message||error)+' · Regenerate this source drawing with explicit unit metadata and a valid R12 structure.'});
+        bucket.gaps.push({artifact:file.name,status:'DXF_OMITTED_VALIDATION_FAILED',source:'v159.1 package-wide DXF validation',action:text(error.message||error)+' · Regenerate this source drawing with explicit supported AC1009/R12 or AC1015/R2000 structure and unit metadata.'});
         bucket.files.splice(i,1);
         bucket.register=bucket.register.filter(r=>r.path!==file.name);
         omitted++;
@@ -1031,6 +1032,73 @@
       }catch(error){
         bucket.architecturalGeometryV172={status:'BLOCKED',version:geometryApi.version||'172.0.0',folder,artifactCount:0,additiveOnly:true,reason:text(error.message||error)};
         noteGap(bucket,'Architectural Geometry Master v172','BUILD BLOCKED · '+text(error.message||error),'TERRAVEX_ARCHITECTURAL_GEOMETRY_MASTER_V172.buildArtifacts','Correct the current model revision or geometry input; all existing outputs remain unchanged.');
+      }
+    },token);
+
+    await doStep(22.91,'Generating the v188 source-gated structural construction-detail CAD sheets…',async () => {
+      const detailCadApi=window.TERRAVEX_STRUCTURAL_CONSTRUCTION_DETAILS_V188;
+      const folder=detailCadApi?.FOLDER||'16-STRUCTURAL-CONSTRUCTION-DETAILS-v188/';
+      if(!detailCadApi||typeof detailCadApi.buildArtifacts!=='function'){
+        bucket.structuralConstructionDetailsV188={status:'BLOCKED',version:'188.0.0',folder,artifactCount:0,additiveOnly:true,reason:'V188 STRUCTURAL CAD DETAIL MODULE NOT LOADED'};
+        noteGap(bucket,'Structural Construction Detail CAD v188','MODULE UNAVAILABLE · ALL PRIOR OUTPUTS RETAINED','TERRAVEX_STRUCTURAL_CONSTRUCTION_DETAILS_V188','Deploy engineering-structural-construction-details-v188.js and hard-refresh the application.');
+        return;
+      }
+      try{
+        const currentModel=studio.getLatest?.()||model;
+        if(fingerprint(currentModel)!==modelFingerprint)throw new Error('Section 01 model changed during v188 structural CAD capture; mixed-revision output is blocked.');
+        const canonical=studio.getUnifiedProjectModel?.(currentModel);
+        if(!canonical||canonical.valid!==true)throw new Error('Current Section 01 canonical model is invalid.');
+        const geometryApi=window.TERRAVEX_ARCHITECTURAL_GEOMETRY_MASTER_V172;
+        const detailApi=window.TERRAVEX_CONSTRUCTION_DETAIL_COORDINATION_V185;
+        const geometryInput=geometryApi?.getCurrent?.(canonical)||null;
+        const detailInput=detailApi?.getCurrent?.(canonical)||null;
+        const result=detailCadApi.buildArtifacts(canonical,{geometryInput,detailInput});
+        const existing=new Set(bucket.files.map(file=>file.name));let added=0,collisions=0,failures=0,dxfCount=0;
+        for(const artifact of result.artifacts||[]){
+          const path=folder+artifact.name;
+          if(existing.has(path)){collisions++;noteGap(bucket,path,'PATH COLLISION · EXISTING FILE NOT OVERWRITTEN','v188 additive structural construction-detail CAD','Existing output retained; new revision path required for any replacement.');continue;}
+          if(addArtifact(bucket,path,artifact.content,artifact.type||'text/plain;charset=utf-8',artifact.source||'v188 structural detail engine',artifact.validation||'SOURCE_GATED')){existing.add(path);added++;if(/\.dxf$/i.test(path))dxfCount++;}
+          else failures++;
+        }
+        (result.gaps||[]).forEach(g=>noteGap(bucket,'v188 · '+g.discipline,g.status,'TERRAVEX_STRUCTURAL_CONSTRUCTION_DETAILS_V188',g.required));
+        bucket.structuralConstructionDetailsV188={status:added>0?((collisions||failures||(result.gaps||[]).length)?'ADDED_WITH_EXPLICIT_INPUT_HOLDS':'ADDED'):'BLOCKED',version:result.version||'188.0.0',modelRevision:result.modelRevision||canonical.revision,folder,artifactCount:added,dxfCount,gapCount:(result.gaps||[]).length,collisions,failures,sourceGates:result.sourceGates||null,summary:result.summary||null,additiveOnly:true};
+        bucket.warnings.push('v188 adds seven separate AC1015/R2000 mm structural CAD sheets in 16-STRUCTURAL-CONSTRUCTION-DETAILS-v188. Foundation/member geometry is emitted only from revision-matched v185 inputs; staircase geometry only from current v172 inputs. Reinforcement placement, piles and connection plates/bolts require explicit source fields. Missing data remain HOLD. This renderer is not a structural design solver or construction approval. All earlier CAD and app features are retained.');
+      }catch(error){
+        bucket.structuralConstructionDetailsV188={status:'BLOCKED',version:'188.0.0',folder,artifactCount:0,additiveOnly:true,reason:text(error&&error.message||error)};
+        noteGap(bucket,'Structural Construction Detail CAD v188','BUILD BLOCKED · '+text(error&&error.message||error),'TERRAVEX_STRUCTURAL_CONSTRUCTION_DETAILS_V188.buildArtifacts','Correct the current revision-linked geometry/detail source; all existing outputs remain unchanged.');
+      }
+    },token);
+
+    await doStep(22.92,'Integrating saved Structural Design & CAD Automation Studio v189 drawings…',async () => {
+      const studioCad=window.TERRAVEX_STRUCTURAL_CAD_STUDIO_V189;
+      if(!studioCad||typeof studioCad.buildArtifacts!=='function'){
+        bucket.structuralCadStudioV189={status:'BLOCKED',version:'189.0.0',artifactCount:0,reason:'V189 STRUCTURAL CAD STUDIO MODULE NOT LOADED'};
+        noteGap(bucket,'Structural Design & CAD Automation Studio v189','MODULE UNAVAILABLE','TERRAVEX_STRUCTURAL_CAD_STUDIO_V189','Deploy engineering-structural-cad-studio-v189.js and its CSS, then hard-refresh the application.');
+        return;
+      }
+      try{
+        const currentModel=studio.getLatest?.()||model;
+        if(fingerprint(currentModel)!==modelFingerprint)throw new Error('Section 01 model changed during v189 CAD capture; mixed-revision output is blocked.');
+        const canonical=studio.getUnifiedProjectModel?.(currentModel);
+        if(!canonical||canonical.valid!==true)throw new Error('Current Section 01 canonical model is invalid.');
+        const result=studioCad.buildArtifacts(canonical);
+        if(!result.artifacts?.length){
+          bucket.structuralCadStudioV189={status:result.summary?.status||'NO_SAVED_INPUT',version:result.version||'189.0.0',artifactCount:0,summary:result.summary||null,additiveOnly:true};
+          return;
+        }
+        const folder=result.folder||'17-STRUCTURAL-CAD-AUTOMATION-v189/';
+        const existing=new Set(bucket.files.map(file=>file.name));let added=0,collisions=0,failures=0,dxfCount=0;
+        for(const artifact of result.artifacts||[]){
+          const path=folder+artifact.name;
+          if(existing.has(path)){collisions++;noteGap(bucket,path,'PATH COLLISION · EXISTING FILE NOT OVERWRITTEN','v189 additive structural CAD studio','Existing output retained; new revision path required for any replacement.');continue;}
+          if(addArtifact(bucket,path,artifact.content,artifact.type||'text/plain;charset=utf-8',artifact.source||'v189 structural CAD studio',artifact.validation||'SOURCE_INPUT_GATED')){existing.add(path);added++;if(/\.dxf$/i.test(path))dxfCount++;}
+          else failures++;
+        }
+        bucket.structuralCadStudioV189={status:added>0?((collisions||failures||result.summary?.staleInputs)?'ADDED_WITH_INPUT_HOLDS':'ADDED'):'BLOCKED',version:result.version||'189.0.0',modelRevision:result.modelRevision||canonical.revision,folder,artifactCount:added,dxfCount,collisions,failures,summary:result.summary||null,additiveOnly:true};
+        bucket.warnings.push('v189 adds a new Structural Design & CAD Automation Studio with seven discipline-specific R2000/mm DXF sheets, input schedules and a source report. Only saved user-entered geometry/detail values are drawn; optional reinforcement and connection layouts require explicit dimensions. Records bound to another Section 01 revision are excluded from geometry and marked HOLD. This is a CAD renderer, not a structural design solver or construction approval. Existing app panels and output paths remain unchanged.');
+      }catch(error){
+        bucket.structuralCadStudioV189={status:'BLOCKED',version:'189.0.0',artifactCount:0,additiveOnly:true,reason:text(error&&error.message||error)};
+        noteGap(bucket,'Structural Design & CAD Automation Studio v189','BUILD BLOCKED · '+text(error&&error.message||error),'TERRAVEX_STRUCTURAL_CAD_STUDIO_V189.buildArtifacts','Correct the current Section 01 revision or structural input records; all existing outputs remain unchanged.');
       }
     },token);
 
