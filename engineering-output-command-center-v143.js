@@ -149,7 +149,8 @@
       architectureForm: (() => { try { const x = window.TERRAVEX_ARCHITECTURE_FORM?.getLatest?.(); return x ? { updatedAt:x.updatedAt || x.generatedAt || x.createdAt || null, revision:x.revision || x.modelRevision || null, selectedShape:x.selectedShape || x.shape || null, status:x.status || null } : null; } catch (_) { return null; } })(),
       civilEngineering: (() => { try { const x = window.TERRAVEX_CIVIL_ENGINEERING?.getState?.(); return x ? { calcAt:x.calcAt || x.updatedAt || null, status:x.status || x.result?.classification || null, projectId:x.projectId || null } : null; } catch (_) { return null; } })(),
       workspaceInputs: (() => { try { const x = window.TERRAVEX_ENGINEERING_WORKSPACE?.getSolverSnapshot?.(); return x ? { project:x.project || null, selectedFile:x.selectedFile || null, sourceCount:x.sourceCount || 0, files:(x.files||[]).map(f=>({name:f.name,ext:f.ext,hash:f.hash,status:f.status,size:f.size})) } : null; } catch (_) { return null; } })(), // Exclude generatedAt: getSolverSnapshot() creates a fresh timestamp on every read.
-      structuralCadStudioV189: (() => { try { return window.TERRAVEX_STRUCTURAL_CAD_STUDIO_V189?.getFingerprintContext?.() || null; } catch (_) { return null; } })() // Saved structural drawing inputs are part of the output revision fingerprint.
+      structuralCadStudioV189: (() => { try { return window.TERRAVEX_STRUCTURAL_CAD_STUDIO_V189?.getFingerprintContext?.() || null; } catch (_) { return null; } })(), // Saved structural drawing inputs are part of the output revision fingerprint.
+      architecturalCadStudioV190: (() => { try { return window.TERRAVEX_ARCHITECTURAL_CAD_STUDIO_V190?.getFingerprintContext?.() || null; } catch (_) { return null; } })() // Architectural records + committed catalogue design binding invalidate stale packages.
     };
     return basis;
   }
@@ -1099,6 +1100,39 @@
       }catch(error){
         bucket.structuralCadStudioV189={status:'BLOCKED',version:'189.0.0',artifactCount:0,additiveOnly:true,reason:text(error&&error.message||error)};
         noteGap(bucket,'Structural Design & CAD Automation Studio v189','BUILD BLOCKED · '+text(error&&error.message||error),'TERRAVEX_STRUCTURAL_CAD_STUDIO_V189.buildArtifacts','Correct the current Section 01 revision or structural input records; all existing outputs remain unchanged.');
+      }
+    },token);
+
+    await doStep(22.93,'Integrating saved Architectural Drawing Inputs v190 into the selected-design CAD package…',async () => {
+      const archCad=window.TERRAVEX_ARCHITECTURAL_CAD_STUDIO_V190;
+      const folder=archCad?.FOLDER||'18-ARCHITECTURAL-CAD-AUTOMATION-v190/';
+      if(!archCad||typeof archCad.buildArtifacts!=='function'){
+        bucket.architecturalCadStudioV190={status:'BLOCKED',version:'190.0.0',folder,artifactCount:0,additiveOnly:true,reason:'ARCHITECTURAL CAD STUDIO MODULE NOT LOADED'};
+        noteGap(bucket,'Architectural Drawing Input CAD Studio v190','MODULE UNAVAILABLE','TERRAVEX_ARCHITECTURAL_CAD_STUDIO_V190','Deploy engineering-architectural-cad-studio-v190.js and its stylesheet, then refresh.');
+        return;
+      }
+      try{
+        const currentModel=studio.getLatest?.()||model;
+        if(fingerprint(currentModel)!==modelFingerprint)throw new Error('Selected Section 01 design or CAD inputs changed during architectural capture; mixed-revision output is blocked.');
+        const canonical=studio.getUnifiedProjectModel?.(currentModel);
+        if(!canonical||canonical.valid!==true)throw new Error('Current Section 01 canonical model is invalid.');
+        const result=archCad.buildArtifacts(canonical);
+        if(!result.artifacts?.length){
+          bucket.architecturalCadStudioV190={status:result.summary?.status||'NO_SAVED_INPUT',version:result.version||'190.0.0',folder,artifactCount:0,summary:result.summary||null,selectedDesign:result.selectedDesign||null,additiveOnly:true};
+          return;
+        }
+        const existing=new Set(bucket.files.map(file=>file.name));let added=0,collisions=0,failures=0,dxfCount=0;
+        for(const artifact of result.artifacts||[]){
+          const path=folder+artifact.name;
+          if(existing.has(path)){collisions++;noteGap(bucket,path,'PATH COLLISION · EXISTING FILE NOT OVERWRITTEN','v190 additive architectural CAD studio','Existing artifact retained; new output uses a unique path only.');continue;}
+          if(addArtifact(bucket,path,artifact.content,artifact.type||'text/plain;charset=utf-8',artifact.source||'v190 architectural CAD studio',artifact.validation||'SOURCE_INPUT_GATED')){existing.add(path);added++;if(/\.dxf$/i.test(path))dxfCount++;}
+          else failures++;
+        }
+        bucket.architecturalCadStudioV190={status:added>0?((collisions||failures||result.summary?.staleInputs)?'ADDED_WITH_INPUT_HOLDS':'ADDED'):'BLOCKED',version:result.version||'190.0.0',modelRevision:result.modelRevision||canonical.revision,selectedDesign:result.selectedDesign||null,folder,artifactCount:added,dxfCount,collisions,failures,summary:result.summary||null,additiveOnly:true};
+        bucket.warnings.push('v190 adds 13 separate AC1015/R2000 mm architectural drawing sheets plus input registers. Saved records are tied to the committed SELECT ANY DESIGN output pack and current Section 01 revision when available; stale or design-mismatched records are excluded and marked HOLD. Room/opening, elevation/section and foundation geometry is source-input only; this renderer is not an architectural solver or construction approval.');
+      }catch(error){
+        bucket.architecturalCadStudioV190={status:'BLOCKED',version:'190.0.0',folder,artifactCount:0,additiveOnly:true,reason:text(error&&error.message||error)};
+        noteGap(bucket,'Architectural Drawing Input CAD Studio v190','BUILD BLOCKED · '+text(error&&error.message||error),'TERRAVEX_ARCHITECTURAL_CAD_STUDIO_V190.buildArtifacts','Recheck the committed catalogue design and Section 01 revision; all existing drawing outputs are retained.');
       }
     },token);
 

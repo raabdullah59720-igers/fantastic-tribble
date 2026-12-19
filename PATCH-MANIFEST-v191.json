@@ -1,0 +1,79 @@
+{
+  "release": "TERRAVEX v191 Design Intelligence Structural + Architectural CAD integration",
+  "package_type": "patch-only; copy contents to GitHub repository root",
+  "runtime_file_count": 10,
+  "files": [
+    {
+      "path": "QA-REPORT-v191-BN.md",
+      "bytes": 3117,
+      "sha256": "ce5497ea5c10bf16482800657b6a8d4b0e67e469afe11da3b5b21f5a0352f42a",
+      "type": "documentation"
+    },
+    {
+      "path": "README-UPGRADE-v191-BN.md",
+      "bytes": 3495,
+      "sha256": "4da783fc7667739daa0d983ec05829945f874c7bbc3c31738fa1783625f06477",
+      "type": "documentation"
+    },
+    {
+      "path": "engineering-architectural-cad-studio-v190.css",
+      "bytes": 5591,
+      "sha256": "464af03e20c29974d65c5ce60ec2a75b5c709524828576e9995fcd427f822853",
+      "type": "runtime"
+    },
+    {
+      "path": "engineering-architectural-cad-studio-v190.js",
+      "bytes": 63780,
+      "sha256": "331f3fea9ed48d6048ad59bdea492fc9fa1f48abbd1e07e2102a267c597322e8",
+      "type": "runtime"
+    },
+    {
+      "path": "engineering-automation-orchestrator.js",
+      "bytes": 52632,
+      "sha256": "16e5b8863212e97ec37457bd998c19fb9bbc5d5de7f49143bbf6644f2017b93b",
+      "type": "runtime"
+    },
+    {
+      "path": "engineering-output-command-center-v143.js",
+      "bytes": 212405,
+      "sha256": "52e7127fefa3fb8eacdcec74ebe974bc96c622a78f831afe2a8f916f3dc26183",
+      "type": "runtime"
+    },
+    {
+      "path": "engineering-structural-cad-studio-v189.css",
+      "bytes": 6497,
+      "sha256": "8d2e3e6f47a7cc368fa6d825b48c6e2a63edc2232874ccb85f458fd36a074992",
+      "type": "runtime"
+    },
+    {
+      "path": "engineering-structural-cad-studio-v189.js",
+      "bytes": 48023,
+      "sha256": "22e96f33ff490c096600e0bcf2fd79982cfc6d77cce3e3563f1d32ff6bf5aeec",
+      "type": "runtime"
+    },
+    {
+      "path": "engineering-structural-construction-details-v188.js",
+      "bytes": 38190,
+      "sha256": "88f31c123356e4c0a63101be4a7c307ebbbd79753e306e9262cdfaaae4f623bd",
+      "type": "runtime"
+    },
+    {
+      "path": "field-execution-detail-engine-v159.js",
+      "bytes": 55617,
+      "sha256": "559d8dfb8398c99d16c7b0e2b429ffe861f012ea148fdf352ee43ad4b7a7b3de",
+      "type": "runtime"
+    },
+    {
+      "path": "index.html",
+      "bytes": 593770,
+      "sha256": "d1026647b11312e2e7c98f8a0d6b48b15f69321dacce0ee7e8278de092bd443f",
+      "type": "runtime"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 12797,
+      "sha256": "9128ee797bf50698786fb8bc9b8c5bf8f3d49bb30ec49ebff32edac826d99c53",
+      "type": "runtime"
+    }
+  ]
+}

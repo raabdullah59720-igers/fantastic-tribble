@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v208.0.0 · Structural CAD Studio v189 + AC1015/R2000 field-package compatibility. */
-const CACHE_NAME = 'terravex-apex-shell-v208-0-0-structural-cad-studio-v189-r2000';
+/* TERRAVEX APEX v209.0.0 · Integrated selected-design structural + architectural CAD automation. */
+const CACHE_NAME = 'terravex-apex-shell-v209-0-0-integrated-structural-architectural-cad-v191';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -135,6 +135,8 @@ const REQUIRED_SHELL = [
   "./engineering-structural-construction-details-v188.js",
   "./engineering-structural-cad-studio-v189.js",
   "./engineering-structural-cad-studio-v189.css",
+  "./engineering-architectural-cad-studio-v190.js",
+  "./engineering-architectural-cad-studio-v190.css",
   "./engineering-construction-detail-coordination-v185.css",
   "./engineering-detail-drawing-pack-v165.css",
   "./engineering-ai-workbench.css",
