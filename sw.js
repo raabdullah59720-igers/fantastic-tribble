@@ -1,5 +1,5 @@
 /* TERRAVEX APEX v209.0.0 · Integrated selected-design structural + architectural CAD automation. */
-const CACHE_NAME = 'terravex-apex-shell-v210-0-0-structural-architectural-dxf-auto-intake-v192';
+const CACHE_NAME = 'terravex-apex-shell-v211-0-0-live-output-autocad2007-compatibility-v193';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -210,7 +210,9 @@ const REQUIRED_SHELL = [
   "./password-lock.css",
   "./icon.svg",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./engineering-live-output-autocad2007-v193.js",
+  "./engineering-live-output-autocad2007-v193.css"
 ];
 const OPTIONAL_ASSETS = [
   "./design-output-fidelity-v136.js",
