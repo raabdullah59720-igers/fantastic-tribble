@@ -1136,6 +1136,24 @@
       }
     },token);
 
+    await doStep(22.94,'Adding uploaded 2D / 3D DXF Auto-Intake source geometry and extraction registers…',async () => {
+      const intake=window.TERRAVEX_DXF_AUTO_INTAKE_V192;
+      const folder=intake?.FOLDER||'19-DXF-AUTO-INTAKE-v192/';
+      if(!intake||typeof intake.buildArtifacts!=='function'){
+        bucket.dxfAutoIntakeV192={status:'MODULE_UNAVAILABLE',version:'192.0.0',folder,artifactCount:0,additiveOnly:true};
+        noteGap(bucket,'2D / 3D DXF Auto-Intake v192','MODULE UNAVAILABLE','TERRAVEX_DXF_AUTO_INTAKE_V192','Deploy engineering-dxf-auto-intake-v192.js and CSS, then refresh. Existing output files are preserved.');
+        return;
+      }
+      try{
+        const result=intake.buildArtifacts(canonical);
+        if(!result.artifacts?.length){bucket.dxfAutoIntakeV192={status:result.summary?.status||'NO_GENERATED_SOURCE_DXF',version:result.version||'192.0.0',folder,artifactCount:0,summary:result.summary||null,additiveOnly:true};return;}
+        const existing=new Set(bucket.files.map(file=>file.name));let added=0,collisions=0,failures=0,dxfCount=0;
+        for(const artifact of result.artifacts){const path=folder+artifact.name;if(existing.has(path)){collisions++;noteGap(bucket,path,'PATH COLLISION · EXISTING FILE NOT OVERWRITTEN','v192 DXF auto-intake','Existing artifact retained; imported source output was skipped to prevent replacement.');continue;}if(addArtifact(bucket,path,artifact.content,artifact.type||'text/plain;charset=utf-8',artifact.source||'v192 uploaded DXF auto-intake',artifact.validation||'SOURCE_GEOMETRY_REVIEW_REQUIRED')){existing.add(path);added++;if(/\.dxf$/i.test(path))dxfCount++;}else failures++;}
+        bucket.dxfAutoIntakeV192={status:added>0?((collisions||failures)?'ADDED_WITH_WARNINGS':'ADDED'):'BLOCKED',version:result.version||'192.0.0',folder,artifactCount:added,dxfCount,collisions,failures,summary:result.summary||null,additiveOnly:true};
+        bucket.warnings.push('v192 uploaded source DXF is included only after AUTO-EXTRACT and GENERATE complete. Imported entities are converted into editable R2000/mm geometry; unsupported entities and non-derivable design values remain disclosed or HOLD. Imported geometry is not a validated structural / architectural design.');
+      }catch(error){bucket.dxfAutoIntakeV192={status:'BLOCKED',version:'192.0.0',folder,artifactCount:0,additiveOnly:true,reason:text(error&&error.message||error)};noteGap(bucket,'2D / 3D DXF Auto-Intake v192','BUILD BLOCKED · '+text(error&&error.message||error),'TERRAVEX_DXF_AUTO_INTAKE_V192.buildArtifacts','Review the source DXF and generated-source audit; existing package outputs remain unchanged.');}
+    },token);
+
     await doStep(22.95,'Generating the v183 unified design development and discipline readiness supplement…',async () => {
       const roadmapApi=window.TERRAVEX_UNIFIED_ENGINEERING_DEVELOPMENT_V183;
       const folder=roadmapApi?.FOLDER||'13-UNIFIED-ENGINEERING-DEVELOPMENT-v183/';

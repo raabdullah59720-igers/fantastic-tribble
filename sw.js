@@ -1,5 +1,5 @@
 /* TERRAVEX APEX v209.0.0 · Integrated selected-design structural + architectural CAD automation. */
-const CACHE_NAME = 'terravex-apex-shell-v209-0-0-integrated-structural-architectural-cad-v191';
+const CACHE_NAME = 'terravex-apex-shell-v210-0-0-structural-architectural-dxf-auto-intake-v192';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -137,6 +137,8 @@ const REQUIRED_SHELL = [
   "./engineering-structural-cad-studio-v189.css",
   "./engineering-architectural-cad-studio-v190.js",
   "./engineering-architectural-cad-studio-v190.css",
+  "./engineering-dxf-auto-intake-v192.js",
+  "./engineering-dxf-auto-intake-v192.css",
   "./engineering-construction-detail-coordination-v185.css",
   "./engineering-detail-drawing-pack-v165.css",
   "./engineering-ai-workbench.css",

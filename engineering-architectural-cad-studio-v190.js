@@ -45,12 +45,35 @@
   const n=(v,d=0)=>finite(v)?Number(v):d;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const copy=v=>JSON.parse(JSON.stringify(v));
-  function blankState(){return {schema:'terravex.architectural-cad-studio.v190',version:VERSION,active:CATEGORIES[0].id,includeInPackage:true,selectedDesign:null,items:Object.fromEntries(CATEGORIES.map(c=>[c.id,[]])),drafts:Object.fromEntries(CATEGORIES.map(c=>[c.id,{}])),updatedAt:null};}
-  function loadState(){try{const raw=root?.localStorage?.getItem(STORAGE_KEY);if(!raw)return blankState();const v=JSON.parse(raw),base=blankState();if(v&&v.items&&typeof v.items==='object'){for(const c of CATEGORIES)if(Array.isArray(v.items[c.id]))base.items[c.id]=v.items[c.id].slice(0,100);if(v.drafts&&typeof v.drafts==='object')base.drafts={...base.drafts,...v.drafts};if(byId[v.active])base.active=v.active;base.includeInPackage=v.includeInPackage!==false;base.selectedDesign=v.selectedDesign&&typeof v.selectedDesign==='object'?v.selectedDesign:null;base.updatedAt=v.updatedAt||null;}return base;}catch(_){return blankState();}}
+  function blankState(){return {schema:'terravex.architectural-cad-studio.v190',version:VERSION,active:CATEGORIES[0].id,includeInPackage:true,selectedDesign:null,items:Object.fromEntries(CATEGORIES.map(c=>[c.id,[]])),drafts:Object.fromEntries(CATEGORIES.map(c=>[c.id,{}])),autoDraftFields:{},updatedAt:null};}
+  function loadState(){try{const raw=root?.localStorage?.getItem(STORAGE_KEY);if(!raw)return blankState();const v=JSON.parse(raw),base=blankState();if(v&&v.items&&typeof v.items==='object'){for(const c of CATEGORIES)if(Array.isArray(v.items[c.id]))base.items[c.id]=v.items[c.id].slice(0,100);if(v.drafts&&typeof v.drafts==='object')base.drafts={...base.drafts,...v.drafts};if(v.autoDraftFields&&typeof v.autoDraftFields==='object')base.autoDraftFields={...base.autoDraftFields,...v.autoDraftFields};if(byId[v.active])base.active=v.active;base.includeInPackage=v.includeInPackage!==false;base.selectedDesign=v.selectedDesign&&typeof v.selectedDesign==='object'?v.selectedDesign:null;base.updatedAt=v.updatedAt||null;}return base;}catch(_){return blankState();}}
   let state=loadState();
   function persist(){state.updatedAt=new Date().toISOString();try{root?.localStorage?.setItem(STORAGE_KEY,JSON.stringify(state));}catch(_){} }
   function currentRevision(){try{const s=root?.TERRAVEX_ENGINEERING_STUDIO,m=s?.getLatest?.(),c=s?.getUnifiedProjectModel?.(m);return c?.revision||m?.revision||m?.modelRevision||null;}catch(_){return null;}}
   function summary(){const counts=Object.fromEntries(CATEGORIES.map(c=>[c.id,state.items[c.id].length]));return {total:Object.values(counts).reduce((a,b)=>a+b,0),counts,updatedAt:state.updatedAt};}
+  function applyAutoDrafts(incoming,options={}){
+    const preserveExisting=options.preserveExisting!==false,summary={categories:0,fields:0,skipped:0,source:options.source||'AUTOMATIC SOURCE EXTRACTION'};
+    if(!incoming||typeof incoming!=='object')return summary;
+    state.autoDraftFields=state.autoDraftFields&&typeof state.autoDraftFields==='object'?state.autoDraftFields:{};
+    for(const cat of CATEGORIES){
+      const src=incoming[cat.id];if(!src||typeof src!=='object')continue;
+      const next={...(state.drafts[cat.id]||{})},previousAuto=state.autoDraftFields[cat.id]||{},nextAuto={...previousAuto};let changed=0;
+      for(const field of cat.fields){
+        const value=src[field.key];if(value===null||value===undefined||String(value).trim()==='')continue;
+        const existing=next[field.key],wasAuto=Object.prototype.hasOwnProperty.call(previousAuto,field.key)&&String(existing??'')===String(previousAuto[field.key]??'');
+        if(preserveExisting&&existing!==null&&existing!==undefined&&String(existing).trim()!==''&&!wasAuto){summary.skipped++;continue;}
+        if(field.type==='number'&&!Number.isFinite(Number(value))){summary.skipped++;continue;}
+        if(field.type==='select'&&!(field.options||[]).includes(String(value))){summary.skipped++;continue;}
+        const normalized=field.type==='number'?Number(value):String(value).slice(0,field.type==='textarea'?5000:180);
+        if(String(existing??'')!==String(normalized)){next[field.key]=normalized;changed++;}
+        nextAuto[field.key]=normalized;
+      }
+      if(changed){state.drafts[cat.id]=next;state.autoDraftFields[cat.id]=nextAuto;summary.categories++;summary.fields+=changed;}
+    }
+    if(summary.fields){persist();renderForm();renderSaved();renderMonitor();fireChanged('Source DXF auto-prefill updated '+summary.fields+' measurable draft values. Manual values and saved records were preserved; prior untouched DXF auto-values were refreshed.');}
+    setNotice(summary.fields?'AUTO-PREFILL COMPLETE · '+summary.fields+' source-measurable draft values inserted or refreshed. Remaining required values still need verified input.':'No empty or previous auto-import fields were available. Manual values and saved records were preserved.',summary.fields?'success':'info');
+    return summary;
+  }
   function getCurrentState(){return {schema:state.schema,version:VERSION,active:state.active,includeInPackage:state.includeInPackage,selectedDesign:copy(state.selectedDesign),items:copy(state.items),drafts:copy(state.drafts),summary:summary(),updatedAt:state.updatedAt};}
   function getFingerprintContext(){return {version:VERSION,includeInPackage:state.includeInPackage,selectedDesign:copy(state.selectedDesign),items:Object.fromEntries(CATEGORIES.map(c=>[c.id,state.items[c.id].map(x=>({id:x.id,modelRevision:x.modelRevision,catalogDesignId:x.catalogDesignId||null,values:x.values}))]))};}
   function parseValues(cat,raw){const out={};for(const field of cat.fields){const value=raw[field.key]??'';out[field.key]=field.type==='number'?(value===''||value===null?null:Number(value)):String(value).trim();}return out;}
@@ -208,5 +231,5 @@
   // Rehydrate the committed catalogue design if the user selected it before this panel initialized.
   if(root?.TERRAVEX_ACTIVE_CATALOG_DESIGN?.id)applyCatalogSelection({...root.TERRAVEX_ACTIVE_CATALOG_DESIGN,committed:true});
   if(root?.document){if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();}
-  return {version:VERSION,FOLDER,CATEGORIES,getCurrentState,getFingerprintContext,buildArtifacts,getDrawingPreview:(id)=>{const cat=byId[id||state.active];if(!cat)return null;const c=root.TERRAVEX_ENGINEERING_STUDIO?.getUnifiedProjectModel?.(root.TERRAVEX_ENGINEERING_STUDIO?.getLatest?.())||null;return makeDrawing(cat,state.items[cat.id],state.items,c?.project?.title||'TERRAVEX PROJECT',c?.revision||'UNBOUND');},validateRecord,_test:{makeDrawing,summary,parseValues,validateRecord,blankState,parsePairs}};
+  return {version:VERSION,FOLDER,CATEGORIES,applyAutoDrafts,getCurrentState,getFingerprintContext,getDrawingPreview:(id)=>{const cat=byId[id||state.active];if(!cat)return null;const c=root.TERRAVEX_ENGINEERING_STUDIO?.getUnifiedProjectModel?.(root.TERRAVEX_ENGINEERING_STUDIO?.getLatest?.())||null;return makeDrawing(cat,state.items[cat.id],state.items,c?.project?.title||'TERRAVEX PROJECT',c?.revision||'UNBOUND');},validateRecord,_test:{makeDrawing,summary,parseValues,validateRecord,blankState,parsePairs}};
 });
