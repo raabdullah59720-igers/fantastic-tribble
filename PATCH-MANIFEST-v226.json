@@ -1,0 +1,47 @@
+{
+  "product": "TERRAVEX APEX",
+  "upgrade": "WIFI-SENSE APEX Panel Upgrade — QA hardening",
+  "version": "226.0.1",
+  "package_type": "additive-panel-upgrade",
+  "baseline_archive": "fantastic-tribble-main (33).zip",
+  "baseline_checks": {
+    "index.html_sha256": "11a0aaeb6c717337b6a8fc86ef3058b8836e4c81d5fcf285d76297fe7b206057",
+    "app.js_sha256": "98adf271bdd470b0c8c1aa5675606587bfc9e7b69d7f9b1fd9221cecfd5004d5"
+  },
+  "existing_files_modified": [
+    "index.html (one additive deferred script-loader reference only)"
+  ],
+  "existing_files_not_replaced": [
+    "app.js",
+    "styles.css",
+    "all existing panel modules",
+    "all existing engineering modules"
+  ],
+  "new_runtime_files": [
+    "wifi-sense-apex-v226.js",
+    "wifi-sense-apex-v226.css",
+    "terravex-wifi-sense-bridge-v2.py",
+    "RUN-WIFI-SENSE-APEX.bat"
+  ],
+  "new_documentation_and_qa_files": [
+    "INSTALL-WIFI-SENSE-APEX-v226-BN.md",
+    "CSI-COLLECTOR-CONTRACT-v226-BN.md",
+    "QA/preflight-v226.cjs",
+    "QA/test-bridge-v226.py",
+    "QA/test-integration-v226.py",
+    "QA/QA-REPORT-v226-BN.md"
+  ],
+  "default_local_bridge": "http://127.0.0.1:8766",
+  "privacy": {
+    "location_permission": "explicit user click only; browser-memory only",
+    "wifi_credentials": "never requested or stored",
+    "csi_data": "local bridge only; memory ring buffer; no cloud upload",
+    "activity_output": "RF signal variation heuristic only; not identity or validated human classification"
+  },
+  "known_hardware_dependency": "Compatible CSI-capable Wi-Fi chipset, driver/firmware and separate collector required for actual CSI measurements.",
+  "notes": [
+    "CSI collector timestamps are now rejected when outside the 12-second stale / 5-second future window.",
+    "Bridge tests expanded for stale, future-dated and malformed timestamps.",
+    "Chromium visual test attempted but blocked by container browser runtime; see QA/CHROMIUM-VISUAL-TEST-LOG.md."
+  ]
+}
