@@ -1,5 +1,5 @@
-/* TERRAVEX APEX v209.0.0 · Integrated selected-design structural + architectural CAD automation. */
-const CACHE_NAME = 'terravex-apex-shell-v210-0-0-structural-architectural-dxf-auto-intake-v192';
+/* TERRAVEX v194.0.0 · Stable v192 restoration and stale-shell recovery. */
+const CACHE_NAME = 'terravex-apex-shell-v212-0-0-stable-v192-dxf-download-recovery-v194';
 const SCOPE_URL = self.registration.scope;
 const REQUIRED_SHELL = [
   "./index.html",
@@ -139,6 +139,8 @@ const REQUIRED_SHELL = [
   "./engineering-architectural-cad-studio-v190.css",
   "./engineering-dxf-auto-intake-v192.js",
   "./engineering-dxf-auto-intake-v192.css",
+  "./engineering-stability-recovery-v194.js",
+  "./engineering-stability-recovery-v194.css",
   "./engineering-construction-detail-coordination-v185.css",
   "./engineering-detail-drawing-pack-v165.css",
   "./engineering-ai-workbench.css",
@@ -281,8 +283,9 @@ self.addEventListener('fetch', event => {
         }
         return response;
       } catch (_) {
-        const cached = await caches.match(request, { ignoreSearch: true })
-          || await caches.match(new URL('./index.html', SCOPE_URL).href);
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request, { ignoreSearch: true })
+          || await cache.match(new URL('./index.html', SCOPE_URL).href, { ignoreSearch: true });
         if (cached) return cached;
         return new Response('<!doctype html><meta charset="utf-8"><title>TERRAVEX offline</title><h1>TERRAVEX APEX</h1><p>The app shell has not been cached yet. Open the app once while online, then retry.</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' }, status: 503 });
       }
@@ -291,12 +294,12 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith((async () => {
-    const cached = await caches.match(request, { ignoreSearch: true });
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
     try {
       const response = await fetch(request);
       if (response && response.ok && response.type !== 'opaque') {
-        const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone()).catch(() => {});
       }
       return response;

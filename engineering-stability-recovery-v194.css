@@ -1,0 +1,10 @@
+/* TERRAVEX v194 · minimal recovery status strip; no animation or layout reflow loop. */
+.tvx-stability-recovery-v194{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin:8px 0 12px;padding:8px 11px;border:1px solid rgba(88,157,132,.32);border-radius:9px;background:rgba(11,45,46,.34);color:#d9efe6;min-width:0;}
+.tvx-stability-recovery-v194 .tvx-stability-recovery-main-v194{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0;}
+.tvx-stability-recovery-v194 b{font-size:10px;letter-spacing:.07em;color:#a8dec8;}
+.tvx-stability-recovery-v194 span{font-size:11px;line-height:1.4;overflow-wrap:anywhere;}
+.tvx-stability-recovery-v194 small{display:block;flex:1 1 100%;font-size:10px;line-height:1.4;color:#9bbcb0;}
+.tvx-stability-recovery-v194[data-state="warn"]{border-color:rgba(219,169,84,.48);background:rgba(74,52,21,.22);}
+.tvx-stability-recovery-v194[data-state="warn"] b{color:#f0cc8f;}
+.tvx-stability-recovery-v194[data-state="error"]{border-color:rgba(224,111,105,.48);background:rgba(74,24,24,.22);}
+.tvx-stability-recovery-v194[data-state="error"] b{color:#ffb4ac;}

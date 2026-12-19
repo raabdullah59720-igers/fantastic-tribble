@@ -1,0 +1,106 @@
+{
+  "schema": "TERRAVEX-UPGRADE-PATCH-MANIFEST-v194",
+  "version": "194.0.0",
+  "release": "v192 Stable Restoration + DXF Download Recovery",
+  "packageType": "patch-only; not a full application",
+  "baseline": "Uploaded fantastic-tribble-main (31).zip + exact v192 integrated CAD release",
+  "rollback": "v193 Live Output converter removed from index and shell cache",
+  "files": [
+    {
+      "path": "QA-REPORT-v194-BN.md",
+      "bytes": 4887,
+      "sha256": "cbfd843c7496b835c704fb93e70f1c978add9077439dd305b9a490f2ec3b288c",
+      "kind": "documentation"
+    },
+    {
+      "path": "README-STABLE-RESTORE-v192-v194-BN.md",
+      "bytes": 5261,
+      "sha256": "e8edb27ab83e63f4673c46560ed35bb9979a616164791836dd2445d6d25f4404",
+      "kind": "documentation"
+    },
+    {
+      "path": "engineering-architectural-cad-studio-v190.css",
+      "bytes": 5591,
+      "sha256": "464af03e20c29974d65c5ce60ec2a75b5c709524828576e9995fcd427f822853",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-architectural-cad-studio-v190.js",
+      "bytes": 66215,
+      "sha256": "af8d5a7f7fa38442dba0d875730c90608e25fbaea49bcf8df78e361056e39928",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-automation-orchestrator.js",
+      "bytes": 53363,
+      "sha256": "e19e8e16279375f3a8fb0ac95f5b2a4885a811093dc6d9de1ebf25fde1cc3232",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-dxf-auto-intake-v192.css",
+      "bytes": 5414,
+      "sha256": "76fbb6d7d20ed6c1c57ab1b782969f768f75f91e282f005f0816eaf1acc596e3",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-dxf-auto-intake-v192.js",
+      "bytes": 42709,
+      "sha256": "100be0a5a658c5692b572bbec6c173daea10abf9903efc33ce281d371bf5565c",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-output-command-center-v143.js",
+      "bytes": 215078,
+      "sha256": "7c39c6af5bc65ebf9ff627d380cfcb31256260bc84f1d47723b02c8c1c989d7d",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-stability-recovery-v194.css",
+      "bytes": 1141,
+      "sha256": "7542a1f8df0d4ebf8007ec5affb0f67a27916327666280fe10a47ad8f5267db5",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-stability-recovery-v194.js",
+      "bytes": 10478,
+      "sha256": "7c99ba1a19c5c34bffc701b3a7e5b277797846d9fa1f8c2a4bb39038695254cb",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-structural-cad-studio-v189.css",
+      "bytes": 6497,
+      "sha256": "8d2e3e6f47a7cc368fa6d825b48c6e2a63edc2232874ccb85f458fd36a074992",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-structural-cad-studio-v189.js",
+      "bytes": 50458,
+      "sha256": "3ad33e98bf86a16bc6a97e9467f6f866ebdee30680671bd0002129bebe0bd61b",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "engineering-structural-construction-details-v188.js",
+      "bytes": 38190,
+      "sha256": "88f31c123356e4c0a63101be4a7c307ebbbd79753e306e9262cdfaaae4f623bd",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "field-execution-detail-engine-v159.js",
+      "bytes": 55617,
+      "sha256": "559d8dfb8398c99d16c7b0e2b429ffe861f012ea148fdf352ee43ad4b7a7b3de",
+      "kind": "runtime-asset"
+    },
+    {
+      "path": "index.html",
+      "bytes": 594100,
+      "sha256": "4faad77187ec289aeabe1ce267919a5ca0289bb1af75ed1b379f3cc0224c7529",
+      "kind": "html-entry"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 13016,
+      "sha256": "96260fec629000a1b9bae41072ade53f012a9128e8c45b23492d010c6c972e4a",
+      "kind": "service-worker"
+    }
+  ]
+}
